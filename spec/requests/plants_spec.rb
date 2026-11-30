@@ -28,7 +28,7 @@ RSpec.describe "Plants", type: :request do
 
       get root_path
 
-      expect(response.body).to include("À faire aujourd&#39;hui · 1", "J&#39;ai arrosé : Basilic")
+      expect(response.body).to include("Aujourd&#39;hui · 1", "J&#39;ai arrosé : Basilic")
       expect(response.body).not_to include("J&#39;ai arrosé : Aloe")
 
       get plants_path

@@ -58,7 +58,7 @@ RSpec.describe "Task importance", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
 
     # Tapped by mistake: undone from the toast.
     click_on "Reporter à demain : Arrosage (Citronnier)"
@@ -66,7 +66,7 @@ RSpec.describe "Task importance", type: :system do
     expect(page).to have_content("Rien à faire aujourd'hui.")
     within("#toasts") { click_on "Annuler" }
     expect(page).to have_content("Décalage annulé.")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
 
     click_on "Reporter à demain : Arrosage (Citronnier)"
     expect(page).to have_content("Rien à faire aujourd'hui.")
@@ -80,7 +80,7 @@ RSpec.describe "Task importance", type: :system do
 
     travel_to(Time.zone.parse("2026-11-17 09:00"))
     go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
     expect(page).to have_button("J'ai arrosé : Citronnier")
   end
 end

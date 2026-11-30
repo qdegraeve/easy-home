@@ -39,7 +39,7 @@ RSpec.describe "Plants", type: :system do
 
     # Watering from the home page, once a day.
     go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
     click_on "J'ai arrosé : Basilic"
     expect(page).to have_content("Arrosage noté pour « Basilic ».")
     expect(page).to have_content("Rien à faire aujourd'hui.")

@@ -15,7 +15,7 @@ RSpec.describe "Members", type: :system do
     fill_in "Ton adresse e-mail", with: manager.email
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("h1", text: "Agenda")
 
     go_to_tab("Journal")
     expect(page).to have_content("par Léa")

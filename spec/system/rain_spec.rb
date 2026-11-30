@@ -47,6 +47,6 @@ RSpec.describe "Rain", type: :system do
 
     go_to_tab("Aujourd'hui")
     expect(page).to have_no_content("Pluie hier")
-    expect(page).to have_css("section[aria-labelledby=due-today]", text: "Citronnier")
+    expect(page).to have_css("section[aria-labelledby=late], section[aria-labelledby=due-today]", text: "Citronnier")
   end
 end

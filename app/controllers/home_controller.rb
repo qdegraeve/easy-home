@@ -1,6 +1,8 @@
+# The agenda, list view (UX review v3): the week at a glance, yesterday folded at the top (what was done, by whom, and
+# what was not), then late, today (to do, then done, undoable), tomorrow, this week and the next days.
 class HomeController < ApplicationController
-  # "Bientôt": the tasks of the next days, folded under the ones of today (UX review).
-  UPCOMING_DAYS = 3
+  # The open tasks shown ahead: a week.
+  UPCOMING_DAYS = 7
 
   def show
     @household = current_household
@@ -16,13 +18,50 @@ class HomeController < ApplicationController
     occurrences = DueOccurrencesQuery.new(policy_scope(TaskOccurrence))
       .call(household_ids: @household.id, days_ahead: UPCOMING_DAYS)
       .includes(task: { subject: :location }).order(:due_at, :id).to_a
-    @due_today, @upcoming = occurrences.partition { |occurrence| occurrence.due_at <= Time.zone.today.end_of_day }
+    group_by_day(occurrences)
     load_done_today
-    load_nothing_due_details if @due_today.empty?
+    load_yesterday
+    load_week(occurrences)
+    load_nothing_due_details if @late.empty? && @due_today.empty?
     load_rain
   end
 
   private
+
+  # Late, today, tomorrow, the rest of this week (to Sunday), then the next days (from Monday, after tomorrow: on a
+  # Sunday, Monday is tomorrow).
+  def group_by_day(occurrences)
+    today = Time.zone.today
+    by_day = occurrences.group_by { |occurrence| occurrence.due_at.to_date }
+    pick = ->(range) { by_day.select { |day, _| range.cover?(day) }.values.flatten }
+    @late = pick.(..today.yesterday)
+    @due_today = by_day.fetch(today, [])
+    @tomorrow = by_day.fetch(today.tomorrow, [])
+    @this_week = pick.((today + 2)..today.end_of_week)
+    @next_days = pick.([ today.end_of_week + 1, today + 2 ].max..)
+  end
+
+  def household_occurrences
+    policy_scope(TaskOccurrence).joins(:task).where(tasks: { household_id: @household.id })
+  end
+
+  # "Hier · 4 faits, 1 non fait": done yesterday (undoable), and missed with yesterday as due date.
+  def load_yesterday
+    yesterday = Time.zone.yesterday.all_day
+    done = household_occurrences.done.where(completed_at: yesterday)
+    missed = household_occurrences.missed.where(due_at: yesterday)
+    @yesterday = done.or(missed).includes(:completed_by, task: :subject).order(completed_at: :desc, id: :desc).to_a
+  end
+
+  # The days of this week (Monday to Sunday) with something on them: due, done or missed.
+  def load_week(occurrences)
+    @week = Time.zone.today.all_week
+    done_on = household_occurrences.done.where(completed_at: @week.first.beginning_of_day..@week.last.end_of_day)
+      .pluck(:completed_at).map(&:to_date)
+    missed_on = @yesterday.select(&:missed?).map { |occurrence| occurrence.due_at.to_date }
+    due_on = occurrences.map { |occurrence| [ occurrence.due_at.to_date, Time.zone.today ].max }
+    @busy_days = (done_on + missed_on + due_on).to_set
+  end
 
   # The last evening's rain, when it watered or postponed plants (Plants::RecordRain): said once at the top, with the
   # plants it concerned, so that a watering gone from the list is not a surprise.

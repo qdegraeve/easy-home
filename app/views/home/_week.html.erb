@@ -1,0 +1,36 @@
+<%# The week, Monday to Sunday (UX review v3, "bandeau de la semaine"): today filled, a dot on the days with something
+    due, done or missed. A day with its list on this page leads to it. %>
+<% today = Time.zone.today %>
+<%
+  anchors = {
+    today.yesterday => ("yesterday" if @yesterday.any?),
+    today => (@late.any? ? "late" : "due-today"),
+    today.tomorrow => ("tomorrow" if @tomorrow.any?)
+  }
+%>
+<ol class="mt-3 grid grid-cols-7 gap-1 text-center" aria-label="<%= t("home.show.week") %>">
+  <% @week.each do |day| %>
+    <% anchor = anchors.fetch(day) { "this-week" if day > today.tomorrow && @this_week.any? } %>
+    <% busy = @busy_days.include?(day) %>
+    <li>
+      <%= tag.public_send(
+            anchor ? :a : :span,
+            href: ("##{anchor}" if anchor),
+            aria: { current: ("date" if day == today) },
+            class: class_names(
+              "flex min-h-14 flex-col items-center justify-center rounded-2xl",
+              "bg-action text-white": day == today,
+              "text-muted": day < today,
+              "active:bg-sun": anchor && day != today
+            )
+          ) do %>
+        <span class="text-xs font-semibold" aria-hidden="true"><%= l(day, format: "%a").first.upcase %></span>
+        <span class="sr-only"><%= l(day, format: :long) %></span>
+        <span class="font-title text-base font-extrabold" aria-hidden="true"><%= day.day %></span>
+        <span class="<%= class_names("mt-0.5 size-1.5 rounded-full",
+                                     busy ? (day == today ? "bg-white" : "bg-action") : "bg-transparent") %>"
+              aria-hidden="true"></span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

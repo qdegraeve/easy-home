@@ -60,13 +60,13 @@ RSpec.describe "Home", type: :request do
 
     before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
-    it "says so, with the next task when none comes in the next days" do
+    it "says so, with the next task when none comes in the next week" do
       create(
         :plant,
         :watered,
         household: user.households.sole,
         name: "Cactus",
-        interval_days: 10,
+        interval_days: 14,
         last_watered_at: Time.zone.parse("2026-11-10 08:00")
       )
 
@@ -76,7 +76,7 @@ RSpec.describe "Home", type: :request do
       expect(text).to include(
         "Rien à faire aujourd'hui.",
         "Tout est à jour dans la maison.",
-        "Prochaine tâche : Arroser Cactus, dans 4 j",
+        "Prochaine tâche : Arroser Cactus, dans 8 j",
         "Voir les plantes"
       )
     end
@@ -121,9 +121,9 @@ RSpec.describe "Home", type: :request do
 
       get root_path
 
-      section = response.parsed_body.at_css("#done-today").text.squish
-      expect(section).to include("Fait aujourd'hui · 2", "Citronnier Arrosé · par toi · 9 h 15",
-                                 "Basilic Arrosé · par Sam · 8 h 00")
+      section = response.parsed_body.at_css("section[aria-labelledby=done-today]").text.squish
+      expect(section).to include("Fait aujourd'hui · 2", "Citronnier U Arrosé · par toi · 9 h 15",
+                                 "Basilic S Arrosé · par Sam · 8 h 00")
       expect(section).not_to include("Menthe", "Voisin")
     end
   end
@@ -197,6 +197,85 @@ RSpec.describe "Home", type: :request do
 
       expect(TaskOccurrence.by_rain.done.count).to eq(2)
       expect(response.parsed_body.text.squish).to include("Pluie hier : elle compte comme un arrosage pour Citronnier.")
+    end
+  end
+
+  describe "GET / the agenda, list view" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    # Wednesday November 18th 2026: the week runs from Monday 16th to Sunday 22nd.
+    around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
+
+    let(:user) { create(:user, :with_household, name: "Léa") }
+    let(:household) { user.households.sole }
+
+    def task(title, due_on, **occurrence)
+      task = create(:task, household:, title:, template_key: nil, recurrence_type: "once",
+                           recurrence_config: { "due_on" => due_on })
+      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, **occurrence)
+    end
+
+    before do
+      sam = create(:household_member, household:, user: create(:user, name: "Sam")).user
+      task("Sortir la poubelle", "2026-11-17", status: :done, completed_by: sam,
+                                               completed_at: Time.zone.parse("2026-11-17 19:00"))
+      task("Rentrer la poubelle", "2026-11-17", status: :missed, completed_at: Time.zone.parse("2026-11-18 01:00"))
+      task("Mesurer le pH", "2026-11-16")
+      task("Changer les draps", "2026-11-19")
+      task("Nettoyer le skimmer", "2026-11-21")
+      task("Détartrer", "2026-11-24")
+      task("Vidanger", "2026-11-26")
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+    end
+
+    it "says hello, how much is left today, and folds yesterday with what was done, by whom, and what was not" do
+      get root_path
+
+      page = response.parsed_body
+      expect(page.at_css("h1").text).to eq("Agenda")
+      expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa. 1 chose à faire aujourd'hui.")
+      yesterday = page.at_css("details#yesterday")
+      expect(yesterday["open"]).to be_nil
+      expect(yesterday.at_css("summary").text.squish).to eq("Hier · 1 fait, 1 non fait")
+      expect(yesterday.text.squish).to include("Sortir la poubelle S par Sam · 19 h 00",
+                                               "Rentrer la poubelle Non fait, prévu le mar 17 nov.")
+      expect(yesterday.at_css("button[aria-label^='Annuler « Sortir la poubelle »']")).to be_present
+    end
+
+    it "lists late, then tomorrow, the rest of the week and the next week, nothing further" do
+      get root_path
+
+      page = response.parsed_body
+      sections = page.css("main section h2").map { |heading| heading.text.squish }
+      expect(sections).to eq([ "En retard · 1", "Demain · 1", "Cette semaine · 1", "La semaine prochaine · 1" ])
+      expect(page.at_css("section[aria-labelledby=tomorrow]").text).to include("Changer les draps")
+      expect(page.at_css("section[aria-labelledby=this-week]").text).to include("Nettoyer le skimmer")
+      expect(page.at_css("section[aria-labelledby=next-days]").text).to include("Détartrer")
+      expect(page.text).not_to include("Vidanger")
+    end
+
+    it "never lists tomorrow twice: on a Sunday, Monday is tomorrow, then comes next week" do
+      travel_to(Time.zone.parse("2026-11-22 10:00"))
+      task("Sortir le bac", "2026-11-23")
+
+      get root_path
+
+      page = response.parsed_body
+      expect(page.at_css("section[aria-labelledby=tomorrow]").text).to include("Sortir le bac")
+      expect(page.at_css("section[aria-labelledby=next-days]").text).to include("Détartrer")
+      expect(page.at_css("section[aria-labelledby=next-days]").text).not_to include("Sortir le bac")
+    end
+
+    it "shows the week, today first in color, a dot on the busy days, each day with a list on the page leading to it" do
+      get root_path
+
+      days = response.parsed_body.css("ol[aria-label='Cette semaine'] li > *")
+      expect(days.map { |day| day.at_css(".sr-only").text }.first).to eq("16 novembre 2026")
+      expect(days.map { |day| day["href"] }).to eq([ nil, "#yesterday", "#late", "#tomorrow", "#this-week",
+                                                     "#this-week", "#this-week" ])
+      expect(days[2]["aria-current"]).to eq("date")
+      busy = days.map { |day| day.at_css("span.bg-action, span.bg-white").present? }
+      expect(busy).to eq([ false, true, true, true, false, true, false ])
     end
   end
 end

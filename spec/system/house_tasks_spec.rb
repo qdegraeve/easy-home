@@ -29,7 +29,7 @@ RSpec.describe "House tasks", type: :system do
     expect(page).to have_css("h1", text: "Tâches de la maison")
 
     go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
     click_link "Sortir la poubelle jaune"
     expect(page).to have_css("h1", text: "Sortir la poubelle jaune")
     expect(page).to have_content("Tâche de la maison")

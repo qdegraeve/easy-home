@@ -14,7 +14,7 @@ RSpec.describe "Invitations", type: :system do
     fill_in "Ton adresse e-mail", with: email
     fill_in "Ton mot de passe", with: password
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("h1", text: "Agenda")
   end
 
   def sign_out
