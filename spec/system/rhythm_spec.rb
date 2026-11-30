@@ -25,6 +25,7 @@ RSpec.describe "Rhythm of a task", type: :system do
     visit new_task_path
     fill_in "Tâche", with: "Nettoyer la piscine"
     expect_preview("Une fois", "Prochaine fois : lun 16 nov.")
+    expect(page).to have_content("Un seul jour, puis c'est fini.")
 
     choose "Certains jours", allow_label_click: true
     expect_preview("Chaque semaine, le lundi", "Prochaines fois : lun 16 nov., lun 23 nov. et lun 30 nov.")

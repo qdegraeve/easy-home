@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Refreshes the preview of the next dates of the task form (a Turbo Frame) when the rhythm changes: only the rhythm
-// fields are sent, the server computes the dates (RhythmPreviewsController). Typing in the interval waits a little,
-// so that "12" sends one request, not two.
-export const RHYTHM_FIELDS = /^task\[(recurrence_type|due_on|interval|unit|weekdays)\]/
+// fields are sent ("À ne pas rater" too: it changes the tolerance of a past date), the server computes the dates
+// (RhythmPreviewsController). Typing in the interval waits a little, so that "12" sends one request, not two. The URL
+// may carry the task edited (?task_id=).
+export const RHYTHM_FIELDS = /^task\[(recurrence_type|due_on|interval|unit|weekdays|critical)\]/
 
 export function previewQuery(form) {
   const query = new URLSearchParams()
@@ -29,6 +30,7 @@ export default class extends Controller {
   }
 
   load() {
-    this.frameTarget.src = `${this.urlValue}?${previewQuery(this.element)}`
+    const separator = this.urlValue.includes("?") ? "&" : "?"
+    this.frameTarget.src = `${this.urlValue}${separator}${previewQuery(this.element)}`
   }
 }

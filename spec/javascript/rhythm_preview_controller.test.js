@@ -54,6 +54,16 @@ describe("rhythm preview controller", () => {
     expect(frame().src).toContain("task%5Binterval%5D=1")
   })
 
+  it("keeps the task edited carried by the URL", async () => {
+    await mount()
+    document.querySelector("form").dataset.rhythmPreviewUrlValue = "/rhythm_preview?task_id=7"
+
+    fire("input[value='3']", "change")
+    vi.runAllTimers()
+
+    expect(frame().src).toMatch(/^\/rhythm_preview\?task_id=7&task%5Brecurrence_type%5D=fixed/)
+  })
+
   it("ignores the other fields", async () => {
     await mount()
 

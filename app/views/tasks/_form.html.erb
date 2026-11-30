@@ -4,7 +4,7 @@
 <%= form_with model: form, url:, method:, class: "group space-y-4",
       data: {
         controller: "rhythm-preview",
-        rhythm_preview_url_value: rhythm_preview_path,
+        rhythm_preview_url_value: rhythm_preview_path(task_id: local_assigns[:task]&.id),
         action: "change->rhythm-preview#update input->rhythm-preview#update"
       } do |f| %>
   <%= render "shared/errors", record: form %>
@@ -51,10 +51,14 @@
         </label>
       <% end %>
     </div>
-    <% TaskForm::KINDS.each do |kind| %>
-      <p class="mt-2 hidden text-[13px] text-muted group-has-[[value=<%= kind %>]:checked]:block">
-        <%= t("tasks.form.kinds_help.#{kind}") %>
-      </p>
+    <%# Full class names, so that Tailwind finds them. %>
+    <% {
+         "once" => "group-has-[[value=once]:checked]:block",
+         "sliding" => "group-has-[[value=sliding]:checked]:block",
+         "fixed" => "group-has-[[value=fixed]:checked]:block",
+         "on_demand" => "group-has-[[value=on_demand]:checked]:block"
+       }.each do |kind, shown| %>
+      <p class="mt-2 hidden text-[13px] text-muted <%= shown %>"><%= t("tasks.form.kinds_help.#{kind}") %></p>
     <% end %>
   </fieldset>
 
@@ -110,7 +114,7 @@
     </fieldset>
   </div>
 
-  <%= render "tasks/rhythm_preview", form: %>
+  <%= render "tasks/rhythm_preview", form:, task: local_assigns[:task] %>
 
   <div class="group-has-[[value=on_demand]:checked]:hidden">
     <%= f.label :reminder_time, class: "block text-sm font-semibold" %>

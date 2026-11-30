@@ -34,6 +34,38 @@ RSpec.describe "Rhythm previews", type: :request do
     expect(response.parsed_body.at_css("turbo-frame#rhythm_preview").text.squish).to be_empty
   end
 
+  it "shows an empty frame for odd params, never an error" do
+    sign_in(user)
+
+    [ { task: "x" }, { task: { recurrence_type: "once", due_on: "2026-02-31" } },
+      { task: { recurrence_type: "sliding", due_on: "2026-11-16", interval: "abc", unit: "days" } },
+      { task: { recurrence_type: "fixed", due_on: "2026-11-16", interval: "1", unit: "weeks", weekdays: [ "9" ] } } ]
+      .each do |params|
+        get(rhythm_preview_path, params:)
+
+        expect(response).to have_http_status(:ok), params.to_s
+        expect(response.parsed_body.at_css("turbo-frame#rhythm_preview").text.squish).to be_empty, params.to_s
+      end
+  end
+
+  it "starts from the open date of a task edited, with the day it keeps, and ignores a task of another household" do
+    sign_in(user)
+    task = Tasks::Add.new.call(
+      household: user.households.first,
+      params: { title: "Compteur", recurrence_type: "fixed", due_on: "2026-10-31", interval: "1", unit: "months" }
+    ).value!
+    other = create(:task, household: create(:household), recurrence_type: "fixed",
+                          recurrence_config: { "anchor_on" => "2026-10-31", "interval" => 1, "unit" => "months" })
+    params = { task: { recurrence_type: "fixed", due_on: "2026-11-30", interval: "1", unit: "months" } }
+
+    get(rhythm_preview_path(task_id: task.id), params:)
+    expect(response.parsed_body.text.squish)
+      .to include("Chaque mois, le 31", "lun 30 nov., jeu 31 déc. et dim 31 jan.")
+
+    get(rhythm_preview_path(task_id: other.id), params:)
+    expect(response.parsed_body.text.squish).to include("Chaque mois, le 30")
+  end
+
   it "asks to sign in first" do
     get rhythm_preview_path
 
