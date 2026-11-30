@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouvelle tâche</title>
+  <meta name="description" content="Formulaire de tâche avec le rythme lundi, mercredi, samedi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper: #FFFFFF; --surface: #F5F3F0; --subtle: #ECE8E2; --line: #E6E1DA; --field: #8C857A;
+  --ink: #1F2430; --muted: #5B6170;
+  --action: #0E7C86; --action-strong: #0A626A; --action-soft: #DDF1F2;
+  --sun: #FFD54A; --sun-soft: #FFF4CC;
+  --alert: #C2410C; --alert-text: #A8360A; --alert-soft: #FFE6DA; --warn: #8A6200;
+  --plants: #2A7030; --plants-soft: #E3F3DF; --home: #8A6500; --home-soft: #FFF0BF;
+  --pool: #0B6E78; --pool-soft: #D9F1F3; --pets: #A64B23; --pets-soft: #FDE3D6;
+  --gear: #4A55A2; --gear-soft: #E6E8FA; --infos: #8E3A6E; --infos-soft: #F9E1EF;
+  --lea: #0E7C86; --tom: #C2410C; --nina: #4A55A2; --marc: #2A7030;
+  --title: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; color: var(--ink); background: #E7E3DC;
+  font-size: 16px; line-height: 1.375; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ic { flex-shrink: 0; display: block; }
+.num { font-variant-numeric: tabular-nums; }
+.t-title { font-family: var(--title); }
+
+.stage { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px 16px 48px;
+  flex-wrap: wrap; }
+.notes { width: 340px; max-width: 100%; font-size: 14px; line-height: 1.5; }
+.notes h1 { font-family: var(--title); font-size: 24px; margin: 0 0 4px; }
+.notes h2 { font-family: var(--title); font-size: 16px; margin: 16px 0 4px; }
+.notes .back { color: var(--action-strong); font-weight: 600; display: inline-flex; gap: 6px; align-items: center;
+  margin-bottom: 12px; }
+.notes ol, .notes ul { padding-left: 20px; margin: 8px 0; }
+.notes li { margin-bottom: 6px; }
+.notes code { font-size: 13px; background: rgba(0,0,0,.06); padding: 1px 4px; border-radius: 4px; }
+.toggle { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px;
+  background: var(--paper); border-radius: 14px; cursor: pointer; }
+
+.phone { width: 390px; max-width: 100%; height: 844px; background: var(--paper); border-radius: 36px;
+  box-shadow: 0 0 0 10px #1b1b1b; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+@media (max-width: 420px) { .phone { border-radius: 0; box-shadow: none; height: 100vh; }
+  .stage { padding: 0 0 32px; } .notes { padding: 0 16px; } }
+.phone-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px 6px; }
+.statusbar { height: 28px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 20px; font-size: 13px; font-weight: 600; }
+.appbar { height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 2px; padding: 0 4px; }
+.appbar .title { flex: 1; min-width: 0; padding: 0 8px; }
+.appbar .title b { display: block; font-family: var(--title); font-size: 24px; font-weight: 800; line-height: 1.1; }
+.appbar .title small { display: block; font-size: 13px; color: var(--muted); }
+.iconbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 24px; }
+.textbtn { height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 700; color: var(--action-strong);
+  background: var(--action-soft); display: inline-flex; align-items: center; white-space: nowrap; margin-right: 8px; }
+.content { flex: 1; overflow-y: auto; padding: 4px 16px 96px; position: relative; scrollbar-width: none; }
+.content::-webkit-scrollbar { display: none; }
+.tabbar { height: 80px; flex-shrink: 0; display: flex; background: var(--paper); border-top: 1px solid var(--line);
+  padding-bottom: 12px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--muted); }
+.tab .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.tab.on { color: var(--ink); font-weight: 800; }
+.tab.on .pill { background: var(--action-soft); color: var(--action-strong); }
+.gesture { height: 18px; flex-shrink: 0; display: grid; place-items: center; }
+.gesture::after { content: ""; width: 120px; height: 4px; border-radius: 2px; background: var(--ink); opacity: .5; }
+.fab { position: absolute; right: 16px; bottom: 112px; width: 60px; height: 60px; border-radius: 20px;
+  background: var(--action); color: #fff; display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(14,124,134,.3); z-index: 10; }
+
+.band { border-radius: 24px; padding: 16px 18px; margin: 4px 0 8px; }
+.band.sun { background: var(--sun-soft); } .band.lagoon { background: var(--action-soft); }
+.band.coral { background: var(--pets-soft); }
+.band h2 { font-family: var(--title); font-size: 26px; font-weight: 800; margin: 0; line-height: 1.15; }
+.band p { margin: 4px 0 0; color: var(--ink); font-size: 15px; }
+.seg { display: flex; background: var(--surface); border-radius: 999px; padding: 4px; margin: 0 0 12px; }
+.seg span { flex: 1; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  gap: 6px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.seg span.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); }
+
+.week { display: flex; justify-content: space-between; margin: 12px 0 4px; }
+.week .d { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px;
+  color: var(--muted); font-weight: 600; }
+.week .n { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; font-family:
+  var(--title);
+  font-size: 16px; font-weight: 800; color: var(--ink); }
+.week .today .n { background: var(--sun); }
+.week .past .n { color: var(--muted); font-weight: 700; }
+.dots { display: flex; gap: 3px; height: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; display: block; }
+
+.group-title { font-family: var(--title); font-size: 16px; font-weight: 800; margin: 20px 4px 8px; display: flex;
+  justify-content: space-between; align-items: baseline; }
+.group-title small { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); }
+.group-title.alert { color: var(--alert-text); }
+.list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; right: 12px; left: 64px; border-top: 1px solid
+  var(--line); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { font-weight: 600; }
+.row .m { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row .m.alert { color: var(--alert-text); font-weight: 700; }
+.row .end { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.row.alert-row { background: var(--alert-soft); }
+.tile { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.d-plants { background: var(--plants-soft); color: var(--plants); }
+.d-home { background: var(--home-soft); color: var(--home); }
+.d-pool { background: var(--pool-soft); color: var(--pool); }
+.d-pets { background: var(--pets-soft); color: var(--pets); }
+.d-gear { background: var(--gear-soft); color: var(--gear); }
+.d-infos { background: var(--infos-soft); color: var(--infos); }
+.check { width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--field); display: grid;
+  place-items: center; flex-shrink: 0; color: transparent; background: var(--paper); }
+.check.on { background: var(--action); border-color: var(--action); color: #fff; }
+.row.is-done .t { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.av { width: 22px; height: 22px; border-radius: 11px; color: #fff; font-size: 11px; font-weight: 800; display:
+  inline-grid;
+  place-items: center; font-family: var(--title); flex-shrink: 0; }
+.av.lg { width: 40px; height: 40px; border-radius: 20px; font-size: 17px; }
+.av.lea { background: var(--lea); } .av.tom { background: var(--tom); } .av.nina { background: var(--nina); }
+.av.marc { background: var(--marc); }
+.stack { display: inline-flex; } .stack .av { box-shadow: 0 0 0 2px #fff; } .stack .av + .av { margin-left: -6px; }
+.link { color: var(--action-strong); font-weight: 700; font-size: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); display: inline-flex;
+  align-items: center; gap: 6px; font-weight: 600; font-size: 14px; color: var(--ink); }
+.chip.on { background: var(--ink); color: #fff; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--subtle);
+  color: var(--muted); }
+.badge.crit { background: var(--alert-soft); color: var(--alert-text); }
+.badge.guest { background: var(--plants-soft); color: var(--plants); }
+.badge.sens { background: var(--infos-soft); color: var(--infos); }
+.btn { display: flex; width: 100%; height: 52px; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; font-weight: 700; font-size: 16px; }
+.btn.primary { background: var(--action); color: #fff; }
+.btn.secondary { background: var(--action-soft); color: var(--action-strong); }
+.fold { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 20px;
+  padding: 12px 14px; margin-top: 12px; font-size: 15px; }
+.fold b { font-family: var(--title); }
+.dashed { border: 1.5px dashed var(--field); background: transparent; }
+.label { display: block; font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+.input { width: 100%; min-height: 52px; border: 1.5px solid var(--field); background: var(--paper); border-radius: 16px;
+  padding: 12px 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(31,36,48,.45); z-index: 30; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 28px 28px 0 0;
+  padding: 10px 16px 28px; z-index: 31; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--subtle); margin: 0 auto 14px; }
+.sheet h3 { font-family: var(--title); font-size: 20px; font-weight: 800; margin: 0 0 12px; }
+.hide-plants .plants-only { display: none !important; }
+.show-plants .no-plants-only { display: none !important; }
+
+.days { display: flex; justify-content: space-between; gap: 4px; }
+.days button { width: 44px; height: 44px; border-radius: 22px; background: var(--surface); font-weight: 800;
+  font-family: var(--title); font-size: 15px; }
+.days button[aria-pressed="true"] { background: var(--action); color: #fff; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kinds span { min-height: 48px; border-radius: 16px; background: var(--surface); display: flex; align-items: center;
+  justify-content: center; text-align: center; font-weight: 700; font-size: 14px; padding: 6px 8px; }
+.kinds span.on { background: var(--ink); color: #fff; }
+.preview { background: var(--sun-soft); border-radius: 16px; padding: 12px 14px; margin-top: 14px; font-size: 15px; }
+.preview b { font-family: var(--title); }
+.step { display: flex; align-items: center; gap: 10px; }
+.step .input { width: 64px; justify-content: center; font-weight: 700; }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--subtle); position: relative; flex-shrink:
+  0; }
+.switch::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px;
+  background: #fff; box-shadow: 0 0 0 1px var(--line); }
+</style>
+</head>
+<body class="">
+<div class="stage"><div><div class="phone">
+  <div class="statusbar"><span class="num">9:41</span><span>5G</span></div>
+<div class="appbar">
+    <a class="iconbtn" href="agenda-mois.html" aria-label="Retour">
+    <svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" /></svg></a>
+    <div class="title"><b>Nouvelle tâche</b>
+    </div><span class="textbtn">Enregistrer</span>
+    </div>
+  <div class="content">
+<label class="label">Quoi ?</label>
+<div class="input">Nourrir les poissons du bassin</div>
+
+<label class="label">Pour</label>
+<div class="chips">
+  <span class="chip on">
+    <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+    /></svg>La maison</span><span class="chip">
+    <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" />
+    <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" />
+    <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>Piscine</span>
+  <span class="chip">
+    <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 6h3" />
+    <path d="M17 6h.01" />
+    <rect width="18" height="20" x="3" y="2" rx="2" />
+    <circle cx="12" cy="13" r="5" />
+    <path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5" /></svg>Lave-vaisselle</span><span class="chip">Autre…</span>
+</div>
+
+<label class="label">Quand ?</label>
+<div class="kinds"><span>Une fois</span><span>Régulièrement</span><span class="on">Certains jours</span>
+  <span>Quand il le faut</span></div>
+
+<div class="step" style="margin-top:14px"><span>Toutes les</span><span class="input">1</span>
+  <span class="input" style="width:auto;flex:1">semaine
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" /></svg></span>
+    </div>
+<label class="label">Le</label>
+<div class="days" role="group" aria-label="Jours de la semaine"><button type="button" data-wday="1" aria-label="lundi"
+  aria-pressed="true">L</button><button type="button" data-wday="2" aria-label="mardi"
+  aria-pressed="false">M</button><button type="button" data-wday="3" aria-label="mercredi"
+  aria-pressed="true">M</button><button type="button" data-wday="4" aria-label="jeudi"
+  aria-pressed="false">J</button><button type="button" data-wday="5" aria-label="vendredi"
+  aria-pressed="false">V</button><button type="button" data-wday="6" aria-label="samedi"
+  aria-pressed="true">S</button><button type="button" data-wday="0" aria-label="dimanche"
+  aria-pressed="false">D</button>
+  </div>
+
+<label class="label">À partir du</label>
+<div class="input"><span>samedi 12 décembre 2026</span>
+  <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M8 2v4"/>
+  <path d="M16 2v4"/>
+  <rect width="18" height="18" x="3" y="4" rx="2"/>
+  <path d="M3 10h18"/>
+  <path d="M8 14h.01"/>
+  <path d="M12 14h.01"/>
+  <path d="M16 14h.01"/>
+  <path d="M8 18h.01"/>
+  <path d="M12 18h.01"/>
+  <path d="M16 18h.01"/></svg>
+  </div>
+<p class="hint">Le jour touché dans l'agenda.</p>
+
+<div class="preview">Chaque semaine : <b id="rule"></b><br>Prochaines fois : <b id="next-dates"></b></div>
+
+<label class="label">Rappel</label>
+<div class="input"><span>Aucun, le résumé du matin suffit</span>
+  <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" /></svg>
+  </div>
+
+<div class="row" style="padding:16px 0 0;min-height:0"><div class="main"><div class="t">À ne pas rater</div>
+  <div class="m">En tête de liste, relancée jusqu'à ce que ce soit fait.</div></div><span class="switch"></span></div>
+
+<label class="label">Comment faire</label>
+<div class="input" style="min-height:96px;align-items:flex-start;color:var(--muted)">Une pincée, pas plus. Les
+  granulés sont dans le placard du garage.</div>
+</div>
+  <div class="gesture"></div>
+</div>
+  </div><aside class="notes">
+  <a class="back" href="index.html">
+  <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m12 19-7-7 7-7"/>
+  <path d="M19 12H5"/></svg> Toutes les maquettes</a><h1>Nouvelle tâche, depuis le calendrier</h1><ol><li>Ouverte par «
+  Ajouter le sam. 12 déc. » : la date est déjà là, « Pour » vaut La maison par défaut. Depuis une fiche, « Pour » est
+  prérempli avec son sujet.</li><li>Le rythme passe de quatre phrases longues à <b>quatre pastilles</b> : Une fois,
+  Régulièrement (après la dernière fois), <b>Certains jours</b>, Quand il le faut.</li><li><b>Certains jours</b> :
+  toutes les N semaines, un ou plusieurs jours en pastilles rondes. Touchez les jours : la phrase et l'aperçu suivent.
+  L'unité « mois » donnera « chaque mois le 5 ».</li><li>L'<b>aperçu des trois prochaines dates</b> permet de vérifier
+  sans comprendre le moteur.</li><li>Moteur : <code>fixed</code> avec <code>weekdays: [1, 3, 6]</code> dans la config
+  jsonb, sans migration.</li></ol></aside>
+  </div>
+<script>
+(function () {
+  const names = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const buttons = document.querySelectorAll(".days button");
+  const out = document.getElementById("next-dates");
+  const summary = document.getElementById("rule");
+  function refresh() {
+    const on = [...buttons].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => +b.dataset.wday);
+    if (on.length === 0) { out.textContent = "choisis au moins un jour"; summary.textContent = ""; return; }
+    const dates = [];
+    const d = new Date(2026, 11, 12);
+    while (dates.length < 3) {
+      if (on.includes(d.getDay())) dates.push(names[d.getDay()] + " " + d.getDate() + " " + months[d.getMonth()]);
+      d.setDate(d.getDate() + 1);
+    }
+    out.textContent = dates.join(", ");
+    const order = [1, 2, 3, 4, 5, 6, 0].filter((w) => on.includes(w)).map((w) => names[w]);
+    summary.textContent = order.length > 1 ? order.slice(0, -1).join(", ") + " et " + order.at(-1) : order[0];
+  }
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    refresh();
+  }));
+  refresh();
+})();
+</script>
+</body>
+</html>
