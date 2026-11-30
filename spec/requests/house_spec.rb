@@ -89,6 +89,15 @@ RSpec.describe "My house", type: :request do
       expect(response.parsed_body.text.squish).to include("Plantes 1 plante")
       expect(response.parsed_body.text).not_to include("Rien pour l'instant")
     end
+
+    it "keeps the row when every plant is archived, to restore one" do
+      create(:plant, :watered, household:, name: "Basilic", archived_at: Time.current)
+      sign_in(user)
+
+      get house_path
+
+      expect(response.parsed_body.at_css("main a[href='#{plants_path}']").text.squish).to eq("Plantes Aucune plante")
+    end
   end
 
   describe "PATCH /households/:id" do

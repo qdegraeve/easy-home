@@ -4,7 +4,7 @@
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <%= render ListGroupComponent.new(title: t(".inventory"), id: "inventory") do |group| %>
     <%# Plants are one subject among others: not mentioned without any (UX review v3). %>
-    <% if @plants_count.positive? %>
+    <% if @plants_shown %>
       <% group.with_row do %>
         <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
           <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
