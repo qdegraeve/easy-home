@@ -38,7 +38,7 @@ module ApplicationHelper
 
   BUTTON_VARIANTS = {
     primary: "bg-action font-semibold text-white hover:bg-action-strong active:bg-action-strong",
-    secondary: "bg-action-soft font-semibold text-action hover:bg-subtle active:bg-subtle",
+    secondary: "bg-action-soft font-semibold text-action-strong hover:bg-subtle active:bg-subtle",
     tertiary: "font-semibold text-action hover:bg-subtle active:bg-subtle",
     danger: "font-semibold text-alert hover:bg-alert-soft active:bg-alert-soft",
     # On the dark photo viewer: white text, the danger tone is carried by the confirmation.
@@ -50,7 +50,7 @@ module ApplicationHelper
   # Destructive actions use :danger, always behind a confirmation.
   def button_class(variant = :primary, block: false)
     class_names(
-      "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm",
+      "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm",
       BUTTON_VARIANTS.fetch(variant),
       "w-full": block
     )

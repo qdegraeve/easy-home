@@ -4,29 +4,47 @@
 @source not "../../../docs";
 @source not "../../../.reviews";
 
-/* "Carnet de maison" palette (docs/ux/revue-ux.md, Identité): classes such as bg-paper, text-ink, bg-action.
-   One action color (green); domain colors only for small marks and icons; brick red only for what must not
-   be missed. `line` separates; `field` outlines what can be filled or chosen (3:1 contrast, WCAG 1.4.11). */
+/* "Lagon" palette (docs/ux/revue-ux-v3.md, Direction visuelle; ADR 0021): classes such as bg-paper, text-ink,
+   bg-action. A plain white page, light flat surfaces, one lagoon action color, turmeric only to mark "today"
+   (never text), chili red only for what must not be missed. Each domain has a color for its icon and a soft one
+   for the tile behind it. `line` separates; `field` outlines what can be filled or chosen (3:1, WCAG 1.4.11).
+   Text colors keep 4.5:1 on paper, surface and their soft background. */
 @theme {
-  --color-paper: #f6f4ef;
-  --color-surface: #ffffff;
-  --color-subtle: #edeae2;
-  --color-line: #e4e0d6;
-  --color-field: #8a8578;
-  --color-ink: #1d2521;
-  --color-muted: #5f665f;
-  --color-action: #1f5c46;
-  --color-action-strong: #174a38;
-  --color-action-soft: #e3ede7;
-  --color-alert: #a8402a;
-  --color-alert-soft: #f6e4df;
+  --color-paper: #ffffff;
+  --color-surface: #f5f3f0;
+  --color-subtle: #ece8e2;
+  --color-line: #e6e1da;
+  --color-field: #8c857a;
+  --color-ink: #1f2430;
+  --color-muted: #5b6170;
+  --color-action: #0b707a;
+  --color-action-strong: #095a62;
+  --color-action-soft: #ddf1f2;
+  --color-sun: #ffd54a;
+  --color-sun-soft: #fff4cc;
+  --color-alert: #b53c0b;
+  --color-alert-soft: #ffe6da;
   --color-warn: #8a6200;
-  --color-warn-soft: #f5ecd3;
-  --color-plants: #3f7d4e;
-  --color-waste: #b98a00;
-  --color-pool: #1f7a99;
-  --color-pets: #b0603a;
-  --color-gear: #55657a;
+  --color-warn-soft: #fff0bf;
+  --color-plants: #2a7030;
+  --color-plants-soft: #e3f3df;
+  --color-waste: #8a6500;
+  --color-waste-soft: #fff0bf;
+  --color-pool: #0b6e78;
+  --color-pool-soft: #d9f1f3;
+  --color-pets: #a64b23;
+  --color-pets-soft: #fde3d6;
+  --color-gear: #4a55a2;
+  --color-gear-soft: #e6e8fa;
+  --color-infos: #8e3a6e;
+  --color-infos-soft: #f9e1ef;
+
+  /* Rounder groups and sheets than Tailwind's defaults. */
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  /* Titles: rounded when the device has such a font, the system one otherwise. */
+  --font-title: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
 }
 
 /* System controls and states in the app's colors rather than the browser's blue (design review): checkboxes, radios,
@@ -46,6 +64,11 @@
 
   :where(a[href], summary):active {
     background-color: var(--color-subtle);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-title);
   }
 
   ::placeholder {
