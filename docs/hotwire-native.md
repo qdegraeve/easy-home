@@ -74,7 +74,8 @@ Sans câble, le téléphone joint le Mac par un tunnel rapide Cloudflare (`cloud
 
 L'adresse est publique : le mot de passe reste exigé, et avec `DEV_TUNNEL` le serveur n'accepte que les hôtes
 `trycloudflare.com` et ne montre jamais la page d'erreur détaillée (sa console web serait une console Ruby sur le Mac,
-ouverte à Internet). L'adresse ne va jamais dans le dépôt.
+ouverte à Internet), ni les e-mails de dev (`/letter_opener`, qui contiennent les liens d'invitation et de mot de
+passe oublié). L'adresse ne va jamais dans le dépôt.
 
 ## Côté Rails
 
