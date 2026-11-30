@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Recurrence::Fixed do
-  def fixed(anchor_on, interval, unit)
-    described_class.new(anchor_on:, interval:, unit:)
+  def fixed(anchor_on, interval, unit, weekdays: nil)
+    described_class.new(anchor_on:, interval:, unit:, weekdays:)
   end
 
   def next_due_on(rule, last_completed_on: nil, last_due_on: nil, not_before: nil)
@@ -79,6 +79,123 @@ RSpec.describe Recurrence::Fixed do
     end
   end
 
+  describe "every N weeks, on some days" do
+    # The pool on Monday, Wednesday and Saturday, from Monday November 30th 2026.
+    let(:pool) { fixed(Date.new(2026, 11, 30), 1, "weeks", weekdays: [ 6, 1, 3 ]) }
+
+    def dates(rule, count, from: nil)
+      count.times.each_with_object([]) do |_, found|
+        found << next_due_on(rule, last_due_on: found.last, not_before: found.empty? ? from : nil)
+      end
+    end
+
+    it "goes through the chosen days of each week, in order" do
+      expect(dates(pool, 7)).to eq(
+        [ Date.new(2026, 11, 30), Date.new(2026, 12, 2), Date.new(2026, 12, 5),
+          Date.new(2026, 12, 7), Date.new(2026, 12, 9), Date.new(2026, 12, 12), Date.new(2026, 12, 14) ]
+      )
+    end
+
+    it "crosses a week over two months and two years" do
+      year_end = fixed(Date.new(2026, 12, 28), 1, "weeks", weekdays: [ 1, 3, 6 ])
+
+      expect(dates(year_end, 4)).to eq(
+        [ Date.new(2026, 12, 28), Date.new(2026, 12, 30), Date.new(2027, 1, 2), Date.new(2027, 1, 4) ]
+      )
+    end
+
+    it "every other week, only on the weeks of the rule" do
+      # Tuesday and Thursday, every other week, from Tuesday December 1st 2026.
+      rule = fixed(Date.new(2026, 12, 1), 2, "weeks", weekdays: [ 2, 4 ])
+
+      expect(dates(rule, 5)).to eq(
+        [ Date.new(2026, 12, 1), Date.new(2026, 12, 3), Date.new(2026, 12, 15), Date.new(2026, 12, 17),
+          Date.new(2026, 12, 29) ]
+      )
+      expect(next_due_on(rule, not_before: Date.new(2026, 12, 8))).to eq(Date.new(2026, 12, 15))
+      expect(next_due_on(rule, not_before: Date.new(2026, 12, 16))).to eq(Date.new(2026, 12, 17))
+      expect(next_due_on(rule, not_before: Date.new(2027, 6, 2))).to eq(Date.new(2027, 6, 3))
+    end
+
+    it "opens an anchor outside the chosen days on the next chosen day, and counts the weeks from there" do
+      # Chosen on a Sunday: Mondays every other week, from the next day.
+      sunday = fixed(Date.new(2026, 12, 6), 2, "weeks", weekdays: [ 1 ])
+      expect(dates(sunday, 3)).to eq([ Date.new(2026, 12, 7), Date.new(2026, 12, 21), Date.new(2027, 1, 4) ])
+
+      # Chosen on a Tuesday: the Wednesday and the Saturday of that week come first.
+      tuesday = fixed(Date.new(2026, 12, 1), 1, "weeks", weekdays: [ 1, 3, 6 ])
+      expect(dates(tuesday, 3)).to eq([ Date.new(2026, 12, 2), Date.new(2026, 12, 5), Date.new(2026, 12, 7) ])
+    end
+
+    it "goes on from the date done early, on the day or late, never twice the same day" do
+      { Date.new(2026, 12, 1) => Date.new(2026, 12, 5),  # Wednesday's done on Tuesday
+        Date.new(2026, 12, 2) => Date.new(2026, 12, 5),  # on the day
+        Date.new(2026, 12, 4) => Date.new(2026, 12, 5),  # two days late
+        Date.new(2026, 12, 5) => Date.new(2026, 12, 7) } # so late that Saturday's is done too
+        .each do |done_on, expected|
+          expect(next_due_on(pool, last_completed_on: done_on, last_due_on: Date.new(2026, 12, 2))).to eq(expected)
+        end
+    end
+
+    it "comes back to the rule after a postponed date done the next day" do
+      expect(next_due_on(pool, last_completed_on: Date.new(2026, 12, 3), last_due_on: Date.new(2026, 12, 3)))
+        .to eq(Date.new(2026, 12, 5))
+    end
+
+    it "skips the missed dates: never caught up" do
+      expect(next_due_on(pool, last_due_on: Date.new(2026, 12, 2), not_before: Date.new(2026, 12, 3)))
+        .to eq(Date.new(2026, 12, 5))
+      expect(next_due_on(pool, last_due_on: Date.new(2026, 12, 2), not_before: Date.new(2027, 3, 2)))
+        .to eq(Date.new(2027, 3, 3))
+    end
+
+    it "keeps the weekday of the anchor without chosen days, and sorts the chosen ones" do
+      expect(fixed(Date.new(2026, 12, 1), 2, "weeks").weekdays).to eq([ 2 ])
+      expect(pool.weekdays).to eq([ 1, 3, 6 ])
+      expect(fixed(Date.new(2026, 11, 30), 1, "weeks", weekdays: [ 3, 3 ]).weekdays).to eq([ 3 ])
+    end
+
+    it "has a period of the days between two dates on average, for the tolerance" do
+      expect(pool.period_days).to eq(2)
+      expect(fixed(Date.new(2026, 12, 1), 2, "weeks", weekdays: [ 2, 4 ]).period_days).to eq(7)
+      expect(fixed(Date.new(2026, 12, 1), 1, "weeks", weekdays: (1..7).to_a).period_days).to eq(1)
+      expect(Tolerance.grace_days(importance: "flexible", recurrence: pool)).to eq(1)
+    end
+  end
+
+  describe "every N months" do
+    let(:filter) { fixed(Date.new(2026, 12, 15), 1, "months") }
+
+    it "comes back on the same day of the month, done early, on the day or late" do
+      [ Date.new(2026, 12, 10), Date.new(2026, 12, 15), Date.new(2026, 12, 20) ].each do |done_on|
+        expect(next_due_on(filter, last_completed_on: done_on, last_due_on: Date.new(2026, 12, 15)))
+          .to eq(Date.new(2027, 1, 15))
+      end
+    end
+
+    it "every 3 months, over the end of the year and over months without anything done" do
+      quarterly = fixed(Date.new(2026, 11, 5), 3, "months")
+
+      expect(next_due_on(quarterly, last_due_on: Date.new(2026, 11, 5))).to eq(Date.new(2027, 2, 5))
+      expect(next_due_on(quarterly, not_before: Date.new(2027, 6, 1))).to eq(Date.new(2027, 8, 5))
+      expect(next_due_on(quarterly, not_before: Date.new(2027, 8, 5))).to eq(Date.new(2027, 8, 5))
+    end
+
+    it "falls on the last day of a shorter month, then back on the 31st" do
+      end_of_month = fixed(Date.new(2027, 1, 31), 1, "months")
+
+      expect(next_due_on(end_of_month, last_due_on: Date.new(2027, 1, 31))).to eq(Date.new(2027, 2, 28))
+      expect(next_due_on(end_of_month, last_due_on: Date.new(2027, 2, 28))).to eq(Date.new(2027, 3, 31))
+      expect(next_due_on(end_of_month, last_due_on: Date.new(2027, 3, 31))).to eq(Date.new(2027, 4, 30))
+      expect(next_due_on(end_of_month, not_before: Date.new(2027, 3, 1))).to eq(Date.new(2027, 3, 31))
+    end
+
+    it "skips the missed months" do
+      expect(next_due_on(filter, last_due_on: Date.new(2026, 12, 15), not_before: Date.new(2027, 4, 16)))
+        .to eq(Date.new(2027, 5, 15))
+    end
+  end
+
   it "returns the start of the local day" do
     due_at = bins.next_due_at(last_completed_at: nil)
 
@@ -88,21 +205,30 @@ RSpec.describe Recurrence::Fixed do
 
   it "has a period for the tolerance, and due dates" do
     expect(bins.period_days).to eq(14)
+    expect(fixed(Date.new(2026, 11, 1), 2, "months").period_days).to eq(60)
     expect(fixed(Date.new(2026, 11, 1), 1, "years").period_days).to eq(365)
     expect(bins).to be_dated
   end
 
   it "refuses an invalid rule" do
     expect { fixed("2026-12-01", 2, "weeks") }.to raise_error(Recurrence::InvalidConfig)
-    expect { fixed(Date.new(2026, 12, 1), 2, "months") }.to raise_error(Recurrence::InvalidConfig)
+    expect { fixed(Date.new(2026, 12, 1), 2, "days") }.to raise_error(Recurrence::InvalidConfig)
+    expect { fixed(Date.new(2026, 12, 1), 13, "months") }.to raise_error(Recurrence::InvalidConfig)
     expect { fixed(Date.new(2026, 12, 1), 0, "weeks") }.to raise_error(Recurrence::InvalidConfig)
     expect { fixed(Date.new(2026, 12, 1), 53, "weeks") }.to raise_error(Recurrence::InvalidConfig)
     expect { fixed(Date.new(2026, 12, 1), 11, "years") }.to raise_error(Recurrence::InvalidConfig)
+    [ [], [ 0 ], [ 8 ], [ "1" ], "1" ].each do |weekdays|
+      expect { fixed(Date.new(2026, 12, 1), 1, "weeks", weekdays:) }.to raise_error(Recurrence::InvalidConfig)
+    end
+    expect { fixed(Date.new(2026, 12, 1), 1, "months", weekdays: [ 1 ]) }.to raise_error(Recurrence::InvalidConfig)
   end
 
   it "is built from the task config" do
     rule = Recurrence.build(type: "fixed", config: { "anchor_on" => "2026-12-01", "interval" => 2, "unit" => "weeks" })
 
     expect(rule).to have_attributes(anchor_on: Date.new(2026, 12, 1), interval: 2, unit: "weeks")
+
+    config = { "anchor_on" => "2026-11-30", "interval" => 1, "unit" => "weeks", "weekdays" => [ 1, 3, 6 ] }
+    expect(Recurrence.build(type: "fixed", config:).weekdays).to eq([ 1, 3, 6 ])
   end
 end

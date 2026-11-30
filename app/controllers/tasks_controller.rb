@@ -104,7 +104,7 @@ class TasksController < ApplicationController
   def task_params
     params.expect(
       task: [ :title, :recurrence_type, :due_on, :interval, :unit, :critical, :reminder_time,
-              :instructions, :suggestion_key ]
+              :instructions, :suggestion_key, weekdays: [] ]
     )
   end
 end

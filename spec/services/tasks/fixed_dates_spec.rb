@@ -8,8 +8,8 @@ RSpec.describe "Fixed dates", type: :model do
   let(:household) { create(:household) }
   let(:user) { create(:household_member, household:).user }
 
-  def add(title:, due_on:, interval:, unit:, critical: false)
-    params = { title:, recurrence_type: "fixed", due_on:, interval:, unit:, critical: critical ? "1" : "0" }
+  def add(title:, due_on:, interval:, unit:, critical: false, weekdays: [])
+    params = { title:, recurrence_type: "fixed", due_on:, interval:, unit:, weekdays:, critical: critical ? "1" : "0" }
     Tasks::Add.new.call(household:, params:).value!
   end
 
@@ -172,6 +172,77 @@ RSpec.describe "Fixed dates", type: :model do
     mark_missed(at: "2026-12-05 10:00")
     expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 12, 1))
     expect(task.reload.pending_occurrence).to have_attributes(reopened_after_miss: true)
+  end
+
+  describe "on some days of the week" do
+    # The pool on Monday, Wednesday and Saturday, from Monday November 30th 2026 (check boxes: a blank hidden value).
+    def pool(critical: false)
+      add(title: "Nettoyer la piscine", due_on: "2026-11-30", interval: "1", unit: "weeks", critical:,
+          weekdays: [ "", "1", "3", "6" ])
+    end
+
+    it "keeps the chosen days and goes through them, done on the day or late" do
+      task = pool
+      expect(task.recurrence_config["weekdays"]).to eq([ 1, 3, 6 ])
+      expect(due_on(task)).to eq(Date.new(2026, 11, 30))
+
+      complete(task, at: "2026-11-30 17:00")
+      expect(due_on(task)).to eq(Date.new(2026, 12, 2))
+
+      complete(task, at: "2026-12-03 08:00") # a day late
+      expect(due_on(task)).to eq(Date.new(2026, 12, 5))
+    end
+
+    it "opens on the first chosen day after a date outside them" do
+      task = add(title: "Nettoyer la piscine", due_on: "2026-12-01", interval: "1", unit: "weeks",
+                 weekdays: %w[1 3 6])
+
+      expect(due_on(task)).to eq(Date.new(2026, 12, 2))
+    end
+
+    it "misses a forgotten date that must not be missed and opens the next chosen day" do
+      task = pool(critical: true)
+
+      mark_missed(at: "2026-12-01 01:00")
+
+      expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 11, 30))
+      expect(due_on(task)).to eq(Date.new(2026, 12, 2))
+    end
+
+    it "reopens a forgotten flexible date once, then goes on from its completion" do
+      task = pool
+
+      mark_missed(at: "2026-12-02 01:00") # 1 day of tolerance
+      expect(task.reload.pending_occurrence).to have_attributes(reopened_after_miss: true)
+      expect(due_on(task)).to eq(Date.new(2026, 11, 30))
+
+      complete(task, at: "2026-12-02 09:00")
+      expect(due_on(task)).to eq(Date.new(2026, 12, 5))
+    end
+
+    it "keeps the chosen days when the task is renamed" do
+      task = pool
+      form = TaskForm.from(task.reload)
+
+      Tasks::Update.new.call(task:, params: form.attributes.merge("title" => "Piscine"))
+
+      expect(task.reload.recurrence.weekdays).to eq([ 1, 3, 6 ])
+    end
+  end
+
+  describe "every month on a day" do
+    it "comes back on the same day of the month, the 31st on the last day of a shorter month" do
+      task = add(title: "Relever le compteur", due_on: "2026-12-31", interval: "1", unit: "months")
+
+      complete(task, at: "2026-12-31 09:00")
+      expect(due_on(task)).to eq(Date.new(2027, 1, 31))
+
+      complete(task, at: "2027-01-31 09:00")
+      expect(due_on(task)).to eq(Date.new(2027, 2, 28))
+
+      complete(task, at: "2027-02-28 09:00")
+      expect(due_on(task)).to eq(Date.new(2027, 3, 31))
+    end
   end
 
   describe "editing without changing the date" do

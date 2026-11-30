@@ -22,7 +22,12 @@ module Recurrence
     when "once" then Once.new(due_on: date(config["due_on"]))
     when "on_demand" then OnDemand.new
     when "fixed"
-      Fixed.new(anchor_on: date(config["anchor_on"]), interval: config["interval"], unit: config["unit"])
+      Fixed.new(
+        anchor_on: date(config["anchor_on"]),
+        interval: config["interval"],
+        unit: config["unit"],
+        weekdays: config["weekdays"]
+      )
     else raise InvalidConfig, "Unknown recurrence type: #{type.inspect}"
     end
   end

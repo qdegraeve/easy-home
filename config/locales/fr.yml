@@ -12,7 +12,7 @@ fr:
         task:
           attributes:
             interval:
-              fixed_range: "doit être de 1 à 52 semaines, ou de 1 à 10 ans, pour un jour fixe"
+              fixed_range: "doit être de 1 à 52 semaines, 1 à 12 mois ou 1 à 10 ans, pour un jour fixe"
               sliding_range: "doit être de 1 à 60 jours, 1 à 52 semaines, 1 à 24 mois ou 1 à 10 ans"
         plant:
           attributes:
@@ -830,6 +830,9 @@ fr:
       weeks:
         one: "Chaque semaine, le %{day}"
         other: "Toutes les %{count} semaines, le %{day}"
+      months:
+        one: "Chaque mois, le %{day}"
+        other: "Tous les %{count} mois, le %{day}"
       years:
         one: "Chaque année, le %{date}"
         other: "Tous les %{count} ans, le %{date}"
