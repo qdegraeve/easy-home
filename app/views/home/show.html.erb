@@ -117,9 +117,9 @@
       </details>
     <% end %>
   <% else %>
-    <%= render EmptyStateComponent.new(icon: :sprout, title: t(".empty_title"), text: t(".empty_body")) do %>
-      <% if policy(Plant.new(household: @household)).create? %>
-        <%= link_to t(".add"), new_plant_path, class: button_class(:secondary) %>
+    <%= render EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
+      <% if policy(Task.new(household: @household)).create? %>
+        <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary) %>
       <% end %>
     <% end %>
   <% end %>

@@ -3,21 +3,24 @@
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <%= render ListGroupComponent.new(title: t(".inventory"), id: "inventory") do |group| %>
-    <% group.with_row do %>
-      <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
-          <%= icon(:sprout) %>
-        </span>
-        <span class="flex-1">
-          <span class="block font-medium"><%= t(".plants") %></span>
-          <span class="text-sm text-muted">
-            <%= t(".plants_count", count: @plants_count) %>
-            <% if @analyses_to_review.positive? %>
-              · <span class="font-semibold text-warn"><%= t(".to_review", count: @analyses_to_review) %></span>
-            <% end %>
+    <%# Plants are one subject among others: not mentioned without any (UX review v3). %>
+    <% if @plants_count.positive? %>
+      <% group.with_row do %>
+        <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
+          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
+            <%= icon(:sprout) %>
           </span>
-        </span>
-        <%= icon(:chevron_right, class: "text-muted") %>
+          <span class="flex-1">
+            <span class="block font-medium"><%= t(".plants") %></span>
+            <span class="text-sm text-muted">
+              <%= t(".plants_count", count: @plants_count) %>
+              <% if @analyses_to_review.positive? %>
+                · <span class="font-semibold text-warn"><%= t(".to_review", count: @analyses_to_review) %></span>
+              <% end %>
+            </span>
+          </span>
+          <%= icon(:chevron_right, class: "text-muted") %>
+        <% end %>
       <% end %>
     <% end %>
     <%# Shown once there is one: the "+" below leads to the first. %>
@@ -49,6 +52,8 @@
         <% end %>
       <% end %>
     <% end %>
+    <%# Without any row (a new household): shown instead of the rows. %>
+    <p class="rounded-2xl bg-surface p-4 text-sm text-muted"><%= t(".empty") %></p>
   <% end %>
 
   <% if policy(Task.new(household: @household)).create? %>
@@ -56,25 +61,5 @@
     <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary, block: true),
           data: { controller: "bridge--button", bridge_title: t(".add"), bridge_label: t(".add_label"),
                   bridge_icon: "plus" } %>
-  <% end %>
-
-  <% if policy(@household).edit? %>
-    <%= render ListGroupComponent.new(title: t(".places"), id: "places") do |group| %>
-      <% group.with_row do %>
-        <%= link_to edit_household_path(@household), class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-muted">
-            <%= icon(:map_pin) %>
-          </span>
-          <span class="flex-1">
-            <span class="block font-medium"><%= t(".address_and_locations") %></span>
-            <span class="text-sm text-muted">
-              <%= @household.address.presence || t(".no_address") %> ·
-              <%= t(".locations_count", count: @locations_count) %>
-            </span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
   <% end %>
 </div>
