@@ -63,6 +63,14 @@ fr:
   activerecord:
     errors:
       models:
+        household_member:
+          attributes:
+            email:
+              already_member: "fait déjà partie du foyer"
+        user:
+          attributes:
+            password:
+              guessable: "est trop facile à deviner : essayez une phrase de quelques mots"
         photo:
           attributes:
             taken_at:
@@ -73,6 +81,15 @@ fr:
       plant: "Plante"
       equipment: "Équipement"
     attributes:
+      user:
+        name: "Prénom"
+        email: "E-mail"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
+      household_member:
+        invitee_name: "Prénom"
+        email: "E-mail"
+        role: "Rôle"
       equipment:
         kind: "Type"
         name: "Nom"
@@ -140,6 +157,9 @@ fr:
         other: "Notification de test envoyée à %{count} téléphones."
   home:
     show:
+      guest_upcoming: "Votre accès à %{household} commence le %{date}."
+      guest_over: "Votre accès à %{household} s'est terminé le %{date}."
+      guest_nothing: "Rien ne vous est encore confié dans %{household}."
       title: "Aujourd'hui"
       empty_title: "Aucune plante pour l'instant"
       empty_body: "Ajoutez votre première plante pour suivre son arrosage."
@@ -299,6 +319,7 @@ fr:
     watered_by_rain: "Arrosé par la pluie"
     by_rain: "par la pluie"
     by_you: "par vous"
+    by_former_member: "par un ancien membre"
     by: "par %{name}"
     missed: "Non fait, prévu le %{date}"
     watering_missed: "Arrosage non fait, prévu le %{date}"
@@ -312,6 +333,174 @@ fr:
     cancel_confirm_stopped: "Retirer « %{what} » (%{date}) du journal ?"
     cancel_confirm_button: "Retirer"
     keep: "Garder"
+  accounts:
+    edit:
+      back: "← Réglages"
+      title: "Mon compte"
+      name_help: "Affiché aux autres membres du foyer, et dans le journal."
+      save: "Enregistrer"
+      delete_title: "Supprimer mon compte"
+      delete_help: >-
+        Votre compte, vos sessions et vos téléphones sont supprimés, et vous quittez vos foyers. Ce que vous avez
+        fait reste dans leur journal, sans votre nom. Impossible à annuler.
+      hand_over: >-
+        Vous êtes le seul gestionnaire de %{households}, que d'autres partagent : nommez d'abord un autre gestionnaire.
+      members_link: "Membres du foyer"
+      households_alone:
+        one: >-
+          Vous êtes seul dans %{households} : ce foyer sera supprimé avec tout son contenu (plantes, équipements,
+          tâches, photos).
+        other: >-
+          Vous êtes seul dans %{households} : ces foyers seront supprimés avec tout leur contenu (plantes, équipements,
+          tâches, photos).
+      password: "Votre mot de passe, pour confirmer"
+      delete: "Supprimer mon compte"
+      delete_confirm: "Supprimer définitivement votre compte ?"
+      privacy: "Confidentialité"
+    update:
+      success: "Compte enregistré."
+    destroy:
+      success: "Votre compte est supprimé."
+      wrong_password: "Mot de passe incorrect : rien n'a été supprimé."
+      last_manager: "Nommez d'abord un autre gestionnaire : rien n'a été supprimé."
+      rate_limited: "Trop d'essais. Réessayez dans quelques minutes."
+  privacy:
+    show:
+      title: "Confidentialité"
+      intro: >-
+        Easy Home est une application privée, faite pour un foyer et ses proches. Elle n'affiche aucune publicité et
+        ne vend aucune donnée : seuls les services nommés plus bas en reçoivent, pour ce qu'ils font.
+      data:
+        title: "Les données enregistrées"
+        body:
+          - "Votre adresse e-mail, votre prénom et votre mot de passe (chiffré, jamais lisible)."
+          - >-
+              Ce que le foyer y met : plantes, équipements, tâches, leurs « Comment faire », photos, l'adresse de la
+              maison, et le journal de ce qui a été fait, par qui et quand.
+          - "Pour les notifications : un identifiant de votre téléphone, fourni par Firebase."
+      where:
+        title: "Où elles sont"
+        body:
+          - >-
+              Sur le serveur du foyer, et dans des sauvegardes chiffrées avant l'envoi, illisibles par l'hébergeur des
+              sauvegardes.
+      who:
+        title: "Qui les voit"
+        body:
+          - >-
+              Les membres du foyer voient ce que contient le foyer. Un invité ne voit que ce qui lui est ouvert, pendant
+              la période prévue.
+      services:
+        title: "Les services utilisés"
+        body:
+          - "Firebase Cloud Messaging (Google) achemine les notifications vers les téléphones Android."
+          - "Brevo envoie les e-mails (mot de passe oublié)."
+          - >-
+              Anthropic (Claude) analyse les photos d'une plante quand une analyse est lancée : les photos, la plante
+              (nom, espèce, emplacement, arrosage), votre remarque et la position de la maison à 1 km près, jamais
+              l'adresse.
+          - >-
+              Des services publics de géographie et de météo reçoivent la position de la maison, pour l'altitude et la
+              pluie.
+      deletion:
+        title: "Supprimer son compte"
+        body:
+          - >-
+              Dans l'app ou sur le site : Réglages, Mon compte, Supprimer mon compte. Votre compte, vos sessions et vos
+              téléphones sont supprimés aussitôt ; un foyer où vous êtes seul est supprimé avec vous. Ce que vous avez
+              fait dans un foyer partagé (journal, analyses, questions) y reste, sans votre nom.
+          - >-
+              Les sauvegardes chiffrées gardent les données supprimées jusqu'à leur expiration, un an au plus.
+          - "Sans accès à l'app : demandez-le à un gestionnaire de votre foyer, qui transmettra."
+  members:
+    index:
+      back: "← Réglages"
+      title: "Membres de %{name}"
+      you: " (vous)"
+      invited: "Invitations en attente"
+      unnamed: "Sans nom"
+      pending: "%{role}, lien valable jusqu'au %{date}"
+      resend: "Renvoyer"
+      cancel: "Annuler"
+      cancel_confirm: "Annuler l'invitation de %{name} ? Son lien ne marchera plus."
+      invite: "Inviter quelqu'un"
+      manage: "Gérer"
+      manage_label: "Gérer %{name}"
+    new:
+      back: "← Membres"
+      title: "Inviter quelqu'un"
+      intro: "Un e-mail part à cette adresse, avec un lien qui sert une seule fois, pendant 7 jours."
+      invitee_name_placeholder: "Ex. Léa"
+      invitee_name_help: "Facultatif, pour vous y retrouver. La personne donnera son prénom."
+      email_help: "Seule cette adresse pourra rejoindre le foyer."
+      role_help:
+        member: "Voit et fait tout : plantes, équipements, tâches."
+        manager: "Comme un membre, et gère le foyer : son adresse, ses membres."
+        guest: "Voit et fait seulement ce que vous lui ouvrez, pendant une période si vous voulez."
+      submit: "Envoyer l'invitation"
+    create:
+      success: "Invitation envoyée à %{email}."
+      not_sent: "L'e-mail n'a pas pu partir : rien n'a été créé. Réessayez dans un moment."
+    resends:
+      create:
+        success: "Invitation renvoyée à %{email}."
+        accepted: "Cette invitation a déjà été acceptée."
+        not_sent: "L'e-mail n'a pas pu partir. Réessayez dans un moment."
+    guest_access:
+      title: "Ce que cette personne peut voir et faire"
+      help: "Ouvrir une plante ou un équipement ouvre toutes ses tâches. Rien d'autre : ni modifier, ni ajouter."
+      full_access: "Tout ouvrir"
+      house_tasks: "Tâches de la maison"
+      groups:
+        house: "poubelles…"
+        plants: "plante"
+        equipment: "équipement"
+      starts_on: "Du"
+      ends_on: "Au"
+      period_help: "Facultatif : en dehors de ces dates, rien n'est ouvert."
+    accesses:
+      update:
+        success: "Accès de %{name} enregistrés."
+    edit:
+      back: "← Membres"
+      pending: "Invitation en attente"
+      guest_role_help: "Membre ou gestionnaire : la personne voit alors tout, ses accès d'invité disparaissent."
+      save_role: "Enregistrer le rôle"
+      save_access: "Enregistrer les accès"
+      remove: "Retirer du foyer"
+      remove_confirm: "Retirer %{name} de %{household} ? Son compte reste, son nom aussi dans le journal."
+    update:
+      success: "Rôle de %{name} enregistré."
+      invalid_role: "Ce rôle n'est pas possible."
+      gone: "Cette personne ne fait plus partie du foyer."
+      last_manager: "Il faut au moins un gestionnaire : nommez-en un autre d'abord."
+    destroy:
+      cancelled: "Invitation annulée."
+      removed: "%{name} ne fait plus partie du foyer."
+      left: "Vous avez quitté %{name}."
+      last_manager: "Il faut au moins un gestionnaire : nommez-en un autre d'abord."
+  invitations:
+    show:
+      title: "Rejoindre %{name}"
+      intro: "%{inviter} vous invite comme %{role}."
+      someone: "Quelqu'un"
+      already_member: "Vous faites déjà partie de ce foyer."
+      other_account: "Cette invitation est pour %{email}. Déconnectez-vous pour l'accepter avec ce compte."
+      open: "Ouvrir Easy Home"
+      join: "Rejoindre %{name}"
+      create_account: "Créer votre compte"
+      submit: "Créer mon compte et rejoindre %{name}"
+      have_account: "Déjà un compte ?"
+      sign_in: "Se connecter"
+    unusable:
+      title: "Lien expiré"
+      body: "Ce lien n'est plus valable. Demandez-en un nouveau à la personne qui vous l'a envoyé."
+    acceptances:
+      create:
+        success: "Bienvenue dans %{name}."
+        already_member: "Vous faites déjà partie de %{name}."
+        other_account: "Cette invitation est pour %{email}, pas pour ce compte."
+        rate_limited: "Trop d'essais. Réessayez dans quelques minutes."
   settings:
     show:
       title: "Réglages"
@@ -319,6 +508,7 @@ fr:
       preferences: "Préférences"
       notifications: "Notifications"
       households: "Mes foyers"
+      members: "Membres du foyer"
   places:
     none: "sans emplacement"
     sheltered: "abrité du vent"
@@ -756,6 +946,8 @@ fr:
         Le climat change beaucoup d'un quartier à l'autre : l'adresse sert à adapter les conseils d'arrosage et les
         analyses. Elle n'est jamais transmise à l'IA.
       address_placeholder: "Commencez à taper votre adresse"
+      no_address: "Pas encore d'adresse."
+      address_by_managers: "Seul un gestionnaire du foyer peut changer l'adresse."
       meters: "mètres"
       altitude_help: "Calculée automatiquement à partir de l'adresse choisie. Vous pouvez la corriger."
       altitude_unknown: >-
@@ -779,12 +971,14 @@ fr:
       success: "Adresse enregistrée."
     index:
       roles:
-        owner: "Propriétaire"
+        manager: "Gestionnaire"
         member: "Membre"
         guest: "Invité"
       title: "Mes foyers"
       current: "Foyer actif"
       select: "Choisir"
+      leave: "Quitter"
+      leave_confirm: "Quitter %{name} ? Vous n'y aurez plus accès, sauf nouvelle invitation."
       new: "+ Nouveau foyer"
     new:
       title: "Créer un foyer"
@@ -833,6 +1027,7 @@ fr:
       sign_out_confirm: "Se déconnecter ?"
       settings: "Réglages"
   passwords:
+    rule: "15 caractères au moins : une phrase de quelques mots, par exemple."
     create:
       notice: "Si un compte existe avec cette adresse, les instructions de réinitialisation ont été envoyées."
       rate_limited: "Trop de tentatives, réessayez plus tard."
@@ -850,6 +1045,14 @@ fr:
     update:
       notice: "Votre mot de passe a été réinitialisé."
       alert: "Les mots de passe ne correspondent pas."
+  invitations_mailer:
+    invite:
+      subject: "Invitation à rejoindre %{household} sur Easy Home"
+      intro: "%{inviter} vous invite à rejoindre %{household} sur Easy Home."
+      someone: "Quelqu'un"
+      link: "Rejoindre %{household}"
+      validity: "Ce lien sert une seule fois, jusqu'au %{date}."
+      ignore: "Vous ne vous attendiez pas à cette invitation ? Ignorez cet e-mail."
   passwords_mailer:
     reset:
       subject: "Réinitialisation de votre mot de passe"

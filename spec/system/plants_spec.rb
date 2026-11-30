@@ -7,11 +7,11 @@ RSpec.describe "Plants", type: :system do
   around { |example| travel_to(Time.zone.parse("2026-11-16 10:00")) { example.run } }
 
   it "adds a plant, waters it, fixes the log, changes the interval, archives then restores it" do
-    create(:user, :with_household, email: "quentin@example.com", password: "secret-password")
+    create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
     fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "secret-password"
+    fill_in "Votre mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     click_on "Ajouter une plante"
 
@@ -48,6 +48,9 @@ RSpec.describe "Plants", type: :system do
     page.go_back
     expect(page).to have_content("Rien à faire aujourd'hui.")
     expect(page).to have_no_content("Arrosage noté pour « Basilic ».")
+    # The cached page is a preview until Turbo has rendered the fresh one: clicking before would hit a removed node.
+    expect(page).to have_no_css("html[data-turbo-preview]")
+    expect(page).to have_no_css("html[aria-busy]")
 
     open_plant("Basilic")
     expect(page).to have_content("Prochain arrosage : dans 2 j")

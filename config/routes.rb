@@ -1,5 +1,16 @@
 Rails.application.routes.draw do
   resource :session
+  resource :account, only: [ :edit, :update, :destroy ]
+  # Public, required by the app stores: what the app stores and how to delete one's account.
+  get "confidentialite", to: "privacy#show", as: :privacy
+  # The members of the current household and the invitations (ADR 0019).
+  resources :members, only: [ :index, :new, :create, :edit, :update, :destroy ] do
+    resource :resend, only: :create, module: :members
+    resource :access, only: :update, module: :members
+  end
+  resources :invitations, only: :show, param: :token do
+    resource :acceptance, only: :create, module: :invitations
+  end
   resource :notification_settings, only: [ :edit, :update ]
   resources :push_devices, only: :create
   resource :test_notification, only: :create
@@ -65,6 +76,9 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # The e-mails of development, read in the browser instead of sent (letter_opener_web).
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

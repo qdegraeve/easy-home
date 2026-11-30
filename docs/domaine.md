@@ -8,7 +8,7 @@
 |---|---|---|
 | Foyer | `Household` | La maison et ses occupants. Unité de partage des données. |
 | Membre | `HouseholdMember` | Lien entre un utilisateur et un foyer, avec un rôle. |
-| Rôle | `HouseholdMember#role` | `owner` (gère le foyer), `member` (voit et fait tout), `guest` (voit uniquement les tâches qui lui sont ouvertes). |
+| Rôle | `HouseholdMember#role` | `manager` (gestionnaire : règle le foyer, et bientôt ses membres ; plusieurs par foyer, ADR 0019), `member` (voit et fait tout : plantes, équipements, tâches, emplacements), `guest` (voit uniquement les tâches des sujets qui lui sont ouverts). |
 | Domaine qui calcule | `Plant`, plus tard `Pet` | Ce dont l'app exploite les attributs : un modèle et une table par domaine (ADR 0010, 0016). |
 | Équipement | `Equipment` | Ce qu'on entretient et dont l'app rappelle les tâches (piscine, lave-vaisselle, chauffe-eau…) : nom, type, « À savoir », photos. Générique (ADR 0016). |
 | Sujet d'une tâche | `Task#subject` | La plante ou l'équipement auquel une tâche se rattache (polymorphe) ; nul pour une **tâche de la maison** (poubelles). |
@@ -17,7 +17,8 @@
 | Comment faire | `Task#instructions` | Le mode opératoire d'une tâche, lu au moment de la faire, dans sa feuille. |
 | À savoir | `Equipment#notes` | Ce qu'on sait d'un équipement hors tâche (référence du filtre, garantie…). |
 | Échéance | `TaskOccurrence` | Une instance datée d'une tâche. L'ensemble des échéances forme le **journal**. |
-| Accès invité | `TaskAccess` | Autorise un membre `guest` à voir et valider une tâche, éventuellement sur une période. |
+| Accès invité | `GuestAccess` | Ouvre un sujet (plante, équipement, ou le foyer pour les tâches de la maison) et toutes ses tâches à un `guest`, pendant sa période (ADR 0019). |
+| Invitation | `Invitation` | Lien à usage unique, envoyé par e-mail, qui donne à cette adresse seule la place réservée pour elle dans le foyer (ADR 0019, 0020). |
 | Appareil | `ApplicationPushDevice` | Téléphone qui reçoit les notifications : jeton Firebase, rattaché à une session (ADR 0012). |
 | Plante | `Plant` | Un élément du foyer : nom, espèce, emplacement. Archivable (`archived_at`). |
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |
@@ -28,6 +29,7 @@
 
 ```
 User
+  email, name (prénom affiché aux autres membres ; à défaut, le début de l'e-mail : « sam.dupont@… » donne « Sam »)
   has_many :household_members
   has_many :devices
 
@@ -49,8 +51,12 @@ Location
   has_many :plants               # nullify à la suppression de l'emplacement
 
 HouseholdMember
-  user, household, role (owner | member | guest)
-  has_many :task_accesses        # utile pour les guests uniquement
+  user, household, role (manager | member | guest)
+  user (nul : place réservée par une invitation, sans aucun droit), invitee_name (« Pour qui ? »)
+  has_one :invitation
+  guest_full_access              # « Tout ouvrir » : tout le foyer, y compris ce qui sera ajouté
+  access_starts_on, access_ends_on   # période de l'invité, facultatives ; hors période, rien
+  has_many :guest_accesses
 
 Plant                            # un modèle par type d'élément (ADR 0010)
   household (lecture seule), name
@@ -116,9 +122,12 @@ TaskOccurrence                   # = une ligne du journal
   reopened_after_miss : boolean  # rouverte après un oubli : plus jamais manquée
   reminders_sent, last_reminded_at   # rappels envoyés pour cette échéance et le dernier (ADR 0017)
 
-TaskAccess
-  household_member (guest), task
-  starts_on, ends_on (optionnels)
+GuestAccess                      # ADR 0019 ; lu par GuestVisibilityQuery, elle-même lue par les policies
+  household_member (guest), subject (Plant, Equipment, ou Household pour les tâches de la maison)
+
+Invitation                       # ADR 0019 : lien à usage unique, 7 jours ; expirée, sa place est supprimée la nuit
+  household_member (la place réservée), created_by (User), email (seule adresse qui peut la prendre, ADR 0020)
+  token_digest (SHA-256), expires_at, accepted_at
 
 ApplicationPushDevice            # gem action_push_native (ADR 0012)
   owner (Session)                # se déconnecter supprime l'appareil
@@ -137,7 +146,13 @@ HouseholdMember
 ## Foyers et comptes
 
 - Un compte est créé en console (`bin/rails accounts:create`), sans inscription publique. Le foyer se crée ensuite
-  dans l'app : un utilisateur sans foyer est envoyé vers « Créer un foyer » (`Households::Create`, rôle `owner`).
+  dans l'app : un utilisateur sans foyer est envoyé vers « Créer un foyer » (`Households::Create`, rôle `manager`).
+- Membres (ADR 0019, `Members::ChangeRole`, `Members::Remove`) : un gestionnaire change un rôle (membre ↔
+  gestionnaire) et retire quelqu'un ; chacun quitte un foyer depuis « Mes foyers ». Un foyer garde toujours un
+  gestionnaire (sous verrou du foyer). Retirer ne supprime ni le compte ni ses lignes du journal.
+- Supprimer son compte (ADR 0019, `Accounts::Destroy`, Réglages → Mon compte) : sessions, téléphones et places
+  partent ; un foyer où l'on est seul est supprimé avec tout son contenu ; refusé au dernier gestionnaire d'un foyer
+  partagé. Le journal, les analyses et les questions restent, sans l'auteur (« par un ancien membre »).
 - Un utilisateur peut avoir plusieurs foyers. Le **foyer actif** est mémorisé en session (`session[:household_id]`) et
   se change depuis « Mes foyers ». À défaut, ou si la session pointe vers un foyer dont il n'est plus membre, c'est son
   premier foyer par ordre alphabétique. Toute lecture passe par `policy_scope(Household)`.
@@ -185,9 +200,12 @@ pending ──(Fait)──────────▶ done
   l'écran : les tâches « à ne pas rater » d'abord, tous les arrosages en un élément (« arroser 4 plantes »), puis le
   reste ; ou seulement les « à ne pas rater » si l'utilisateur le choisit. Une tâche avec un rappel y dit quand :
   « ce soir 19 h : sortir la poubelle jaune ».
+- **Résumé du matin d'un invité** (ADR 0019) : seulement les tâches qui lui sont ouvertes, pendant sa période (la même
+  définition que les écrans : `TaskOccurrencePolicy::Scope`).
 - **Rappels** (ADR 0017, `SendRemindersJob` toutes les 5 minutes, `RemindersDueQuery`, `Notifications::SendReminder`) :
   une tâche peut avoir un rappel à une heure le jour de son échéance (les poubelles : 19 h). Une notification aux
-  membres qui suivent le foyer, même avec le résumé coupé ; relancée toutes les heures, 3 au plus, rien après 22 h,
+  membres qui suivent le foyer, même avec le résumé coupé, et aux invités à qui la tâche est ouverte (pendant leur
+  période, ADR 0019) ; relancée toutes les heures, 3 au plus, rien après 22 h,
   pour une tâche à ne pas rater. Chaque envoi est réservé de façon atomique (jamais deux fois). « Fait » ou
   « Reporter » arrêtent les relances ; une échéance reportée est rappelée le lendemain ; changer la date remet les
   compteurs à zéro. La notification nomme la tâche (et sa plante), jamais son Comment faire, et ouvre sa feuille.

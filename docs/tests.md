@@ -103,14 +103,17 @@ Liste maintenue à jour : une PR qui crée ou modifie un parcours critique l'ajo
 | Suggestions d'un équipement : lave-vaisselle ajouté, ses tâches proposées décochées avec leur première date, filtre et sel cochés et ajoutés avec leur Comment faire, rien dans Aujourd'hui | `spec/system/equipment_suggestions_spec.rb` | Fait |
 | Réglages des notifications, enregistrés à chaque changement : résumé coupé, heure, « seulement ce qui ne doit pas être raté », foyers inclus | `spec/system/notification_settings_spec.rb` | Fait |
 | Dans l'app : enregistrer ce téléphone pour les notifications depuis la page Notifications (permission sur un geste), puis de nouveau tout seul après une reconnexion | `spec/system/native_app_spec.rb` | Fait |
-| Résumé du matin : à l'heure choisie, une fois par jour, rien sans tâche, foyers suivis seulement | `spec/services/notifications/` (le téléphone ne se teste pas en system spec) | Fait |
+| Résumé du matin : à l'heure choisie, une fois par jour, rien sans tâche, foyers suivis seulement ; pour un invité, ses tâches ouvertes, dans sa période (de même pour les rappels) | `spec/services/notifications/` (le téléphone ne se teste pas en system spec) | Fait |
+| Supprimer son compte (exigé par les stores) : ce qui part avec lui dit avant, mot de passe et confirmation, foyer où l'on est seul supprimé ; refusé au dernier gestionnaire d'un foyer partagé ; « par un ancien membre » au journal | `spec/system/account_deletion_spec.rb`, `spec/services/accounts/destroy_spec.rb`, `spec/requests/accounts_spec.rb` | Fait |
 | Tableau de bord : tâches en retard, du jour, à venir | | Étape 5 |
 | Création d'une tâche récurrente : l'échéance apparaît au bon jour | | Étape 5 |
 | Validation d'une tâche : journal mis à jour, échéance suivante créée | | Étape 5 |
 | Saut d'une échéance | | Étape 5 |
 | Ajout d'un élément du catalogue : les tâches sont générées | | Étape 5 |
 | Échéance manquée : marquée comme telle par le job, visible dans le journal | | Étape 5 |
-| Invité : ne voit et ne valide que ses tâches ouvertes | | Étape 5 |
+| Membres : un gestionnaire invite par e-mail (en attente dans la liste), la personne crée son compte depuis le lien reçu, avec l'adresse invitée, et voit le foyer ; le lien ne sert plus ; rejoindre avec un compte existant après connexion ; autre compte refusé ; mot de passe de 15 caractères | `spec/system/invitations_spec.rb`, `spec/requests/invitations_spec.rb`, `spec/domain/password_policy_spec.rb` | Fait |
+| Gérer les membres : un second gestionnaire nommé, un membre retiré (il perd le foyer, son nom reste au journal) ; quitter un foyer, jamais le dernier gestionnaire | `spec/system/members_spec.rb`, `spec/requests/members_spec.rb`, `spec/services/members/` | Fait |
+| Invité (le voisin pendant les vacances) : invité avec une plante et les tâches de la maison ouvertes et une période, il voit et fait ces tâches seulement, la fiche en lecture ; plus rien après la période | `spec/system/guests_spec.rb`, `spec/requests/guests_spec.rb`, `spec/queries/guest_visibility_query_spec.rb` | Fait |
 
 Les specs système tournent dans un viewport mobile (390 × 844) : l'app est utilisée dans une webview Android.
 

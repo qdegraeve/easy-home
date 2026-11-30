@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,13 +64,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_100100) do
     t.index ["household_id"], name: "index_equipment_on_household_id"
   end
 
+  create_table "guest_accesses", force: :cascade do |t|
+    t.bigint "household_member_id", null: false
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true
+    t.index ["household_member_id"], name: "index_guest_accesses_on_household_member_id"
+    t.index ["subject_type", "subject_id"], name: "index_guest_accesses_on_subject"
+  end
+
   create_table "household_members", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.bigint "household_id", null: false
     t.string "role", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "digest", default: true, null: false
+    t.string "invitee_name"
+    t.boolean "guest_full_access", default: false, null: false
+    t.date "access_starts_on"
+    t.date "access_ends_on"
     t.index ["household_id"], name: "index_household_members_on_household_id"
     t.index ["user_id", "household_id"], name: "index_household_members_on_user_id_and_household_id", unique: true
   end
@@ -84,6 +99,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_100100) do
     t.decimal "latitude", precision: 9, scale: 6
     t.decimal "longitude", precision: 9, scale: 6
     t.integer "altitude_m"
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.bigint "household_member_id", null: false
+    t.bigint "created_by_id"
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "email"
+    t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
+    t.index ["household_member_id"], name: "index_invitations_on_household_member_id", unique: true
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
   end
 
   create_table "locations", force: :cascade do |t|
@@ -240,28 +269,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_100100) do
     t.integer "digest_minute", default: 480, null: false
     t.date "last_digest_on"
     t.string "digest_scope", default: "all", null: false
+    t.string "name"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "equipment", "households"
+  add_foreign_key "guest_accesses", "household_members", on_delete: :cascade
   add_foreign_key "household_members", "households"
   add_foreign_key "household_members", "users"
+  add_foreign_key "invitations", "household_members", on_delete: :cascade
+  add_foreign_key "invitations", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "locations", "households"
   add_foreign_key "plant_analyses", "plants"
-  add_foreign_key "plant_analyses", "users", column: "requested_by_id"
+  add_foreign_key "plant_analyses", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "plant_analysis_photos", "photos"
   add_foreign_key "plant_analysis_photos", "plant_analyses"
   add_foreign_key "plant_analysis_questions", "photos", on_delete: :nullify
   add_foreign_key "plant_analysis_questions", "plant_analyses"
-  add_foreign_key "plant_analysis_questions", "users", column: "asked_by_id"
+  add_foreign_key "plant_analysis_questions", "users", column: "asked_by_id", on_delete: :nullify
   add_foreign_key "plants", "households"
   add_foreign_key "plants", "locations"
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "rainfalls", "households"
   add_foreign_key "sessions", "users"
   add_foreign_key "task_occurrences", "tasks"
-  add_foreign_key "task_occurrences", "users", column: "completed_by_id"
+  add_foreign_key "task_occurrences", "users", column: "completed_by_id", on_delete: :nullify
   add_foreign_key "tasks", "households"
 end

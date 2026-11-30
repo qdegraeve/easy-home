@@ -43,6 +43,10 @@ Rails.application.configure do
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
+  # E-mails are kept and read in the browser, at /letter_opener: nothing is sent.
+  config.action_mailer.delivery_method = :letter_opener_web
+  config.action_mailer.perform_deliveries = true
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
@@ -87,4 +91,7 @@ Rails.application.configure do
     config.consider_all_requests_local = false
     config.action_mailer.show_previews = false
   end
+
+  # A password easy to type, accepted outside production whatever PasswordPolicy says (ADR 0020).
+  config.x.allowed_passwords = [ "passwordpassword" ]
 end
