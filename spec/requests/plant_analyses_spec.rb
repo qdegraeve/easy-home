@@ -72,6 +72,21 @@ RSpec.describe "Plant analyses", type: :request do
     expect(response.body).not_to include("Relancer l&#39;analyse")
   end
 
+  it "shows the analyses of the others to a member without the AI, who launches none" do
+    create(:plant_analysis, :done, plant:)
+    user.update!(ai_enabled: false)
+    sign_in(user)
+
+    get plant_path(plant)
+    expect(response.body).not_to include(new_plant_analysis_path(plant))
+
+    get new_plant_analysis_path(plant)
+    expect(response).to have_http_status(:forbidden)
+    post plant_analyses_path(plant), params: { analysis: { photo_ids: [ photo.id ] } }
+    expect(response).to have_http_status(:forbidden)
+    expect(plant.analyses.count).to eq(1)
+  end
+
   it "answers 400 to a malformed request" do
     sign_in(user)
 

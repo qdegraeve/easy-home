@@ -25,6 +25,12 @@
       <p class="mt-1 break-words"><%= @user.email %></p>
     </div>
 
+    <%# Set from the console only: the AI runs on the owner's Claude plan (ADR 0008). %>
+    <div id="ai">
+      <p class="text-sm font-semibold"><%= t(".ai") %></p>
+      <p class="mt-1 text-sm"><%= t(@user.ai_enabled? ? ".ai_enabled" : ".ai_disabled") %></p>
+    </div>
+
     <%= form.submit t(".save"), class: button_class(:primary, block: true) %>
   <% end %>
 

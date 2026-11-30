@@ -85,6 +85,17 @@ RSpec.describe Plants::Add do
       .not_to have_enqueued_job(AnalyzePlantJob)
   end
 
+  it "does not analyse the first photo of a user without the AI" do
+    user.update!(ai_enabled: false)
+
+    expect {
+      described_class.new.call(
+        household:, user:, params: params.merge(photo: Rack::Test::UploadedFile.new(file_fixture("plant.png")))
+      )
+    }.not_to have_enqueued_job(AnalyzePlantJob)
+    expect(PlantAnalysis.count).to eq(0)
+  end
+
   it "adds the optional first photo" do
     plant = described_class.new.call(
       household:, user:, params: params.merge(photo: Rack::Test::UploadedFile.new(file_fixture("plant.png")))

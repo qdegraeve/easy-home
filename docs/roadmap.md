@@ -57,7 +57,7 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 ## Étape 4 : déploiement minimal
 
 - [x] Kamal vers le serveur de la maison, HTTPS public via son propre tunnel Cloudflare
-- [ ] CLI `claude` et jeton dans l'image (ADR 0008)
+- [x] CLI `claude` et jeton dans l'image (ADR 0008), IA réservée aux comptes autorisés en console
 - [x] Sauvegardes chiffrées de la base et des photos (accessory `backup` : restic vers R2, alerte si absente)
 - [x] App Android de production signée, à côté de la version de test (`.debug`)
 - [x] Envoi des e-mails en production (mot de passe oublié) : relais SMTP de Brevo (ADR 0018)
@@ -79,6 +79,22 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [x] Membres et invités, en 6 PR (gestionnaires, invitation par lien, invités par sujet, suppression du compte),
   dans la branche `membres` (#111 à #117), à tester avant le merge dans `main`
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
+
+## L'IA sans le forfait du propriétaire
+
+Aujourd'hui, l'IA passe par le forfait Claude personnel du propriétaire (`claude -p`, ADR 0008), réservée aux comptes
+qu'il autorise. Ce forfait vise un usage personnel : dès que d'autres foyers ou d'autres personnes s'en servent
+vraiment, il faut en sortir. Piste, à décider par un nouvel ADR :
+
+- [ ] **API Claude** avec une clé d'une organisation Anthropic dédiée à l'app (paiement à l'usage, quelques centimes
+  par mois à ce volume) : un nouvel adaptateur `PlantAnalyzer::Api` (SDK Ruby officiel `anthropic`), même interface
+  `analyze` / `answer`, sortie structurée par schéma JSON, photos en base64 comme aujourd'hui. Plus de CLI dans
+  l'image ni de jeton d'un an à renouveler, et un vrai `system` prompt sans outils à désactiver.
+- [ ] Choix de l'adaptateur par configuration (`PLANT_ANALYZER=cli|api`), pour passer de l'un à l'autre sans
+  changer le code appelant ; le faux adaptateur reste pour les tests.
+- [ ] Garder l'interrupteur par compte (`ai_enabled`), et ajouter un plafond de dépense (nombre d'analyses par
+  compte et par mois) avant d'ouvrir l'IA à d'autres foyers.
+- [ ] Clé API dans le gestionnaire de secrets (Kamal), jamais dans le dépôt ; budget plafonné côté Anthropic.
 
 ## Après le MVP
 

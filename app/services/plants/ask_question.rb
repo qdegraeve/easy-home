@@ -6,6 +6,8 @@ module Plants
     include Dry::Monads[:result, :do]
 
     def call(analysis:, user:, params:)
+      return Failure[:ai_disabled, user] unless user&.ai_enabled?
+
       yield check_analysis(analysis)
       form = yield validate(params)
       question = yield create_question(analysis, user, form)
