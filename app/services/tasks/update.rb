@@ -21,7 +21,7 @@ module Tasks
         task.lock!
         pending = task.occurrences.pending.first
         was_on_demand = task.on_demand?
-        date_kept = pending && pending.due_at.to_date == form.due_on && task.recurrence_type == form.recurrence_type
+        date_kept = pending && pending.due_at.to_date == form.due_on && same_rule?(task, form)
         task.update!(changes_for(task, form, date_kept))
         pending = move_open_occurrence(task, pending, form.due_on, was_on_demand) unless date_kept
         restart_reminders(pending) if pending && task.saved_change_to_reminder_minute?
@@ -38,9 +38,21 @@ module Tasks
       if task.sliding? && form.sliding? && (date_kept || task.occurrences.done.exists?)
         config["start_on"] = task.recurrence_config["start_on"]
       elsif task.fixed? && form.fixed? && date_kept
-        config["anchor_on"] = task.recurrence_config["anchor_on"]
+        config.merge!(task.recurrence_config.slice("anchor_on", "day"))
       end
       changes
+    end
+
+    # The same type and, on fixed dates, the same step and days: only then does an unchanged date keep the open
+    # occurrence and the anchor (every other week turned into every month on the same date starts from that date).
+    def same_rule?(task, form)
+      return false unless task.recurrence_type == form.recurrence_type
+      return true unless task.fixed?
+
+      config = form.task_attributes[:recurrence_config].merge(task.recurrence_config.slice("anchor_on"))
+      before = task.recurrence
+      after = Recurrence.build(type: "fixed", config:)
+      [ before.interval, before.unit, before.weekdays ] == [ after.interval, after.unit, after.weekdays ]
     end
 
     # A new reminder time is a new reminder: sent at that time, even when the former one was already sent today.

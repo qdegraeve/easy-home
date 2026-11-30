@@ -13,9 +13,9 @@ module TasksHelper
       if rule.weeks?
         t("tasks.rhythm.weeks", count: rule.interval, day: weekday_names(rule.weekdays))
       elsif rule.months?
-        t("tasks.rhythm.months", count: rule.interval, day: day_of_month(rule.anchor_on))
+        t("tasks.rhythm.months", count: rule.interval, day: day_of_month(rule.day))
       else
-        t("tasks.rhythm.years", count: rule.interval, date: day_of_year(rule.anchor_on))
+        t("tasks.rhythm.years", count: rule.interval, date: day_of_year(rule.day, rule.anchor_on.month))
       end
     end
   end
@@ -35,12 +35,12 @@ module TasksHelper
   end
 
   # "1er novembre", "15 mai".
-  def day_of_year(date)
-    "#{day_of_month(date)} #{I18n.t('date.month_names')[date.month]}"
+  def day_of_year(day, month)
+    "#{day_of_month(day)} #{I18n.t('date.month_names')[month]}"
   end
 
   # "1er", "15".
-  def day_of_month(date)
-    date.day == 1 ? t("tasks.rhythm.first_day") : date.day.to_s
+  def day_of_month(day)
+    day == 1 ? t("tasks.rhythm.first_day") : day.to_s
   end
 end

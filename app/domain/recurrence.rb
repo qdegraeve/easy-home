@@ -26,7 +26,8 @@ module Recurrence
         anchor_on: date(config["anchor_on"]),
         interval: config["interval"],
         unit: config["unit"],
-        weekdays: config["weekdays"]
+        weekdays: config["weekdays"],
+        day: config["day"]
       )
     else raise InvalidConfig, "Unknown recurrence type: #{type.inspect}"
     end

@@ -8,15 +8,19 @@ module Recurrence
   # - N months, on the day of the month of the anchor (the 31st falls on the last day of a shorter month);
   # - N years (the cyclone season every November 1st: the day of the year comes from the anchor; February 29 falls on
   #   the 28th the other years).
+  # In months and years, `day` keeps the wanted day of the month when the anchor is a date pushed back to the end of a
+  # shorter month (Task#first_due_at! makes the first due date the anchor: November 30th for a 31st).
   # Done early, late or postponed, the next one is the first date of the rule after the last due date or completion; a
   # missed date is never caught up (see Tolerance.after_miss).
   class Fixed
     UNITS = { "weeks" => 1..52, "months" => 1..12, "years" => 1..10 }.freeze
     WEEKDAYS = 1..7
 
-    attr_reader :anchor_on, :interval, :unit, :weekdays
+    DAYS = 1..31
 
-    def initialize(anchor_on:, interval:, unit:, weekdays: nil)
+    attr_reader :anchor_on, :interval, :unit, :weekdays, :day
+
+    def initialize(anchor_on:, interval:, unit:, weekdays: nil, day: nil)
       raise InvalidConfig, "anchor_on must be a Date, got #{anchor_on.inspect}" unless anchor_on.is_a?(Date)
       raise InvalidConfig, "unit must be one of #{UNITS.keys}, got #{unit.inspect}" unless UNITS.key?(unit.to_s)
       unless interval.is_a?(Integer) && UNITS.fetch(unit.to_s).cover?(interval)
@@ -27,6 +31,7 @@ module Recurrence
       @interval = interval
       @unit = unit.to_s
       @weekdays = build_weekdays(weekdays)
+      @day = build_day(day)
       @first_on = weeks? ? first_chosen_day : anchor_on
     end
 
@@ -73,6 +78,14 @@ module Recurrence
       weekdays.uniq.sort
     end
 
+    def build_day(day)
+      return (anchor_on.day unless weeks?) if day.nil?
+      raise InvalidConfig, "day only goes with months and years, got #{unit.inspect}" if weeks?
+      raise InvalidConfig, "day must be an integer in #{DAYS}, got #{day.inspect}" unless day.in?(DAYS)
+
+      day
+    end
+
     # The anchor, or the first chosen day of the week after it.
     def first_chosen_day
       (0..6).map { |days| anchor_on + days }.find { |date| weekdays.include?(date.cwday) }
@@ -96,14 +109,22 @@ module Recurrence
       end
     end
 
-    # Months and years: the k-th date is the anchor plus k steps, always counted from the anchor, so that a 31st
-    # pushed back to the 30th comes back to the 31st.
-    def first_dated_on_or_after(day)
-      months_per_step = months? ? interval : 12 * interval
-      months_apart = ((day.year * 12) + day.month) - ((anchor_on.year * 12) + anchor_on.month)
+    # Months and years: the k-th date falls k steps after the month of the anchor, on the wanted day, or on the last
+    # day of a shorter month (a 31st pushed back to the 30th comes back to the 31st).
+    def first_dated_on_or_after(from)
+      months_apart = ((from.year * 12) + from.month) - ((anchor_on.year * 12) + anchor_on.month)
       index = [ (months_apart / months_per_step) - 1, 0 ].max
-      index += 1 while (anchor_on >> (months_per_step * index)) < day
-      anchor_on >> (months_per_step * index)
+      index += 1 while dated_at(index) < from
+      dated_at(index)
+    end
+
+    def dated_at(index)
+      month = anchor_on.beginning_of_month >> (months_per_step * index)
+      month.change(day: [ day, month.end_of_month.day ].min)
+    end
+
+    def months_per_step
+      months? ? interval : 12 * interval
     end
   end
 end

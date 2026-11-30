@@ -859,12 +859,12 @@ fr:
       kinds:
         once: "Une seule fois"
         sliding: "Tous les N jours, semaines, mois ou ans après la dernière fois"
-        fixed: "À jour fixe : toutes les N semaines ou chaque année"
+        fixed: "À jour fixe : toutes les N semaines, chaque mois ou chaque année"
         on_demand: "Quand il le faut : pas de date, je note quand je le fais"
       due_on:
         once: "Date"
         next: "Prochaine fois le"
-        fixed_help: "Le jour de la semaine, ou le jour de l'année, vient de cette date."
+        fixed_help: "Le jour de la semaine, du mois ou de l'année vient de cette date."
     new:
       title: "Ajouter une tâche"
       submit: "Ajouter la tâche"

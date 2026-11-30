@@ -231,6 +231,18 @@ RSpec.describe "Fixed dates", type: :model do
   end
 
   describe "every month on a day" do
+    it "keeps the 31st of a past date that opens on the 30th" do
+      task = add(title: "Relever le compteur", due_on: "2026-10-31", interval: "1", unit: "months")
+      expect(due_on(task)).to eq(Date.new(2026, 11, 30))
+
+      complete(task, at: "2026-11-30 09:00")
+      expect(due_on(task)).to eq(Date.new(2026, 12, 31))
+      expect(task.recurrence.day).to eq(31)
+
+      Tasks::Update.new.call(task:, params: TaskForm.from(task.reload).attributes.merge("title" => "Compteur"))
+      expect(task.reload.recurrence.day).to eq(31)
+    end
+
     it "comes back on the same day of the month, the 31st on the last day of a shorter month" do
       task = add(title: "Relever le compteur", due_on: "2026-12-31", interval: "1", unit: "months")
 
@@ -249,6 +261,30 @@ RSpec.describe "Fixed dates", type: :model do
     def rename(task, title)
       form = TaskForm.from(task.reload)
       Tasks::Update.new.call(task:, params: form.attributes.merge("title" => title))
+    end
+
+    def change(task, **params)
+      Tasks::Update.new.call(task:, params: TaskForm.from(task.reload).attributes.merge(params.stringify_keys))
+    end
+
+    it "starts a new step from the open date: every other week turned into every month on the 15th" do
+      task = bins
+      complete(task, at: "2026-12-01 07:00")
+      expect(due_on(task)).to eq(Date.new(2026, 12, 15))
+
+      change(task, interval: "1", unit: "months")
+
+      expect(task.reload.recurrence).to have_attributes(anchor_on: Date.new(2026, 12, 15), unit: "months", day: 15)
+      complete(task, at: "2026-12-15 07:00")
+      expect(due_on(task)).to eq(Date.new(2027, 1, 15))
+    end
+
+    it "moves the open date to a chosen day when the days change" do
+      task = bins
+
+      change(task, weekdays: %w[3 6]) # Wednesday and Saturday, every other week
+
+      expect(due_on(task)).to eq(Date.new(2026, 12, 2))
     end
 
     it "keeps the weekday of a postponed collection" do

@@ -224,7 +224,9 @@ Ruby pur dans `app/domain/recurrence/`, sans ActiveRecord :
   (1 à 12, « chaque mois le 15 ») ou N ans (1 à 10) ; le jour du mois ou la date de l'année se déduit de l'ancre (un 31
   tombe le dernier jour d'un mois plus court, un 29 février le 28 les autres années). En semaines, `weekdays` donne
   les jours choisis (ISO, lundi = 1 : la piscine lundi, mercredi et samedi, `[1, 3, 6]`) ; absent, le jour de l'ancre
-  (aucune migration). Une ancre hors des jours choisis s'ouvre au premier jour choisi qui la suit, et les semaines se
+  (aucune migration). En mois et en années, `day` garde le jour voulu quand l'ancre est une date ramenée à la fin
+  d'un mois plus court (un 31 ajouté en retard s'ouvre le 30, puis revient au 31). Changer le pas, l'unité ou les
+  jours sans changer la date repart de cette date. Une ancre hors des jours choisis s'ouvre au premier jour choisi qui la suit, et les semaines se
   comptent depuis celle de cette date (une semaine sur deux : les semaines 0, 2, 4…). Période moyenne pour la
   tolérance : `7 × N / nombre de jours` (3 fois par semaine : 2 jours, 1 jour de tolérance). Une ancre passée s'ouvre à sa prochaine date, qui devient l'ancre ; modifier « Prochaine fois le » déplace
   toute la série, modifier le reste (titre, Comment faire) ne touche ni l'ancre ni l'échéance ouverte (une poubelle

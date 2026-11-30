@@ -190,6 +190,17 @@ RSpec.describe Recurrence::Fixed do
       expect(next_due_on(end_of_month, not_before: Date.new(2027, 3, 1))).to eq(Date.new(2027, 3, 31))
     end
 
+    it "keeps the wanted day given apart from an anchor pushed back to the end of a month" do
+      rule = described_class.new(anchor_on: Date.new(2026, 11, 30), interval: 1, unit: "months", day: 31)
+
+      expect(next_due_on(rule)).to eq(Date.new(2026, 11, 30))
+      expect(next_due_on(rule, last_due_on: Date.new(2026, 11, 30))).to eq(Date.new(2026, 12, 31))
+      expect(next_due_on(rule, last_due_on: Date.new(2027, 1, 31))).to eq(Date.new(2027, 2, 28))
+
+      leap = described_class.new(anchor_on: Date.new(2029, 2, 28), interval: 1, unit: "years", day: 29)
+      expect(next_due_on(leap, not_before: Date.new(2031, 3, 1))).to eq(Date.new(2032, 2, 29))
+    end
+
     it "skips the missed months" do
       expect(next_due_on(filter, last_due_on: Date.new(2026, 12, 15), not_before: Date.new(2027, 4, 16)))
         .to eq(Date.new(2027, 5, 15))
@@ -221,6 +232,10 @@ RSpec.describe Recurrence::Fixed do
       expect { fixed(Date.new(2026, 12, 1), 1, "weeks", weekdays:) }.to raise_error(Recurrence::InvalidConfig)
     end
     expect { fixed(Date.new(2026, 12, 1), 1, "months", weekdays: [ 1 ]) }.to raise_error(Recurrence::InvalidConfig)
+    [ [ "weeks", 1 ], [ "months", 0 ], [ "months", 32 ], [ "months", "31" ] ].each do |unit, day|
+      expect { described_class.new(anchor_on: Date.new(2026, 12, 1), interval: 1, unit:, day:) }
+        .to raise_error(Recurrence::InvalidConfig)
+    end
   end
 
   it "is built from the task config" do
