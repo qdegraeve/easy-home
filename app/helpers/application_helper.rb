@@ -77,9 +77,13 @@ module ApplicationHelper
   def task_domain(task)
     case task.subject
     when Plant then :plants
-    when Equipment then task.subject.kind == "pool" ? :pool : :gear
+    when Equipment then equipment_domain(task.subject)
     else :house
     end
+  end
+
+  def equipment_domain(equipment)
+    equipment.kind == "pool" ? :pool : :gear
   end
 
   # Section heading content: an icon then the text.

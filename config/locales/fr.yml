@@ -279,7 +279,7 @@ fr:
     suggestions:
       new:
         title: "Ajouter des tâches d'entretien ?"
-        intro: "Cochez celles qui servent pour « %{name} ». Tout se modifie ensuite."
+        intro: "Coche celles qui servent pour « %{name} ». Tout se modifie ensuite."
         first_time: "1re fois le %{date}"
         submit: "Ajouter les tâches cochées"
         later: "Plus tard"
@@ -520,7 +520,7 @@ fr:
         title:
           one: "Arroser %{count} plante"
           other: "Arroser %{count} plantes"
-        hint: "Décochez celles que vous n'avez pas arrosées."
+        hint: "Décoche celles que tu n'as pas arrosées."
         no_location: "Sans emplacement"
         every:
           one: "tous les jours"
@@ -807,7 +807,7 @@ fr:
   tasks:
     completions:
       create:
-        not_on_demand: "Cette tâche a une date : faites-la depuis sa ligne."
+        not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
         inactive: "Cette tâche est arrêtée."
         already_done_today: "Déjà fait aujourd'hui."
     back_house: "← Tâches de la maison"

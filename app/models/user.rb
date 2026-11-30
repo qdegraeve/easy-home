@@ -21,7 +21,7 @@ class User < ApplicationRecord
   # Shown to the other members (ADR 0019): the first name, else the start of the email, up to the first dot or
   # underscore ("sam.dupont@…" gives "Sam").
   def display_name
-    name || email.split(/[@._]/).first.upcase_first
+    name || email.split(/[@._]/).compact_blank.first.upcase_first
   end
 
   private
