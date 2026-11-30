@@ -857,10 +857,20 @@ fr:
         months: "mois"
         years: "ans"
       kinds:
-        once: "Une seule fois"
-        sliding: "Tous les N jours, semaines, mois ou ans après la dernière fois"
-        fixed: "À jour fixe : toutes les N semaines, chaque mois ou chaque année"
-        on_demand: "Quand il le faut : pas de date, je note quand je le fais"
+        once: "Une fois"
+        sliding: "Régulièrement"
+        fixed: "Certains jours"
+        on_demand: "Quand il le faut"
+      kinds_help:
+        once: "Un seul jour, puis c'est fini."
+        sliding: "Tous les N jours, semaines, mois ou ans après la dernière fois que c'est fait."
+        fixed: "Des jours fixes, quoi qu'il arrive : certains jours de la semaine, chaque mois ou chaque année."
+        on_demand: "Pas de date : tu notes quand tu le fais."
+      weekdays: "Le"
+      weekdays_help: "Aucun jour coché : le jour de la date."
+      preview:
+        one: "Prochaine fois : %{dates}"
+        other: "Prochaines fois : %{dates}"
       due_on:
         once: "Date"
         next: "Prochaine fois le"

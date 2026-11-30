@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe TaskForm do
+  include ActiveSupport::Testing::TimeHelpers
+
   def form(recurrence_type, interval, unit)
     described_class.new(title: "Tâche", due_on: Date.new(2026, 12, 1), recurrence_type:, interval:, unit:)
   end
@@ -43,6 +45,92 @@ RSpec.describe TaskForm do
     expect(weekly).not_to be_valid
     weekly.weekdays = [ "lundi" ]
     expect(weekly).not_to be_valid
+  end
+
+  describe "#upcoming_dates" do
+    # Monday November 16th 2026.
+    let(:today) { Date.new(2026, 11, 16) }
+
+    def upcoming(today: self.today, **attributes)
+      TaskForm.new(title: "", due_on: Date.new(2026, 11, 18), interval: 1, unit: "weeks", **attributes)
+        .upcoming_dates(today:)
+    end
+
+    it "gives the date of a one-off task" do
+      expect(upcoming(recurrence_type: "once")).to eq([ Date.new(2026, 11, 18) ])
+    end
+
+    it "gives three dates after the last time, each one done on its day" do
+      expect(upcoming(recurrence_type: "sliding", interval: 3, unit: "days"))
+        .to eq([ Date.new(2026, 11, 18), Date.new(2026, 11, 21), Date.new(2026, 11, 24) ])
+      expect(upcoming(recurrence_type: "sliding", unit: "months", due_on: Date.new(2027, 1, 31)))
+        .to eq([ Date.new(2027, 1, 31), Date.new(2027, 2, 28), Date.new(2027, 3, 28) ])
+    end
+
+    it "gives the first three dates of fixed dates from today, on the checked days" do
+      expect(upcoming(recurrence_type: "fixed", weekdays: %w[1 3 6]))
+        .to eq([ Date.new(2026, 11, 18), Date.new(2026, 11, 21), Date.new(2026, 11, 23) ])
+      expect(upcoming(recurrence_type: "fixed", interval: 2, due_on: Date.new(2026, 11, 2)))
+        .to eq([ Date.new(2026, 11, 16), Date.new(2026, 11, 30), Date.new(2026, 12, 14) ])
+      expect(upcoming(recurrence_type: "fixed", unit: "months", due_on: Date.new(2026, 10, 31)))
+        .to eq([ Date.new(2026, 11, 30), Date.new(2026, 12, 31), Date.new(2027, 1, 31) ])
+    end
+
+    it "starts from the first date as saved: never past the tolerance, sooner for a task that must not be missed" do
+      # Every Tuesday, given Tuesday 17th on Friday 20th: past the 2 days of tolerance, the next Tuesday.
+      expect(upcoming(recurrence_type: "fixed", due_on: Date.new(2026, 11, 17), today: Date.new(2026, 11, 20)).first)
+        .to eq(Date.new(2026, 11, 24))
+      # Given Tuesday 17th: within its tolerance, still that day, unless it must not be missed.
+      expect(upcoming(recurrence_type: "fixed", due_on: Date.new(2026, 11, 17), today: Date.new(2026, 11, 18)).first)
+        .to eq(Date.new(2026, 11, 17))
+      expect(upcoming(recurrence_type: "fixed", due_on: Date.new(2026, 11, 17), critical: true,
+                      today: Date.new(2026, 11, 18)).first).to eq(Date.new(2026, 11, 24))
+      # Every 2 weeks after the last time, given November 1st on the 16th: 3 days of tolerance.
+      expect(upcoming(recurrence_type: "sliding", interval: 2, due_on: Date.new(2026, 11, 1)))
+        .to eq([ Date.new(2026, 11, 13), Date.new(2026, 11, 27), Date.new(2026, 12, 11) ])
+    end
+
+    it "matches the date the task gets when saved" do
+      household = create(:household)
+      [ { recurrence_type: "fixed", due_on: Date.new(2026, 11, 10), interval: 1, unit: "weeks" },
+        { recurrence_type: "fixed", due_on: Date.new(2026, 10, 31), interval: 1, unit: "months", critical: true },
+        { recurrence_type: "sliding", due_on: Date.new(2026, 11, 1), interval: 2, unit: "weeks" },
+        { recurrence_type: "once", due_on: Date.new(2026, 11, 2) } ].each do |rhythm|
+        travel_to(Time.zone.parse("2026-11-18 10:00")) do
+          form = TaskForm.new(title: "Tâche", **rhythm)
+          task = Tasks::Add.new.call(household:, params: form.attributes).value!
+
+          expect(task.pending_occurrence.due_at.to_date).to eq(form.upcoming_dates.first), rhythm.to_s
+        end
+      end
+    end
+
+    it "starts from the open date kept when editing a task, with the rule the task keeps" do
+      household = create(:household)
+      task = travel_to(Time.zone.parse("2026-11-18 10:00")) do
+        params = { title: "Compteur", recurrence_type: "fixed", due_on: "2026-10-31", interval: "1", unit: "months" }
+        Tasks::Add.new.call(household:, params:).value!
+      end
+      form = TaskForm.from(task)
+      expect(form.due_on).to eq(Date.new(2026, 11, 30))
+
+      expect(form.preview_rule(task:).day).to eq(31)
+      expect(form.upcoming_dates(today: Date.new(2026, 11, 18), task:))
+        .to eq([ Date.new(2026, 11, 30), Date.new(2026, 12, 31), Date.new(2027, 1, 31) ])
+
+      form.unit = "weeks"
+      expect(form.upcoming_dates(today: Date.new(2026, 11, 18), task:).first).to eq(Date.new(2026, 11, 30))
+      expect(form.preview_rule(task:).unit).to eq("weeks")
+    end
+
+    it "gives nothing while the rhythm is incomplete or invalid, nor for a task done when needed" do
+      expect(upcoming(recurrence_type: "on_demand")).to eq([])
+      expect(upcoming(recurrence_type: "once", due_on: nil)).to eq([])
+      expect(upcoming(recurrence_type: "sliding", interval: 0)).to eq([])
+      expect(upcoming(recurrence_type: "fixed", unit: "days")).to eq([])
+      expect(upcoming(recurrence_type: "fixed", weekdays: %w[9])).to eq([])
+      expect(upcoming(recurrence_type: "nope")).to eq([])
+    end
   end
 
   it "ignores the interval of a one-off task" do

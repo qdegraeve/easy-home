@@ -4,7 +4,7 @@
 
   <div class="mt-6">
     <%= render "form", form: @form, url: task_path(@task), method: :patch, adding: false, house: @task.subject.nil?,
-          submit: t(".submit") %>
+          submit: t(".submit"), task: @task %>
   </div>
 
   <%# Deleted from here or from its sheet, not from the rows of a list (design review: always behind a confirmation). %>

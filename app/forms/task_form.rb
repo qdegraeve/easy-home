@@ -96,6 +96,56 @@ class TaskForm
     sliding? || fixed?
   end
 
+  # The rule as typed so far, for the preview of the next dates (nil while incomplete or invalid). Editing a task
+  # whose open date is kept (Tasks::Update), fixed dates keep the rule of the task: its anchor and its day.
+  def preview_rule(task: nil)
+    return nil if on_demand? || due_on.nil? || !recurrence_type.in?(KINDS)
+    return task.recurrence if fixed? && date_kept?(task)
+
+    typed_rule
+  end
+
+  # The next dates of the rule as typed (UX review v3: "on vérifie sans comprendre le moteur"), each one assumed done on
+  # its day: the first one as saved (Task#first_due_at!, never past the tolerance), or the open date kept when editing.
+  def upcoming_dates(today: Time.zone.today, count: 3, task: nil)
+    rule = preview_rule(task:)
+    return [] unless rule
+
+    first = date_kept?(task) ? task.pending_occurrence.due_at.to_date : first_date(rule, today)
+    case rule
+    when Recurrence::Once then [ first ]
+    when Recurrence::Sliding
+      following(first, count) { |last| rule.next_due_at(last_completed_at: last.in_time_zone) }
+    else following(first, count) { |last| rule.next_due_at(last_completed_at: nil, last_due_on: last) }
+    end
+  end
+
+  # Whether editing the task leaves its open date as it is (Tasks::Update): the same date, type and, on fixed dates,
+  # the same step and days.
+  def date_kept?(task)
+    pending = task&.pending_occurrence
+    pending.present? && pending.due_at.to_date == due_on && same_rule_as?(task)
+  end
+
+  # The same type and, on fixed dates, the same step and days (every other week turned into every month on the same
+  # date is a new rule, which starts from that date).
+  def same_rule_as?(task)
+    return false unless task.recurrence_type == recurrence_type
+    return true unless task.fixed?
+
+    before = task.recurrence
+    after = Recurrence.build(type: "fixed", config: recurrence_config.merge(task.recurrence_config.slice("anchor_on")))
+    [ before.interval, before.unit, before.weekdays ] == [ after.interval, after.unit, after.weekdays ]
+  rescue Recurrence::InvalidConfig
+    false
+  end
+
+  # The checked days, as ISO numbers ("1" from a check box, or 1); blanks dropped (the hidden field of check boxes),
+  # nil for what is not a number (refused by the validation).
+  def weekday_numbers
+    Array(weekdays).compact_blank.map { |day| Integer(day.to_s, exception: false) }.uniq.sort_by(&:to_i)
+  end
+
   def task_attributes
     {
       title: title.strip,
@@ -133,9 +183,23 @@ class TaskForm
     errors.add(:interval, fixed? ? :fixed_range : :sliding_range)
   end
 
-  # The checked days, as ISO numbers ("1" from a check box, or 1); blanks dropped (the hidden field of check boxes).
-  def weekday_numbers
-    Array(weekdays).compact_blank.map { |day| Integer(day.to_s, exception: false) }.uniq.sort
+  def typed_rule
+    Recurrence.build(type: recurrence_type, config: recurrence_config)
+  rescue Recurrence::InvalidConfig
+    nil
+  end
+
+  # The first date as Task#first_due_at! gives it: never past the tolerance (fixed dates: the first date of the rule
+  # from there).
+  def first_date(rule, today)
+    grace_days = Tolerance.grace_days(importance: critical ? "critical" : "flexible", recurrence: rule)
+    return rule.next_due_at(last_completed_at: nil, not_before: today - grace_days.to_i).to_date if fixed?
+
+    Tolerance.earliest(due_on.in_time_zone, grace_days:, today:).to_date
+  end
+
+  def following(first, count)
+    (count - 1).times.each_with_object([ first ]) { |_, dates| dates << yield(dates.last).to_date }
   end
 
   def weekdays_must_be_days

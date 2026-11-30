@@ -22,7 +22,7 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Ajouter une tâche"
     fill_in "Tâche", with: "Engrais"
     expect(page).to have_no_field("Répétition")
-    choose "Tous les N jours, semaines, mois ou ans après la dernière fois"
+    choose "Régulièrement", allow_label_click: true
     fill_in "Prochaine fois le", with: Date.new(2026, 11, 16)
     fill_in "Répétition", with: "14"
     select "jours", from: "Unité"
