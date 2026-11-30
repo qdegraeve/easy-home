@@ -8,6 +8,18 @@ RSpec.describe "Home", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
+    it "proposes to add something to a new household, without speaking of plants" do
+      user = create(:user, :with_household)
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+
+      get root_path
+
+      text = response.parsed_body.text.squish
+      expect(text).to include("Rien de prévu pour l'instant")
+      expect(text).not_to match(/plante/i)
+      expect(response.parsed_body.at_css("main a[href='#{new_house_item_path}']")).to be_present
+    end
+
     it "renders the household page for a signed in user" do
       user = create(:user, :with_household)
       post session_path, params: { email: user.email, password: "passwordpassword" }

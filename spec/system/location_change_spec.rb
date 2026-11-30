@@ -19,7 +19,8 @@ RSpec.describe "Change of a location", type: :system do
 
     go_to_tab("Maison")
     expect(page).to have_no_content("analyse à revoir")
-    click_on "Adresse et emplacements"
+    click_on "Plantes"
+    click_on "Gérer les emplacements"
     click_on "Modifier l'emplacement « Terrasse »"
     expect(page).to have_content("signalera l'analyse de sa plante à revoir")
     find("label", text: "Plein soleil").click

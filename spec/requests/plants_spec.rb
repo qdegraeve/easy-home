@@ -47,6 +47,18 @@ RSpec.describe "Plants", type: :request do
 
       get plants_path
       expect(response.body).not_to include("Ajouter une plante")
+      expect(response.body).not_to include(locations_path)
+    end
+
+    it "leads a member to the locations, which they manage" do
+      create(:plant, :watered, household:, name: "Basilic")
+      sign_in(user)
+
+      get plants_path
+      expect(response.parsed_body.at_css("a[href='#{locations_path}']").text.squish).to eq("Gérer les emplacements")
+
+      get locations_path
+      expect(response).to have_http_status(:ok)
     end
   end
 

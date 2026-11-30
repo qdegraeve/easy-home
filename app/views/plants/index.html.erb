@@ -40,6 +40,14 @@
                   bridge_icon: "plus" } %>
   <% end %>
 
+  <% if policy(@household).edit? %>
+    <%= link_to locations_path, class: "mt-6 flex min-h-12 items-center gap-3 rounded-2xl bg-surface px-3 py-2" do %>
+      <%= icon(:map_pin, class: "text-muted") %>
+      <span class="flex-1 font-medium"><%= t(".locations") %></span>
+      <%= icon(:chevron_right, class: "text-muted") %>
+    <% end %>
+  <% end %>
+
   <% if @archived_plants.any? %>
     <details class="group/fold mt-6">
       <summary class="<%= summary_class %> text-sm text-muted">

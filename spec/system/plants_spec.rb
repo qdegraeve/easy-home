@@ -13,7 +13,8 @@ RSpec.describe "Plants", type: :system do
     fill_in "Votre adresse e-mail", with: "quentin@example.com"
     fill_in "Votre mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Ajouter une plante"
+    click_on "Ajouter"
+    click_on "Une plante"
 
     # Invalid input (the browser blocks the others): the server error shows and values are kept. The household has no
     # place yet: the one of this first plant is typed here.

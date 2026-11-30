@@ -22,8 +22,7 @@ RSpec.describe "Rain", type: :system do
     click_on "Se connecter"
     expect(page).to have_content("Citronnier")
 
-    go_to_tab("Maison")
-    click_on "Adresse et emplacements"
+    open_locations
     click_on "Modifier l'emplacement « Jardin »"
     check "Reçoit la pluie"
     click_on "Enregistrer"

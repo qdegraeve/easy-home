@@ -12,6 +12,21 @@ RSpec.describe "Settings", type: :request do
     expect(sign_out["data-turbo-confirm"]).to eq("Se déconnecter ?")
   end
 
+  it "links the address of the house for a member, not for a guest" do
+    household = create(:household)
+    member = create(:household_member, household:, role: :member).user
+    post session_path, params: { email: member.email, password: "passwordpassword" }
+    get settings_path
+    expect(response.parsed_body.at_css("a[href='#{edit_household_path(household)}']").text.squish)
+      .to eq("Adresse de la maison")
+
+    delete session_path
+    guest = create(:household_member, household:, role: :guest).user
+    post session_path, params: { email: guest.email, password: "passwordpassword" }
+    get settings_path
+    expect(response.body).not_to include(edit_household_path(household))
+  end
+
   it "asks a visitor to sign in" do
     get settings_path
 

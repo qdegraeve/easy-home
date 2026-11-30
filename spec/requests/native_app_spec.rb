@@ -32,7 +32,8 @@ RSpec.describe "Pages in the Android app", type: :request do
       plants_path => "← Maison",
       new_plant_task_path(plant) => "← Citronnier",
       edit_notification_settings_path => "← Réglages",
-      edit_household_path(user.households.sole) => "← Maison"
+      edit_household_path(user.households.sole) => "← Réglages",
+      locations_path => "← Plantes"
     }
 
     pages.each do |path, back_link|
