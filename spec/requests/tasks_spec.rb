@@ -50,7 +50,7 @@ RSpec.describe "Tasks", type: :request do
     expect(task.reload.reminder_minute).to be_nil
   end
 
-  it "repeats a task every N months after the last time, and refuses months on fixed dates" do
+  it "repeats a task every N months after the last time or on a day of the month, and refuses days on fixed dates" do
     sign_in(user)
 
     post tasks_path, params: { task: { title: "Manœuvrer le groupe de sécurité", recurrence_type: "sliding",
@@ -60,8 +60,13 @@ RSpec.describe "Tasks", type: :request do
     get edit_task_path(household.tasks.sole)
     expect(response.parsed_body.at_css("select[name='task[unit]'] option[selected]")["value"]).to eq("months")
 
-    post tasks_path, params: { task: { title: "Saison", recurrence_type: "fixed", due_on: "2026-11-16", interval: "3",
+    post tasks_path, params: { task: { title: "Compteur", recurrence_type: "fixed", due_on: "2026-11-16", interval: "1",
                                        unit: "months" } }
+    follow_redirect!
+    expect(response.parsed_body.text.squish).to include("Chaque mois, le 16 · aujourd'hui")
+
+    post tasks_path, params: { task: { title: "Saison", recurrence_type: "fixed", due_on: "2026-11-16", interval: "3",
+                                       unit: "days" } }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("pour un jour fixe")
   end

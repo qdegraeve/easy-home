@@ -15,13 +15,34 @@ RSpec.describe TaskForm do
     expect(form("sliding", 3, nil)).not_to be_valid
   end
 
-  it "accepts fixed dates in weeks or years only, with their own message" do
+  it "accepts fixed dates in weeks, months or years only, with their own message" do
     expect(form("fixed", 2, "weeks")).to be_valid
+    expect(form("fixed", 3, "months")).to be_valid
     expect(form("fixed", 1, "years")).to be_valid
 
-    months = form("fixed", 3, "months")
-    expect(months).not_to be_valid
-    expect(months.errors[:interval].join).to include("pour un jour fixe")
+    days = form("fixed", 3, "days")
+    expect(days).not_to be_valid
+    expect(days.errors[:interval].join).to include("pour un jour fixe")
+    expect(form("fixed", 13, "months")).not_to be_valid
+  end
+
+  it "keeps the checked days of fixed dates in weeks only, as ISO numbers, and refuses other days" do
+    weekly = TaskForm.new(title: "Piscine", recurrence_type: "fixed", due_on: Date.new(2026, 11, 30), interval: 1,
+                          unit: "weeks", weekdays: [ "", "6", "1", "3", "1" ])
+    expect(weekly.task_attributes[:recurrence_config]["weekdays"]).to eq([ 1, 3, 6 ])
+
+    weekly.weekdays = [ "" ]
+    expect(weekly.task_attributes[:recurrence_config]).not_to have_key("weekdays")
+
+    weekly.weekdays = [ "1" ]
+    weekly.unit = "months"
+    expect(weekly.task_attributes[:recurrence_config]).not_to have_key("weekdays")
+
+    weekly.unit = "weeks"
+    weekly.weekdays = [ "8" ]
+    expect(weekly).not_to be_valid
+    weekly.weekdays = [ "lundi" ]
+    expect(weekly).not_to be_valid
   end
 
   it "ignores the interval of a one-off task" do

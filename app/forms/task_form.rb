@@ -1,9 +1,9 @@
 # Input for a manual task, of a plant (fertilizer, pruning…), an equipment or the house itself (no subject): once on
-# a date, every N days, weeks, months or years after the last time, on fixed dates (every N weeks on the weekday of
-# "Prochaine fois le", or every N years on that day), or when needed (no date: the salt of the dishwasher). The rhythm
-# can be changed when editing. "À ne pas rater" makes it critical (Task#importance): first in the list, in red, no
-# tolerance. "Comment faire" (instructions) is optional, read when doing the task. A suggestion of the catalogue
-# (suggestion_key) prefills the form and is kept as the origin of the task.
+# a date, every N days, weeks, months or years after the last time, on fixed dates (every N weeks on some days or the
+# weekday of "Prochaine fois le", every N months or years on that day), or when needed (no date: the salt of the
+# dishwasher). The rhythm can be changed when editing. "À ne pas rater" makes it critical (Task#importance): first in
+# the list, in red, no tolerance. "Comment faire" (instructions) is optional, read when doing the task. A suggestion of
+# the catalogue (suggestion_key) prefills the form and is kept as the origin of the task.
 class TaskForm
   include ActiveModel::Model
   include ActiveModel::Attributes
@@ -17,6 +17,8 @@ class TaskForm
   attribute :due_on, :date
   attribute :interval, :integer, default: 1
   attribute :unit, :string, default: "weeks"
+  # Days of the week of fixed dates in weeks (ISO, Monday = 1): none for the weekday of "Prochaine fois le".
+  attribute :weekdays, default: -> { [] }
   attribute :critical, :boolean, default: false
   attribute :instructions, :string
   attribute :suggestion_key, :string
@@ -28,6 +30,7 @@ class TaskForm
   validates :due_on, presence: true, unless: :on_demand?
   validates :instructions, length: { maximum: Task::INSTRUCTIONS_MAX }
   validate :interval_must_fit_unit, if: :repeating?
+  validate :weekdays_must_be_days, if: :fixed?
   validates :reminder_time, inclusion: { in: ->(_form) { reminder_times } }, allow_blank: true
 
   def self.reminder_times
@@ -49,6 +52,7 @@ class TaskForm
       reminder_time: ReminderTime.to_field(task.reminder_minute)
     }
     attributes.merge!(interval: recurrence.interval, unit: recurrence.unit) if task.sliding? || task.fixed?
+    attributes[:weekdays] = task.recurrence_config["weekdays"].to_a if task.fixed?
     new(**attributes)
   end
 
@@ -110,7 +114,9 @@ class TaskForm
     if sliding?
       { "interval" => interval, "unit" => unit, "start_on" => due_on.iso8601 }
     elsif fixed?
-      { "anchor_on" => due_on.iso8601, "interval" => interval, "unit" => unit }
+      config = { "anchor_on" => due_on.iso8601, "interval" => interval, "unit" => unit }
+      days = weekday_numbers
+      days.any? && unit == "weeks" ? config.merge("weekdays" => days) : config
     elsif on_demand?
       {}
     else
@@ -119,11 +125,20 @@ class TaskForm
   end
 
   # Every N days (1 to 60), weeks (1 to 52), months (1 to 24) or years (1 to 10) after the last time; fixed dates in
-  # weeks or years only.
+  # weeks, months (1 to 12) or years.
   def interval_must_fit_unit
     range = UNITS.fetch(recurrence_type)[unit]
     return if range && interval.is_a?(Integer) && range.cover?(interval)
 
     errors.add(:interval, fixed? ? :fixed_range : :sliding_range)
+  end
+
+  # The checked days, as ISO numbers ("1" from a check box, or 1); blanks dropped (the hidden field of check boxes).
+  def weekday_numbers
+    Array(weekdays).compact_blank.map { |day| Integer(day.to_s, exception: false) }.uniq.sort
+  end
+
+  def weekdays_must_be_days
+    errors.add(:weekdays, :invalid) unless weekday_numbers.all? { |day| Recurrence::Fixed::WEEKDAYS.cover?(day) }
   end
 end

@@ -21,7 +21,7 @@ RSpec.describe "Bins", type: :system do
     click_on "Une tâche de la maison"
     click_on "Sortir la poubelle jaune"
     expect(page).to have_field("Tâche", with: "Sortir la poubelle jaune")
-    expect(page).to have_checked_field("À jour fixe : toutes les N semaines ou chaque année")
+    expect(page).to have_checked_field("À jour fixe : toutes les N semaines, chaque mois ou chaque année")
     expect(page).to have_checked_field("À ne pas rater")
     expect(page).to have_select("Rappel le jour même", selected: "19:00")
     expect(page).to have_content("La veille de la collecte, une semaine sur deux.")
@@ -60,7 +60,7 @@ RSpec.describe "Bins", type: :system do
     click_on "Se connecter"
     visit new_task_path
     fill_in "Tâche", with: "Préparer la saison cyclonique"
-    choose "À jour fixe : toutes les N semaines ou chaque année"
+    choose "À jour fixe : toutes les N semaines, chaque mois ou chaque année"
     fill_in "Prochaine fois le", with: Date.new(2026, 12, 3)
     fill_in "Répétition", with: "1"
     select "ans", from: "Unité"
