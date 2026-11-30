@@ -27,7 +27,7 @@ RSpec.describe "Notification settings", type: :request do
 
     page = response.parsed_body
     expect(page.at_css("[data-push-supported] button").text).to eq("Recevoir les notifications sur ce téléphone")
-    expect(page.at_css("[data-push-unsupported]").text).to include("Mettez l'app à jour")
+    expect(page.at_css("[data-push-unsupported]").text).to include("Mets l'app à jour")
     # The section registers the phone itself: no second "push" component from the layout.
     expect(page.css("[data-controller~='bridge--push']").size).to eq(1)
   end

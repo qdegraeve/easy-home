@@ -6,8 +6,8 @@ RSpec.describe "Households", type: :system do
     create(:user, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     expect(page).to have_css("h1", text: "Créer un foyer")

@@ -11,8 +11,8 @@ RSpec.describe "In the Android app", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     expect(page).to have_css("h1", text: "Aujourd'hui")
@@ -65,8 +65,8 @@ RSpec.describe "In the Android app", type: :system do
     plant = create(:plant, :watered, household: user.households.sole, name: "Basilic")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit plant_path(plant)
     page.execute_script(FAKE_APP)
@@ -94,8 +94,8 @@ RSpec.describe "In the Android app", type: :system do
     create(:photo, plant:)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit plant_path(plant)
     page.execute_script(FAKE_APP)
@@ -123,8 +123,8 @@ RSpec.describe "In the Android app", type: :system do
     photo = create(:photo, plant:)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit plant_photo_path(plant, photo)
     page.execute_script(FAKE_APP)
@@ -165,8 +165,8 @@ RSpec.describe "In the Android app", type: :system do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_css("h1", text: "Aujourd'hui")
     visit edit_notification_settings_path
@@ -188,8 +188,8 @@ RSpec.describe "In the Android app", type: :system do
     visit settings_path
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_css("h1", text: "Aujourd'hui")
     page.execute_script("window.pushAllowed = true")

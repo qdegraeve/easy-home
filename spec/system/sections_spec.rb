@@ -19,8 +19,8 @@ RSpec.describe "Sections", type: :system do
     )
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Aujourd'hui")
     click_on "J'ai arrosé : Basilic"
@@ -35,7 +35,7 @@ RSpec.describe "Sections", type: :system do
     # In a browser the page shows its title (the Android app shows it in its top bar instead).
     expect(page.evaluate_script("document.querySelector('h1').getBoundingClientRect().width")).to be > 1
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Journal")
-    expect(page).to have_content("Arrosé · par vous")
+    expect(page).to have_content("Arrosé · par toi")
     expect(page).to have_css("h2", text: "16 novembre 2026")
     click_on "Annuler « Arrosage · Basilic » du lun 16 nov."
     within("dialog", text: "du journal ? La prochaine échéance sera recalculée.") do
@@ -54,8 +54,8 @@ RSpec.describe "Sections", type: :system do
     create(:plant, :watered, household: user.households.sole, name: "Basilic")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Basilic")
     click_on "Supprimer"

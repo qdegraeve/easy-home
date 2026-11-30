@@ -95,7 +95,7 @@ RSpec.describe "Plants", type: :request do
       post plants_path, params: { plant: { name: "", watering_interval_days: "2",
                                            photo: fixture_file_upload("plant.png", "image/png") } }
 
-      expect(response.body).to include("Choisissez la photo à nouveau")
+      expect(response.body).to include("Choisis la photo à nouveau")
       expect(household.plants).to be_empty
     end
   end
@@ -144,7 +144,7 @@ RSpec.describe "Plants", type: :request do
       post plants_path, params: { plant: { name: "Basilic", watering_interval_days: "2", new_location_name: "Salon" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Exposition de l&#39;emplacement : choisissez soleil, mi-ombre ou ombre")
+      expect(response.body).to include("Exposition de l&#39;emplacement : choisis soleil, mi-ombre ou ombre")
       expect(response.body).to include('value="Salon"')
       expect(Location.count + Plant.count).to eq(0)
     end

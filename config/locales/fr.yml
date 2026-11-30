@@ -17,13 +17,13 @@ fr:
         plant:
           attributes:
             new_location_exposure:
-              inclusion: "de l'emplacement : choisissez soleil, mi-ombre ou ombre"
+              inclusion: "de l'emplacement : choisis soleil, mi-ombre ou ombre"
         plant_analysis:
           attributes:
             photo_ids:
-              blank: "à analyser : ajoutez d'abord une photo"
+              blank: "à analyser : ajoute d'abord une photo"
               too_many: "à analyser : %{count} au maximum"
-              invalid: "à analyser : choisissez parmi les photos de cette plante"
+              invalid: "à analyser : choisis parmi les photos de cette plante"
         photo:
           attributes:
             file:
@@ -70,7 +70,7 @@ fr:
         user:
           attributes:
             password:
-              guessable: "est trop facile à deviner : essayez une phrase de quelques mots"
+              guessable: "est trop facile à deviner : essaie une phrase de quelques mots"
         photo:
           attributes:
             taken_at:
@@ -140,10 +140,10 @@ fr:
       test: "M'envoyer une notification de test"
       this_phone_off: "Ce téléphone ne reçoit pas les notifications."
       enable: "Recevoir les notifications sur ce téléphone"
-      denied: "Les notifications sont bloquées pour Easy Home : autorisez-les dans les réglages du téléphone."
+      denied: "Les notifications sont bloquées pour Easy Home : autorise-les dans les réglages du téléphone."
       open_settings: "Ouvrir les réglages du téléphone"
       unavailable: "Cette version de l'app ne peut pas recevoir de notifications."
-      update_app: "Mettez l'app à jour pour recevoir les notifications sur ce téléphone."
+      update_app: "Mets l'app à jour pour recevoir les notifications sur ce téléphone."
       web: "Les notifications arrivent sur les téléphones où l'app Android est installée."
     update:
       success: "Enregistré."
@@ -157,12 +157,12 @@ fr:
         other: "Notification de test envoyée à %{count} téléphones."
   home:
     show:
-      guest_upcoming: "Votre accès à %{household} commence le %{date}."
-      guest_over: "Votre accès à %{household} s'est terminé le %{date}."
-      guest_nothing: "Rien ne vous est encore confié dans %{household}."
+      guest_upcoming: "Ton accès à %{household} commence le %{date}."
+      guest_over: "Ton accès à %{household} s'est terminé le %{date}."
+      guest_nothing: "Rien ne t'est encore confié dans %{household}."
       title: "Aujourd'hui"
       empty_title: "Rien de prévu pour l'instant"
-      empty_body: "Ajoutez une tâche : sortir les poubelles, nettoyer la piscine, détartrer la bouilloire…"
+      empty_body: "Ajoute une tâche : sortir les poubelles, nettoyer la piscine, détartrer la bouilloire…"
       due_today: "À faire aujourd'hui · %{count}"
       rain:
         watered: "Pluie %{when} : elle compte comme un arrosage pour %{names}."
@@ -203,11 +203,11 @@ fr:
         other: "%{count} tâches"
       add: "Ajouter"
       add_label: "Ajouter une plante, un équipement ou une tâche"
-      empty: "Rien pour l'instant : ajoutez un équipement ou une tâche de la maison."
+      empty: "Rien pour l'instant : ajoute un équipement ou une tâche de la maison."
     new:
       back: "← Maison"
       title: "Ajouter"
-      choose: "Que voulez-vous ajouter ?"
+      choose: "Que veux-tu ajouter ?"
       plant: "Une plante"
       plant_hint: "Son arrosage, ses photos, son analyse"
       equipment: "Un équipement"
@@ -312,7 +312,7 @@ fr:
     watered: "Arrosé"
     watered_by_rain: "Arrosé par la pluie"
     by_rain: "par la pluie"
-    by_you: "par vous"
+    by_you: "par toi"
     by_former_member: "par un ancien membre"
     by: "par %{name}"
     missed: "Non fait, prévu le %{date}"
@@ -335,29 +335,29 @@ fr:
       save: "Enregistrer"
       delete_title: "Supprimer mon compte"
       delete_help: >-
-        Votre compte, vos sessions et vos téléphones sont supprimés, et vous quittez vos foyers. Ce que vous avez
-        fait reste dans leur journal, sans votre nom. Impossible à annuler.
+        Ton compte, tes sessions et tes téléphones sont supprimés, et tu quittes tes foyers. Ce que tu as fait
+        reste dans leur journal, sans ton nom. Impossible à annuler.
       hand_over: >-
-        Vous êtes le seul gestionnaire de %{households}, que d'autres partagent : nommez d'abord un autre gestionnaire.
+        Tu es le seul gestionnaire de %{households}, que d'autres partagent : nomme d'abord un autre gestionnaire.
       members_link: "Membres du foyer"
       households_alone:
         one: >-
-          Vous êtes seul dans %{households} : ce foyer sera supprimé avec tout son contenu (plantes, équipements,
+          Tu es seul dans %{households} : ce foyer sera supprimé avec tout son contenu (plantes, équipements,
           tâches, photos).
         other: >-
-          Vous êtes seul dans %{households} : ces foyers seront supprimés avec tout leur contenu (plantes, équipements,
+          Tu es seul dans %{households} : ces foyers seront supprimés avec tout leur contenu (plantes, équipements,
           tâches, photos).
-      password: "Votre mot de passe, pour confirmer"
+      password: "Ton mot de passe, pour confirmer"
       delete: "Supprimer mon compte"
-      delete_confirm: "Supprimer définitivement votre compte ?"
+      delete_confirm: "Supprimer définitivement ton compte ?"
       privacy: "Confidentialité"
     update:
       success: "Compte enregistré."
     destroy:
-      success: "Votre compte est supprimé."
+      success: "Ton compte est supprimé."
       wrong_password: "Mot de passe incorrect : rien n'a été supprimé."
-      last_manager: "Nommez d'abord un autre gestionnaire : rien n'a été supprimé."
-      rate_limited: "Trop d'essais. Réessayez dans quelques minutes."
+      last_manager: "Nomme d'abord un autre gestionnaire : rien n'a été supprimé."
+      rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
   privacy:
     show:
       title: "Confidentialité"
@@ -367,11 +367,11 @@ fr:
       data:
         title: "Les données enregistrées"
         body:
-          - "Votre adresse e-mail, votre prénom et votre mot de passe (chiffré, jamais lisible)."
+          - "Ton adresse e-mail, ton prénom et ton mot de passe (chiffré, jamais lisible)."
           - >-
               Ce que le foyer y met : plantes, équipements, tâches, leurs « Comment faire », photos, l'adresse de la
               maison, et le journal de ce qui a été fait, par qui et quand.
-          - "Pour les notifications : un identifiant de votre téléphone, fourni par Firebase."
+          - "Pour les notifications : un identifiant de ton téléphone, fourni par Firebase."
       where:
         title: "Où elles sont"
         body:
@@ -391,7 +391,7 @@ fr:
           - "Brevo envoie les e-mails (mot de passe oublié)."
           - >-
               Anthropic (Claude) analyse les photos d'une plante quand une analyse est lancée : les photos, la plante
-              (nom, espèce, emplacement, arrosage), votre remarque et la position de la maison à 1 km près, jamais
+              (nom, espèce, emplacement, arrosage), ta remarque et la position de la maison à 1 km près, jamais
               l'adresse.
           - >-
               Des services publics de géographie et de météo reçoivent la position de la maison, pour l'altitude et la
@@ -400,17 +400,17 @@ fr:
         title: "Supprimer son compte"
         body:
           - >-
-              Dans l'app ou sur le site : Réglages, Mon compte, Supprimer mon compte. Votre compte, vos sessions et vos
-              téléphones sont supprimés aussitôt ; un foyer où vous êtes seul est supprimé avec vous. Ce que vous avez
-              fait dans un foyer partagé (journal, analyses, questions) y reste, sans votre nom.
+              Dans l'app ou sur le site : Réglages, Mon compte, Supprimer mon compte. Ton compte, tes sessions et tes
+              téléphones sont supprimés aussitôt ; un foyer où tu es seul est supprimé avec toi. Ce que tu as fait
+              dans un foyer partagé (journal, analyses, questions) y reste, sans ton nom.
           - >-
               Les sauvegardes chiffrées gardent les données supprimées jusqu'à leur expiration, un an au plus.
-          - "Sans accès à l'app : demandez-le à un gestionnaire de votre foyer, qui transmettra."
+          - "Sans accès à l'app : demande-le à un gestionnaire de ton foyer, qui transmettra."
   members:
     index:
       back: "← Réglages"
       title: "Membres de %{name}"
-      you: " (vous)"
+      you: " (toi)"
       invited: "Invitations en attente"
       unnamed: "Sans nom"
       pending: "%{role}, lien valable jusqu'au %{date}"
@@ -425,21 +425,21 @@ fr:
       title: "Inviter quelqu'un"
       intro: "Un e-mail part à cette adresse, avec un lien qui sert une seule fois, pendant 7 jours."
       invitee_name_placeholder: "Ex. Léa"
-      invitee_name_help: "Facultatif, pour vous y retrouver. La personne donnera son prénom."
+      invitee_name_help: "Facultatif, pour t'y retrouver. La personne donnera son prénom."
       email_help: "Seule cette adresse pourra rejoindre le foyer."
       role_help:
         member: "Voit et fait tout : plantes, équipements, tâches."
         manager: "Comme un membre, et gère le foyer : son adresse, ses membres."
-        guest: "Voit et fait seulement ce que vous lui ouvrez, pendant une période si vous voulez."
+        guest: "Voit et fait seulement ce que tu lui ouvres, pendant une période si tu veux."
       submit: "Envoyer l'invitation"
     create:
       success: "Invitation envoyée à %{email}."
-      not_sent: "L'e-mail n'a pas pu partir : rien n'a été créé. Réessayez dans un moment."
+      not_sent: "L'e-mail n'a pas pu partir : rien n'a été créé. Réessaie dans un moment."
     resends:
       create:
         success: "Invitation renvoyée à %{email}."
         accepted: "Cette invitation a déjà été acceptée."
-        not_sent: "L'e-mail n'a pas pu partir. Réessayez dans un moment."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
     guest_access:
       title: "Ce que cette personne peut voir et faire"
       help: "Ouvrir une plante ou un équipement ouvre toutes ses tâches. Rien d'autre : ni modifier, ni ajouter."
@@ -467,34 +467,34 @@ fr:
       success: "Rôle de %{name} enregistré."
       invalid_role: "Ce rôle n'est pas possible."
       gone: "Cette personne ne fait plus partie du foyer."
-      last_manager: "Il faut au moins un gestionnaire : nommez-en un autre d'abord."
+      last_manager: "Il faut au moins un gestionnaire : nommes-en un autre d'abord."
     destroy:
       cancelled: "Invitation annulée."
       removed: "%{name} ne fait plus partie du foyer."
-      left: "Vous avez quitté %{name}."
-      last_manager: "Il faut au moins un gestionnaire : nommez-en un autre d'abord."
+      left: "Tu as quitté %{name}."
+      last_manager: "Il faut au moins un gestionnaire : nommes-en un autre d'abord."
   invitations:
     show:
       title: "Rejoindre %{name}"
-      intro: "%{inviter} vous invite comme %{role}."
+      intro: "%{inviter} t'invite comme %{role}."
       someone: "Quelqu'un"
-      already_member: "Vous faites déjà partie de ce foyer."
-      other_account: "Cette invitation est pour %{email}. Déconnectez-vous pour l'accepter avec ce compte."
+      already_member: "Tu fais déjà partie de ce foyer."
+      other_account: "Cette invitation est pour %{email}. Déconnecte-toi pour l'accepter avec ce compte."
       open: "Ouvrir Easy Home"
       join: "Rejoindre %{name}"
-      create_account: "Créer votre compte"
+      create_account: "Créer ton compte"
       submit: "Créer mon compte et rejoindre %{name}"
       have_account: "Déjà un compte ?"
       sign_in: "Se connecter"
     unusable:
       title: "Lien expiré"
-      body: "Ce lien n'est plus valable. Demandez-en un nouveau à la personne qui vous l'a envoyé."
+      body: "Ce lien n'est plus valable. Demandes-en un nouveau à la personne qui te l'a envoyé."
     acceptances:
       create:
         success: "Bienvenue dans %{name}."
-        already_member: "Vous faites déjà partie de %{name}."
+        already_member: "Tu fais déjà partie de %{name}."
         other_account: "Cette invitation est pour %{email}, pas pour ce compte."
-        rate_limited: "Trop d'essais. Réessayez dans quelques minutes."
+        rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
   settings:
     show:
       title: "Réglages"
@@ -606,7 +606,7 @@ fr:
       photo_help: >-
         Facultative : avec elle, l'analyse propose l'espèce et l'arrosage. JPEG, PNG ou WebP, 15 Mo maximum.
       choose_photo: "Prendre ou choisir une photo"
-      photo_again: "Choisissez la photo à nouveau : elle n'a pas pu être gardée."
+      photo_again: "Choisis la photo à nouveau : elle n'a pas pu être gardée."
       watering_help: "Une valeur courante pour commencer : l'analyse de la photo proposera la bonne."
       more: "Plus de détails (espèce, dernier arrosage)"
     new:
@@ -645,7 +645,7 @@ fr:
         Lors de la dernière analyse : %{before}. Maintenant : %{after}. Ses conseils peuvent ne plus être à jour.
       reanalyse: "Relancer l'analyse"
       reanalyse_note: "Lieu changé depuis la dernière analyse : avant %{before}, maintenant %{after}."
-      no_analysis: "Pas encore d'analyse : ajoutez une photo, puis lancez une analyse."
+      no_analysis: "Pas encore d'analyse : ajoute une photo, puis lance une analyse."
       new_analysis: "Nouvelle analyse"
       new_analysis_label: "Analyse"
       no_photos: "Aucune photo pour l'instant : une photo de temps en temps permet de voir son évolution."
@@ -684,7 +684,7 @@ fr:
       new:
         title: "Nouvelle analyse"
         intro: >-
-          Choisissez jusqu'à %{max} photos (la plus récente par défaut). Comparer plusieurs dates aide à suivre
+          Choisis jusqu'à %{max} photos (la plus récente par défaut). Comparer plusieurs dates aide à suivre
           l'évolution.
         photos: "Photos à analyser"
         photo_label: "Analyser la photo du %{date}"
@@ -692,14 +692,14 @@ fr:
         submit: "Lancer l'analyse"
       create:
         success: "Analyse lancée : le résultat s'affichera ici dans une minute ou deux."
-        subject_archived: "Cette plante est archivée : restaurez-la pour l'analyser."
+        subject_archived: "Cette plante est archivée : restaure-la pour l'analyser."
         already_pending: "Une analyse est déjà en cours pour cette plante."
       show:
         title: "Analyse de « %{name} »"
       analysis:
         requested_on: "Analyse du %{date}"
         pending: "Analyse en cours… La page se mettra à jour."
-        failed: "L'analyse n'a pas abouti. Vous pouvez la relancer."
+        failed: "L'analyse n'a pas abouti. Tu peux la relancer."
         restart: "Relancer l'analyse"
         status:
           pending: "en cours"
@@ -720,7 +720,7 @@ fr:
         due_in:
           one: "dans %{count} j"
           other: "dans %{count} j"
-        note: "Votre remarque : %{note}"
+        note: "Ta remarque : %{note}"
         photos: "Photos analysées"
         photo_alt: "Photo analysée du %{date}"
         accept_species: "Enregistrer l'espèce"
@@ -741,15 +741,15 @@ fr:
       accept:
         not_acceptable: "Cette proposition ne peut pas être appliquée."
         already_accepted: "Cette action est déjà dans les tâches."
-        subject_archived: "Cette plante est archivée : restaurez-la pour appliquer une proposition."
+        subject_archived: "Cette plante est archivée : restaure-la pour appliquer une proposition."
         invalid: "Cette proposition ne peut pas être appliquée."
     analysis_questions:
       create:
         success: "Question envoyée : la réponse s'affichera ici dans une minute."
-        subject_archived: "Cette plante est archivée : restaurez-la pour poser une question."
+        subject_archived: "Cette plante est archivée : restaure-la pour poser une question."
         not_done: "Cette analyse n'est pas terminée."
         already_pending: "Une question attend déjà sa réponse."
-        too_many: "Cette analyse a atteint le nombre maximum de questions : lancez une nouvelle analyse."
+        too_many: "Cette analyse a atteint le nombre maximum de questions : lance une nouvelle analyse."
         not_failed: "Cette question a déjà sa réponse."
       new:
         title: "Poser une question"
@@ -766,15 +766,15 @@ fr:
         ask_again: "Reposer la question"
         photo_alt: "Photo jointe du %{date}"
         limit:
-          one: "%{count} question au maximum par analyse : lancez une nouvelle analyse pour continuer."
-          other: "%{count} questions au maximum par analyse : lancez une nouvelle analyse pour continuer."
+          one: "%{count} question au maximum par analyse : lance une nouvelle analyse pour continuer."
+          other: "%{count} questions au maximum par analyse : lance une nouvelle analyse pour continuer."
     covers:
       create:
         success: "Photo de couverture choisie."
     photos:
       create:
         success: "Photo ajoutée."
-        subject_archived: "Cette plante est archivée : restaurez-la pour ajouter des photos."
+        subject_archived: "Cette plante est archivée : restaure-la pour ajouter des photos."
       show:
         title: "Photo du %{date}"
         page_title: "Photos de %{name}"
@@ -941,13 +941,13 @@ fr:
       situation_help: >-
         Le climat change beaucoup d'un quartier à l'autre : l'adresse sert à adapter les conseils d'arrosage et les
         analyses. Elle n'est jamais transmise à l'IA.
-      address_placeholder: "Commencez à taper votre adresse"
+      address_placeholder: "Commence à taper ton adresse"
       no_address: "Pas encore d'adresse."
       address_by_managers: "Seul un gestionnaire du foyer peut changer l'adresse."
       meters: "mètres"
-      altitude_help: "Calculée automatiquement à partir de l'adresse choisie. Vous pouvez la corriger."
+      altitude_help: "Calculée automatiquement à partir de l'adresse choisie. Tu peux la corriger."
       altitude_unknown: >-
-        Altitude indisponible pour le moment : vous pouvez la saisir, ou rechoisir l'adresse plus tard.
+        Altitude indisponible pour le moment : tu peux la saisir, ou rechoisir l'adresse plus tard.
       save: "Enregistrer"
     update:
       success: "Adresse enregistrée."
@@ -960,11 +960,11 @@ fr:
       current: "Foyer actif"
       select: "Choisir"
       leave: "Quitter"
-      leave_confirm: "Quitter %{name} ? Vous n'y aurez plus accès, sauf nouvelle invitation."
+      leave_confirm: "Quitter %{name} ? Tu n'y auras plus accès, sauf nouvelle invitation."
       new: "+ Nouveau foyer"
     new:
       title: "Créer un foyer"
-      intro: "Un foyer regroupe une maison, ses plantes et ses tâches. Vous pourrez en créer d'autres plus tard."
+      intro: "Un foyer regroupe une maison, ses plantes et ses tâches. Tu pourras en créer d'autres plus tard."
       name_placeholder: "Ex. Maison de la plage"
       submit: "Créer le foyer"
   locations:
@@ -972,7 +972,7 @@ fr:
       back: "← Plantes"
       title: "Emplacements"
       intro: "L'exposition, l'abri et la pluie de chaque emplacement adaptent l'arrosage de ses plantes."
-      no_locations: "Aucun emplacement pour l'instant : ajoutez la terrasse, le jardin devant…"
+      no_locations: "Aucun emplacement pour l'instant : ajoute la terrasse, le jardin devant…"
       sheltered: "abrité du vent"
       exposed: "exposé au vent"
       rain_exposed: "reçoit la pluie"
@@ -1029,44 +1029,44 @@ fr:
     rule: "15 caractères au moins : une phrase de quelques mots, par exemple."
     create:
       notice: "Si un compte existe avec cette adresse, les instructions de réinitialisation ont été envoyées."
-      rate_limited: "Trop de tentatives, réessayez plus tard."
+      rate_limited: "Trop de tentatives, réessaie plus tard."
     edit:
       title: "Nouveau mot de passe"
       password_placeholder: "Nouveau mot de passe"
-      password_confirmation_placeholder: "Confirmez le nouveau mot de passe"
+      password_confirmation_placeholder: "Confirme le nouveau mot de passe"
       submit: "Enregistrer"
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
     new:
       title: "Mot de passe oublié ?"
-      email_placeholder: "Votre adresse e-mail"
+      email_placeholder: "Ton adresse e-mail"
       submit: "Recevoir les instructions"
       back: "Retour à la connexion"
     update:
-      notice: "Votre mot de passe a été réinitialisé."
+      notice: "Ton mot de passe a été réinitialisé."
       alert: "Les mots de passe ne correspondent pas."
   invitations_mailer:
     invite:
       subject: "Invitation à rejoindre %{household} sur Easy Home"
-      intro: "%{inviter} vous invite à rejoindre %{household} sur Easy Home."
+      intro: "%{inviter} t'invite à rejoindre %{household} sur Easy Home."
       someone: "Quelqu'un"
       link: "Rejoindre %{household}"
       validity: "Ce lien sert une seule fois, jusqu'au %{date}."
-      ignore: "Vous ne vous attendiez pas à cette invitation ? Ignorez cet e-mail."
+      ignore: "Tu ne t'attendais pas à cette invitation ? Ignore cet e-mail."
   passwords_mailer:
     reset:
-      subject: "Réinitialisation de votre mot de passe"
-      intro: "Vous pouvez réinitialiser votre mot de passe sur"
+      subject: "Réinitialisation de ton mot de passe"
+      intro: "Tu peux réinitialiser ton mot de passe sur"
       link: "cette page"
       expiration: "Ce lien expire dans %{duration}."
   sessions:
     create:
       alert: "Adresse e-mail ou mot de passe incorrect."
-      rate_limited: "Trop de tentatives, réessayez plus tard."
+      rate_limited: "Trop de tentatives, réessaie plus tard."
     new:
       title: "Connexion"
       email_label: "Adresse e-mail"
-      email_placeholder: "Votre adresse e-mail"
+      email_placeholder: "Ton adresse e-mail"
       password_label: "Mot de passe"
-      password_placeholder: "Votre mot de passe"
+      password_placeholder: "Ton mot de passe"
       submit: "Se connecter"
       forgot_password: "Mot de passe oublié ?"

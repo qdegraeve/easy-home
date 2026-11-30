@@ -68,7 +68,7 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 
 ## Conventions
 
-- Aucun texte en dur dans les vues : I18n avec `config/locales/fr.yml`.
+- Aucun texte en dur dans les vues : I18n avec `config/locales/fr.yml`. L'interface tutoie (usage familial).
 - Fuseau horaire de l'utilisateur : `Indian/Reunion`. Toujours `Time.current` / `Date.current`, jamais `Time.now`. Stockage en UTC.
 - Style : `rubocop-rails-omakase`.
 - Pas de nouvelle gem ou paquet npm sans justification. Un choix structurant donne lieu à un ADR dans `docs/decisions/`.

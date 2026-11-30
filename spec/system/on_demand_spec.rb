@@ -13,8 +13,8 @@ RSpec.describe "Tasks done when needed", type: :system do
     dishwasher = create(:equipment, household: user.households.sole, kind: "dishwasher", name: "Lave-vaisselle")
 
     visit equipment_path(dishwasher)
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit equipment_path(dishwasher)
     click_on "Ajouter une tâche"

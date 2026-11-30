@@ -14,8 +14,8 @@ RSpec.describe "Task importance", type: :system do
                              last_watered_at: Time.zone.parse("2026-11-09 08:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Citronnier")
     click_on "Ajouter une tâche"
@@ -55,8 +55,8 @@ RSpec.describe "Task importance", type: :system do
                              last_watered_at: Time.zone.parse("2026-11-09 08:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_content("À faire aujourd'hui · 1")
 
@@ -73,7 +73,7 @@ RSpec.describe "Task importance", type: :system do
 
     go_to_tab("Journal")
     expect(page).to have_content("Citronnier")
-    expect(page).to have_content("Arrosage reporté · par vous", count: 1)
+    expect(page).to have_content("Arrosage reporté · par toi", count: 1)
     open_plant("Citronnier")
     open_plant_tab("Historique")
     expect(page).to have_content("Arrosage : échéance reportée")

@@ -39,7 +39,7 @@ RSpec.describe "Invitations", type: :request do
       params: { user: account.merge(password: "court", password_confirmation: "court") }
 
     expect(response).to have_http_status(:unprocessable_content)
-    expect(response.body).to include("Créer votre compte", "15 caractères")
+    expect(response.body).to include("Créer ton compte", "15 caractères")
     expect(Invitation.find_usable(invitation.token)).to eq(invitation)
   end
 
@@ -58,10 +58,10 @@ RSpec.describe "Invitations", type: :request do
     sign_in(create(:household_member, household:, role: :member, user: create(:user, email: "lea@example.com")).user)
 
     get invitation_path(invitation.token)
-    expect(response.body).to include("Vous faites déjà partie de ce foyer.")
+    expect(response.body).to include("Tu fais déjà partie de ce foyer.")
 
     post invitation_acceptance_path(invitation.token)
-    expect(flash[:notice]).to eq("Vous faites déjà partie de #{household.name}.")
+    expect(flash[:notice]).to eq("Tu fais déjà partie de #{household.name}.")
     expect(Invitation.find_usable(invitation.token)).to eq(invitation)
   end
 

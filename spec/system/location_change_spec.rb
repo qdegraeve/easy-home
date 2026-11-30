@@ -13,8 +13,8 @@ RSpec.describe "Change of a location", type: :system do
     create(:plant_analysis, :done, plant: lemon, place: lemon.place)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
