@@ -7,7 +7,7 @@ RSpec.describe PasswordsMailer, type: :mailer do
 
     it "sends a French reset email to the user" do
       expect(mail.to).to eq([ user.email ])
-      expect(mail.subject).to eq("Réinitialisation de votre mot de passe")
+      expect(mail.subject).to eq("Réinitialisation de ton mot de passe")
       expect(mail.text_part.body.to_s).to include("Ce lien expire dans")
     end
 

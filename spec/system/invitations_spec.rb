@@ -11,8 +11,8 @@ RSpec.describe "Invitations", type: :system do
 
   def sign_in(email, password = "passwordpassword")
     visit new_session_path
-    fill_in "Votre adresse e-mail", with: email
-    fill_in "Votre mot de passe", with: password
+    fill_in "Ton adresse e-mail", with: email
+    fill_in "Ton mot de passe", with: password
     click_on "Se connecter"
     expect(page).to have_css("h1", text: "Aujourd'hui")
   end
@@ -44,7 +44,7 @@ RSpec.describe "Invitations", type: :system do
 
     visit URI(link).path
     expect(page).to have_css("h1", text: "Rejoindre Maison")
-    expect(page).to have_content("Quentin vous invite comme membre.")
+    expect(page).to have_content("Quentin t'invite comme membre.")
     expect(page).to have_content("lea@example.com")
     fill_in "Prénom", with: "Léa"
     fill_in "Mot de passe", with: "passwordpassword"
@@ -58,7 +58,7 @@ RSpec.describe "Invitations", type: :system do
 
     click_on "Réglages"
     click_on "Membres du foyer"
-    expect(page).to have_content("Léa (vous)")
+    expect(page).to have_content("Léa (toi)")
     expect(page).to have_content("Quentin")
     expect(page).to have_no_content("Invitations en attente")
     expect(page).to have_no_link("Inviter quelqu'un")
@@ -74,8 +74,8 @@ RSpec.describe "Invitations", type: :system do
 
     visit invitation_path(invitation.token)
     click_on "Se connecter"
-    fill_in "Votre adresse e-mail", with: "lea@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "lea@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     expect(page).to have_css("h1", text: "Rejoindre Maison")

@@ -28,8 +28,8 @@ RSpec.describe "Today", type: :system do
     plant.call("Cactus", watered: "2026-11-15 08:00")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     # One line for the three waterings due, where they are; the one of the coming days folded under "Bientôt".
@@ -61,7 +61,7 @@ RSpec.describe "Today", type: :system do
     expect(page).to have_content("À faire aujourd'hui · 1")
     # What was done stays visible, folded, with who did it.
     find("summary", text: "Fait aujourd'hui · 2").click
-    within("#done-today") { expect(page).to have_content("Arrosé · par vous", count: 2) }
+    within("#done-today") { expect(page).to have_content("Arrosé · par toi", count: 2) }
 
     # A single completion can be undone from its toast too.
     click_on "J'ai arrosé : Menthe"

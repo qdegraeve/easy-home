@@ -11,7 +11,7 @@ RSpec.describe "My account", type: :request do
     sign_in(user)
 
     get settings_path
-    expect(response.parsed_body.at_css("a[href='#{edit_account_path}']").text.squish).to eq("Lea lea@example.com")
+    expect(response.parsed_body.at_css("a[href='#{edit_account_path}']").text.squish).to eq("L Lea lea@example.com")
 
     get edit_account_path
     expect(response.parsed_body.text.squish).to include("Mon compte", "Prénom", "lea@example.com")
@@ -25,7 +25,7 @@ RSpec.describe "My account", type: :request do
     expect(response).to redirect_to(settings_path)
     expect(user.reload.name).to eq("Léa")
     get settings_path
-    expect(response.parsed_body.at_css("a[href='#{edit_account_path}']").text.squish).to start_with("Léa")
+    expect(response.parsed_body.at_css("a[href='#{edit_account_path}']").text.squish).to start_with("L Léa")
   end
 
   it "refuses a name too long, and never changes the email" do

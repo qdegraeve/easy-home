@@ -19,7 +19,7 @@ class JournalEntryComponent < ViewComponent::Base
     task.watering? ? task.subject&.name || task.title : task.title
   end
 
-  # "Arrosé · par Sam · 18 h 00", "Citronnier · Échéance reportée · par vous", "Non fait, prévu le lun 16 nov.".
+  # "Arrosé · par Sam · 18 h 00", "Citronnier · Échéance reportée · par toi", "Non fait, prévu le lun 16 nov.".
   def meta
     parts = [ (task.subject.name if task.subject && !task.watering?) ]
     if entry.missed?
@@ -32,7 +32,7 @@ class JournalEntryComponent < ViewComponent::Base
     parts.compact.join(" · ")
   end
 
-  # "par vous", "par Sam", "par la pluie", "par un ancien membre" (account deleted, ADR 0019) (User#display_name).
+  # "par toi", "par Sam", "par la pluie", "par un ancien membre" (account deleted, ADR 0019) (User#display_name).
   def author
     return t(entry.done? && task.watering? ? ".watered_by_rain" : ".by_rain") if entry.by_rain?
     return t(".by_former_member") unless entry.completed_by

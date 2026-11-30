@@ -31,6 +31,61 @@ module ApplicationHelper
     "#{exposure}, #{shelter}"
   end
 
+  # Colors of a domain tile (Lagon identity, ADR 0021): its icon on its soft background. Full class names, so that
+  # Tailwind finds them.
+  DOMAIN_TILES = {
+    plants: "bg-plants-soft text-plants",
+    house: "bg-waste-soft text-waste",
+    pool: "bg-pool-soft text-pool",
+    pets: "bg-pets-soft text-pets",
+    gear: "bg-gear-soft text-gear",
+    infos: "bg-infos-soft text-infos",
+    action: "bg-action-soft text-action",
+    alert: "bg-alert-soft text-alert",
+    neutral: "bg-subtle text-muted"
+  }.freeze
+
+  # The rounded square in front of a row: domain_tile(:sprout, :plants).
+  def domain_tile(icon_name, domain = :neutral, size: :md)
+    tag.span(
+      icon(icon_name, size: size == :lg ? 28 : 20),
+      class: [
+        size == :lg ? "size-14 rounded-3xl" : "size-10 rounded-[14px]",
+        "grid shrink-0 place-items-center",
+        DOMAIN_TILES.fetch(domain)
+      ]
+    )
+  end
+
+  # A person's color, always the same for them (from the id: nothing stored). White text keeps 4.5:1 on each.
+  AVATAR_COLORS = %w[bg-action bg-alert bg-gear bg-plants bg-infos bg-waste].freeze
+
+  # A round avatar: the initial of a user on their color (UX review v3, "on y voit les gens").
+  def avatar(user, size: :md)
+    tag.span(
+      user.display_name.first.upcase,
+      class: [
+        size == :sm ? "size-6 text-xs" : "size-10 text-base",
+        "grid shrink-0 place-items-center rounded-full font-title font-extrabold text-white",
+        AVATAR_COLORS[user.id % AVATAR_COLORS.size]
+      ],
+      aria: { hidden: true }
+    )
+  end
+
+  # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
+  def task_domain(task)
+    case task.subject
+    when Plant then :plants
+    when Equipment then equipment_domain(task.subject)
+    else :house
+    end
+  end
+
+  def equipment_domain(equipment)
+    equipment.kind == "pool" ? :pool : :gear
+  end
+
   # Section heading content: an icon then the text.
   def heading_with_icon(name, text, icon_class: "text-muted")
     safe_join([ icon(name, class: icon_class), text ], " ")

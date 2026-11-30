@@ -122,7 +122,7 @@ RSpec.describe "Home", type: :request do
       get root_path
 
       section = response.parsed_body.at_css("#done-today").text.squish
-      expect(section).to include("Fait aujourd'hui · 2", "Citronnier Arrosé · par vous · 9 h 15",
+      expect(section).to include("Fait aujourd'hui · 2", "Citronnier Arrosé · par toi · 9 h 15",
                                  "Basilic Arrosé · par Sam · 8 h 00")
       expect(section).not_to include("Menthe", "Voisin")
     end

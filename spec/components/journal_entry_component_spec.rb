@@ -28,9 +28,9 @@ RSpec.describe JournalEntryComponent, type: :component do
   end
 
   it "starts with what changes, then what happened, who and when" do
-    expect(line(entry(watering, by: me))).to start_with("Citronnier Arrosé · par vous · 18 h 30")
-    expect(line(entry(pruning, by: me))).to start_with("Tailler Citronnier · par vous · 18 h 30")
-    expect(line(entry(bins, by: me))).to start_with("Poubelle jaune par vous · 18 h 30")
+    expect(line(entry(watering, by: me))).to start_with("Citronnier Arrosé · par toi · 18 h 30")
+    expect(line(entry(pruning, by: me))).to start_with("Tailler Citronnier · par toi · 18 h 30")
+    expect(line(entry(bins, by: me))).to start_with("Poubelle jaune par toi · 18 h 30")
     expect(line(entry(watering))).to start_with("Citronnier Arrosé · par un ancien membre · 18 h 30") # account deleted
     expect(line(entry(watering, source: :rain))).to start_with("Citronnier Arrosé par la pluie · 18 h 30")
   end
@@ -42,7 +42,7 @@ RSpec.describe JournalEntryComponent, type: :component do
   end
 
   it "keeps postponed and missed lines discreet, with nothing to undo" do
-    expect(line(entry(pruning, status: :postponed, by: me))).to eq("Tailler Citronnier · Échéance reportée · par vous")
+    expect(line(entry(pruning, status: :postponed, by: me))).to eq("Tailler Citronnier · Échéance reportée · par toi")
     expect(line(entry(watering, status: :postponed, source: :rain)))
       .to eq("Citronnier Arrosage reporté · par la pluie")
     expect(line(entry(watering, status: :missed))).to eq("Citronnier Arrosage non fait, prévu le dim 15 nov.")

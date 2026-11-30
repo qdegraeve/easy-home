@@ -1,8 +1,5 @@
 <div class="flex items-center gap-3 px-3 py-2">
-  <span class="<%= class_names("grid size-9 shrink-0 place-items-center rounded-full",
-                               task.critical? ? "bg-alert-soft text-alert" : "bg-subtle text-plants") %>">
-    <%= helpers.icon(mark_icon) %>
-  </span>
+  <%= helpers.domain_tile(mark_icon, task.critical? ? :alert : helpers.task_domain(task)) %>
   <div class="min-w-0 flex-1 py-1">
     <%# Title and detail are one touch target (44 px together), not a 44 px title above its detail: a shorter row. %>
     <%= content_tag(

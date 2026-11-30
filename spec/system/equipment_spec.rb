@@ -13,8 +13,8 @@ RSpec.describe "Equipment", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
@@ -61,7 +61,7 @@ RSpec.describe "Equipment", type: :system do
     expect(page).to have_content("Photo ajoutée.")
     expect(page).to have_css("img[alt='Photo de Clim de la chambre']") # its face
     click_on "Historique"
-    expect(page).to have_content("par vous")
+    expect(page).to have_content("par toi")
     click_on "Modifier"
     click_on "Supprimer l'équipement"
     within("dialog", text: "Ses tâches, leur historique et ses photos partent aussi.") do

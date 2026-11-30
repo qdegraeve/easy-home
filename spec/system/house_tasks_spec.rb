@@ -12,8 +12,8 @@ RSpec.describe "House tasks", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
@@ -39,15 +39,15 @@ RSpec.describe "House tasks", type: :system do
     expect(page).to have_content("Sortir la poubelle jaune noté.")
 
     go_to_tab("Journal")
-    expect(page).to have_content(/Sortir la poubelle jaune\s+par vous · 10 h 00/)
+    expect(page).to have_content(/Sortir la poubelle jaune\s+par toi · 10 h 00/)
   end
 
   it "repeats a task every 3 months after the last time: done today, back in 3 months" do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit new_task_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit new_task_path
     fill_in "Tâche", with: "Manœuvrer le groupe de sécurité"

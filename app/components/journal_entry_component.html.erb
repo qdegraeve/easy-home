@@ -1,8 +1,5 @@
 <div class="<%= class_names("flex min-h-14 items-center gap-3 pl-3", "pr-3 text-muted": !entry.done?) %>">
-  <span class="<%= class_names("grid size-9 shrink-0 place-items-center rounded-full bg-subtle",
-                               "text-plants": entry.done?) %>">
-    <%= helpers.icon(icon_name) %>
-  </span>
+  <%= helpers.domain_tile(icon_name, entry.done? ? helpers.task_domain(task) : :neutral) %>
   <span class="min-w-0 flex-1 py-2">
     <span class="block font-medium"><%= title %></span>
     <span class="text-sm <%= "text-muted" if entry.done? %>"><%= meta %></span>

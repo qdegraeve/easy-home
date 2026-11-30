@@ -19,7 +19,7 @@ RSpec.describe Invitations::Create do
       mail = ActionMailer::Base.deliveries.last
       expect(mail.to).to eq([ "lea@example.com" ])
       expect(mail.subject).to eq("Invitation à rejoindre Maison sur Easy Home")
-      expect(mail.text_part.body.to_s).to include("Quentin vous invite", "/invitations/#{invitation.token}")
+      expect(mail.text_part.body.to_s).to include("Quentin t'invite", "/invitations/#{invitation.token}")
       expect(Invitation.where(token_digest: invitation.token)).to be_empty
     end
   end

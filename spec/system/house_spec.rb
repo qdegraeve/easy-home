@@ -8,8 +8,8 @@ RSpec.describe "My house", type: :system do
     lemon = create(:plant, household: user.households.sole, name: "Citronnier")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     click_on "Réglages"
     click_on "Adresse de la maison"

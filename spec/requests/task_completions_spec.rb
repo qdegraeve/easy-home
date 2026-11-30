@@ -51,7 +51,7 @@ RSpec.describe "Task completions", type: :request do
     dated = Tasks::Add.new.call(subject: equipment, params: { title: "Filtre", due_on: "2026-11-16" }).value!
     sign_in(user)
     post task_completion_path(dated)
-    expect(flash[:notice]).to eq("Cette tâche a une date : faites-la depuis sa ligne.")
+    expect(flash[:notice]).to eq("Cette tâche a une date : fais-la depuis sa ligne.")
     salt.update!(active: false)
     post task_completion_path(salt)
     expect(flash[:notice]).to eq("Cette tâche est arrêtée.")

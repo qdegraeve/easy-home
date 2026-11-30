@@ -7,9 +7,7 @@
     <% if @plants_shown %>
       <% group.with_row do %>
         <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
-            <%= icon(:sprout) %>
-          </span>
+          <%= domain_tile(:sprout, :plants) %>
           <span class="flex-1">
             <span class="block font-medium"><%= t(".plants") %></span>
             <span class="text-sm text-muted">
@@ -27,9 +25,7 @@
     <% if @equipment_count.positive? %>
       <% group.with_row do %>
         <%= link_to equipment_index_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-gear">
-            <%= icon(:wrench) %>
-          </span>
+          <%= domain_tile(:wrench, :gear) %>
           <span class="flex-1">
             <span class="block font-medium"><%= t(".equipment") %></span>
             <span class="text-sm text-muted"><%= t(".equipment_count", count: @equipment_count) %></span>
@@ -41,9 +37,7 @@
     <% if @house_tasks_count.positive? %>
       <% group.with_row do %>
         <%= link_to house_tasks_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
-            <%= icon(:house) %>
-          </span>
+          <%= domain_tile(:house, :house) %>
           <span class="flex-1">
             <span class="block font-medium"><%= t(".house_tasks") %></span>
             <span class="text-sm text-muted"><%= t(".house_tasks_count", count: @house_tasks_count) %></span>

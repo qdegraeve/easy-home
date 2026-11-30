@@ -11,8 +11,8 @@ RSpec.describe "Plant tasks", type: :system do
     create(:plant, :watered, household: user.households.first, name: "Citronnier", interval_days: 7)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_content("Rien à faire aujourd'hui.")
     open_plant("Citronnier")
