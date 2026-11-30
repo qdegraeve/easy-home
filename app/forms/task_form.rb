@@ -96,6 +96,36 @@ class TaskForm
     sliding? || fixed?
   end
 
+  # The rule as typed so far, for the preview of the next dates (nil while incomplete or invalid).
+  def preview_rule
+    return nil if on_demand? || due_on.nil? || !recurrence_type.in?(KINDS)
+
+    Recurrence.build(type: recurrence_type, config: recurrence_config)
+  rescue Recurrence::InvalidConfig
+    nil
+  end
+
+  # The next dates of the rule as typed (UX review v3: "on vérifie sans comprendre le moteur"), each one assumed done on
+  # its day. Fixed dates: the first ones not before today, as Task#first_due_at! opens them.
+  def upcoming_dates(today: Time.zone.today, count: 3)
+    rule = preview_rule
+    case rule
+    when Recurrence::Once then [ rule.due_on ]
+    when Recurrence::Sliding
+      following(due_on, count) { |last| rule.next_due_at(last_completed_at: last.in_time_zone) }
+    when Recurrence::Fixed
+      first = rule.next_due_at(last_completed_at: nil, not_before: today).to_date
+      following(first, count) { |last| rule.next_due_at(last_completed_at: nil, last_due_on: last) }
+    else []
+    end
+  end
+
+  # The checked days, as ISO numbers ("1" from a check box, or 1); blanks dropped (the hidden field of check boxes),
+  # nil for what is not a number (refused by the validation).
+  def weekday_numbers
+    Array(weekdays).compact_blank.map { |day| Integer(day.to_s, exception: false) }.uniq.sort_by(&:to_i)
+  end
+
   def task_attributes
     {
       title: title.strip,
@@ -133,9 +163,8 @@ class TaskForm
     errors.add(:interval, fixed? ? :fixed_range : :sliding_range)
   end
 
-  # The checked days, as ISO numbers ("1" from a check box, or 1); blanks dropped (the hidden field of check boxes).
-  def weekday_numbers
-    Array(weekdays).compact_blank.map { |day| Integer(day.to_s, exception: false) }.uniq.sort
+  def following(first, count)
+    (count - 1).times.each_with_object([ first ]) { |_, dates| dates << yield(dates.last).to_date }
   end
 
   def weekdays_must_be_days

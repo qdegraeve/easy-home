@@ -55,6 +55,8 @@ Rails.application.routes.draw do
     resources :tasks, only: [ :new, :create ]
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
   end
+  # The next dates of the rhythm as typed in the task form (a Turbo Frame refreshed on each change).
+  resource :rhythm_preview, only: :show
   # A task without subject is created here (the house); show is the task sheet.
   resources :tasks, only: [ :new, :create, :show, :edit, :update, :destroy ] do
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"

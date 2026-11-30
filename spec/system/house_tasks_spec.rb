@@ -51,7 +51,7 @@ RSpec.describe "House tasks", type: :system do
     click_on "Se connecter"
     visit new_task_path
     fill_in "Tâche", with: "Manœuvrer le groupe de sécurité"
-    choose "Tous les N jours, semaines, mois ou ans après la dernière fois"
+    choose "Régulièrement", allow_label_click: true
     fill_in "Prochaine fois le", with: Date.new(2026, 11, 16)
     fill_in "Répétition", with: "3"
     select "mois", from: "Unité"

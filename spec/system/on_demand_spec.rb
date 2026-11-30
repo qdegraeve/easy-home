@@ -19,7 +19,7 @@ RSpec.describe "Tasks done when needed", type: :system do
     visit equipment_path(dishwasher)
     click_on "Ajouter une tâche"
     fill_in "Tâche", with: "Remettre du sel"
-    choose "Quand il le faut : pas de date, je note quand je le fais"
+    choose "Quand il le faut", allow_label_click: true
     click_on "Ajouter la tâche"
     expect(page).to have_content(/Remettre du sel\s+Quand il le faut · jamais fait/)
 
@@ -39,7 +39,7 @@ RSpec.describe "Tasks done when needed", type: :system do
     visit equipment_path(dishwasher)
     click_link "Remettre du sel"
     click_on "Modifier"
-    choose "Tous les N jours, semaines, mois ou ans après la dernière fois"
+    choose "Régulièrement", allow_label_click: true
     fill_in "Prochaine fois le", with: Date.new(2026, 12, 1)
     fill_in "Répétition", with: "1"
     select "mois", from: "Unité"

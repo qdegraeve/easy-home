@@ -31,5 +31,8 @@ application.register("photo-viewer", PhotoViewerController)
 import RequiredWithController from "./required_with_controller"
 application.register("required-with", RequiredWithController)
 
+import RhythmPreviewController from "./rhythm_preview_controller"
+application.register("rhythm-preview", RhythmPreviewController)
+
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)

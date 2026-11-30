@@ -4,7 +4,11 @@ module TasksHelper
   # mardi", "Chaque semaine, le lundi, mercredi et samedi", "Chaque mois, le 15", "Chaque année, le 1er novembre". The
   # day of the month and of the year come from the anchor of fixed dates.
   def rhythm_label(task)
-    rule = task.recurrence
+    rule_label(task.recurrence)
+  end
+
+  # The same, for a rule (the preview of the form: the rule as typed).
+  def rule_label(rule)
     case rule
     when Recurrence::Once then t("tasks.rhythm.once")
     when Recurrence::OnDemand then t("tasks.rhythm.on_demand")
@@ -18,6 +22,13 @@ module TasksHelper
         t("tasks.rhythm.years", count: rule.interval, date: day_of_year(rule.day, rule.anchor_on.month))
       end
     end
+  end
+
+  # "sam. 12 déc., lun. 14 déc. et mer. 16 déc.": the next dates of the preview of the form.
+  def dates_sentence(dates)
+    dates
+      .map { |date| l(date, format: :day) }
+      .to_sentence(words_connector: ", ", two_words_connector: " et ", last_word_connector: " et ")
   end
 
   # The form of a new task of a subject (a plant, an equipment), or of the house when nil.

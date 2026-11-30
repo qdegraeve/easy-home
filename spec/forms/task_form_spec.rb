@@ -45,6 +45,45 @@ RSpec.describe TaskForm do
     expect(weekly).not_to be_valid
   end
 
+  describe "#upcoming_dates" do
+    # Monday November 16th 2026.
+    let(:today) { Date.new(2026, 11, 16) }
+
+    def upcoming(**attributes)
+      TaskForm.new(title: "", due_on: Date.new(2026, 11, 18), interval: 1, unit: "weeks", **attributes)
+        .upcoming_dates(today:)
+    end
+
+    it "gives the date of a one-off task" do
+      expect(upcoming(recurrence_type: "once")).to eq([ Date.new(2026, 11, 18) ])
+    end
+
+    it "gives three dates after the last time, each one done on its day" do
+      expect(upcoming(recurrence_type: "sliding", interval: 3, unit: "days"))
+        .to eq([ Date.new(2026, 11, 18), Date.new(2026, 11, 21), Date.new(2026, 11, 24) ])
+      expect(upcoming(recurrence_type: "sliding", unit: "months", due_on: Date.new(2027, 1, 31)))
+        .to eq([ Date.new(2027, 1, 31), Date.new(2027, 2, 28), Date.new(2027, 3, 28) ])
+    end
+
+    it "gives the first three dates of fixed dates from today, on the checked days" do
+      expect(upcoming(recurrence_type: "fixed", weekdays: %w[1 3 6]))
+        .to eq([ Date.new(2026, 11, 18), Date.new(2026, 11, 21), Date.new(2026, 11, 23) ])
+      expect(upcoming(recurrence_type: "fixed", interval: 2, due_on: Date.new(2026, 11, 2)))
+        .to eq([ Date.new(2026, 11, 16), Date.new(2026, 11, 30), Date.new(2026, 12, 14) ])
+      expect(upcoming(recurrence_type: "fixed", unit: "months", due_on: Date.new(2026, 10, 31)))
+        .to eq([ Date.new(2026, 11, 30), Date.new(2026, 12, 31), Date.new(2027, 1, 31) ])
+    end
+
+    it "gives nothing while the rhythm is incomplete or invalid, nor for a task done when needed" do
+      expect(upcoming(recurrence_type: "on_demand")).to eq([])
+      expect(upcoming(recurrence_type: "once", due_on: nil)).to eq([])
+      expect(upcoming(recurrence_type: "sliding", interval: 0)).to eq([])
+      expect(upcoming(recurrence_type: "fixed", unit: "days")).to eq([])
+      expect(upcoming(recurrence_type: "fixed", weekdays: %w[9])).to eq([])
+      expect(upcoming(recurrence_type: "nope")).to eq([])
+    end
+  end
+
   it "ignores the interval of a one-off task" do
     expect(form("once", nil, nil)).to be_valid
   end

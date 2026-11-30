@@ -1,6 +1,12 @@
 <%# A manual task, of a plant or of the house (house: true). The fields of the rhythm and the date label follow the
-    "Quand ?" choice (CSS :has, no JavaScript); the rhythm can be changed when editing too. %>
-<%= form_with model: form, url:, method:, class: "group space-y-4" do |f| %>
+    "Quand ?" choice (CSS :has, no JavaScript); the rhythm can be changed when editing too. Below the rhythm, its next
+    dates, computed by the server (rhythm_preview_controller.js refreshes them on each change). %>
+<%= form_with model: form, url:, method:, class: "group space-y-4",
+      data: {
+        controller: "rhythm-preview",
+        rhythm_preview_url_value: rhythm_preview_path,
+        action: "change->rhythm-preview#update input->rhythm-preview#update"
+      } do |f| %>
   <%= render "shared/errors", record: form %>
 
   <div>
@@ -32,14 +38,24 @@
 
   <fieldset>
     <legend class="text-sm font-semibold"><%= t("tasks.form.repeat") %></legend>
-    <div class="mt-1 space-y-2">
+    <div class="mt-1 flex flex-wrap gap-2">
       <% TaskForm::KINDS.each do |kind| %>
-        <label class="flex items-center gap-2 rounded-xl border border-field bg-surface px-3 py-3">
-          <%= f.radio_button :recurrence_type, kind %>
-          <span><%= t("tasks.form.kinds.#{kind}") %></span>
+        <label
+          class="inline-flex min-h-11 items-center rounded-full border border-field bg-paper px-4 text-sm font-semibold
+                 has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white
+                 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2
+                 has-[:focus-visible]:outline-action"
+        >
+          <%= f.radio_button :recurrence_type, kind, class: "sr-only" %>
+          <%= t("tasks.form.kinds.#{kind}") %>
         </label>
       <% end %>
     </div>
+    <% TaskForm::KINDS.each do |kind| %>
+      <p class="mt-2 hidden text-[13px] text-muted group-has-[[value=<%= kind %>]:checked]:block">
+        <%= t("tasks.form.kinds_help.#{kind}") %>
+      </p>
+    <% end %>
   </fieldset>
 
   <div class="group-has-[[value=on_demand]:checked]:hidden">
@@ -68,6 +84,33 @@
             class: "rounded-xl border border-field bg-surface px-3 py-3" %>
     </div>
   </fieldset>
+
+  <%# The days of the week of fixed dates in weeks: shown for "Certains jours" with weeks chosen (CSS :has). %>
+  <div class="hidden group-has-[[value=fixed]:checked]:block">
+    <fieldset class="hidden group-has-[option[value=weeks]:checked]:block" aria-describedby="weekdays-help">
+      <legend class="text-sm font-semibold"><%= t("tasks.form.weekdays") %></legend>
+      <%= hidden_field_tag "task[weekdays][]", "", id: nil %>
+      <div class="mt-1 flex justify-between gap-1">
+        <% checked = form.weekday_numbers %>
+        <% (1..7).each do |day| %>
+          <% name = I18n.t("date.day_names")[day % 7] %>
+          <label
+            class="grid size-11 cursor-pointer place-items-center rounded-full border border-field bg-paper
+                   font-semibold has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white
+                   has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2
+                   has-[:focus-visible]:outline-action"
+          >
+            <%= check_box_tag "task[weekdays][]", day, checked.include?(day), id: "task_weekdays_#{day}",
+                  class: "sr-only", aria: { label: name } %>
+            <span aria-hidden="true"><%= name.first.upcase %></span>
+          </label>
+        <% end %>
+      </div>
+      <p id="weekdays-help" class="mt-1 text-[13px] text-muted"><%= t("tasks.form.weekdays_help") %></p>
+    </fieldset>
+  </div>
+
+  <%= render "tasks/rhythm_preview", form: %>
 
   <div class="group-has-[[value=on_demand]:checked]:hidden">
     <%= f.label :reminder_time, class: "block text-sm font-semibold" %>

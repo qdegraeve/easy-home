@@ -1,0 +1,9 @@
+<%# The rhythm as typed, in words, and its next dates; refreshed by RhythmPreviewsController on each change. %>
+<%= turbo_frame_tag "rhythm_preview", aria: { live: "polite" }, data: { rhythm_preview_target: "frame" } do %>
+  <% if (rule = form.preview_rule) && (dates = form.upcoming_dates).any? %>
+    <div class="rounded-2xl bg-action-soft px-4 py-3 text-sm">
+      <p class="font-semibold text-action-strong"><%= rule_label(rule) %></p>
+      <p class="mt-0.5"><%= t("tasks.form.preview", count: dates.size, dates: dates_sentence(dates)) %></p>
+    </div>
+  <% end %>
+<% end %>
