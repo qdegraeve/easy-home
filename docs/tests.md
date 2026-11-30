@@ -79,7 +79,7 @@ Liste maintenue à jour : une PR qui crée ou modifie un parcours critique l'ajo
 | Connexion, déconnexion, mauvais mot de passe | `spec/system/authentication_spec.rb` | Fait |
 | Premier foyer à la première connexion, second foyer, changement de foyer | `spec/system/households_spec.rb` | Fait |
 | Mot de passe oublié jusqu'à la reconnexion | `spec/system/password_reset_spec.rb` | À faire |
-| Ma maison : adresse choisie dans les suggestions, altitude affichée, ajout et suppression d'un emplacement | `spec/system/house_spec.rb` | Fait |
+| Adresse de la maison (Réglages) choisie dans les suggestions, altitude affichée ; emplacements, sous la liste des plantes : ajout et suppression | `spec/system/house_spec.rb` | Fait |
 | Ajout rapide d'une plante (emplacement créé avec la première plante, photo d'abord, arrosage prérempli à 7 jours, espèce et dernier arrosage repliés), arrosage unique du jour, annulation, intervalle, archivage et restauration | `spec/system/plants_spec.rb` | Fait |
 | Tâches d'une plante : ajout (unique, répétée), fait depuis l'accueil et la fiche, annulation, modification depuis la feuille de la tâche, suppression depuis sa modification | `spec/system/plant_tasks_spec.rb` | Fait |
 | Suivi photo : photo à l'ajout d'une plante (sélecteur en français, datée par l'EXIF), ajout en un geste depuis l'onglet Photos, fichier refusé, galerie par mois, visionneuse sans rechargement (position, flèches, touches du clavier, actions et adresse qui suivent la photo), date corrigée dans sa page, photo de couverture (en tête de fiche, marquée dans la galerie), suppression puis photo suivante | `spec/system/plant_photos_spec.rb` | Fait |

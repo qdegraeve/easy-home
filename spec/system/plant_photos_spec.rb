@@ -19,7 +19,8 @@ RSpec.describe "Plant photos", type: :system do
     fill_in "Votre mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    click_on "Ajouter une plante"
+    click_on "Ajouter"
+    click_on "Une plante"
     fill_in "Nom", with: "Citronnier"
     fill_in "Arrosage", with: "3"
     expect(page).to have_button("Prendre ou choisir une photo")
