@@ -44,7 +44,7 @@
             </p>
           </div>
 
-          <%= form.submit t(".save"), class: "w-full rounded-xl bg-action py-3 font-semibold text-white" %>
+          <%= form.submit t(".save"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
         <% end %>
       <% else %>
         <p class="font-medium"><%= @household.address.presence || t(".no_address") %></p>
