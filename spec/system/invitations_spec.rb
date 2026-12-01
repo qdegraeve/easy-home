@@ -25,7 +25,8 @@ RSpec.describe "Invitations", type: :system do
   end
 
   it "invites someone who creates their account from the link and joins the household" do
-    create(:plant, household:, name: "Ficus")
+    # As Plants::Add makes it, with its watering task: Turbo may prefetch its page when the link is hovered.
+    create(:plant, :watered, household:, name: "Ficus")
     sign_in("quentin@example.com")
 
     click_on "Réglages"

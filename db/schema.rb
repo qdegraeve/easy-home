@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -270,6 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.date "last_digest_on"
     t.string "digest_scope", default: "all", null: false
     t.string "name"
+    t.boolean "ai_enabled", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

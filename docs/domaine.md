@@ -137,6 +137,7 @@ ApplicationPushDevice            # gem action_push_native (ADR 0012)
 User (réglages des notifications)
   digest_enabled, digest_minute  # résumé du matin : activé, heure en minutes après minuit (quarts d'heure, 5 h-22 h)
   digest_scope (all | critical)  # tout, ou seulement les tâches « à ne pas rater »
+  ai_enabled                     # analyses et questions à l'IA autorisées (console : accounts:ai), ADR 0008
   last_digest_on                 # jour du dernier résumé : un seul par jour
 
 HouseholdMember

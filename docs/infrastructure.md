@@ -36,7 +36,7 @@ flowchart TB
     fcm["Firebase Cloud Messaging<br/>vers le téléphone"]
     brevo["Brevo<br/>relais SMTP"]
     geo["API IGN et Open-Meteo<br/>adresse, altitude, pluie"]
-    claude["Claude<br/>(CLI, à venir)"]
+    claude["Claude<br/>(CLI claude -p, forfait)"]
     r2[("Cloudflare R2<br/>sauvegardes chiffrées")]
     hc["healthchecks.io"]
   end
@@ -47,7 +47,7 @@ flowchart TB
   web --> fcm
   web --> brevo
   web --> geo
-  web -.-> claude
+  web --> claude
   backup --> r2
   backup --> hc
 ```
@@ -90,7 +90,9 @@ deux sont sauvegardés (voir plus bas).
 | Docker Hub | Images de l'app (privée) et de la sauvegarde (publique) | Déploiement impossible | Gratuit |
 | GitHub | Code, CI, Dependabot | CI et revue impossibles | Gratuit |
 
-Le CLI `claude` n'est pas encore dans l'image de production : les analyses y échouent proprement en attendant.
+Le CLI `claude` est dans l'image de l'app, en version figée (`CLAUDE_CODE_VERSION` du `Dockerfile`), connecté au
+forfait Claude du propriétaire par `CLAUDE_CODE_OAUTH_TOKEN` (jeton d'un an, `claude setup-token`). Seuls les
+comptes autorisés en console (`bin/rails accounts:ai`) lancent des analyses.
 
 ## Une notification, de bout en bout
 
@@ -147,7 +149,7 @@ Les valeurs ne sont jamais dans le dépôt. Trois endroits :
 
 | Où | Quoi |
 |---|---|
-| Bitwarden Secrets Manager, lu par `.kamal/secrets` | `RAILS_MASTER_KEY` (clé des credentials de production), `KAMAL_REGISTRY_PASSWORD`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `TUNNEL_TOKEN`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_HEALTHCHECK_URL` |
+| Bitwarden Secrets Manager, lu par `.kamal/secrets` | `RAILS_MASTER_KEY` (clé des credentials de production), `KAMAL_REGISTRY_PASSWORD`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `TUNNEL_TOKEN`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `CLAUDE_CODE_OAUTH_TOKEN`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_HEALTHCHECK_URL` |
 | Credentials Rails chiffrées (`config/credentials/*.yml.enc`, versionnées) | `secret_key_base`, compte de service Firebase (`action_push_native.fcm`) |
 | Fichiers locaux du Mac, jamais versionnés | `config/application.yml` (`APP_HOST`, `KAMAL_HOST`, `KAMAL_SSH_USER`, `MAIL_FROM`), `config/credentials/*.key`, `android/local.properties` (adresse de production, clé de signature de l'app), `android/app/google-services.json`, la clé de signature Android elle-même |
 

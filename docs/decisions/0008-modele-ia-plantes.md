@@ -65,8 +65,14 @@ prompt). L'appel est donc contraint :
 ## Conséquences
 
 - Le serveur qui exécute les jobs doit avoir le CLI `claude` installé et authentifié. En local, c'est la session du
-  développeur. Sur le serveur de la maison : CLI dans l'image et jeton longue durée (`claude setup-token`) dans les
-  secrets Kamal uniquement, traité au moment du déploiement.
+  développeur. En production (2026-11-30) : CLI dans l'image en version figée (`CLAUDE_CODE_VERSION`, installeur
+  officiel, mises à jour automatiques coupées), jeton d'un an (`claude setup-token`) dans les secrets Kamal
+  (`CLAUDE_CODE_OAUTH_TOKEN`), à renouveler chaque année.
+- **Comptes autorisés** : l'IA consomme le forfait du propriétaire, donc seul lui décide qui s'en sert
+  (`users.ai_enabled`, réglé en console : `bin/rails accounts:ai EMAIL=… ENABLED=1`). Désactivée par défaut ; la
+  migration l'a activée pour le premier compte. Un compte sans IA voit les analyses des autres et accepte leurs
+  propositions (aucun appel à l'IA), mais n'en lance pas et ne pose pas de question ; l'analyse automatique de la
+  première photo ne part que pour un compte autorisé.
 - Le quota du forfait est partagé avec le développement : une analyse peut échouer ou attendre. L'échec est un statut
   affiché, la relance est manuelle : pas de nouvelles tentatives automatiques. Une seule analyse à la fois
   (`limits_concurrency`).

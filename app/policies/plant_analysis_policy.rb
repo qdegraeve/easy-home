@@ -6,15 +6,17 @@ class PlantAnalysisPolicy < ApplicationPolicy
     PlantPolicy.new(user, record.plant).update?
   end
 
+  # Launching an analysis uses the AI: only for an account allowed to (User#ai_enabled, ADR 0008).
   def create?
-    show? && !record.plant.archived?
+    show? && !record.plant.archived? && user.ai_enabled?
   end
 
   def new?
     create?
   end
 
+  # Accepting a proposal calls no AI: whoever manages the plant, AI allowed or not.
   def accept?
-    create? && record.done?
+    show? && !record.plant.archived? && record.done?
   end
 end

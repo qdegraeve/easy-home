@@ -338,6 +338,11 @@ fr:
       back: "← Réglages"
       title: "Mon compte"
       name_help: "Affiché aux autres membres du foyer, et dans le journal."
+      ai: "Analyse des plantes par IA"
+      ai_enabled: "Activée pour ce compte."
+      ai_disabled: >-
+        Pas activée pour ce compte : vous voyez les analyses des autres membres, sans en lancer. Elle s'active sur
+        demande au propriétaire de l'app.
       save: "Enregistrer"
       delete_title: "Supprimer mon compte"
       delete_help: >-

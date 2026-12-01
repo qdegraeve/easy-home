@@ -45,9 +45,10 @@ module Plants
       household.locations.find_by!("lower(name) = ?", name.downcase)
     end
 
-    # The first photo is analysed right away, mostly to identify the species (the job starts after the commit).
+    # The first photo is analysed right away, mostly to identify the species (the job starts after the commit), when
+    # the user is allowed the AI (ADR 0008).
     def request_first_analysis(plant, user)
-      Plants::RequestAnalysis.new.call(plant:, user:) if plant.photos.any?
+      Plants::RequestAnalysis.new.call(plant:, user:) if plant.photos.any? && user&.ai_enabled?
     end
 
     def add_photo(plant, form)

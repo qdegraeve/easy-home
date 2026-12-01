@@ -79,6 +79,15 @@ RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
 USER 1000:1000
 
+# Claude Code, for the plant analyses on the owner's Claude plan (ADR 0008), run by PlantAnalyzer::ClaudeCli with no
+# tool. A pinned version (installer of Anthropic, checksum verified), never updated in place: a new version comes with
+# a new image. Signed in through CLAUDE_CODE_OAUTH_TOKEN (Kamal secret, `claude setup-token`).
+ARG CLAUDE_CODE_VERSION=2.1.328
+ENV CLAUDE_BIN=/home/rails/.local/bin/claude \
+    DISABLE_AUTOUPDATER=1
+RUN curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CODE_VERSION}" && \
+    "${CLAUDE_BIN}" --version
+
 # Copy built artifacts: gems, application
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
