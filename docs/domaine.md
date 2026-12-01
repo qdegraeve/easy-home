@@ -238,6 +238,17 @@ Ruby pur dans `app/domain/recurrence/`, sans ActiveRecord :
   feuille, enregistre directement une échéance faite (`Tasks::RecordDone`, une fois par jour), annulable depuis le
   journal ; la ligne montre la dernière fois. Le rythme se change en un rythme daté en modifiant la tâche.
 
+**Projection des dates** (calendrier de l'agenda) : chaque règle répond à `#dates_between(from:, to:, first_on:)`,
+la série qui part de `first_on` (l'échéance ouverte, ou aujourd'hui pour une tâche en retard) en supposant chaque
+date faite le jour même. `Fixed` donne des dates certaines (une date reportée hors de la règle, puis les dates de la
+règle) ; `Sliding` des dates probables, une période après l'autre (un 31 fait le 28 février revient le 28, comme une
+vraie réalisation) ; `Once` sa seule date ; `OnDemand` aucune. `CalendarQuery` assemble les jours d'une période :
+fait (le jour de la réalisation, par qui, ou la pluie), non fait et reporté (le jour prévu), à faire (le jour prévu,
+en retard s'il est passé), puis les dates prévues (`planned`, jours fixes) et probables (`probable`, après la
+dernière fois, ou toute tâche en retard : rien ne s'ouvre avant qu'elle soit faite), au plus 3 mois devant. Un oubli
+rouvert n'apparaît qu'une fois, en retard ; une tâche faite un autre jour que prévu n'apparaît que le jour où elle a
+été faite. Calcul en mémoire, sans cache ni table.
+
 Interface commune : `#next_due_at(last_completed_at:, last_due_on:, not_before:)`, `#period_days` (tolérance : un
 quart de la période, de 0 à 3 jours) et `#dated?`, construits depuis `recurrence_type` + `recurrence_config` par
 `Recurrence.build(type:, config:)` ; `nil` en retour signifie qu'il n'y a plus d'échéance. Le rythme d'une tâche se

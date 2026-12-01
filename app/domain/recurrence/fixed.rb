@@ -44,6 +44,17 @@ module Recurrence
       first_on_or_after(floor || anchor_on).in_time_zone
     end
 
+    # first_on (a date of the rule, or a postponed one), then the dates of the rule after it.
+    def dates_between(from:, to:, first_on:)
+      dates = []
+      date = first_on
+      while date <= to
+        dates << date if date >= from
+        date = first_on_or_after(date.next_day)
+      end
+      dates
+    end
+
     # Days between two dates, on average: 3 times a week gives 2 (1 day of tolerance, Tolerance).
     def period_days
       case unit

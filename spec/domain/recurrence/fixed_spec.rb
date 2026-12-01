@@ -246,4 +246,59 @@ RSpec.describe Recurrence::Fixed do
     config = { "anchor_on" => "2026-11-30", "interval" => 1, "unit" => "weeks", "weekdays" => [ 1, 3, 6 ] }
     expect(Recurrence.build(type: "fixed", config:).weekdays).to eq([ 1, 3, 6 ])
   end
+
+  describe "#dates_between" do
+    def dates(rule, from, to, first_on)
+      rule.dates_between(from: Date.parse(from), to: Date.parse(to), first_on: Date.parse(first_on)).map(&:iso8601)
+    end
+
+    it "gives first_on then the dates of the rule, within the range" do
+      expect(dates(bins, "2026-12-01", "2026-12-31", "2026-12-01")).to eq(%w[2026-12-01 2026-12-15 2026-12-29])
+      expect(dates(bins, "2026-12-10", "2026-12-31", "2026-12-01")).to eq(%w[2026-12-15 2026-12-29])
+      expect(dates(bins, "2026-12-02", "2026-12-14", "2026-12-01")).to eq([])
+    end
+
+    it "goes over the end of a month on some days of the week" do
+      pool = fixed(Date.new(2026, 11, 30), 1, "weeks", weekdays: [ 1, 3, 6 ])
+
+      expect(dates(pool, "2026-12-26", "2027-01-04", "2026-11-30"))
+        .to eq(%w[2026-12-26 2026-12-28 2026-12-30 2027-01-02 2027-01-04])
+    end
+
+    it "starts from a postponed date outside the rule, then comes back to the rule" do
+      expect(dates(bins, "2026-12-01", "2026-12-31", "2026-12-02")).to eq(%w[2026-12-02 2026-12-15 2026-12-29])
+    end
+
+    it "keeps the 31st in months, on the last day of a shorter month" do
+      rule = described_class.new(anchor_on: Date.new(2027, 1, 31), interval: 1, unit: "months")
+
+      expect(dates(rule, "2027-01-01", "2027-04-30", "2027-01-31"))
+        .to eq(%w[2027-01-31 2027-02-28 2027-03-31 2027-04-30])
+    end
+
+    it "gives one date a year in years" do
+      cyclone = fixed(Date.new(2026, 11, 1), 1, "years")
+
+      expect(dates(cyclone, "2026-11-01", "2029-01-01", "2026-11-01")).to eq(%w[2026-11-01 2027-11-01 2028-11-01])
+    end
+
+    it "is nothing when the range ends before first_on" do
+      expect(dates(bins, "2026-11-01", "2026-11-30", "2026-12-01")).to eq([])
+    end
+
+    it "matches next_due_at done on each date, for every rhythm" do
+      [
+        bins,
+        fixed(Date.new(2026, 11, 30), 2, "weeks", weekdays: [ 2, 5, 7 ]),
+        described_class.new(anchor_on: Date.new(2026, 12, 31), interval: 2, unit: "months"),
+        fixed(Date.new(2028, 2, 29), 1, "years")
+      ].each do |rule|
+        first_on = rule.next_due_at(last_completed_at: nil).to_date
+        chained = [ first_on ]
+        chained << next_due_on(rule, last_completed_on: chained.last, last_due_on: chained.last) while chained.size < 8
+
+        expect(rule.dates_between(from: first_on, to: chained.last, first_on:)).to eq(chained)
+      end
+    end
+  end
 end

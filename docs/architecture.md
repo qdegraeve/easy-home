@@ -185,6 +185,8 @@ end
 ```
 
 - Nom : `<Quoi>Query`. Retourne toujours une relation, pour pouvoir la composer (`DueOccurrencesQuery.new(policy_scope(...)).call`).
+  Exception : `CalendarQuery` renvoie les jours du calendrier (des entrées, dont des dates projetées par le moteur de
+  récurrence, qui ne sont pas en base) ; elle reçoit les relations déjà filtrées par `policy_scope`.
 - Pas de query sets ni de resource objects pour l'instant : à reconsidérer seulement si les query objects deviennent nombreux et redondants.
 
 ## Policies (Pundit)

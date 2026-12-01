@@ -27,4 +27,14 @@ RSpec.describe Recurrence::Once do
       expect { described_class.new(due_on: value) }.to raise_error(Recurrence::InvalidConfig)
     end
   end
+
+  describe "#dates_between" do
+    it "is first_on alone, when within the range" do
+      rule = described_class.new(due_on: Date.new(2026, 12, 12))
+      december = { from: Date.new(2026, 12, 1), to: Date.new(2026, 12, 31) }
+
+      expect(rule.dates_between(**december, first_on: Date.new(2026, 12, 12))).to eq([ Date.new(2026, 12, 12) ])
+      expect(rule.dates_between(**december, first_on: Date.new(2027, 1, 2))).to eq([])
+    end
+  end
 end
