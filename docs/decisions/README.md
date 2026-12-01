@@ -23,6 +23,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0018](0018-envoi-des-emails.md) | Envoi des e-mails : relais SMTP de Brevo | Acceptée |
 | [0019](0019-membres-invitations-et-invites.md) | Membres, invitation par lien et invités par sujet | Acceptée (invitation par e-mail : 0020) |
 | [0020](0020-authentification.md) | Authentification : générateur Rails, invitation par e-mail, mots de passe longs | Acceptée |
+| [0021](0021-fait-depuis-la-notification.md) | « Fait » depuis la notification : jeton signé, données seules | Proposée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 

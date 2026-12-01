@@ -43,7 +43,7 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
   (`Recurrence::Once`) ou tous les N jours après la dernière fois
 - [x] Analyse d'une photo : état, observations, actions ; intervalle d'arrosage accepté, action acceptée → tâche
 - [x] Discussion autour d'une analyse : questions complémentaires, avec photo jointe possible
-- [ ] System specs des parcours : ajouter une plante, arroser, analyser une photo
+- [x] System specs des parcours : ajouter une plante, arroser, analyser une photo
 
 ## Étape 3 : coque Hotwire Native Android et push (spike)
 
@@ -73,8 +73,9 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [x] Nettoyage (PR 9) : sujet des photos requis en base, ancien format d'intervalle abandonné
 - [ ] Suppression de la colonne `photos.plant_id`, ignorée par le modèle
 - [ ] Un animal
-- [ ] Tableau de bord : en retard, aujourd'hui, à venir ; job des échéances manquées
-- [ ] Notifications avec relance, action « Fait » native (`Device`, API `api/v1`)
+- [x] Tableau de bord : en retard, aujourd'hui, à venir ; job des échéances manquées
+- [x] Notifications avec relance
+- [ ] Action « Fait » depuis la notification : `docs/conception/fait-depuis-la-notification.md`, ADR 0021
 - [x] Conception des membres et invités : `docs/conception/membres-et-invites.md`, ADR 0019
 - [x] Membres et invités, en 6 PR (gestionnaires, invitation par lien, invités par sujet, suppression du compte),
   dans la branche `membres` (#111 à #117), à tester avant le merge dans `main`
