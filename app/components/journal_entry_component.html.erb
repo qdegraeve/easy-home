@@ -2,7 +2,10 @@
   <%= helpers.domain_tile(icon_name, entry.done? ? helpers.task_domain(task) : :neutral) %>
   <span class="min-w-0 flex-1 py-2">
     <span class="block font-medium"><%= title %></span>
-    <span class="text-sm <%= "text-muted" if entry.done? %>"><%= meta %></span>
+    <span class="flex items-center gap-1.5 text-sm <%= "text-muted" if entry.done? %>">
+      <% if (person = avatar_of) %><%= helpers.avatar(person, size: :sm) %><% end %>
+      <span><%= meta %></span>
+    </span>
   </span>
   <% if entry.done? %>
     <%= button_to t(".cancel"), task_occurrence_completion_path(entry), method: :delete,

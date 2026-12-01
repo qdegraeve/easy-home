@@ -1,19 +1,26 @@
 # One line of the journal (UX review, "qui a fait quoi"): what changes from a line to the next first (the plant
 # watered, the task done), then what happened, who did it and when. A completion can be undone from here; a postponed
-# or missed occurrence is a discreet line, nothing to undo. Used by the journal and by "Fait aujourd'hui".
+# or missed occurrence is a discreet line, nothing to undo. Used by the journal and by the agenda (today, yesterday),
+# where the avatar of who did it comes before (UX review v3, "on y voit les gens").
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
 class JournalEntryComponent < ViewComponent::Base
-  def initialize(entry:, user:)
+  def initialize(entry:, user:, avatar: false)
     @entry = entry
     @task = entry.task
     @user = user
+    @avatar = avatar
   end
 
   private
 
   attr_reader :entry, :task, :user
+
+  # The person who did it, a member still there.
+  def avatar_of
+    entry.completed_by if @avatar && entry.done? && !entry.by_rain?
+  end
 
   def title
     task.watering? ? task.subject&.name || task.title : task.title
