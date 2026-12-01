@@ -48,11 +48,22 @@
     <% end %>
   <% end %>
 
-  <% if @groups.empty? %>
+  <% if @groups.empty? && @guest %>
+    <% state = @guest.access_period_state %>
+    <p class="rounded-2xl bg-surface px-3 py-3" id="guest-period">
+      <% if state %>
+        <%= t("home.show.guest_#{state}", household: @household.name,
+              date: l(state == :upcoming ? @guest.access_starts_on : @guest.access_ends_on, format: :day)) %>
+      <% else %>
+        <%= t("home.show.guest_nothing", household: @household.name) %>
+      <% end %>
+    </p>
+  <% elsif @groups.empty? %>
     <%= render EmptyStateComponent.new(icon: :list_todo, title: t(".empty_title"), text: t(".empty_body")) %>
   <% end %>
 
-  <% if policy(Task.new(household: @household)).create? %>
+  <%# A task of a plant is added from its page (it needs one plant): no button on the plants filter. %>
+  <% if @filter != "plants" && policy(Task.new(household: @household)).create? %>
     <% subject = @groups.find { |group| group.key == @filter }&.subject %>
     <%# In the Android app, a "+" button of the native top bar (bridge--button). %>
     <%= link_to t(".add"), new_task_path_for(subject), class: button_class(:primary, block: true),

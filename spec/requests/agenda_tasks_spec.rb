@@ -93,6 +93,42 @@ RSpec.describe "Agenda, tasks view", type: :request do
     expect(page.at_css("main a[href='#{new_equipment_task_path(pool)}']").text).to eq("Ajouter une tâche")
   end
 
+  it "filters the house, then the plants, where a task is added from a plant's page" do
+    task("Sortir la poubelle jaune")
+    create(:plant, :watered, household:, name: "Ficus")
+    sign_in
+
+    get agenda_tasks_path(filter: "house")
+
+    expect(group_titles(response.parsed_body)).to eq([ "La maison · 1" ])
+    expect(response.parsed_body.at_css("main a[href='#{new_task_path}']")).to be_present
+
+    get agenda_tasks_path(filter: "plants")
+
+    expect(group_titles(response.parsed_body)).to eq([ "Plantes · 1" ])
+    expect(response.parsed_body.text).not_to include("Ajouter une tâche")
+  end
+
+  it "sorts equipment names whatever their accents and case" do
+    %w[volet Évier Douche].each { |name| task("Nettoyer", subject: create(:equipment, household:, name:)) }
+    sign_in
+
+    get agenda_tasks_path
+
+    expect(group_titles(response.parsed_body)).to eq([ "Douche · 1", "Évier · 1", "volet · 1" ])
+  end
+
+  it "tells a guest with nothing opened why the page is empty" do
+    task("Sortir la poubelle jaune")
+    guest = create(:household_member, household:, role: :guest)
+    sign_in(guest.user)
+
+    get agenda_tasks_path
+
+    expect(response.parsed_body.at_css("#guest-period").text.squish).to start_with("Rien ne t'est encore confié")
+    expect(response.parsed_body.text).not_to include("Ajoute une tâche")
+  end
+
   it "shows every group for an unknown filter" do
     task("Sortir la poubelle jaune")
     sign_in

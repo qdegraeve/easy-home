@@ -50,6 +50,9 @@ RSpec.describe "Agenda", type: :system do
     within("section[aria-labelledby='group-equipment-#{dishwasher.id}']") do
       expect(page).to have_content("Fait aujourd'hui")
     end
+    # Back on the same filter after "Fait".
+    within("#task-filters") { expect(page).to have_css("a[aria-current=page]", text: "Lave-vaisselle") }
+    expect(page).to have_no_content("Sortir la poubelle jaune")
     within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Liste" }
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
   end
