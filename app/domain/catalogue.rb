@@ -5,8 +5,9 @@ module Catalogue
   FILE = Rails.root.join("config/catalogue.yml")
 
   # An immutable suggestion: its key ("bins.yellow"), importance, recurrence ({ "type", "interval", "unit", "month",
-  # "day" }) and reminder time (minutes after midnight, or nil); its texts come from I18n.
-  Suggestion = Data.define(:key, :importance, :recurrence, :reminder_minute) do
+  # "day" }), reminder time (minutes after midnight, or nil) and icon (a task of the house without subject: the bins;
+  # nil otherwise); its texts come from I18n.
+  Suggestion = Data.define(:key, :importance, :recurrence, :reminder_minute, :icon) do
     def title
       I18n.t("catalogue.suggestions.#{key}.title")
     end
@@ -98,7 +99,7 @@ module Catalogue
       @suggestions ||= Ractor.make_shareable(
         data.fetch("suggestions").to_h do |key, entry|
           [ key, Suggestion.new(key:, importance: entry.fetch("importance"), recurrence: entry.fetch("recurrence"),
-                                reminder_minute: entry["reminder_minute"]) ]
+                                reminder_minute: entry["reminder_minute"], icon: entry["icon"]&.to_sym) ]
         end
       )
     end

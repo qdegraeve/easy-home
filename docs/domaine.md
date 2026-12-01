@@ -106,7 +106,7 @@ Task
   title
   instructions : text            # « Comment faire » (5 000 caractères au plus), lu dans la feuille de la tâche
   template_key (ex. "plant.watering")   # tâche gérée par son sujet (réglée depuis la plante)
-  suggestion_key                 # suggestion d'origine (ex. "bins.yellow"), sans comportement
+  suggestion_key                 # suggestion d'origine (ex. "bins.yellow") ; donne l'icône des lignes (poubelle)
   importance (flexible | critical)   # souple (défaut, arrosage) ou « à ne pas rater » : en tête, en rouge, sans marge
   recurrence_type (once | sliding | fixed | on_demand)   # modifiable
   recurrence_config : jsonb      # paramètres du type de récurrence

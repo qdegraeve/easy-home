@@ -33,10 +33,6 @@ class TaskRowComponent < ViewComponent::Base
     t(".postpone_with_subject", title: task.title, subject: task.subject.name)
   end
 
-  def mark_icon
-    helpers.task_icon(task)
-  end
-
   # Button name for screen readers, an action: "J'ai arrosé : Citronnier", "Marquer comme fait : Tailler
   # (Citronnier)".
   def done_label

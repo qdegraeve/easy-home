@@ -871,6 +871,7 @@ fr:
         success: "Plante « %{name} » restaurée."
         already: "« %{name} » n'était pas archivée."
   tasks:
+    critical_mark: "À ne pas rater"
     completions:
       create:
         not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
