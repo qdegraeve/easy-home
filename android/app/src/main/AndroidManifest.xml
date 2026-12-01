@@ -26,8 +26,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Push notifications (ADR 0012). App in the background: Firebase shows them itself, in this channel and with
-             this icon. App on screen: this service shows them. -->
+        <!-- Push notifications (ADR 0012, 0021): data only messages, shown by this service whether the app is on screen
+             or not. The defaults below only serve the former format (a server not yet updated), which Firebase shows
+             itself when the app is in the background. -->
         <service
             android:name=".EasyHomeMessagingService"
             android:exported="false">
@@ -35,6 +36,10 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+        <!-- The "Fait" button of a reminder, reached only through the notification of the app itself. -->
+        <receiver
+            android:name=".CompletionReceiver"
+            android:exported="false" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="reminders" />

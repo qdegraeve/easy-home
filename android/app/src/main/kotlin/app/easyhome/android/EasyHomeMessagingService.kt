@@ -3,10 +3,13 @@ package app.easyhome.android
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-// Receives the push notifications from Firebase (ADR 0012). In the background, Firebase shows them itself; this is
-// called only when the app is on screen, where it must show them.
+// Receives the push notifications from Firebase (ADR 0012). Rails sends data only messages (ADR 0021): this is
+// called for each of them, the app being on screen or not, and builds the notification itself.
 class EasyHomeMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
+        if (message.data.containsKey("kind")) return PushNotifications.receive(this, message.data)
+
+        // Former format, from a server not yet updated.
         val notification = message.notification ?: return
         PushNotifications.show(this, notification.title, notification.body, message.data[PushNotifications.PATH_EXTRA])
     }

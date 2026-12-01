@@ -88,13 +88,10 @@ passe oublié). L'adresse ne va jamais dans le dépôt.
 Deux canaux coexistent :
 
 1. **Webview** : session Rails classique par cookie (générateur d'authentification de Rails 8).
-2. **Actions natives** (bouton « Fait » d'une notification, app pas forcément ouverte) : pas d'accès fiable au cookie. On utilise un **jeton d'API par appareil** :
-   - émis à la connexion ou à l'enregistrement de l'appareil, et transmis au natif via un bridge component ;
-   - stocké côté Android dans `EncryptedSharedPreferences` (ou le Keystore) ;
-   - stocké côté Rails sous forme de hash (`Device#api_token_digest`), révocable ;
-   - envoyé en `Authorization: Bearer ...` vers un espace `api/v1` restreint (JSON), ex. `POST /api/v1/task_occurrences/:id/completion`.
-
-   Ces endpoints appellent **les mêmes services** que le web (`Tasks::Complete`) et passent par les mêmes policies.
+2. **Actions natives** (bouton « Fait » d'une notification, app pas forcément ouverte) : pas de cookie. Chaque
+   notification de rappel porte un **jeton signé** « ce compte fait cette occurrence », valable 2 jours, que l'app
+   renvoie à `POST /api/v1/push_completions` (ADR 0021). Rien n'est stocké sur le téléphone. L'endpoint appelle **le
+   même service** que le web (`Tasks::Complete`) et revérifie la policy.
 
 ## Notifications push
 
@@ -111,8 +108,9 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
 **Côté serveur** :
 
 - Gem `action_push_native` ; envoi désactivé en test par la gem, les specs vérifient les jobs mis en file.
-- Messages en priorité haute (défaut de la gem) pour passer le mode Doze.
-- Le payload contient le chemin à ouvrir (`data.path`, l'accueil pour le résumé).
+- Messages de données seules (`ApplicationPushNotification.data_only`, ADR 0021) : `kind`, `title`, `body`, `path`
+  (l'accueil pour le résumé), `thread`, et `token` pour un rappel. Priorité haute pour passer le mode Doze, sauf
+  `dismiss` qui n'affiche rien.
 - Enregistrement : `POST /push_devices` (jeton Firebase), appelé dans la session de l'utilisateur ; l'appareil
   appartient à cette session.
 - Réglages : page « Notifications » (🔔 dans l'en-tête), avec un bouton « M'envoyer une notification de test ».
@@ -123,10 +121,15 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
   jamais au premier lancement (bridge component `push`, `PushComponent`).
 - Enregistrement : la page envoie le jeton Firebase à `POST /push_devices` ; chaque page de l'app le redonne et ne le
   poste que s'il manque à la session (reconnexion, jeton renouvelé).
-- Un canal « Rappels » (`reminders`) ; Firebase affiche la notification en arrière-plan, `EasyHomeMessagingService`
-  au premier plan.
-- À venir, action « Fait » : un `BroadcastReceiver` appelle l'API avec le jeton, sans ouvrir l'app, puis met à jour ou
-  retire la notification.
+- Un canal « Rappels » (`reminders`). Rails envoie des messages de données seules (ADR 0021) :
+  `EasyHomeMessagingService` les reçoit, app ouverte ou non, et `PushNotifications` construit la notification selon
+  `data.kind` : `reminder` (avec le bouton « Fait »), `digest` et `test` (sans bouton), `dismiss` (retire la
+  notification de la tâche, faite ailleurs). `data.thread` sert d'étiquette : une relance remplace le rappel.
+- Bouton « Fait » : `CompletionReceiver` (un `BroadcastReceiver`) envoie le jeton à l'API en arrière-plan, sans ouvrir
+  l'app. Faite : la notification disparaît. Déjà faite : « Déjà faite par Léa », qui s'efface seule. Échec (réseau,
+  droit retiré, jeton expiré) : « Pas pu la marquer comme faite », qui ouvre la tâche.
+- Un message à l'ancien format (serveur pas encore à jour) s'affiche encore : l'app peut être installée avant le
+  déploiement.
 - Toucher la notification ouvre son `data.path` dans l'onglet Aujourd'hui.
 
 **Configuration** :
