@@ -26,4 +26,34 @@ RSpec.describe "Agenda", type: :system do
     within("section[aria-labelledby=late]") { expect(page).to have_content("Purger les radiateurs") }
     expect(page).to have_no_css("details#yesterday")
   end
+
+  it "switches to the tasks view, filters an equipment, does a task done when needed, then back to the list" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    household = user.households.sole
+    dishwasher = create(:equipment, household:, name: "Lave-vaisselle")
+    create(:task, household:, subject: dishwasher, title: "Remettre du sel", template_key: nil,
+                  recurrence_type: "on_demand", recurrence_config: {})
+    bin = create(:task, household:, title: "Sortir la poubelle jaune", template_key: nil, recurrence_type: "once",
+                        recurrence_config: { "due_on" => "2026-11-18" })
+    bin.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Tâches" }
+    within("#task-filters") { click_on "Lave-vaisselle" }
+
+    expect(page).to have_css("h2", text: "Lave-vaisselle · 1")
+    expect(page).to have_no_content("Sortir la poubelle jaune")
+    click_on "Marquer comme fait : Remettre du sel (Lave-vaisselle)"
+    within("section[aria-labelledby='group-equipment-#{dishwasher.id}']") do
+      expect(page).to have_content("Fait aujourd'hui")
+    end
+    # Back on the same filter after "Fait".
+    within("#task-filters") { expect(page).to have_css("a[aria-current=page]", text: "Lave-vaisselle") }
+    expect(page).to have_no_content("Sortir la poubelle jaune")
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Liste" }
+    within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
+  end
 end
