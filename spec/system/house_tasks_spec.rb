@@ -38,8 +38,8 @@ RSpec.describe "House tasks", type: :system do
     click_on "Marquer comme fait : Sortir la poubelle jaune"
     expect(page).to have_content("Sortir la poubelle jaune noté.")
 
-    go_to_tab("Journal")
-    expect(page).to have_content(/Sortir la poubelle jaune\s+par toi · 10 h 00/)
+    go_to_tab("Historique")
+    expect(page).to have_content(/Sortir la poubelle jaune\s+\S+\s+Fait aujourd'hui par toi/)
   end
 
   it "repeats a task every 3 months after the last time: done today, back in 3 months" do

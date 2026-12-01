@@ -27,7 +27,7 @@ RSpec.describe "Page titles", type: :request do
       agenda_month_path => "Agenda",
       house_path => "Maison",
       plants_path => "Plantes",
-      journal_path => "Journal",
+      history_path => "Historique",
       settings_path => "Réglages",
       plant_path(plant) => "Citronnier",
       new_plant_path => "Ajouter une plante",

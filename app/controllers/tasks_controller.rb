@@ -12,11 +12,16 @@ class TasksController < ApplicationController
 
   before_action :load_target, only: [ :new, :create ]
 
+  PASSAGES = 30
+
   def show
     @task = find_task
     @occurrence = @task.pending_occurrence
     @last_done_at = @task.occurrences.done.maximum(:completed_at)
     @photos = @task.photos.with_attached_image.to_a
+    # Its passages, newest first (UX review v3, "Organisation en trois onglets"): when, by whom, on time or late.
+    @passages = @task.occurrences.where(status: %i[done missed postponed]).includes(:completed_by)
+      .order(completed_at: :desc, id: :desc).limit(PASSAGES).to_a
   end
 
   # A suggestion of the catalogue (?suggestion=bins.yellow) prefills the form of a task of the house; unknown, or for a

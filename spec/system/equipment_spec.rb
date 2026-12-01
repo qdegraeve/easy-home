@@ -60,7 +60,7 @@ RSpec.describe "Equipment", type: :system do
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s
     expect(page).to have_content("Photo ajoutée.")
     expect(page).to have_css("img[alt='Photo de Clim de la chambre']") # its face
-    click_on "Historique"
+    within("nav[aria-label=\"Parties de l'équipement\"]") { click_on "Historique" } # the sheet's, not the app's
     expect(page).to have_content("par toi")
     click_on "Modifier"
     click_on "Supprimer l'équipement"

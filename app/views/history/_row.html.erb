@@ -1,0 +1,21 @@
+<%# A line of the history: what the task is about, when it was last done and by whom, often late or not. It opens the
+    task sheet (a modal in the Android app), a watering its plant. Locals: row, search_only (a watering of one plant,
+    shown by a search only), title. %>
+<% task = row.task %>
+<% done = row.last_done %>
+<li data-history-search-target="row" data-search-text="<%= history_search_text(task) %>"
+    <%= "data-search-only hidden" if local_assigns[:search_only] %>>
+  <%= link_to (task.watering? ? task.subject : task_path(task)),
+        class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+    <%= task_tile(task) %>
+    <span class="min-w-0 flex-1">
+      <span class="block font-medium"><%= local_assigns[:title] || task.title %></span>
+      <%= render "history/done", done:, subject: (task.subject.name if task.subject && !task.watering?) %>
+      <% if row.often_late %>
+        <span class="mt-1 inline-block rounded-full bg-alert-soft px-2 py-0.5 text-xs font-semibold text-alert">
+          <%= t("history.often_late") %>
+        </span>
+      <% end %>
+    </span>
+  <% end %>
+</li>

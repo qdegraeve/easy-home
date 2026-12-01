@@ -69,7 +69,7 @@ RSpec.describe "Today", type: :system do
     click_on "← Aujourd'hui"
     within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
     within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
-    within("dialog", text: "du journal ?") { click_on "Retirer" }
+    within("dialog", text: "de l'historique ?") { click_on "Retirer" }
     expect(page).to have_css("section[aria-labelledby=done-today]", text: "Fait aujourd'hui · 1")
     expect(page).to have_css("#late-badge", text: "2 en retard")
   end

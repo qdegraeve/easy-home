@@ -68,7 +68,8 @@ RSpec.describe JournalEntryComponent, type: :component do
 
     watering.update!(active: false)
     render_inline(described_class.new(entry: entry(watering, by: me), user: me))
-    expect(page).to have_css("form[data-turbo-confirm='Retirer « Arrosage · Citronnier » (lun 16 nov.) du journal ?']")
+    expect(page.find("form[data-turbo-confirm]")["data-turbo-confirm"])
+      .to eq("Retirer « Arrosage · Citronnier » (lun 16 nov.) de l'historique ?")
     expect(page).to have_css("form[data-confirm-cancel='Garder'][data-confirm-button='Retirer']")
   end
 end

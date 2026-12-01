@@ -35,7 +35,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "shows a past day: who did what and when, undoable, what was missed, and the history" do
+    it "shows a past day: who did what and when, undoable, and what was missed" do
       plants = %w[Basilic Ficus].map { |name| create(:plant, household:, name:) }
       plants.each do |plant|
         watering = create(:task, household:, subject: plant)
@@ -56,7 +56,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(rows(page, "day-done").map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
       expect(rows(page, "day-not-done")).to eq([ "Sortir la poubelle grise Non fait, prévu le jeu 3 déc." ])
       expect(page.css("section[aria-labelledby=day-done] button[aria-label^='Annuler']").size).to eq(2)
-      expect(page.at_css("a[href='#{journal_path}']")).to be_present
+      expect(page.text).not_to include("Voir tout l'historique") # a day is its own history
     end
 
     it "shows today: what is due with Fait and Reporter, then what was done" do

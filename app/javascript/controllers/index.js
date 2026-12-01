@@ -22,6 +22,9 @@ application.register("bridge--push", Bridge__PushController)
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
+import HistorySearchController from "./history_search_controller"
+application.register("history-search", HistorySearchController)
+
 import ModalController from "./modal_controller"
 application.register("modal", ModalController)
 

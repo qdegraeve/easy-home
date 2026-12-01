@@ -40,9 +40,10 @@ RSpec.describe "Task importance", type: :system do
     click_on "1 en retard"
     expect(page).to have_content("Arrosage · prévu il y a 3 j")
 
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-11-16")
     expect(page).to have_content("Citronnier · Non fait, prévu le lun 16 nov.") # the treatment
-    expect(page).to have_content("Arrosage non fait, prévu le lun 16 nov.")
+    # The watering missed and reopened is said once on its day: still to do (CalendarQuery).
+    within("section[aria-labelledby=day-due]") { expect(page).to have_content("Arrosage · prévu il y a 3 j") }
 
     open_plant("Citronnier")
     open_plant_tab("Historique")
@@ -72,7 +73,7 @@ RSpec.describe "Task importance", type: :system do
     click_on "Reporter à demain : Arrosage (Citronnier)"
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-11-16")
     expect(page).to have_content("Citronnier")
     expect(page).to have_content("Arrosage reporté · par toi", count: 1)
     open_plant("Citronnier")
