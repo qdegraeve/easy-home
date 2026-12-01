@@ -79,14 +79,32 @@ module ApplicationHelper
     path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
   end
 
-  # The icon of a task in a list: a drop for a watering, an alert for a task that must not be missed, its subject's
-  # icon (a plant, an equipment), else the house.
+  # The icon of a task, by what it is about (UX review v3, "Organisation en trois onglets"): a drop for a watering, a
+  # bin for the bins of the catalogue, a sprout for a plant, its own icon for an equipment, else the house.
   def task_icon(task)
     return :droplet if task.watering?
-    return :triangle_alert if task.critical?
-    return :house unless task.subject
+    return :trash_2 if task.template_key.to_s.start_with?("bins.")
 
-    task.subject.try(:icon) || :list_todo
+    case task.subject
+    when nil then :house
+    when Plant then :sprout
+    else task.subject.try(:icon) || :wrench
+    end
+  end
+
+  # The tile in front of a task row: its icon in the colour of its domain (the same as its chip in the agenda), and a
+  # small red mark when it must not be missed, so that the domain stays readable. domain: :neutral for a row greyed
+  # out (missed, postponed).
+  def task_tile(task, domain: task_domain(task), icon_name: task_icon(task))
+    tile = domain_tile(icon_name, domain)
+    return tile unless task.critical?
+
+    mark = tag.span(
+      icon(:triangle_alert, size: 10, label: t("tasks.critical_mark")),
+      class: "absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-alert text-white " \
+             "ring-2 ring-surface"
+    )
+    tag.span(tile + mark, class: "relative shrink-0")
   end
 
   # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.

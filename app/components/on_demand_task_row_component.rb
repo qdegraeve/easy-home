@@ -18,12 +18,6 @@ class OnDemandTaskRowComponent < ViewComponent::Base
   end
 
   # Like TaskRowComponent: the mark of its subject, the house for a task of the house.
-  def mark_icon
-    return :house unless task.subject
-
-    task.subject.try(:icon) || :list_todo
-  end
-
   # "Marquer comme fait : Remettre du sel (Lave-vaisselle)", like the other rows.
   def done_label
     return t("task_row_component.done", title: task.title) unless task.subject

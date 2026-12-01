@@ -38,7 +38,7 @@
         <% planned_rows(@planned).each do |row| %>
           <% group.with_row do %>
             <%= link_to planned_row_path(row), class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
-              <%= domain_tile(task_icon(row.task), row.task.critical? ? :alert : task_domain(row.task)) %>
+              <%= task_tile(row.task) %>
               <span class="min-w-0 flex-1">
                 <span class="block font-medium"><%= planned_row_title(row) %></span>
                 <span class="block text-sm text-muted"><%= planned_row_detail(row) %></span>

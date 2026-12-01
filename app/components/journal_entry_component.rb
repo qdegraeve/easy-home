@@ -48,12 +48,10 @@ class JournalEntryComponent < ViewComponent::Base
     t(".by", name: entry.completed_by.display_name)
   end
 
+  # What the task is about, like the other rows; the rain keeps its cloud, the cause of the entry. Missed or postponed
+  # is said by the greyed tile and the text.
   def icon_name
-    return :x if entry.missed?
-    return :redo_2 if entry.postponed?
-    return :cloud_rain if entry.by_rain?
-
-    task.watering? ? :droplet : :check
+    entry.by_rain? ? :cloud_rain : helpers.task_icon(task)
   end
 
   # "Arrosage · Basilic", "Tailler · Citronnier": names the line in the cancel button and its confirmation.
