@@ -1,0 +1,31 @@
+<%# A day of the grid: its number, then a check (all done), a ring (missed: red for a task that must not be missed),
+    or a dot per domain of what comes (an outline when only probable). It shows its detail under the grid. %>
+<% past = day < @today %>
+<% mark = past_day_mark(entries) if past %>
+<% dots, more = day_dots(entries) unless past %>
+<%= link_to agenda_month_path(month: @month.strftime("%Y-%m"), day: day.iso8601),
+      id: "day-#{day.iso8601}",
+      aria: { current: ("date" if day == @today), label: day_label(day, entries, mark) },
+      class: class_names(
+        "flex min-h-12 flex-col items-center justify-start rounded-2xl pt-1",
+        "bg-sun-soft": day == @today && day != @day,
+        "bg-action text-white": day == @day,
+        "active:bg-subtle": day != @day,
+        "text-muted": day.month != @month.month && day != @day
+      ) do %>
+  <span class="font-title text-sm font-bold" aria-hidden="true"><%= day.day %></span>
+  <span class="mt-0.5 flex h-3 items-center gap-0.5" aria-hidden="true">
+    <% case mark %>
+    <% when :done %>
+      <%= icon(:check, size: 12, class: day == @day ? "text-white" : "text-action") %>
+    <% when :missed_critical %>
+      <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span>
+    <% when :missed %>
+      <span class="size-3 rounded-full ring-2 ring-field ring-inset"></span>
+    <% end %>
+    <% Array(dots).each do |dot| %>
+      <span class="<%= class_names("size-1.5 rounded-full", dot, "ring-1 ring-white": day == @day) %>"></span>
+    <% end %>
+    <% if more.to_i.positive? %><span class="text-[10px] font-semibold leading-none">+<%= more %></span><% end %>
+  </span>
+<% end %>

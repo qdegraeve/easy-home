@@ -1,0 +1,39 @@
+<%# The day touched: what was planned, done (by whom, when) or missed; what is due or planned ahead. %>
+<section aria-labelledby="day-title" id="day-detail">
+  <h2 id="day-title" class="font-semibold">
+    <%= l(day, format: "%A %-d %B").upcase_first %>
+    <span class="text-sm font-normal text-muted">· <%= relative_day(day) %></span>
+  </h2>
+  <% rows = day_rows(entries) %>
+  <% if rows.any? %>
+    <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+      <% rows.each do |row| %>
+        <% task = row.task %>
+        <li>
+          <%= link_to task_path(task), data: { turbo_frame: "_top" },
+                class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+            <% if row.kind == :done && row.occurrence.completed_by %>
+              <%= avatar(row.occurrence.completed_by) %>
+            <% else %>
+              <%= domain_tile(task.watering? ? :droplet : (task.subject.try(:icon) || :house),
+                              row.kind == :missed && task.critical? ? :alert : task_domain(task)) %>
+            <% end %>
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium"><%= day_row_title(row) %></span>
+              <span class="<%= class_names("block text-sm",
+                                           row.kind == :missed && task.critical? ? "text-alert" : "text-muted") %>">
+                <%= day_row_detail(row, day) %>
+              </span>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-2 rounded-2xl bg-surface px-3 py-4 text-sm text-muted"><%= t("agenda_months.show.nothing") %></p>
+  <% end %>
+  <% if day < @today %>
+    <%= link_to t("agenda_months.show.history"), journal_path, data: { turbo_frame: "_top" },
+          class: "mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-action underline" %>
+  <% end %>
+</section>
