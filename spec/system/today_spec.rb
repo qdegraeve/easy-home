@@ -41,7 +41,7 @@ RSpec.describe "Today", type: :system do
 
     click_on "Tout arroser : 3 plantes"
     expect(page).to have_content("3 arrosages notés.")
-    expect(page).to have_content("Rien à faire aujourd'hui.")
+    expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
     # The page is refreshed in place: the coming days stay in view.
     expect(page).to have_css("section[aria-labelledby=this-week]", text: "Arroser Cactus")
 
@@ -58,12 +58,12 @@ RSpec.describe "Today", type: :system do
 
     expect(page).to have_content("2 arrosages notés.")
     expect(page).to have_content("En retard · 1")
-    # What was done stays visible, folded, with who did it.
+    # What was done stays in view, with who did it.
     within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
 
     # A single completion can be undone from its toast too.
     click_on "J'ai arrosé : Menthe"
-    expect(page).to have_content("Rien à faire aujourd'hui.")
+    expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("Annulé, prochaine échéance recalculée.")
     expect(page).to have_button("J'ai arrosé : Menthe")

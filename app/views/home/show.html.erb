@@ -15,7 +15,7 @@
     <%= t(".hello", name: Current.user.display_name) %>
     <%= t(".left_today", count: @late.size + @due_today.size) %>
   </p>
-  <%= render "week" %>
+  <% if @has_content %><%= render "week" %><% end %>
 </div>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
@@ -97,7 +97,8 @@
 
     <%# Done today stays in view, with who did it and "Annuler": a task gone from the list is found again here. %>
     <% if @done_today.any? %>
-      <%= render ListGroupComponent.new(title: t(".done_today_list", count: @done_today.size), id: "done-today") do |group| %>
+      <% done_title = t(".done_today_list", count: @done_today.size) %>
+      <%= render ListGroupComponent.new(title: done_title, id: "done-today") do |group| %>
         <% @done_today.each do |entry| %>
           <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
         <% end %>

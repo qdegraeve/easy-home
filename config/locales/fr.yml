@@ -166,7 +166,8 @@ fr:
         zero: "Rien à faire aujourd'hui."
         one: "%{count} chose à faire aujourd'hui."
         other: "%{count} choses à faire aujourd'hui."
-      week: "Cette semaine"
+      week_days: "Les jours de la semaine"
+      busy: "quelque chose de prévu ou de fait"
       yesterday: "Hier"
       done_count:
         zero: "rien de fait"

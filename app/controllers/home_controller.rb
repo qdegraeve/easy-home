@@ -20,7 +20,9 @@ class HomeController < ApplicationController
       .includes(task: { subject: :location }).order(:due_at, :id).to_a
     group_by_day(occurrences)
     load_done_today
-    load_yesterday
+    load_yesterday(occurrences)
+    # Something done or missed lately is something to show too, with its "Annuler".
+    @has_content ||= @yesterday.any? || @done_today.any?
     load_week(occurrences)
     load_nothing_due_details if @late.empty? && @due_today.empty?
     load_rain
@@ -45,12 +47,16 @@ class HomeController < ApplicationController
     policy_scope(TaskOccurrence).joins(:task).where(tasks: { household_id: @household.id })
   end
 
-  # "Hier · 4 faits, 1 non fait": done yesterday (undoable), and missed with yesterday as due date.
-  def load_yesterday
-    yesterday = Time.zone.yesterday.all_day
-    done = household_occurrences.done.where(completed_at: yesterday)
-    missed = household_occurrences.missed.where(due_at: yesterday)
+  # "Hier · 4 faits, 1 non fait": done yesterday (undoable), and noted as missed since yesterday (Tasks::MarkMissed
+  # notes a task the night it goes past its tolerance, whatever its due date), unless it is open again in the late
+  # list (a flexible task reopened after a miss is said once, where it can be done).
+  def load_yesterday(occurrences)
+    yesterday = Time.zone.yesterday
+    done = household_occurrences.done.where(completed_at: yesterday.all_day)
+    missed = household_occurrences.missed.where(completed_at: yesterday.beginning_of_day..)
+    reopened = occurrences.select(&:reopened_after_miss).to_set(&:task_id)
     @yesterday = done.or(missed).includes(:completed_by, task: :subject).order(completed_at: :desc, id: :desc).to_a
+      .reject { |occurrence| occurrence.missed? && reopened.include?(occurrence.task_id) }
   end
 
   # The days of this week (Monday to Sunday) with something on them: due, done or missed.
@@ -58,7 +64,8 @@ class HomeController < ApplicationController
     @week = Time.zone.today.all_week
     done_on = household_occurrences.done.where(completed_at: @week.first.beginning_of_day..@week.last.end_of_day)
       .pluck(:completed_at).map(&:to_date)
-    missed_on = @yesterday.select(&:missed?).map { |occurrence| occurrence.due_at.to_date }
+    missed_on = household_occurrences.missed.where(due_at: @week.first.beginning_of_day..@week.last.end_of_day)
+      .pluck(:due_at).map(&:to_date)
     due_on = occurrences.map { |occurrence| [ occurrence.due_at.to_date, Time.zone.today ].max }
     @busy_days = (done_on + missed_on + due_on).to_set
   end
