@@ -48,3 +48,20 @@ l'analyse par l'IA (ADR 0008), qui ne doit recevoir ni l'adresse ni les métadon
 Les photos ont un sujet polymorphe (ADR 0016) : plante, équipement ou tâche. La correction de la date à la main
 reste propre aux photos de plante pour l'instant ; pour un équipement ou une tâche, la date est celle de l'EXIF ou de
 l'envoi.
+
+
+## Complément (1er décembre 2026) : cache et miniatures préparées
+
+Chaque requête vers le serveur de la maison passe par le tunnel Cloudflare, servi depuis un point de présence lointain
+(Madrid) : environ 1 s par requête, même pour une page vide. Avec le mode « redirection » d'Active Storage, une
+miniature coûtait deux allers-retours, à une adresse temporaire que ni le téléphone ni Cloudflare ne gardaient.
+
+- **Photos servies par l'app** (`resolve_model_to_route = :rails_storage_proxy`) : adresse permanente, réponse
+  `Cache-Control: public, immutable` sans cookie. Le téléphone et Cloudflare la gardent ; une photo déjà vue ne
+  repasse plus par la maison. L'accès ne change pas : un lien signé, comme avant.
+- **Conséquence acceptée** : une photo supprimée peut rester dans le cache de Cloudflare jusqu'à son éviction, pour
+  qui possède déjà son lien.
+- **Miniatures préparées à l'envoi** (`preprocessed: true`) : un job calcule la vignette et le grand format dès
+  l'enregistrement. Les versions restent déclarées dans le modèle ; une version ajoutée plus tard, ou pas encore
+  prête, est calculée à la demande au premier affichage, comme avant. Pas d'originale affichée en attendant : elle
+  pèse jusqu'à plusieurs centaines de Ko par photo, à faire passer par le tunnel.

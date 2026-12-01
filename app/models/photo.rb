@@ -9,8 +9,8 @@ class Photo < ApplicationRecord
   has_many :analysis_photos, class_name: "PlantAnalysisPhoto", dependent: :destroy
   has_many :analysis_questions, class_name: "PlantAnalysisQuestion", dependent: :nullify
   has_one_attached :image do |attachable|
-    attachable.variant :thumb, resize_to_fill: [ 320, 320 ]
-    attachable.variant :large, resize_to_limit: [ 1600, 1600 ]
+    attachable.variant :thumb, resize_to_fill: [ 320, 320 ], preprocessed: true
+    attachable.variant :large, resize_to_limit: [ 1600, 1600 ], preprocessed: true
   end
 
   validates :subject_type, inclusion: { in: SUBJECT_TYPES }

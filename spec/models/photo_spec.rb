@@ -33,4 +33,8 @@ RSpec.describe Photo, type: :model do
     photo.subject = create(:household)
     expect(photo).not_to be_valid
   end
+
+  it "prepares its thumbnail and large versions in the background as soon as it is saved, not on first display" do
+    expect { create(:photo) }.to have_enqueued_job(ActiveStorage::TransformJob).twice
+  end
 end
