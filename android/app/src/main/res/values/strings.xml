@@ -7,4 +7,9 @@
     <string name="settings">Réglages</string>
     <string name="notification_channel_reminders">Rappels</string>
     <string name="notification_channel_reminders_description">Le résumé du matin et les rappels des tâches</string>
+    <string name="notification_done">Fait</string>
+    <string name="notification_sending">Envoi…</string>
+    <string name="notification_already_done">Déjà faite</string>
+    <string name="notification_already_done_by">Déjà faite par %1$s</string>
+    <string name="notification_failed">Pas pu la marquer comme faite</string>
 </resources>

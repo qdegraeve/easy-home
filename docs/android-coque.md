@@ -344,8 +344,9 @@ Trois composants pour l'instant :
   (`MainActivity.requestNotificationPermission`, l'API Android l'exige depuis l'activité), et ouvre les réglages de
   l'app sur `openSettings`. Chaque réponse porte un statut : `granted` (avec le jeton), `prompt`, `denied`,
   `unavailable` (app construite sans `google-services.json`). La page poste le jeton à Rails seulement s'il manque
-  à la session. Le reste vit dans `PushNotifications` (canal, affichage, chemin à ouvrir) et
-  `EasyHomeMessagingService` (notification reçue app ouverte).
+  à la session. Le reste vit dans `PushNotifications` (canal, construction des notifications selon leur `kind`,
+  chemin à ouvrir), `EasyHomeMessagingService` (message reçu de Firebase) et `CompletionReceiver` (bouton « Fait »,
+  appel de l'API sans ouvrir l'app).
 
 L'app annonce ses composants dans son user agent ; la bibliothèque le lit et marque `<html>` avec
 `data-bridge-components="button menu"`. Une règle CSS (`application.tailwind.css`) masque alors les éléments web pris
