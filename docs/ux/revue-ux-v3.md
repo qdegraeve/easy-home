@@ -459,3 +459,41 @@ Décisions (elles priment sur la section 2 et sur la décision 7) :
 
 Modale : comme la feuille d'une tâche, une page (`/agenda/days/2026-12-12`, `/agenda/late`) que l'app Android présente
 en modale native (path configuration) et que le navigateur affiche avec un lien retour.
+
+## Organisation en trois onglets (1er décembre 2026, après la vue Mois en pastilles)
+
+Constat du propriétaire : la vue Tâches de l'agenda est inutile ou redondante avec l'Historique ; « Aujourd'hui »
+mérite sa place hors de l'agenda, mais quatre onglets, c'est trop. Maquettes retenues : `docs/maquettes/v3/`
+`taches-onglet.html` et `agenda-semaine.html`. Ces décisions priment sur les sections précédentes (onglets, vue
+Tâches, semaine avec aujourd'hui dessous, page Historique en fil).
+
+1. **Onglets : Tâches · Agenda · Maison**, Réglages en icône en haut à droite. Tâches répond à « qu'est-ce que je
+   fais » (onglet par défaut, celui des notifications), Agenda à « quand », Maison à « avec quoi ».
+2. **Tâches** a un sélecteur `Aujourd'hui | Historique`, qui revient toujours sur Aujourd'hui.
+   - **Aujourd'hui** : en retard, à faire (Fait, Reporter), fait aujourd'hui (Annuler), puis « Quand il le faut » avec
+     son bouton Fait.
+   - **Historique** : une recherche en haut, puis une ligne par tâche (« Fait lun. 7 par Tom »), de la plus récente à
+     la plus ancienne, les tâches jamais faites en fin de liste. Pas de fil chronologique : la modale d'un jour de
+     l'agenda le montre. L'arrosage tient en une ligne (« Arrosage · 12 plantes ») ; chercher une plante montre le
+     sien. Signal **« souvent en retard »** : au moins 3 passages en retard sur 2 mois, jamais pour « quand il le
+     faut ».
+   - Toucher une ligne ouvre la **fiche de la tâche** : tous ses passages (à temps, en retard, par qui), le rythme,
+     le « Comment faire », Modifier, Supprimer.
+3. **Agenda** : bascule `Semaine | Mois` seule ; la vue Tâches disparaît, aujourd'hui n'est plus sous la semaine.
+   La **semaine** est une grille de pastilles comme le mois, du lundi au dimanche : **2 jours par ligne sur téléphone**
+   (libellés entiers, 4 pastilles puis « +N »), **7 colonnes sur ordinateur** (6 pastilles puis « +N »). Le badge
+   « N en retard » reste en haut de l'agenda. Un jour à venir s'ouvre sans bouton Fait.
+4. **Chaque ligne de tâche** porte l'icône de son domaine dans une pastille de la couleur du domaine, la même que les
+   pastilles du mois.
+5. **Supprimés** : la vue Tâches de l'agenda (`/agenda/tasks`), le Journal en fil, les filtres par sujet (la recherche
+   les remplace).
+
+### Découpage ajusté (suite)
+
+10. Agenda : semaine en grille de pastilles, bascule `Semaine | Mois`, vue Tâches retirée.
+11. Lignes de tâche avec l'icône du domaine en pastille colorée.
+12. Historique : une ligne par tâche, recherche, « souvent en retard », fiche de la tâche avec ses passages ; Journal
+    et `/agenda/tasks` supprimés.
+13. Onglets Tâches · Agenda · Maison, sélecteur `Aujourd'hui | Historique`, Android et publication de l'app.
+14. Ajouter depuis un jour (`?on=`, champ « Pour »).
+15. Infos pratiques. 16. Infos et invités. 17. Passe palette avec un designer.
