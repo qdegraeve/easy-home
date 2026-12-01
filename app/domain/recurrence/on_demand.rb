@@ -7,6 +7,10 @@ module Recurrence
       nil
     end
 
+    def dates_between(from:, to:, first_on:) # rubocop:disable Lint/UnusedMethodArgument
+      []
+    end
+
     def period_days
       nil
     end

@@ -10,4 +10,11 @@ RSpec.describe Recurrence::OnDemand do
     expect(rule).not_to be_dated
     expect(Tolerance.grace_days(importance: :critical, recurrence: rule)).to be_nil
   end
+
+  it "has no date in a range" do
+    rule = described_class.new
+
+    expect(rule.dates_between(from: Date.new(2026, 12, 1), to: Date.new(2026, 12, 31), first_on: Date.new(2026, 12, 1)))
+      .to eq([])
+  end
 end
