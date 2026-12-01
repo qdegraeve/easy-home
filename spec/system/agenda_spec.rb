@@ -56,4 +56,28 @@ RSpec.describe "Agenda", type: :system do
     within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Liste" }
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
   end
+
+  it "switches to the month view, goes to the next month, touches a day, then opens the task planned on it" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    bins = create(:task, household: user.households.sole, title: "Sortir la poubelle", template_key: nil,
+                         recurrence_type: "fixed",
+                         recurrence_config: { "anchor_on" => "2026-11-24", "interval" => 2, "unit" => "weeks" })
+    bins.occurrences.create!(due_at: Date.new(2026, 11, 24).in_time_zone)
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Mois" }
+    expect(page).to have_css("#day-title", text: "Mercredi 18 novembre · aujourd'hui")
+    click_on "Mois suivant : décembre 2026"
+    expect(page).to have_css("#month-title", text: "Décembre 2026")
+    find("a#day-2026-12-08").click
+
+    within("#day-detail") do
+      expect(page).to have_css("#day-title", text: "Mardi 8 décembre · dans 20 jours")
+      click_on "Sortir la poubelle"
+    end
+    expect(page).to have_css("[data-screen-title]", text: "Sortir la poubelle")
+  end
 end

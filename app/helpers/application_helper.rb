@@ -74,6 +74,16 @@ module ApplicationHelper
   end
 
   # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
+  # The icon of a task in a list: a drop for a watering, an alert for a task that must not be missed, its subject's
+  # icon (a plant, an equipment), else the house.
+  def task_icon(task)
+    return :droplet if task.watering?
+    return :triangle_alert if task.critical?
+    return :house unless task.subject
+
+    task.subject.try(:icon) || :list_todo
+  end
+
   def task_domain(task)
     case task.subject
     when Plant then :plants
@@ -167,7 +177,7 @@ module ApplicationHelper
   end
 
   SECTIONS = {
-    today: %w[home agenda_tasks today/waterings],
+    today: %w[home agenda_months agenda_tasks today/waterings],
     house: %w[
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations

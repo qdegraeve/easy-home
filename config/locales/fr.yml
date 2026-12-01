@@ -155,6 +155,52 @@ fr:
       success:
         one: "Notification de test envoyée à 1 téléphone."
         other: "Notification de test envoyée à %{count} téléphones."
+  agenda_months:
+    show:
+      title: "Agenda"
+      previous: "Mois précédent : %{month}"
+      next: "Mois suivant : %{month}"
+      key:
+        done: "tout fait"
+        missed_critical: "non fait, à ne pas rater"
+        missed: "non fait ou en retard"
+        probable: "date probable"
+      water: "Arroser %{name}"
+      water_many:
+        one: "Arroser · %{count} plante"
+        other: "Arroser · %{count} plantes"
+      done:
+        by_at: "par %{name} à %{time}"
+        by: "par %{name}"
+        at: "fait à %{time}"
+        plain: "fait"
+      by_rain: "arrosé par la pluie"
+      missed: "Non fait"
+      missed_critical: "Non fait · à ne pas rater"
+      postponed: "Reporté"
+      probable: "Prévu si fait à temps"
+      late: "En retard"
+      nothing: "Rien ce jour-là."
+      history: "Voir tout l'historique"
+      relative:
+        today: "aujourd'hui"
+        tomorrow: "demain"
+        yesterday: "hier"
+        ahead:
+          one: "dans %{count} jour"
+          other: "dans %{count} jours"
+        ago:
+          one: "il y a %{count} jour"
+          other: "il y a %{count} jours"
+    day:
+      selected: "affiché"
+      coming:
+        one: "%{count} chose prévue"
+        other: "%{count} choses prévues"
+      mark:
+        done: "tout fait"
+        missed: "non fait"
+        missed_critical: "non fait, à ne pas rater"
   agenda_tasks:
     index:
       title: "Tâches"
@@ -1066,6 +1112,7 @@ fr:
     agenda_views:
       label: "Vues de l'agenda"
       list: "Liste"
+      month: "Mois"
       tasks: "Tâches"
     account_nav:
       label: "Compte"
