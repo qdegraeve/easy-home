@@ -1,12 +1,4 @@
-<div class="flex items-baseline justify-between gap-3 lg:max-w-4xl">
-  <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
-  <%= link_to @household.name, households_path,
-        class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
-</div>
-<div class="mt-3 flex flex-wrap items-center justify-between gap-2 lg:max-w-4xl">
-  <%= render "shared/agenda_views", current: :month %>
-  <%= render "shared/late_badge", count: @late_count %>
-</div>
+<%= render "shared/agenda_header", current: :month %>
 
 <%# Month to month replaces the page, with the month in its URL (a refresh, or back from a day, keeps it), without
     stacking a screen in the Android app (like the views selector). A day opens itself. %>
@@ -45,7 +37,7 @@
             <% week.each do |day| %>
               <% entries = @days[day] %>
               <td class="h-px p-0 align-top">
-                <%= render "cell", day:, entries:, muted: day.month != @month.month %>
+                <%= render "shared/agenda_cell", day:, entries:, muted: day.month != @month.month %>
               </td>
             <% end %>
           </tr>
@@ -53,12 +45,6 @@
       </tbody>
     </table>
 
-    <%# The key of the chips, once. %>
-    <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs text-muted" aria-hidden="true">
-      <li><span class="rounded bg-waste-soft px-1 font-semibold text-waste"><%= t("agenda.key.planned") %></span></li>
-      <li><span class="rounded border border-dashed border-field px-1"><%= t("agenda.key.probable") %></span></li>
-      <li><span class="rounded bg-alert px-1 font-semibold text-white"><%= t("agenda.key.late") %></span></li>
-      <li><span class="rounded bg-subtle px-1 line-through"><%= t("agenda.key.closed") %></span></li>
-    </ul>
+    <%= render "shared/agenda_key" %>
   </div>
 </div>

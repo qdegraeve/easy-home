@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # Critical journeys of the agenda (UX review v3, decisions of December 1st): a day opened from the week, a mistake of
-# yesterday repaired there without going to the journal; the tasks view; the month view.
+# yesterday repaired there without going to the journal; the week read apart from today; the month view.
 RSpec.describe "Agenda", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -19,6 +19,7 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_agenda
     find("a#day-2026-11-17").click
     expect(page).to have_css("h1", text: "Mardi 17 novembre")
     within("section[aria-labelledby=day-done]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
@@ -31,34 +32,29 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#late-badge", text: "1 en retard")
   end
 
-  it "switches to the tasks view, filters an equipment, does a task done when needed, then back to the week" do
+  it "reads the week in chips apart from today, goes to the next week, then switches to the month and back" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
-    household = user.households.sole
-    dishwasher = create(:equipment, household:, name: "Lave-vaisselle")
-    create(:task, household:, subject: dishwasher, title: "Remettre du sel", template_key: nil,
-                  recurrence_type: "on_demand", recurrence_config: {})
-    bin = create(:task, household:, title: "Sortir la poubelle jaune", template_key: nil, recurrence_type: "once",
-                        recurrence_config: { "due_on" => "2026-11-18" })
-    bin.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+    bins = create(:task, household: user.households.sole, title: "Sortir la poubelle jaune", template_key: nil,
+                         recurrence_type: "fixed",
+                         recurrence_config: { "anchor_on" => "2026-11-18", "interval" => 1, "unit" => "weeks" })
+    bins.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
 
     visit root_path
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Tâches" }
-    within("#task-filters") { click_on "Lave-vaisselle" }
-
-    expect(page).to have_css("h2", text: "Lave-vaisselle · 1")
-    expect(page).to have_no_content("Sortir la poubelle jaune")
-    click_on "Marquer comme fait : Remettre du sel (Lave-vaisselle)"
-    within("section[aria-labelledby='group-equipment-#{dishwasher.id}']") do
-      expect(page).to have_content("Fait aujourd'hui")
-    end
-    # Back on the same filter after "Fait".
-    within("#task-filters") { expect(page).to have_css("a[aria-current=page]", text: "Lave-vaisselle") }
-    expect(page).to have_no_content("Sortir la poubelle jaune")
-    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Semaine" }
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
+    open_agenda
+
+    within("a#day-2026-11-18") { expect(page).to have_content("Sortir la poubelle jaune") }
+    expect(page).to have_no_css("section[aria-labelledby=due-today]")
+    click_on "Semaine suivante"
+    expect(page).to have_css("#week-title", text: "Du 23 nov. au 29 nov.")
+    within("a#day-2026-11-25") { expect(page).to have_content("Sortir la poubelle jaune") }
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Mois" }
+    expect(page).to have_css("#month-title", text: "Novembre 2026")
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Semaine" }
+    expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
   end
 
   it "switches to the month view, goes to the next month, touches a day, then opens the task planned on it" do
@@ -72,6 +68,7 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_agenda
     within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Mois" }
     expect(page).to have_css("#month-title", text: "Novembre 2026")
     click_on "Mois suivant : décembre 2026"

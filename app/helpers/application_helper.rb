@@ -183,7 +183,8 @@ module ApplicationHelper
   end
 
   SECTIONS = {
-    today: %w[home agenda_months agenda_tasks agenda_days agenda_late today/waterings],
+    today: %w[home today/waterings],
+    agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
     house: %w[
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations
@@ -200,7 +201,9 @@ module ApplicationHelper
   end
 
   # Section of the tab bar the current page belongs to (nil for the settings).
+  # A controller may set it (@current_tab) when its page belongs to another section than its own.
   def current_tab
+    return @current_tab if @current_tab
     return if controller_path == "households" && action_name.in?(%w[index new create])
 
     SECTIONS.find { |_, paths| paths.include?(controller_path) }&.first

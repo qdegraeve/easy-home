@@ -15,7 +15,7 @@ RSpec.describe "Households", type: :system do
     click_on "Créer le foyer"
 
     expect(page).to have_content("Foyer « Maison » créé.")
-    expect(page).to have_css("h1", text: "Agenda")
+    expect(page).to have_css("h1", text: "Aujourd'hui")
 
     within("main") { click_on "Maison" }
     click_on "+ Nouveau foyer"
@@ -27,6 +27,6 @@ RSpec.describe "Households", type: :system do
     click_on "Choisir"
 
     within("main") { expect(page).to have_link("Maison") }
-    expect(page).to have_css("h1", text: "Agenda")
+    expect(page).to have_css("h1", text: "Aujourd'hui")
   end
 end

@@ -39,6 +39,14 @@ RSpec.describe "Configurations", type: :request do
       expect(properties_for(photo)).to include("context" => "default", "pull_to_refresh_enabled" => false)
     end
     expect(properties_for("/house/tasks")).to include("context" => "default")
+    # The agenda is pushed from today's page, its views replace each other; a day and what is late are modals.
+    %w[/agenda /agenda?week=2026-12-07 /agenda/month?month=2026-12].each do |agenda|
+      expect(properties_for(agenda)).to include("context" => "default")
+      expect(properties_for(agenda)).not_to have_key("presentation")
+    end
+    %w[/agenda/days/2026-12-12 /agenda/late /agenda/late?from=today].each do |modal|
+      expect(properties_for(modal)).to include("context" => "modal")
+    end
     expect(properties_for("/households")).to include("context" => "modal")
     expect(properties_for("/households/new")).to include("context" => "modal")
     expect(properties_for("/households/3/edit")).to include("context" => "modal")

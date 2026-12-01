@@ -1,7 +1,7 @@
-<%# "3 en retard", red, at the top of the agenda: it opens what is late (AgendaLateController), a modal in the Android
-    app. Nothing when nothing is late. %>
+<%# "3 en retard", red, at the top of the agenda and of today's page: it opens what is late (AgendaLateController), a modal in the Android
+    app. Nothing when nothing is late. Locals: count, from (:today on today's page: the way back leads there). %>
 <% if count.positive? %>
-  <%= link_to agenda_late_path, id: "late-badge", data: modal_link_data,
+  <%= link_to agenda_late_path(from: local_assigns[:from]), id: "late-badge", data: modal_link_data,
         class: "inline-flex min-h-11 items-center gap-1 rounded-full bg-alert px-3 text-sm font-semibold " \
                "text-white" do %>
     <%= icon(:triangle_alert, size: 16) %><%= t("agenda.late_badge", count:) %>

@@ -199,10 +199,10 @@ RSpec.describe "Home", type: :request do
     end
   end
 
-  describe "GET / the agenda, week view" do
+  describe "GET / today, apart from the agenda" do
     include ActiveSupport::Testing::TimeHelpers
 
-    # Wednesday November 18th 2026: the week runs from Monday 16th to Sunday 22nd.
+    # Wednesday November 18th 2026.
     around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
 
     let(:user) { create(:user, :with_household, name: "Léa") }
@@ -214,102 +214,55 @@ RSpec.describe "Home", type: :request do
       task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, **occurrence)
     end
 
-    def week_days(page)
-      page.css("ol[aria-labelledby=week-title] a")
+    def sign_in(as = user)
+      post session_path, params: { email: as.email, password: "passwordpassword" }
     end
 
-    before do
-      task("Sortir la poubelle", "2026-11-17", status: :done, completed_by: user,
-                                               completed_at: Time.zone.parse("2026-11-17 19:00"))
+    it "says hello and how much is left today, then today only, with what is late behind a red badge" do
       task("Mesurer le pH", "2026-11-16")
       task("Purger les radiateurs", "2026-11-14")
       task("Changer les draps", "2026-11-18")
       task("Nettoyer le skimmer", "2026-11-21")
-      post session_path, params: { email: user.email, password: "passwordpassword" }
-    end
+      sign_in
 
-    it "says hello and how much is left today, then today only, with what is late behind a red badge" do
       get root_path
 
       page = response.parsed_body
-      expect(page.at_css("h1").text).to eq("Agenda")
+      expect(page.at_css("h1").text).to eq("Aujourd'hui")
       expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa. 1 chose à faire aujourd'hui.")
       expect(page.css("main section h2").map { |heading| heading.text.squish }).to eq([ "Aujourd'hui · 1" ])
       expect(page.at_css("#late-badge").text.squish).to eq("2 en retard")
-      expect(page.at_css("#late-badge")["href"]).to eq(agenda_late_path)
+      expect(page.at_css("#late-badge")["href"]).to eq(agenda_late_path(from: "today"))
       expect(page.text).not_to include("Mesurer le pH", "Nettoyer le skimmer")
-      expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"] a[aria-current=page]").text).to eq("Semaine")
+      # The week and the views of the agenda are in the agenda, a tab of its own in the browser.
+      expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
+      expect(page.at_css("#week-title")).to be_nil
+      expect(page.at_css("nav[aria-label=Sections] a[href='#{agenda_path}']").text.squish).to eq("Agenda")
+      expect(page.at_css("#agenda-link")).to be_nil
     end
 
-    it "shows the week, each day opening itself, today marked, late in red, done checked, dots ahead" do
+    it "links to the agenda in the Android app, which has no tab for it yet" do
+      sign_in
+
+      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+      expect(response.parsed_body.at_css("a#agenda-link")["href"]).to eq(agenda_path)
+    end
+
+    it "shows what was done yesterday nowhere but in the agenda, and no badge when nothing is late" do
+      task("Purger les radiateurs", "2026-11-17", status: :done, completed_by: user,
+                                                  completed_at: Time.zone.parse("2026-11-17 18:00"))
+      sign_in
+
       get root_path
 
       page = response.parsed_body
-      expect(page.at_css("#week-title").text.squish).to eq("Du 16 nov. au 22 nov.")
-      days = week_days(page)
-      expect(days.map { |day| day["href"] }).to eq((16..22).map { |day| agenda_day_path("2026-11-#{day}") })
-      expect(days[2]["aria-current"]).to eq("date")
-      expect(days.map { |day| day["aria-label"] }.first(3)).to eq([
-        "lundi 16 novembre, en retard ou non fait, à ne pas rater", "mardi 17 novembre, tout fait",
-        "mercredi 18 novembre, 1 chose prévue"
-      ])
-      expect(days[0].at_css(".ring-alert")).to be_present
-      expect(days[5].at_css(".bg-waste")).to be_present
+      expect(page.at_css("#late-badge")).to be_nil
+      expect(page.text).not_to include("Purger les radiateurs")
+      expect(page.text.squish).to include("Rien de prévu pour l'instant")
     end
 
-    it "goes from week to week, today staying under it" do
-      get root_path(week: "2026-11-25")
-
-      page = response.parsed_body
-      expect(page.at_css("#week-title").text.squish).to eq("Du 23 nov. au 29 nov.")
-      expect(page.at_css("a[aria-label='Semaine précédente']")["href"]).to eq(root_path(week: "2026-11-16"))
-      expect(page.at_css("section[aria-labelledby=due-today]").text).to include("Changer les draps")
-
-      get root_path(week: "nope")
-
-      expect(response.parsed_body.at_css("#week-title").text.squish).to eq("Du 16 nov. au 22 nov.")
-    end
-  end
-
-  describe "GET / the agenda, with only the past to show" do
-    include ActiveSupport::Testing::TimeHelpers
-
-    around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
-
-    let(:user) { create(:user, :with_household) }
-    let(:household) { user.households.sole }
-
-    before { post session_path, params: { email: user.email, password: "passwordpassword" } }
-
-    it "shows the week with yesterday done, opening it" do
-      task = create(:task, household:, title: "Purger les radiateurs", template_key: nil, recurrence_type: "once",
-                           recurrence_config: { "due_on" => "2026-11-17" })
-      task.occurrences.create!(due_at: Date.new(2026, 11, 17).in_time_zone, status: :done, completed_by: user,
-                               completed_at: Time.zone.parse("2026-11-17 18:00"))
-
-      get root_path
-
-      yesterday = response.parsed_body.at_css("a#day-2026-11-17")
-      expect(yesterday["aria-label"]).to eq("mardi 17 novembre, tout fait")
-      expect(yesterday["href"]).to eq(agenda_day_path("2026-11-17"))
-    end
-
-    it "shows no week and no badge when there is nothing at all" do
-      get root_path
-
-      expect(response.parsed_body.at_css("ol[aria-labelledby=week-title]")).to be_nil
-      expect(response.parsed_body.at_css("#late-badge")).to be_nil
-      expect(response.parsed_body.text.squish).to include("Rien de prévu pour l'instant")
-    end
-  end
-
-  describe "GET / the agenda of a guest" do
-    include ActiveSupport::Testing::TimeHelpers
-
-    around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
-
-    it "shows only what is opened to them: today, done, late and the marks of the week" do
-      household = create(:household)
+    it "shows a guest only what is opened to them: today, done and late" do
       ficus = create(:plant, household:, name: "Ficus")
       pool = create(:equipment, household:, name: "Piscine")
       guest = create(:household_member, household:, role: :guest)
@@ -317,14 +270,12 @@ RSpec.describe "Home", type: :request do
       [ [ ficus, "Tailler le ficus" ], [ pool, "Mesurer le pH" ] ].each do |subject, title|
         task = create(:task, household:, subject:, title:, template_key: nil, recurrence_type: "once",
                              recurrence_config: { "due_on" => "2026-11-18" })
-        task.occurrences.create!(due_at: Date.new(2026, 11, 17).in_time_zone, status: :done,
-                                 completed_at: Time.zone.parse("2026-11-17 18:00"))
         task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
       end
       late = create(:task, household:, subject: pool, title: "Brosser", template_key: nil, recurrence_type: "once",
                            recurrence_config: { "due_on" => "2026-11-16" })
       late.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
-      post session_path, params: { email: guest.user.email, password: "passwordpassword" }
+      sign_in(guest.user)
 
       get root_path
 
@@ -332,8 +283,6 @@ RSpec.describe "Home", type: :request do
       expect(page.text).to include("Tailler le ficus")
       expect(page.text).not_to include("Mesurer le pH", "Brosser")
       expect(page.at_css("#late-badge")).to be_nil
-      marks = page.css("ol[aria-labelledby=week-title] a").map { |day| day["aria-label"].split(", ", 2)[1] }
-      expect(marks.first(3)).to eq([ nil, "tout fait", "1 chose prévue" ])
     end
   end
 end

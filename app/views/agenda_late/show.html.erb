@@ -11,7 +11,7 @@
       <%= icon(:x) %>
     </button>
   <% else %>
-    <%= back_link_to t(".back"), root_path %>
+    <%= @from_today ? back_link_to(t(".back_today"), root_path) : back_link_to(t(".back"), agenda_path) %>
   <% end %>
   <h1 class="mt-2 text-2xl font-bold" id="modal-title" data-screen-title><%= page_title t(".title") %></h1>
 
