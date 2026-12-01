@@ -155,6 +155,29 @@ fr:
       success:
         one: "Notification de test envoyée à 1 téléphone."
         other: "Notification de test envoyée à %{count} téléphones."
+  agenda_tasks:
+    index:
+      title: "Tâches"
+      count:
+        zero: "Aucune tâche"
+        one: "%{count} tâche"
+        other: "%{count} tâches"
+      filters: "Filtrer par sujet"
+      all: "Toutes"
+      house: "La maison"
+      plants: "Plantes"
+      group: "%{title} · %{count}"
+      empty_title: "Aucune tâche"
+      empty_body: "Ajoute une tâche de la maison, un équipement ou une plante : ses tâches seront ici."
+      add: "Ajouter une tâche"
+    waterings:
+      title:
+        one: "Arrosage · %{count} plante"
+        other: "Arrosage · %{count} plantes"
+      rhythm: "chacune son rythme"
+      due:
+        one: "%{count} à arroser"
+        other: "%{count} à arroser"
   home:
     show:
       guest_upcoming: "Ton accès à %{household} commence le %{date}."
@@ -1040,6 +1063,10 @@ fr:
       shade: "Ombre"
   shared:
     back_to: "← %{name}"
+    agenda_views:
+      label: "Vues de l'agenda"
+      list: "Liste"
+      tasks: "Tâches"
     account_nav:
       label: "Compte"
       notifications: "Notifications"

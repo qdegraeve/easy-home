@@ -25,6 +25,8 @@ Rails.application.routes.draw do
   resources :address_suggestions, only: :index
   # The three sections of the app (UX review): Aujourd'hui (root), Maison, Journal; and the settings.
   get "house", to: "house#show", as: :house
+  # The agenda's tasks view: every task of the household by subject (the list view is the root).
+  get "agenda/tasks", to: "agenda_tasks#index", as: :agenda_tasks
   # "Que voulez-vous ajouter ?" (the + of Maison), and the tasks of the house itself (bins…).
   get "house/new", to: "house#new", as: :new_house_item
   get "house/tasks", to: "house_tasks#index", as: :house_tasks

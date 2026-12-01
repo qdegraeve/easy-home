@@ -167,7 +167,7 @@ module ApplicationHelper
   end
 
   SECTIONS = {
-    today: %w[home today/waterings],
+    today: %w[home agenda_tasks today/waterings],
     house: %w[
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations

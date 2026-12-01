@@ -1,0 +1,62 @@
+<% content_for :head do %>
+  <%# "Fait" redirects here: morph the page and keep the scroll, so that the list does not jump. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+
+<div class="flex items-baseline justify-between gap-3 lg:max-w-2xl">
+  <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
+  <%= link_to @household.name, households_path,
+        class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
+</div>
+<p class="text-sm text-muted"><%= t(".count", count: @task_count) %></p>
+<div class="mt-3"><%= render "shared/agenda_views", current: :tasks %></div>
+
+<div class="mt-6 space-y-6 lg:max-w-2xl">
+  <% if @groups.size > 1 %>
+    <%# One group at a time: the pills scroll sideways on a narrow phone rather than wrap. %>
+    <nav aria-label="<%= t(".filters") %>" class="-mx-4 flex gap-2 overflow-x-auto px-4" id="task-filters">
+      <% [ [ nil, t(".all") ], *@groups.map { |group| [ group.key, group.title ] } ].each do |key, title| %>
+        <%= link_to agenda_tasks_path(filter: key), class: chip_class, aria: { current: ("page" if key == @filter) },
+              data: { turbo_action: "replace" } do %>
+          <span class="<%= key == @filter ? accepted_chip_class : chip_inner_class %>"><%= title %></span>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% @groups.each do |group| %>
+    <% next if @filter && group.key != @filter %>
+    <% count = group.tasks.size + (group.key == "plants" ? @waterings.size : 0) %>
+    <%= render ListGroupComponent.new(title: t(".group", title: group.title, count:), id: "group-#{group.key}") do |list| %>
+      <% if group.key == "plants" && @waterings.any? %>
+        <% list.with_row { render "waterings", waterings: @waterings } %>
+      <% end %>
+      <% group.tasks.each do |task| %>
+        <% if task.on_demand? %>
+          <% list.with_row { render OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id]) } %>
+        <% else %>
+          <% list.with_row do %>
+            <%= render TaskRowComponent.new(
+              occurrence: task.pending_occurrence,
+              title: task.title,
+              detail: [ (task.subject.name if task.subject.is_a?(Plant)), rhythm_label(task) ].compact.join(" · "),
+              href: task_path(task)
+            ) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if @groups.empty? %>
+    <%= render EmptyStateComponent.new(icon: :list_todo, title: t(".empty_title"), text: t(".empty_body")) %>
+  <% end %>
+
+  <% if policy(Task.new(household: @household)).create? %>
+    <% subject = @groups.find { |group| group.key == @filter }&.subject %>
+    <%# In the Android app, a "+" button of the native top bar (bridge--button). %>
+    <%= link_to t(".add"), new_task_path_for(subject), class: button_class(:primary, block: true),
+          data: { controller: "bridge--button", bridge_title: t(".add"), bridge_label: t(".add"),
+                  bridge_icon: "plus" } %>
+  <% end %>
+</div>
