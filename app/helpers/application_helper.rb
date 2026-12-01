@@ -210,7 +210,7 @@ module ApplicationHelper
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations
     ],
-    journal: %w[journal]
+    history: %w[history]
   }.freeze
 
   # The web tab bar is shown once signed in with a household (not on the sign-in pages, nor on the first household

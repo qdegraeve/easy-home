@@ -52,11 +52,6 @@
     <% if [ @due, @done, @not_done, @planned ].all?(&:empty?) %>
       <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= t(".nothing") %></p>
     <% end %>
-
-    <% if @day < Time.zone.today %>
-      <%= link_to t(".history"), journal_path,
-            class: "inline-flex min-h-11 items-center text-sm font-semibold text-action underline" %>
-    <% end %>
   </div>
 </div>
 <% end %>

@@ -202,7 +202,6 @@ fr:
       not_done: "Non fait ou reporté · %{count}"
       other: "Prévu"
       nothing: "Rien ce jour-là."
-      history: "Voir tout l'historique"
   agenda_late:
     show:
       back: "← Agenda"
@@ -239,7 +238,7 @@ fr:
         postponed: "Petite pluie %{when} : arrosage reporté pour %{names}."
         today: "aujourd'hui"
         yesterday: "hier"
-        see_journal: "Voir le journal"
+        see_day: "Voir ce jour"
       nothing_due: "Rien à faire aujourd'hui."
       done_today_list: "Fait aujourd'hui · %{count}"
       all_good: "Tout est à jour dans la maison."
@@ -366,13 +365,35 @@ fr:
       empty: "Aucune tâche de la maison pour l'instant."
       add: "Ajouter une tâche"
       add_label: "Tâche"
-  journal:
+  history:
     show:
-      title: "Journal"
-      period:
-        one: "Depuis hier."
-        other: "Les %{count} derniers jours."
-      empty: "Rien de fait pour l'instant : les tâches validées apparaîtront ici."
+      title: "Historique"
+      search_label: "Chercher une tâche"
+      search_placeholder: "Tâche, équipement, plante…"
+      order: "De la plus récente à la plus ancienne"
+      results:
+        one: "%{count} tâche"
+        other: "%{count} tâches"
+      no_match: "Aucune tâche ne correspond."
+      empty: "Aucune tâche pour l'instant : ajoute-en une depuis Maison."
+      waterings:
+        one: "Arrosage · %{count} plante"
+        other: "Arrosage · %{count} plantes"
+    never: "Jamais fait"
+    often_late: "souvent en retard"
+    watering_words: "arrosage arroser"
+    done:
+      today: "Fait aujourd'hui"
+      yesterday: "Fait hier"
+      weekday: "Fait %{day}"
+      date: "Fait le %{date}"
+    passage:
+      on_time: "à temps"
+      late:
+        one: "%{count} jour de retard"
+        other: "%{count} jours de retard"
+      missed: "Non fait"
+      postponed: "Reporté"
   journal_entry_component:
     watered: "Arrosé"
     watered_by_rain: "Arrosé par la pluie"
@@ -388,8 +409,8 @@ fr:
     what_task: "%{title} · %{name}"
     cancel: "Annuler"
     cancel_label: "Annuler « %{what} » du %{date}"
-    cancel_confirm: "Retirer « %{what} » (%{date}) du journal ? La prochaine échéance sera recalculée."
-    cancel_confirm_stopped: "Retirer « %{what} » (%{date}) du journal ?"
+    cancel_confirm: "Retirer « %{what} » (%{date}) de l'historique ? La prochaine échéance sera recalculée."
+    cancel_confirm_stopped: "Retirer « %{what} » (%{date}) de l'historique ?"
     cancel_confirm_button: "Retirer"
     keep: "Garder"
   accounts:
@@ -578,7 +599,7 @@ fr:
     today: "Aujourd'hui"
     agenda: "Agenda"
     house: "Maison"
-    journal: "Journal"
+    history: "Historique"
   today:
     waterings:
       show:
@@ -958,6 +979,9 @@ fr:
       success: "Tâche « %{title} » supprimée."
     show:
       house: "Tâche de la maison"
+      passages:
+        one: "Son passage"
+        other: "Ses %{count} derniers passages"
       when: "Échéance"
       done_today: "Fait aujourd'hui"
       next: "Prochaine fois :"

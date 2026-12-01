@@ -48,7 +48,8 @@
           names: names_sentence(@rain[:names]),
           when: t(rainfall.fell_on == @today ? ".rain.today" : ".rain.yesterday")
         ) %>
-        <%= link_to t(".rain.see_journal"), journal_path, class: "font-semibold text-action underline" %>
+        <%= link_to t(".rain.see_day"), agenda_day_path(rainfall.fell_on.iso8601), data: modal_link_data,
+              class: "font-semibold text-action underline" %>
       </span>
     </p>
   <% end %>

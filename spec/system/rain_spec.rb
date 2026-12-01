@@ -39,7 +39,8 @@ RSpec.describe "Rain", type: :system do
     expect(page).to have_content("Pluie hier : elle compte comme un arrosage pour Citronnier.")
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
-    click_on "Voir le journal"
+    click_on "Voir ce jour"
+    expect(page).to have_css("h1", text: "Lundi 16 novembre")
     expect(page).to have_content("Arrosé par la pluie")
     click_on "Annuler « Arrosage · Citronnier » du lun 16 nov."
     within("dialog", text: "Retirer « Arrosage · Citronnier »") { click_on "Retirer" }

@@ -41,10 +41,10 @@ RSpec.describe "Bins", type: :system do
     expect(page).to have_link("Sortir la poubelle grise")
     expect(page).to have_no_link("Sortir la poubelle jaune")
 
-    # Forgotten two weeks later: missed in the journal, the next collection open.
+    # Forgotten two weeks later: missed on its day, the next collection open.
     travel_to(Time.zone.parse("2026-12-16 02:00"))
     Tasks::MarkMissed.new.call
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-12-15")
     expect(page).to have_content("Non fait, prévu le mar 15 déc.")
     go_to_tab("Maison")
     click_on "Tâches de la maison"
@@ -77,7 +77,7 @@ RSpec.describe "Bins", type: :system do
     go_to_tab("Maison")
     click_on "Tâches de la maison"
     expect(page).to have_content("Chaque année, le 3 décembre · dans 12 mois")
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-12-03")
     expect(page).to have_content("Non fait, prévu le jeu 3 déc.")
   end
 end

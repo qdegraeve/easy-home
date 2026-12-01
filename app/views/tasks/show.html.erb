@@ -77,6 +77,36 @@
     <% end %>
   </section>
 
+  <%# Its passages: who, when, on time or how late (the history of the household opens this sheet). %>
+  <% if @passages.any? %>
+    <section class="mt-6" aria-labelledby="task-passages">
+      <h2 id="task-passages" class="text-[13px] font-semibold text-muted">
+        <%= t(".passages", count: @passages.size) %>
+      </h2>
+      <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+        <% @passages.each do |passage| %>
+          <% late = passage.done? && passage.completed_at.to_date > passage.due_at.to_date %>
+          <li class="flex min-h-12 items-center gap-3 px-3 py-2">
+            <% if passage.done? && passage.completed_by && !passage.by_rain? %>
+              <%= avatar(passage.completed_by, size: :sm) %>
+            <% else %>
+              <span class="size-6 shrink-0" aria-hidden="true"></span>
+            <% end %>
+            <span class="min-w-0 flex-1">
+              <%= l((passage.done? ? passage.completed_at : passage.due_at).to_date, format: :day) %>
+              <% if passage.done? %><span class="text-sm text-muted"><%= done_by(passage) %></span><% end %>
+            </span>
+            <span class="<%= class_names("shrink-0 text-sm",
+                                         "font-semibold text-alert": late || passage.missed?,
+                                         "text-muted": !late && !passage.missed?) %>">
+              <%= passage_outcome(passage) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <%# Its photos (the filter to unscrew), with how to do it. %>
   <% photo_allowed = policy(Photo.new(subject: @task)).create? %>
   <% if @photos.any? || photo_allowed %>

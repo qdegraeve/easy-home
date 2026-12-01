@@ -34,7 +34,9 @@ Rails.application.routes.draw do
   # "Que voulez-vous ajouter ?" (the + of Maison), and the tasks of the house itself (bins…).
   get "house/new", to: "house#new", as: :new_house_item
   get "house/tasks", to: "house_tasks#index", as: :house_tasks
-  resource :journal, only: :show, controller: "journal"
+  # The history (one line per task) replaces the journal; the old address still leads there (Android tab, links).
+  resource :history, only: :show, controller: "history"
+  get "journal", to: redirect("/history")
   resource :settings, only: :show
   resources :plants do
     resource :archive, only: [ :create, :destroy ], module: :plants

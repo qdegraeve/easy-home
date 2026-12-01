@@ -31,9 +31,9 @@ RSpec.describe "Tasks done when needed", type: :system do
     expect(page).to have_content("Remettre du sel noté pour « Lave-vaisselle ».")
     expect(page).to have_content("dernière fois : lun 16 nov.")
 
-    go_to_tab("Journal")
+    go_to_tab("Aujourd'hui")
     click_on "Annuler « Remettre du sel · Lave-vaisselle » du lun 16 nov."
-    within("dialog", text: "du journal ?") { click_on "Retirer" }
+    within("dialog", text: "de l'historique ?") { click_on "Retirer" }
     expect(page).to have_content("Remettre du sel annulé")
 
     visit equipment_path(dishwasher)

@@ -17,7 +17,7 @@ RSpec.describe "Members", type: :system do
     click_on "Se connecter"
     expect(page).to have_css("h1", text: "Aujourd'hui")
 
-    go_to_tab("Journal")
+    go_to_tab("Historique")
     expect(page).to have_content("par Léa")
 
     click_on "Réglages"
@@ -34,7 +34,7 @@ RSpec.describe "Members", type: :system do
     expect(page).to have_content("Léa ne fait plus partie du foyer.")
     expect(page).to have_no_link("Gérer Léa")
 
-    go_to_tab("Journal")
+    go_to_tab("Historique")
     expect(page).to have_content("par Léa")
   end
 end

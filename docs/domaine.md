@@ -324,7 +324,8 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - L'accueil liste **« À faire aujourd'hui »** : toutes les échéances ouvertes dues aujourd'hui ou en retard, arrosages
   et autres tâches.
 - Une tâche ne se fait qu'une fois par jour (`Tasks::Complete`) : un second « J'ai arrosé » le même jour est refusé.
-- Une réalisation enregistrée par erreur s'annule depuis le journal (`Tasks::CancelCompletion`) : elle disparaît et
+- Une réalisation enregistrée par erreur s'annule depuis « Fait aujourd'hui » ou la modale de son jour
+  (`Tasks::CancelCompletion`) : elle disparaît et
   l'échéance ouverte est recalculée depuis la réalisation précédente.
 - Archiver une plante désactive sa tâche et supprime l'échéance ouverte ; restaurer la recalcule depuis le dernier
   arrosage.
