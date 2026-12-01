@@ -1,6 +1,6 @@
 # « Fait » depuis la notification
 
-> **Statut : proposition, à valider par le propriétaire.** Ses choix (1er décembre 2026) : un jeton signé dans chaque
+> **Statut : validée par le propriétaire le 1er décembre 2026.** Ses choix (1er décembre 2026) : un jeton signé dans chaque
 > notification, les notifications d'une tâche faite disparaissent des autres téléphones, mise à jour de l'app
 > obligatoire. Décisions : ADR 0021.
 
@@ -68,6 +68,7 @@ installer la nouvelle app sur chaque téléphone **avant** de déployer le serve
 | `200 {"status":"already_done","by":"Léa"}` | déjà faite (`by` absent si personne, la pluie par exemple) |
 | `403 {"status":"forbidden"}` | plus le droit (retiré du foyer, accès d'invité terminé) |
 | `410 {"status":"expired"}` | jeton expiré ou invalide |
+| `409 {"status":"closed"}` | plus rien à faire : tâche arrêtée, occurrence manquée |
 
 Limitée en débit comme la connexion. Le préfixe `api/v1` est versionné comme la path configuration : un changement
 incompatible aura un `v2`, les apps installées gardent le `v1`.

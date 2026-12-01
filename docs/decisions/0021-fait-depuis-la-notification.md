@@ -1,6 +1,6 @@
 # 0021. « Fait » depuis la notification : jeton signé par notification, messages de données seules
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-12-01
 
 ## Contexte

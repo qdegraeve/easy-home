@@ -65,4 +65,5 @@ notification « à l'échéance » partirait à minuit. Chaque membre doit pouvo
 - Une seule heure par utilisateur, pour tous ses foyers.
 - Les notifications ne partent qu'en production (tâche récurrente) ; en développement, on les déclenche à la main
   (bouton « M'envoyer une notification de test » ou `Notifications::SendDigests.new.call` en console).
-- Reste à faire : l'action « Fait » depuis la notification, qui demandera un jeton d'API par appareil.
+- L'action « Fait » depuis la notification : un jeton signé par notification plutôt que par appareil, et des
+  messages de données seules construits par l'app (ADR 0021).
