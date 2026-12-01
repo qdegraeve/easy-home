@@ -11,7 +11,7 @@
       <%= icon(:x) %>
     </button>
   <% else %>
-    <%= back_link_to t(".back"), agenda_path %>
+    <%= back_link_to t(".back"), agenda_path(week: @day.iso8601) %>
   <% end %>
   <h1 class="mt-2 text-2xl font-bold" id="modal-title" data-screen-title>
     <%= page_title l(@day, format: "%A %-d %B").upcase_first %>

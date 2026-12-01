@@ -1,5 +1,5 @@
-<%# The views of the agenda, Semaine | Mois (UX review v3): a segmented control. Each view replaces the other, in the history of the
-    browser as in the Android app (a new screen would stack on each switch). %>
+<%# The views of the agenda, Semaine | Mois (UX review v3): a segmented control. Each view replaces the other, in
+    the history of the browser as in the Android app (a new screen would stack on each switch). %>
 <nav aria-label="<%= t(".label") %>" class="inline-flex rounded-full bg-subtle p-1">
   <% { week: agenda_path, month: agenda_month_path }.each do |view, path| %>
     <%= link_to t(".#{view}"), path,

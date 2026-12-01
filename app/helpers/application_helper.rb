@@ -201,7 +201,9 @@ module ApplicationHelper
   end
 
   # Section of the tab bar the current page belongs to (nil for the settings).
+  # A controller may set it (@current_tab) when its page belongs to another section than its own.
   def current_tab
+    return @current_tab if @current_tab
     return if controller_path == "households" && action_name.in?(%w[index new create])
 
     SECTIONS.find { |_, paths| paths.include?(controller_path) }&.first

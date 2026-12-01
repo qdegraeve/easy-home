@@ -87,7 +87,8 @@ RSpec.describe "Agenda, week view", type: :request do
     day = response.parsed_body.at_css("a#day-2026-11-19")
     labels = day.css("span.truncate")
     expect(labels.size).to eq(6)
-    expect(labels.map { |chip| chip["class"].include?("hidden md:block") }).to eq([ false ] * 4 + [ true ] * 2)
+    expect(labels.map { |chip| chip["class"].split.include?("hidden") }).to eq([ false ] * 4 + [ true ] * 2)
+    expect(labels.map { |chip| chip["class"] }).to all(include("md:line-clamp-2"))
     expect(day.css("span:not(.truncate)").map { |more| more.text.squish }.last(2)).to eq(%w[+4 +2])
   end
 
@@ -100,6 +101,9 @@ RSpec.describe "Agenda, week view", type: :request do
     expect(page.at_css("#week-title").text.squish).to eq("Du 23 nov. au 29 nov.")
     expect(page.at_css("a[aria-label='Semaine précédente']")["href"]).to eq(agenda_path(week: "2026-11-16"))
     expect(page.at_css("a[aria-label='Semaine suivante']")["href"]).to eq(agenda_path(week: "2026-11-30"))
+    # In place, the week in the URL: no screen stacked in the Android app on each tap.
+    arrows_and_views = page.css("a[aria-label^='Semaine'], nav[aria-label=\"Vues de l'agenda\"] a")
+    expect(arrows_and_views.map { |link| link["data-turbo-action"] }).to eq(%w[replace] * 4)
 
     %w[nope 2026-02-31 9999-01-01].each do |week|
       get agenda_path(week:)

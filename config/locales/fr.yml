@@ -245,7 +245,6 @@ fr:
       all_good: "Tout est à jour dans la maison."
       next_task: "Prochaine tâche : %{what},"
       water_plant: "Arroser %{name}"
-      watering: "Arrosage"
       add: "Ajouter"
   house:
     show:

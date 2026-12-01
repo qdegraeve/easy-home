@@ -123,6 +123,16 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(response).to redirect_to(agenda_path)
     end
 
+    it "goes back to the week of the day, in the agenda's tab" do
+      sign_in
+
+      get agenda_day_path("2026-12-24")
+
+      page = response.parsed_body
+      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path(week: "2026-12-24"))
+      expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
+    end
+
     it "shows a guest only what is opened to them" do
       pool = create(:equipment, household:, name: "Piscine", kind: "pool")
       task("Mesurer le pH", "once", { "due_on" => "2026-12-12" }, due_on: "2026-12-12", subject: pool)
@@ -152,6 +162,22 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
         .to eq([ "Sortir la poubelle", "Purger les radiateurs" ])
       expect(page.at_css("button[aria-label='Reporter à demain : Purger les radiateurs']")).to be_present
       expect(page.text).not_to include("Changer les draps")
+    end
+
+    it "goes back where it was opened from, today's page or the agenda, with its tab" do
+      sign_in
+
+      get agenda_late_path(from: "today")
+
+      page = response.parsed_body
+      expect(page.at_css("main a", text: "← Aujourd'hui")["href"]).to eq(root_path)
+      expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Aujourd'hui")
+
+      get agenda_late_path
+
+      page = response.parsed_body
+      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path)
+      expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
     end
 
     it "says when nothing is late anymore" do

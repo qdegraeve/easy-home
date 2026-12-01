@@ -8,7 +8,8 @@
 <% mark = past_day_mark(entries) if day < today %>
 <% small, large = week ? [ 4, 6 ] : [ 2, 3 ] %>
 <% chip_class = if week
-     # A column of a computer is narrow: the label goes on two lines rather than being cut.
+     # A column of a computer is narrow: the label goes on two lines rather than being cut. md:line-clamp-2 shows
+     # the chips hidden on a phone too (no md:block, which would fight it for the display).
      "block truncate rounded px-1 text-xs font-semibold leading-5 md:line-clamp-2 md:whitespace-normal md:break-words"
    else
      "block truncate rounded px-0.5 text-[10px] font-semibold leading-4 md:px-1 md:text-xs md:leading-5"
@@ -34,7 +35,8 @@
                                  "bg-action text-white": day == today) %>" aria-hidden="true"><%= day.day %></span>
   <% end %>
   <% chips.first(large).each_with_index do |chip, index| %>
-    <span class="<%= class_names(chip_class, chip.tone, "hidden md:block": index >= small) %>" aria-hidden="true">
+    <span class="<%= class_names(chip_class, chip.tone, "hidden md:block": !week && index >= small,
+                                 "hidden": week && index >= small) %>" aria-hidden="true">
       <%= chip.label %>
     </span>
   <% end %>

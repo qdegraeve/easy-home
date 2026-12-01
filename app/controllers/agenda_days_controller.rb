@@ -1,4 +1,4 @@
-# A day of the agenda (UX review v3, decisions of December 1st), touched in the week strip or the month grid: a modal
+# A day of the agenda (UX review v3, decisions of December 1st), touched in the week or the month grid: a modal
 # in the Android app, a page in the browser. What is due (Fait, Reporter), what was done (by whom, Annuler), missed or
 # postponed, then what is planned or probable.
 class AgendaDaysController < ApplicationController
