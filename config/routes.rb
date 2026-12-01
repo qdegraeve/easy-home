@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   end
   resources :locations, only: [ :index, :edit, :update, :destroy ]
   resources :address_suggestions, only: :index
-  # The sections of the app (UX review): Aujourd'hui (root), the agenda (below), Maison, Journal; and the settings.
+  # The sections of the app (UX review): Aujourd'hui (root), the agenda (below), Maison, Historique; and the settings.
   get "house", to: "house#show", as: :house
   # The agenda's week view (?week=2026-12-07): today's list is the root, apart from the agenda.
   get "agenda", to: "agenda_weeks#show", as: :agenda
@@ -36,7 +36,7 @@ Rails.application.routes.draw do
   get "house/tasks", to: "house_tasks#index", as: :house_tasks
   # The history (one line per task) replaces the journal; the old address still leads there (Android tab, links).
   resource :history, only: :show, controller: "history"
-  get "journal", to: redirect("/history")
+  get "journal", to: redirect("/history", status: 302)
   resource :settings, only: :show
   resources :plants do
     resource :archive, only: [ :create, :destroy ], module: :plants

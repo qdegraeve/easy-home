@@ -1,3 +1,8 @@
+<% content_for :head do %>
+  <%# No stale copy shown from the cache while the page loads: a search typed into it would be lost. %>
+  <%= turbo_exempts_page_from_preview %>
+<% end %>
+
 <div class="flex items-baseline justify-between gap-3 lg:max-w-2xl">
   <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
   <%= link_to @household.name, households_path,

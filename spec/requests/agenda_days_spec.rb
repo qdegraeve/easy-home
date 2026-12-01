@@ -56,7 +56,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(rows(page, "day-done").map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
       expect(rows(page, "day-not-done")).to eq([ "Sortir la poubelle grise Non fait, prévu le jeu 3 déc." ])
       expect(page.css("section[aria-labelledby=day-done] button[aria-label^='Annuler']").size).to eq(2)
-      expect(page.at_css("a[href='/journal']")).to be_nil # the history of a day is the day itself
+      expect(page.text).not_to include("Voir tout l'historique") # a day is its own history
     end
 
     it "shows today: what is due with Fait and Reporter, then what was done" do

@@ -23,12 +23,13 @@ export default class extends Controller {
   }
 
   results(count) {
-    const text = count === 1 ? this.captionTarget.dataset.resultsOne : this.captionTarget.dataset.resultsOther
+    // French: 0 and 1 are singular.
+    const text = count <= 1 ? this.captionTarget.dataset.resultsOne : this.captionTarget.dataset.resultsOther
     return text.replace("%{count}", count)
   }
 }
 
-// "Pétunia " → "petunia": the same as I18n.transliterate(...).downcase on the server.
+// "Pétunia  d’eau" → "petunia d’eau": the same as HistoryHelper.searchable on the server.
 export function normalize(text) {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ")
+  return text.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().trim().replace(/\s+/g, " ")
 }

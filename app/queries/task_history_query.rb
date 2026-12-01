@@ -40,12 +40,13 @@ class TaskHistoryQuery
       .order(:task_id, completed_at: :desc, id: :desc).includes(:completed_by).index_by(&:task_id)
   end
 
-  # Passages late since the window started, by task: missed, or done a day after the one due (in the household's zone).
+  # Due dates late since the window started, by task: missed, or done a day after the one due (in the household's
+  # zone). A miss reopened then done late (Tasks::MarkMissed) is two occurrences of one due date: counted once.
   def late_counts(tasks, today)
     @occurrences.where(task: tasks, status: %i[done missed]).where(due_at: (today - LATE_WINDOW).beginning_of_day..)
       .pluck(:task_id, :status, :due_at, :completed_at)
       .select { |_, status, due_at, completed_at| status == "missed" || completed_at.to_date > due_at.to_date }
-      .map(&:first).tally
+      .map { |task_id, _, due_at, _| [ task_id, due_at.to_date ] }.uniq.map(&:first).tally
   end
 
   # The most recently done first, then the tasks never done by title (accents aside).
@@ -53,7 +54,7 @@ class TaskHistoryQuery
     items.sort_by do |item|
       done_at = item.last_done&.completed_at
       task = item.task if item.is_a?(Row)
-      [ done_at ? 0 : 1, -done_at.to_i, I18n.transliterate(task&.title.to_s).downcase, task&.id.to_i ]
+      [ done_at ? 0 : 1, -done_at.to_i, HistoryHelper.searchable(task&.title.to_s), task&.id.to_i ]
     end
   end
 end

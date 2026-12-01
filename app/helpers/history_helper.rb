@@ -1,6 +1,12 @@
 # The words of the history (HistoryController) and of the passages of a task (its sheet): when it was done, by whom,
 # and how a passage went.
 module HistoryHelper
+  # "Pétunia  d’eau" => "petunia d’eau": accents and case aside, spaces squeezed, nothing else changed. The same as
+  # normalize() in history_search_controller.js, so that what is typed finds what is written.
+  def self.searchable(text)
+    text.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").downcase.squish
+  end
+
   # "Fait aujourd'hui", "Fait hier", "Fait lun 7" (this week), "Fait le 28 nov.".
   def done_when(occurrence)
     date = occurrence.completed_at.to_date
@@ -26,8 +32,13 @@ module HistoryHelper
     return t("history.passage.missed") if occurrence.missed?
     return t("history.passage.postponed") if occurrence.postponed?
 
-    late = (occurrence.completed_at.to_date - occurrence.due_at.to_date).to_i
+    late = days_late(occurrence)
     late.positive? ? t("history.passage.late", count: late) : t("history.passage.on_time")
+  end
+
+  # Days between the day due and the day done (in the household's zone): 0 on time or early.
+  def days_late(occurrence)
+    [ (occurrence.completed_at.to_date - occurrence.due_at.to_date).to_i, 0 ].max
   end
 
   # What a row is searched by, accents and case aside (history_search_controller.js does the same to the query): the
@@ -35,6 +46,6 @@ module HistoryHelper
   def history_search_text(task)
     words = task.watering? ? [ t("history.watering_words"), task.subject&.name ] : [ task.title, task.subject&.name ]
     words << task.instructions
-    I18n.transliterate(words.compact.join(" ")).downcase.squish
+    HistoryHelper.searchable(words.compact.join(" "))
   end
 end

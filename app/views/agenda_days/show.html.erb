@@ -37,7 +37,8 @@
       <%= render ListGroupComponent.new(title: t(".other"), id: "day-planned") do |group| %>
         <% planned_rows(@planned).each do |row| %>
           <% group.with_row do %>
-            <%= link_to planned_row_path(row), class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+            <%= link_to planned_row_path(row),
+                  class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
               <%= task_tile(row.task) %>
               <span class="min-w-0 flex-1">
                 <span class="block font-medium"><%= planned_row_title(row) %></span>

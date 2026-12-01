@@ -48,6 +48,7 @@ describe("search of the history", () => {
   it("says when nothing matches, then comes back to the waterings on one line", () => {
     search("tondeuse")
     expect(shown()).toEqual([])
+    expect(caption()).toBe("0 tâche")
     expect(document.getElementById("empty").classList.contains("hidden")).toBe(false)
 
     search("")
@@ -58,5 +59,6 @@ describe("search of the history", () => {
 
   it("normalizes like the server", () => {
     expect(normalize("  Éprouvette   Rouge ")).toBe("eprouvette rouge")
+    expect(normalize("Œillet d’Inde")).toBe("œillet d’inde") // like HistoryHelper.searchable: nothing else changed
   })
 })

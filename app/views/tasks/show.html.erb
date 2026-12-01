@@ -85,7 +85,7 @@
       </h2>
       <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
         <% @passages.each do |passage| %>
-          <% late = passage.done? && passage.completed_at.to_date > passage.due_at.to_date %>
+          <% late = passage.done? && days_late(passage).positive? %>
           <li class="flex min-h-12 items-center gap-3 px-3 py-2">
             <% if passage.done? && passage.completed_by && !passage.by_rain? %>
               <%= avatar(passage.completed_by, size: :sm) %>
