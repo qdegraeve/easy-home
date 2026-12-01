@@ -36,6 +36,10 @@ module EasyHome
     config.i18n.available_locales = [ :fr ]
     config.i18n.default_locale = :fr
 
+    # Photos served by the app at a permanent address, cacheable forever by the phone and by Cloudflare: a photo
+    # already seen no longer goes through the tunnel to the home server (ADR 0011).
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
+
     # Don't generate system test files.
     config.generators.system_tests = nil
 
