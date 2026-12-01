@@ -11,7 +11,9 @@
 #   day it was due;
 # - :due, the open occurrence on its due day (late when that day is past);
 # - :planned (fixed dates: certain) and :probable (after the last time: if each is done on its day), the next dates
-#   after the open one, up to PROJECTION_MONTHS ahead. A late task is projected as if done today.
+#   after the open one, up to PROJECTION_MONTHS ahead. A late task is projected as if done today, as probable.
+# A missed occurrence reopened as late is shown once, as late. A task done on another day than its due day is on the
+# day it was done only. The projections of a guest's tasks are not bounded by their access period.
 class CalendarQuery
   PROJECTION_MONTHS = 3
 
@@ -23,9 +25,12 @@ class CalendarQuery
   end
 
   def call(household_ids:, from:, to:, today: Time.zone.today)
-    entries = closed_entries(household_ids, from, to) + open_entries(household_ids, from, to, today)
+    open = open_entries(household_ids, from, to, today)
+    entries = without_reopened(closed_entries(household_ids, from, to), open) + open
     entries.group_by(&:date).sort.to_h.transform_values do |day|
-      day.sort_by { |entry| [ entry.task.critical? ? 0 : 1, entry.task.title, entry.task.id ] }
+      day.sort_by do |entry|
+        [ entry.task.critical? ? 0 : 1, I18n.transliterate(entry.task.title).downcase, entry.task.id ]
+      end
     end
   end
 
@@ -33,10 +38,10 @@ class CalendarQuery
 
   def closed_entries(household_ids, from, to)
     range = from.beginning_of_day.in_time_zone..to.end_of_day.in_time_zone
-    closed = @occurrences.joins(:task).where(tasks: { household_id: household_ids }).includes(:completed_by, :task)
+    closed = @occurrences.joins(:task).where(tasks: { household_id: household_ids })
     done = closed.done.where(completed_at: range)
     others = closed.where(status: %w[missed postponed], due_at: range)
-    done.or(others).map do |occurrence|
+    done.or(others).preload(:completed_by, task: :subject).map do |occurrence|
       date = (occurrence.done? ? occurrence.completed_at : occurrence.due_at).to_date
       Entry.new(date:, kind: occurrence.status.to_sym, task: occurrence.task, occurrence:)
     end
@@ -48,16 +53,26 @@ class CalendarQuery
       occurrence = task.pending_occurrence
       due_on = occurrence.due_at.to_date
       entries = (from..to).cover?(due_on) ? [ Entry.new(date: due_on, kind: :due, task:, occurrence:) ] : []
-      entries + projected(task, [ due_on, today ].max, from, horizon)
+      entries + projected(task, due_on, today, from, horizon)
     end
   end
 
-  # The dates after the open one (or after today, for a late task), as if each were done on its day.
-  def projected(task, base, from, to)
+  # A flexible task missed then reopened (Tasks::MarkMissed) is still to do on the same day: said once, as late (like
+  # "Hier" on the list view).
+  def without_reopened(closed, open)
+    reopened = open.select { |entry| entry.kind == :due && entry.occurrence.reopened_after_miss? }
+      .to_set { |entry| [ entry.task.id, entry.occurrence.due_at ] }
+    closed.reject { |entry| entry.kind == :missed && reopened.include?([ entry.task.id, entry.occurrence.due_at ]) }
+  end
+
+  # The dates after the open one, as if each were done on its day. A late task, as if done today: its dates are only
+  # probable, even on fixed dates (nothing opens until it is done).
+  def projected(task, due_on, today, from, to)
+    base = [ due_on, today ].max
     return [] if to <= base
 
     rule = task.recurrence
-    kind = rule.is_a?(Recurrence::Fixed) ? :planned : :probable
+    kind = rule.is_a?(Recurrence::Fixed) && due_on >= today ? :planned : :probable
     rule.dates_between(from: [ from, base.next_day ].max, to:, first_on: base)
       .map { |date| Entry.new(date:, kind:, task:, occurrence: nil) }
   end

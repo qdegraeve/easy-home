@@ -100,28 +100,90 @@ RSpec.describe CalendarQuery do
       .to eq([ [ "Changer l'ampoule", :due ] ])
   end
 
-  it "keeps to the households asked and to the scopes given (a guest's)" do
-    task("Sortir la poubelle", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20")
-    hidden = task("Mesurer le pH", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20")
+  it "keeps to the households asked, and to what is opened to a guest through the policy scopes" do
+    pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+    ph = task("Mesurer le pH", "sliding", { "interval" => 1, "unit" => "weeks" }, due_on: "2026-11-20", subject: pool)
+    ph.occurrences.create!(due_at: Date.new(2026, 11, 13).in_time_zone, status: :done, completed_by: user,
+                           completed_at: Time.zone.parse("2026-11-13 09:00"))
+    bins = task("Sortir la poubelle", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20")
+    bins.occurrences.create!(due_at: Date.new(2026, 11, 6).in_time_zone, status: :done, completed_by: user,
+                             completed_at: Time.zone.parse("2026-11-06 09:00"))
     other = create(:task, household: create(:household), title: "Ailleurs", template_key: nil, recurrence_type: "once",
                           recurrence_config: { "due_on" => "2026-11-20" })
     other.occurrences.create!(due_at: Date.new(2026, 11, 20).in_time_zone)
-    query = described_class.new(tasks: Task.where.not(id: hidden.id),
-                                occurrences: TaskOccurrence.where.not(task_id: hidden.id))
+    guest = create(:household_member, household:, role: :guest)
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{pool.id}" ] })
+    query = described_class.new(tasks: TaskPolicy::Scope.new(guest.user, Task).resolve,
+                                occurrences: TaskOccurrencePolicy::Scope.new(guest.user, TaskOccurrence).resolve)
 
     result = calendar("2026-11-01", "2026-11-30", query:)
 
-    expect(result.values.flatten.map { |entry| entry.task.title }).to eq([ "Sortir la poubelle" ])
+    expect(result.values.flatten.map { |entry| [ entry.task.title, entry.kind ] }.uniq)
+      .to eq([ [ "Mesurer le pH", :done ], [ "Mesurer le pH", :due ], [ "Mesurer le pH", :probable ] ])
   end
 
-  it "sorts a day: a task that must not be missed first, then by title" do
-    task("Arroser", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20")
-    task("Sortir la poubelle", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20", importance: :critical)
-    task("Balayer", "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20")
+  it "sorts a day: a task that must not be missed first, then by title, whatever the accents and case" do
+    [ "arroser", "Sortir la poubelle", "Étendre le linge", "Balayer" ].each do |title|
+      task(title, "once", { "due_on" => "2026-11-20" }, due_on: "2026-11-20",
+                          importance: title.start_with?("Sortir") ? :critical : :flexible)
+    end
 
     result = calendar("2026-11-20", "2026-11-20")
 
     expect(result.fetch(Date.new(2026, 11, 20)).map { |entry| entry.task.title })
-      .to eq([ "Sortir la poubelle", "Arroser", "Balayer" ])
+      .to eq([ "Sortir la poubelle", "arroser", "Balayer", "Étendre le linge" ])
+  end
+
+  it "says once a watering missed then reopened: late on its day, not also missed" do
+    plant = create(:plant, household:)
+    watering = create(:task, household:, subject: plant, title: "Arrosage")
+    watering.occurrences.create!(due_at: Date.new(2026, 11, 14).in_time_zone, status: :missed,
+                                 completed_at: Time.zone.parse("2026-11-16 02:00"))
+    watering.occurrences.create!(due_at: Date.new(2026, 11, 14).in_time_zone, reopened_after_miss: true)
+
+    result = calendar("2026-11-14", "2026-11-17")
+
+    expect(days(result, "Arrosage")).to eq([ [ "2026-11-14", :due ] ])
+  end
+
+  it "projects a late task on fixed dates as probable, from today" do
+    task("Purger les radiateurs", "fixed", { "anchor_on" => "2026-11-11", "interval" => 1, "unit" => "weeks" },
+         due_on: "2026-11-11")
+
+    result = calendar("2026-11-01", "2026-11-30")
+
+    expect(days(result, "Purger les radiateurs"))
+      .to eq([ [ "2026-11-11", :due ], [ "2026-11-25", :probable ] ])
+  end
+
+  it "shows a task done today, then its next date opened by the completion, then the projection" do
+    pool = task("Mesurer le pH", "sliding", { "interval" => 1, "unit" => "weeks" }, due_on: "2026-11-18")
+    Tasks::Complete.new.call(occurrence: pool.pending_occurrence, user:)
+
+    result = calendar("2026-11-18", "2026-12-02")
+
+    expect(days(result, "Mesurer le pH"))
+      .to eq([ [ "2026-11-18", :done ], [ "2026-11-25", :due ], [ "2026-12-02", :probable ] ])
+  end
+
+  it "comes back to the rule after a postponement of fixed dates" do
+    bins = task("Sortir la poubelle", "fixed", { "anchor_on" => "2026-11-17", "interval" => 1, "unit" => "weeks" },
+                due_on: "2026-11-18")
+    bins.occurrences.create!(due_at: Date.new(2026, 11, 17).in_time_zone, status: :postponed,
+                             completed_at: Time.zone.parse("2026-11-17 20:00"))
+
+    result = calendar("2026-11-16", "2026-11-30")
+
+    expect(days(result, "Sortir la poubelle")).to eq([
+      [ "2026-11-17", :postponed ], [ "2026-11-18", :due ], [ "2026-11-24", :planned ]
+    ])
+  end
+
+  it "projects up to 3 months from today exactly, nothing in a month beyond, the past of a month only" do
+    task("Arroser", "sliding", { "interval" => 1, "unit" => "days" }, due_on: "2026-11-18")
+
+    expect(calendar("2027-02-01", "2027-02-28").keys.last).to eq(Date.new(2027, 2, 18))
+    expect(calendar("2027-03-01", "2027-03-31")).to eq({})
+    expect(calendar("2026-10-01", "2026-10-31")).to eq({})
   end
 end
