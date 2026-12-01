@@ -22,6 +22,12 @@ application.register("bridge--push", Bridge__PushController)
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
+import ModalController from "./modal_controller"
+application.register("modal", ModalController)
+
+import ModalLinkController from "./modal_link_controller"
+application.register("modal-link", ModalLinkController)
+
 import PhotoPickerController from "./photo_picker_controller"
 application.register("photo-picker", PhotoPickerController)
 

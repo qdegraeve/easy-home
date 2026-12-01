@@ -6,6 +6,7 @@
 <% dots, more = day_dots(entries) unless day < today %>
 <%= link_to agenda_day_path(day.iso8601),
       id: "day-#{day.iso8601}",
+      data: modal_link_data,
       aria: { current: ("date" if day == today), label: day_label(day, entries, mark) },
       class: class_names(
         "flex min-h-12 flex-col items-center justify-start rounded-2xl pt-1 active:bg-subtle",

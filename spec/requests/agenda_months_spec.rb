@@ -24,6 +24,15 @@ RSpec.describe "Agenda, month view", type: :request do
     page.at_css("a#day-#{date}")
   end
 
+  # The chips of a day: [label, classes].
+  def chips(page, date)
+    cell(page, date).css("span.truncate").map { |chip| [ chip.text.squish, chip["class"] ] }
+  end
+
+  def chip(page, date, label)
+    chips(page, date).find { |text, _| text == label }&.last
+  end
+
   it "redirects a visitor to the sign in form" do
     get agenda_month_path
 
@@ -47,7 +56,7 @@ RSpec.describe "Agenda, month view", type: :request do
     expect(page.at_css("#late-badge")).to be_nil
   end
 
-  it "marks the past days done, late or missed in red or grey, and the days ahead with a dot per domain" do
+  it "shows the tasks of each day as chips: late in red, done or missed greyed, to do in its colour, probable dashed" do
     pool = create(:equipment, household:, name: "Piscine", kind: "pool")
     bins = task("Sortir la poubelle", "fixed", { "anchor_on" => "2026-12-15", "interval" => 1, "unit" => "weeks" },
                 due_on: "2026-12-15", importance: :critical)
@@ -70,18 +79,19 @@ RSpec.describe "Agenda, month view", type: :request do
     page = response.parsed_body
     expect(cell(page, "2026-12-07")["aria-label"]).to eq("lundi 7 décembre, tout fait")
     expect(cell(page, "2026-12-08")["aria-label"]).to eq("mardi 8 décembre, en retard ou non fait, à ne pas rater")
-    expect(cell(page, "2026-12-08").at_css(".ring-alert")).to be_present
-    expect(cell(page, "2026-12-04").at_css(".ring-alert")).to be_present # still late
+    expect(chip(page, "2026-12-08", "Sortir la poubelle")).to include("bg-alert")
+    expect(chip(page, "2026-12-04", "Purger les radiateurs")).to include("bg-alert") # still late
     expect(cell(page, "2026-12-02")["aria-label"]).to eq("mercredi 2 décembre, non fait")
-    expect(cell(page, "2026-12-02").at_css(".ring-field")).to be_present
+    expect(chip(page, "2026-12-02", "Arroser")).to include("line-through")
+    expect(chip(page, "2026-12-07", "Mesurer le pH")).to include("line-through") # done
     expect(cell(page, "2026-12-14")["aria-label"]).to eq("lundi 14 décembre, 1 chose prévue")
-    expect(cell(page, "2026-12-14").at_css(".bg-pool")).to be_present
-    expect(cell(page, "2026-12-21").at_css(".border-pool")).to be_present # probable
-    expect(cell(page, "2026-12-22").at_css(".bg-waste")).to be_present # certain
+    expect(chip(page, "2026-12-14", "Mesurer le pH")).to include("bg-pool-soft")
+    expect(chip(page, "2026-12-21", "Mesurer le pH")).to include("border-dashed") # probable
+    expect(chip(page, "2026-12-22", "Sortir la poubelle")).to include("bg-waste-soft") # certain
     expect(page.at_css("#late-badge").text.squish).to eq("1 en retard")
   end
 
-  it "counts the domains beyond three, and leaves a past day with only a postponement unmarked" do
+  it "shows two chips on a phone and three on a computer, then how many more, and nothing for a postponement" do
     moved = task("Changer l'ampoule", "once", { "due_on" => "2026-12-05" }, due_on: "2026-12-11")
     moved.occurrences.create!(due_at: Date.new(2026, 12, 5).in_time_zone, status: :postponed,
                               completed_at: Time.zone.parse("2026-12-05 20:00"))
@@ -96,7 +106,13 @@ RSpec.describe "Agenda, month view", type: :request do
 
     page = response.parsed_body
     expect(cell(page, "2026-12-05")["aria-label"]).to eq("samedi 5 décembre")
-    expect(cell(page, "2026-12-20").text.squish).to eq("20 +1")
+    expect(chips(page, "2026-12-05")).to eq([])
+    shown = chips(page, "2026-12-20")
+    expect(shown.map(&:first)).to eq([ "Tâche 0", "Tâche 1", "Tâche 2" ])
+    expect(shown.map { |_, classes| classes.include?("hidden md:block") }).to eq([ false, false, true ])
+    more = cell(page, "2026-12-20").css("span:not(.truncate)").to_h { |span| [ span.text.squish, span["class"] ] }
+    expect(more.fetch("+2")).to include("md:hidden")
+    expect(more.fetch("+1").split).to include("hidden", "md:block")
   end
 
   it "goes from month to month, and ignores a month it cannot read" do

@@ -40,9 +40,15 @@ class TaskListComponent < ViewComponent::Base
     ReminderTime.label(task.reminder_minute) if task.reminder_minute && occurrence.due_at.to_date == Time.zone.today
   end
 
-  # The page of the list ("Tout arroser" and the detail of the waterings come back to it).
+  # The page of the list ("Tout arroser" and the detail of the waterings come back to it): in the dialog over the
+  # agenda (a frame request), the agenda behind it.
   def return_to
-    helpers.request.path
+    request = helpers.request
+    return request.fullpath unless request.headers["Turbo-Frame"] && request.referer
+
+    helpers.safe_return_path(URI(request.referer).request_uri) || request.fullpath
+  rescue URI::InvalidURIError
+    request.fullpath
   end
 
   # "Terrasse 3 · salon 1": where the plants to water are, by location (plants without location last).

@@ -3,9 +3,17 @@
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
+<%= modal_frame do %>
 <div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), root_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title>
+  <% if turbo_frame_request? %>
+    <button type="button" data-action="modal#close" aria-label="<%= t("agenda.close") %>"
+            class="float-right -mr-2 -mt-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle">
+      <%= icon(:x) %>
+    </button>
+  <% else %>
+    <%= back_link_to t(".back"), root_path %>
+  <% end %>
+  <h1 class="mt-2 text-2xl font-bold" id="modal-title" data-screen-title>
     <%= page_title l(@day, format: "%A %-d %B").upcase_first %>
   </h1>
   <p class="text-sm text-muted"><%= relative_day(@day).upcase_first %></p>
@@ -51,3 +59,4 @@
     <% end %>
   </div>
 </div>
+<% end %>

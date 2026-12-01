@@ -162,4 +162,54 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(response.parsed_body.at_css("#late-nothing").text).to eq("Plus rien en retard.")
     end
   end
+
+  describe "in the dialog over the agenda (a computer)" do
+    let(:frame) do
+      { "Turbo-Frame" => "modal", "Referer" => "http://www.example.com#{agenda_month_path(month: '2026-12')}" }
+    end
+
+    before do
+      %w[Basilic Ficus].each do |name|
+        create(:plant, :watered, household:, name:, interval_days: 3,
+                                 last_watered_at: Time.zone.parse("2026-12-05 18:00"))
+      end
+      sign_in
+    end
+
+    it "has a close button, its content targets the page, and Tout arroser comes back to the agenda behind" do
+      get agenda_late_path, headers: frame
+
+      page = response.parsed_body
+      expect(page.at_css("turbo-frame#modal")["target"]).to eq("_top")
+      expect(page.at_css("button[aria-label=Fermer]")).to be_present
+      expect(page.at_css("a[href='#{root_path}']")).to be_nil
+      expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_month_path(month: "2026-12"))
+    end
+
+    it "is a page of its own without the frame, the way back instead of the close button" do
+      get agenda_late_path
+
+      page = response.parsed_body
+      expect(page.css("turbo-frame#modal").size).to eq(1) # the one of the layout, empty
+      expect(page.at_css("main a[href='#{root_path}']").text).to eq("← Agenda")
+      expect(page.at_css("main button[aria-label=Fermer]")).to be_nil
+    end
+
+    it "keeps the page itself as the way back when the Referer cannot be read" do
+      get agenda_late_path, headers: frame.merge("Referer" => "http://exa mple.com/%%")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.at_css("input[name=return_to]")["value"]).to eq(agenda_late_path)
+    end
+
+    it "is never a dialog in the Android app: no dialog, no link to it" do
+      app = { "User-Agent" => "Mozilla/5.0 (Linux; Android 17) Hotwire Native Android; Turbo Native Android" }
+
+      get agenda_month_path, headers: app
+
+      page = response.parsed_body
+      expect(page.at_css("dialog#modal-dialog")).to be_nil
+      expect(page.css("[data-controller~=modal-link]")).to be_empty
+    end
+  end
 end

@@ -1,0 +1,34 @@
+<%# A day of the month grid, Google Agenda style: its number, then its tasks as chips to read without opening it (2 on
+    a phone, 3 on a larger screen, then "+N"). It opens the day: a modal in the Android app, a dialog on a computer, a
+    page on a phone browser. Locals: day, entries, muted. %>
+<% today = Time.zone.today %>
+<% chips = day_chips(day, entries) %>
+<% mark = past_day_mark(entries) if day < today %>
+<% chip_class = "block truncate rounded px-0.5 text-[10px] font-semibold leading-4 md:px-1 md:text-xs md:leading-5" %>
+<%= link_to agenda_day_path(day.iso8601),
+      id: "day-#{day.iso8601}",
+      data: modal_link_data,
+      aria: { current: ("date" if day == today), label: day_label(day, entries, mark) },
+      class: class_names(
+        "flex h-full min-h-20 flex-col gap-0.5 overflow-hidden rounded-xl p-0.5 text-left md:min-h-28 md:p-1",
+        "hover:bg-subtle active:bg-subtle",
+        "text-muted": muted
+      ) do %>
+  <span class="<%= class_names("mx-auto grid size-6 place-items-center rounded-full font-title text-xs font-bold",
+                               "bg-action text-white": day == today) %>" aria-hidden="true"><%= day.day %></span>
+  <% chips.first(3).each_with_index do |chip, index| %>
+    <span class="<%= class_names(chip_class, chip.tone, "hidden md:block": index == 2) %>" aria-hidden="true">
+      <%= chip.label %>
+    </span>
+  <% end %>
+  <% if chips.size > 2 %>
+    <span class="text-[10px] font-semibold leading-4 text-muted md:hidden" aria-hidden="true">
+      +<%= chips.size - 2 %>
+    </span>
+  <% end %>
+  <% if chips.size > 3 %>
+    <span class="hidden text-xs font-semibold leading-5 text-muted md:block" aria-hidden="true">
+      +<%= chips.size - 3 %>
+    </span>
+  <% end %>
+<% end %>

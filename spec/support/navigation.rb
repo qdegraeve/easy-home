@@ -4,16 +4,24 @@ module NavigationHelpers
     within("nav[aria-label=Sections]") { click_on name }
   end
 
+  # The house page itself, waited for: a click right after the tab could land on the page it replaces (an element
+  # detached by Turbo, "elementFromPoint is not a function" in Cuprite).
+  def open_house
+    go_to_tab("Maison")
+    expect(page).to have_css("h1", text: "Maison")
+  end
+
   # The locations are managed from the list of plants: the only place where they serve.
   def open_locations
-    go_to_tab("Maison")
+    open_house
     click_on "Plantes"
     click_on "Gérer les emplacements"
   end
 
   def open_plant(name)
-    go_to_tab("Maison")
+    open_house
     click_on "Plantes"
+    expect(page).to have_css("h1", text: "Plantes")
     click_on name
   end
 
