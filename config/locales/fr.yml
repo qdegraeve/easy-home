@@ -156,6 +156,7 @@ fr:
         one: "Notification de test envoyée à 1 téléphone."
         other: "Notification de test envoyée à %{count} téléphones."
   agenda:
+    title: "Agenda"
     day:
       coming:
         one: "%{count} chose prévue"
@@ -205,51 +206,31 @@ fr:
   agenda_late:
     show:
       back: "← Agenda"
+      back_today: "← Aujourd'hui"
       title: "En retard"
       list: "En retard · %{count}"
       nothing: "Plus rien en retard."
+  agenda_weeks:
+    show:
+      range: "Du %{from} au %{to}"
+      previous: "Semaine précédente"
+      next: "Semaine suivante"
   agenda_months:
     show:
-      title: "Agenda"
       previous: "Mois précédent : %{month}"
       next: "Mois suivant : %{month}"
-  agenda_tasks:
-    index:
-      title: "Tâches"
-      count:
-        zero: "Aucune tâche"
-        one: "%{count} tâche"
-        other: "%{count} tâches"
-      filters: "Filtrer par sujet"
-      all: "Toutes"
-      house: "La maison"
-      plants: "Plantes"
-      group: "%{title} · %{count}"
-      empty_title: "Aucune tâche"
-      empty_body: "Ajoute une tâche de la maison, un équipement ou une plante : ses tâches seront ici."
-      add: "Ajouter une tâche"
-    waterings:
-      title:
-        one: "Arrosage · %{count} plante"
-        other: "Arrosage · %{count} plantes"
-      rhythm: "chacune son rythme"
-      due:
-        one: "%{count} à arroser"
-        other: "%{count} à arroser"
   home:
     show:
       guest_upcoming: "Ton accès à %{household} commence le %{date}."
       guest_over: "Ton accès à %{household} s'est terminé le %{date}."
       guest_nothing: "Rien ne t'est encore confié dans %{household}."
-      title: "Agenda"
+      title: "Aujourd'hui"
+      agenda: "Agenda"
       hello: "Bonjour %{name}."
       left_today:
         zero: "Rien à faire aujourd'hui."
         one: "%{count} chose à faire aujourd'hui."
         other: "%{count} choses à faire aujourd'hui."
-      previous_week: "Semaine précédente"
-      week_range: "Du %{from} au %{to}"
-      next_week: "Semaine suivante"
       empty_title: "Rien de prévu pour l'instant"
       empty_body: "Ajoute une tâche : sortir les poubelles, nettoyer la piscine, détartrer la bouilloire…"
       due_today: "Aujourd'hui · %{count}"
@@ -596,6 +577,7 @@ fr:
   tab_bar:
     label: "Sections"
     today: "Aujourd'hui"
+    agenda: "Agenda"
     house: "Maison"
     journal: "Journal"
   today:
@@ -1111,7 +1093,6 @@ fr:
       label: "Vues de l'agenda"
       week: "Semaine"
       month: "Mois"
-      tasks: "Tâches"
     account_nav:
       label: "Compte"
       notifications: "Notifications"

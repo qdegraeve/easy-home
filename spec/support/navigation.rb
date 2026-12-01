@@ -11,6 +11,12 @@ module NavigationHelpers
     expect(page).to have_css("h1", text: "Maison")
   end
 
+  # The agenda, its week view, waited for (same reason).
+  def open_agenda
+    go_to_tab("Agenda")
+    expect(page).to have_css("h1", text: "Agenda")
+  end
+
   # The locations are managed from the list of plants: the only place where they serve.
   def open_locations
     open_house

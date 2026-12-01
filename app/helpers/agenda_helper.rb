@@ -1,15 +1,6 @@
-# The marks of the days (week strip, month grid) and the rows of what is planned on a day, from the entries of
+# The days of the agenda (week, month: chips and a label) and the rows of what is planned on a day, from the entries of
 # CalendarQuery. What is due is shown by TaskListComponent, what was done or missed by JournalEntryComponent.
 module AgendaHelper
-  # A dot per domain: full for a date due or certain, an outline for a probable one (written in full for Tailwind).
-  DOTS = {
-    plants: [ "bg-plants", "border border-plants" ],
-    house: [ "bg-waste", "border border-waste" ],
-    pool: [ "bg-pool", "border border-pool" ],
-    pets: [ "bg-pets", "border border-pets" ],
-    gear: [ "bg-gear", "border border-gear" ]
-  }.freeze
-  MAX_DOTS = 3
   CLOSED = %i[done missed postponed].freeze
 
   # Row of what is planned on a day: one task, or the waterings of several plants of the same kind together.
@@ -24,7 +15,7 @@ module AgendaHelper
   end
 
   # The mark of a past day: :late (still to do, or a task that must not be missed, missed: red), :missed (a flexible
-  # one missed: grey), :done (everything done), nil (nothing, or only postponed). Today and the days ahead have dots.
+  # one missed: grey), :done (everything done), nil (nothing, or only postponed). Said in the label of the day.
   def past_day_mark(entries)
     return if entries.blank?
     return :late if entries.any? { |entry| entry.kind == :due || (entry.kind == :missed && entry.task.critical?) }
@@ -33,18 +24,7 @@ module AgendaHelper
     :done if entries.any? { |entry| entry.kind == :done }
   end
 
-  # The dots of a day to come (or today): one per domain of what is due or planned, the first MAX_DOTS, and how many
-  # more. Outline when all the dates of that domain are probable.
-  def day_dots(entries)
-    coming = Array(entries).reject { |entry| entry.kind.in?(CLOSED) }
-    by_domain = coming.group_by { |entry| task_domain(entry.task) }.select { |domain, _| DOTS.key?(domain) }
-    dots = by_domain.map do |domain, list|
-      DOTS.fetch(domain)[list.all? { |entry| entry.kind == :probable } ? 1 : 0]
-    end
-    [ dots.first(MAX_DOTS), [ dots.size - MAX_DOTS, 0 ].max ]
-  end
-
-  # A chip of the month grid, Google Agenda style: what it is, read without opening the day.
+  # A chip of a day (week, month), Google Agenda style: what it is, read without opening the day.
   Chip = Data.define(:label, :tone)
   # The look of a chip by what it says (written in full for Tailwind): to do in the colour of its domain, probable in a
   # dashed outline, late or a critical one missed in red, done or missed greyed.

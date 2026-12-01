@@ -19,7 +19,7 @@ class AgendaDaysController < ApplicationController
     @not_done = by_kind.values_at(:missed, :postponed).compact.flatten.map(&:occurrence)
     @planned = by_kind.values_at(*(ahead ? %i[due planned probable] : %i[planned probable])).compact.flatten
   rescue ArgumentError
-    redirect_to root_path
+    redirect_to agenda_path
   end
 
   private

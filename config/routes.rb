@@ -25,8 +25,8 @@ Rails.application.routes.draw do
   resources :address_suggestions, only: :index
   # The three sections of the app (UX review): Aujourd'hui (root), Maison, Journal; and the settings.
   get "house", to: "house#show", as: :house
-  # The agenda's tasks view: every task of the household by subject (the list view is the root).
-  get "agenda/tasks", to: "agenda_tasks#index", as: :agenda_tasks
+  # The agenda's week view (?week=2026-12-07): today's list is the root, apart from the agenda.
+  get "agenda", to: "agenda_weeks#show", as: :agenda
   # The agenda's month view (?month=2026-12), a day of the agenda and what is late (modals in the Android app).
   get "agenda/month", to: "agenda_months#show", as: :agenda_month
   get "agenda/days/:date", to: "agenda_days#show", as: :agenda_day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }

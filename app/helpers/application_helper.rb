@@ -183,7 +183,8 @@ module ApplicationHelper
   end
 
   SECTIONS = {
-    today: %w[home agenda_months agenda_tasks agenda_days agenda_late today/waterings],
+    today: %w[home today/waterings],
+    agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
     house: %w[
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations

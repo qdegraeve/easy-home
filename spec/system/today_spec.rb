@@ -65,8 +65,8 @@ RSpec.describe "Today", type: :system do
     expect(page).to have_content("Annulé, prochaine échéance recalculée.")
     expect(page).to have_button("J'ai arrosé : Menthe")
 
-    # What was done stays in view under the week, with who did it, and is undone from there too.
-    click_on "← Agenda"
+    # What was done stays in view on today's page, with who did it, and is undone from there too.
+    click_on "← Aujourd'hui"
     within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
     within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
     within("dialog", text: "du journal ?") { click_on "Retirer" }

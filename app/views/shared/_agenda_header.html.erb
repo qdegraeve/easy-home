@@ -1,0 +1,11 @@
+<%# The top of the agenda, week or month: its title, the household, the views selector and the red badge of what is
+    late. Locals: current (:week, :month). %>
+<div class="flex items-baseline justify-between gap-3 lg:max-w-4xl">
+  <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t("agenda.title") %></h1>
+  <%= link_to @household.name, households_path,
+        class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
+</div>
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2 lg:max-w-4xl">
+  <%= render "shared/agenda_views", current: %>
+  <%= render "shared/late_badge", count: @late_count %>
+</div>

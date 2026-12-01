@@ -3,7 +3,8 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 
-<%# The turmeric band (Lagon identity): which day, a hello, how much is left today, what is late, and the week. %>
+<%# The turmeric band (Lagon identity): which day, a hello, how much is left today, what is late. The Android app has
+    no web tabs (MainTabs.kt has no agenda yet): a link to the agenda instead. %>
 <div class="rounded-3xl bg-sun-soft px-4 py-4 lg:max-w-2xl">
   <div class="flex items-baseline justify-between gap-3">
     <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
@@ -16,11 +17,15 @@
       <%= t(".hello", name: Current.user.display_name) %>
       <%= t(".left_today", count: @due_today.size) %>
     </p>
-    <%= render "shared/late_badge", count: @late.size %>
+    <div class="flex items-center gap-2">
+      <%= render "shared/late_badge", count: @late.size, from: :today %>
+      <% if hotwire_native_app? %>
+        <%= link_to t(".agenda"), agenda_path, id: "agenda-link",
+              class: "inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-sm font-semibold" %>
+      <% end %>
+    </div>
   </div>
-  <% if @has_content %><%= render "week" %><% end %>
 </div>
-<div class="mt-3"><%= render "shared/agenda_views", current: :week %></div>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <% if @guest && (state = @guest.access_period_state) %>
@@ -48,7 +53,7 @@
     </p>
   <% end %>
   <% if @has_content %>
-    <%# Today, right under the week: the morning gesture needs no other tap. What is late is behind the red badge. %>
+    <%# Today first: the morning gesture needs no other tap. What is late is behind the red badge. %>
     <% if @due_today.any? %>
       <%= render TaskListComponent.new(
         occurrences: @due_today,

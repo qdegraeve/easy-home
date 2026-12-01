@@ -11,7 +11,7 @@ RSpec.describe "Authentication", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    expect(page).to have_css("h1", text: "Agenda")
+    expect(page).to have_css("h1", text: "Aujourd'hui")
 
     click_on "Réglages"
     click_on "Se déconnecter"
@@ -30,7 +30,7 @@ RSpec.describe "Authentication", type: :system do
     click_on "Se connecter"
 
     expect(page).to have_content("Adresse e-mail ou mot de passe incorrect.")
-    expect(page).to have_no_css("h1", text: "Agenda")
+    expect(page).to have_no_css("h1", text: "Aujourd'hui")
 
     # The error stays until closed, and screen readers hear it through the live region.
     expect(page).to have_css("#announcer[aria-live=assertive]", text: "Adresse e-mail ou mot de passe incorrect.",

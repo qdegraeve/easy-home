@@ -22,7 +22,9 @@ RSpec.describe "Page titles", type: :request do
     post session_path, params: { email: user.email, password: "passwordpassword" }
 
     {
-      root_path => "Agenda",
+      root_path => "Aujourd'hui",
+      agenda_path => "Agenda",
+      agenda_month_path => "Agenda",
       house_path => "Maison",
       plants_path => "Plantes",
       journal_path => "Journal",

@@ -1,0 +1,29 @@
+<%= render "shared/agenda_header", current: :week %>
+
+<%# Week to week replaces the page, with the week in its URL, without stacking a screen in the Android app (like the
+    month). 2 days a row on a phone, so that the chips can be read whole; Sunday alone takes the row. %>
+<div class="mt-6 lg:max-w-4xl">
+  <div class="flex items-center justify-between">
+    <%= link_to agenda_path(week: (@week.first - 7).iso8601), data: { turbo_action: "replace" },
+          class: "-ml-2 grid size-11 place-items-center rounded-full active:bg-subtle",
+          aria: { label: t(".previous") } do %>
+      <%= icon(:chevron_left) %>
+    <% end %>
+    <h2 class="font-semibold" id="week-title">
+      <%= t(".range", from: l(@week.first, format: "%-d %b"), to: l(@week.last, format: "%-d %b")) %>
+    </h2>
+    <%= link_to agenda_path(week: (@week.first + 7).iso8601), data: { turbo_action: "replace" },
+          class: "-mr-2 grid size-11 place-items-center rounded-full active:bg-subtle",
+          aria: { label: t(".next") } do %>
+      <%= icon(:chevron_right) %>
+    <% end %>
+  </div>
+  <ol class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-7" aria-labelledby="week-title">
+    <% @week.each do |day| %>
+      <li class="<%= class_names("col-span-2 md:col-span-1": day.sunday?) %>">
+        <%= render "shared/agenda_cell", day:, entries: @days[day], week: true %>
+      </li>
+    <% end %>
+  </ol>
+  <%= render "shared/agenda_key" %>
+</div>
