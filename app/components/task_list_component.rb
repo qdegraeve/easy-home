@@ -40,6 +40,11 @@ class TaskListComponent < ViewComponent::Base
     ReminderTime.label(task.reminder_minute) if task.reminder_minute && occurrence.due_at.to_date == Time.zone.today
   end
 
+  # The page of the list ("Tout arroser" and the detail of the waterings come back to it).
+  def return_to
+    helpers.request.path
+  end
+
   # "Terrasse 3 · salon 1": where the plants to water are, by location (plants without location last).
   def watering_places
     counts = waterings.map { |occurrence| occurrence.task.subject.location&.name }.tally

@@ -1,5 +1,6 @@
 module TaskOccurrences
-  # Several occurrences at once: the watering line of the home page ("Arroser · 4") and the "Annuler" of a toast.
+  # Several occurrences at once: a watering line ("Arroser · 4") and the "Annuler" of a toast. Back to the page of the
+  # line (return_to: the week, a day, what is late), else the agenda.
   class BatchCompletionsController < ApplicationController
     def create
       occurrences = find_occurrences
@@ -10,9 +11,9 @@ module TaskOccurrences
       if result.success?
         done = result.value!
         flash[:undo_ids] = done.map(&:id)
-        redirect_to root_path, notice: completed_notice(done), status: :see_other
+        redirect_to back_path, notice: completed_notice(done), status: :see_other
       else
-        redirect_to root_path, notice: t(".nothing_done"), status: :see_other
+        redirect_to back_path, notice: t(".nothing_done"), status: :see_other
       end
     end
 
@@ -28,6 +29,10 @@ module TaskOccurrences
     def find_occurrences
       policy_scope(TaskOccurrence).where(id: Array(params[:occurrence_ids])).includes(task: :subject)
         .order(:due_at, :id).to_a.each { |occurrence| authorize occurrence, :complete? }
+    end
+
+    def back_path
+      helpers.safe_return_path(params[:return_to]) || root_path
     end
 
     def completed_notice(done)

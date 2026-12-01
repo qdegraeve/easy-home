@@ -155,52 +155,59 @@ fr:
       success:
         one: "Notification de test envoyée à 1 téléphone."
         other: "Notification de test envoyée à %{count} téléphones."
-  agenda_months:
-    show:
-      title: "Agenda"
-      previous: "Mois précédent : %{month}"
-      next: "Mois suivant : %{month}"
-      key:
-        done: "tout fait"
-        missed_critical: "non fait, à ne pas rater"
-        missed: "non fait ou en retard"
-        probable: "date probable"
-      water: "Arroser %{name}"
-      water_many:
-        one: "Arroser · %{count} plante"
-        other: "Arroser · %{count} plantes"
-      done:
-        by_at: "par %{name} à %{time}"
-        by: "par %{name}"
-        at: "fait à %{time}"
-        plain: "fait"
-      by_rain: "arrosé par la pluie"
-      missed: "Non fait"
-      missed_critical: "Non fait · à ne pas rater"
-      postponed: "Reporté"
-      probable: "Prévu si fait à temps"
-      late: "En retard"
-      nothing: "Rien ce jour-là."
-      history: "Voir tout l'historique"
-      relative:
-        today: "aujourd'hui"
-        tomorrow: "demain"
-        yesterday: "hier"
-        ahead:
-          one: "dans %{count} jour"
-          other: "dans %{count} jours"
-        ago:
-          one: "il y a %{count} jour"
-          other: "il y a %{count} jours"
+  agenda:
     day:
-      selected: "affiché"
       coming:
         one: "%{count} chose prévue"
         other: "%{count} choses prévues"
       mark:
         done: "tout fait"
         missed: "non fait"
-        missed_critical: "non fait, à ne pas rater"
+        late: "en retard ou non fait, à ne pas rater"
+    rows:
+      water: "Arroser %{name}"
+      water_many:
+        one: "Arroser · %{count} plante"
+        other: "Arroser · %{count} plantes"
+      probable: "Prévu si fait à temps"
+    relative:
+      today: "aujourd'hui"
+      tomorrow: "demain"
+      yesterday: "hier"
+      ahead:
+        one: "dans %{count} jour"
+        other: "dans %{count} jours"
+      ago:
+        one: "il y a %{count} jour"
+        other: "il y a %{count} jours"
+    late_badge:
+      one: "%{count} en retard"
+      other: "%{count} en retard"
+    key:
+      done: "tout fait"
+      late: "en retard ou à ne pas rater"
+      missed: "non fait"
+      probable: "date probable"
+  agenda_days:
+    show:
+      back: "← Agenda"
+      to_do: "À faire · %{count}"
+      done: "Fait · %{count}"
+      not_done: "Non fait ou reporté · %{count}"
+      other: "Prévu"
+      nothing: "Rien ce jour-là."
+      history: "Voir tout l'historique"
+  agenda_late:
+    show:
+      back: "← Agenda"
+      title: "En retard"
+      list: "En retard · %{count}"
+      nothing: "Plus rien en retard."
+  agenda_months:
+    show:
+      title: "Agenda"
+      previous: "Mois précédent : %{month}"
+      next: "Mois suivant : %{month}"
   agenda_tasks:
     index:
       title: "Tâches"
@@ -235,20 +242,9 @@ fr:
         zero: "Rien à faire aujourd'hui."
         one: "%{count} chose à faire aujourd'hui."
         other: "%{count} choses à faire aujourd'hui."
-      week_days: "Les jours de la semaine"
-      busy: "quelque chose de prévu ou de fait"
-      yesterday: "Hier"
-      done_count:
-        zero: "rien de fait"
-        one: "%{count} fait"
-        other: "%{count} faits"
-      missed_count:
-        one: "%{count} non fait"
-        other: "%{count} non faits"
-      late: "En retard · %{count}"
-      tomorrow: "Demain"
-      this_week: "Cette semaine"
-      next_days: "La semaine prochaine"
+      previous_week: "Semaine précédente"
+      week_range: "Du %{from} au %{to}"
+      next_week: "Semaine suivante"
       empty_title: "Rien de prévu pour l'instant"
       empty_body: "Ajoute une tâche : sortir les poubelles, nettoyer la piscine, détartrer la bouilloire…"
       due_today: "Aujourd'hui · %{count}"
@@ -262,10 +258,7 @@ fr:
       done_today_list: "Fait aujourd'hui · %{count}"
       all_good: "Tout est à jour dans la maison."
       next_task: "Prochaine tâche : %{what},"
-      see_plants: "Voir les plantes"
-      see_house_tasks: "Voir les tâches de la maison"
       water_plant: "Arroser %{name}"
-      task_of: "%{title} (%{name})"
       watering: "Arrosage"
       add: "Ajouter"
   house:
@@ -1111,7 +1104,7 @@ fr:
     back_to: "← %{name}"
     agenda_views:
       label: "Vues de l'agenda"
-      list: "Liste"
+      week: "Semaine"
       month: "Mois"
       tasks: "Tâches"
     account_nav:

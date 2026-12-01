@@ -3,21 +3,24 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 
-<%# The turmeric band (Lagon identity): which day, a hello, how much is left today, and the week at a glance. %>
+<%# The turmeric band (Lagon identity): which day, a hello, how much is left today, what is late, and the week. %>
 <div class="rounded-3xl bg-sun-soft px-4 py-4 lg:max-w-2xl">
   <div class="flex items-baseline justify-between gap-3">
     <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
     <%= link_to @household.name, households_path,
           class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
   </div>
-  <p class="mt-1 font-semibold"><%= l(Time.zone.today, format: :long).upcase_first %></p>
-  <p class="text-sm">
-    <%= t(".hello", name: Current.user.display_name) %>
-    <%= t(".left_today", count: @late.size + @due_today.size) %>
-  </p>
+  <p class="mt-1 font-semibold"><%= l(@today, format: :long).upcase_first %></p>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-sm">
+      <%= t(".hello", name: Current.user.display_name) %>
+      <%= t(".left_today", count: @due_today.size) %>
+    </p>
+    <%= render "shared/late_badge", count: @late.size %>
+  </div>
   <% if @has_content %><%= render "week" %><% end %>
 </div>
-<div class="mt-3"><%= render "shared/agenda_views", current: :list %></div>
+<div class="mt-3"><%= render "shared/agenda_views", current: :week %></div>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <% if @guest && (state = @guest.access_period_state) %>
@@ -38,60 +41,32 @@
         <%= t(
           ".rain.#{rainfall.effect}",
           names: names_sentence(@rain[:names]),
-          when: t(rainfall.fell_on == Time.zone.today ? ".rain.today" : ".rain.yesterday")
+          when: t(rainfall.fell_on == @today ? ".rain.today" : ".rain.yesterday")
         ) %>
         <%= link_to t(".rain.see_journal"), journal_path, class: "font-semibold text-action underline" %>
       </span>
     </p>
   <% end %>
   <% if @has_content %>
-    <%# Yesterday, folded: what was done (undoable) and what was not. The rest of the past is in the journal. Ids: a
-        morph refresh keeps each list open or folded as the user left it. %>
-    <% if @yesterday.any? %>
-      <% done, missed = @yesterday.partition(&:done?) %>
-      <details id="yesterday" class="group/fold">
-        <summary class="<%= summary_class %>">
-          <% counts = [ t(".done_count", count: done.size), (t(".missed_count", count: missed.size) if missed.any?) ] %>
-          <%= t(".yesterday") %> · <%= counts.compact.join(", ") %><%= summary_chevron %>
-        </summary>
-        <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
-          <% (missed + done).each do |entry| %>
-            <li><%= render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) %></li>
-          <% end %>
-        </ul>
-      </details>
-    <% end %>
-
-    <% if @late.any? %>
-      <%= render TaskListComponent.new(occurrences: @late, title: t(".late", count: @late.size), id: "late") %>
-    <% end %>
-
+    <%# Today, right under the week: the morning gesture needs no other tap. What is late is behind the red badge. %>
     <% if @due_today.any? %>
       <%= render TaskListComponent.new(
         occurrences: @due_today,
         title: t(".due_today", count: @due_today.size),
         id: "due-today"
       ) %>
-    <% elsif @late.none? %>
+    <% else %>
       <%# Nothing left today: said clearly, with what comes next, so that the screen never looks empty by mistake. %>
       <section class="rounded-2xl bg-surface px-4 py-8 text-center" aria-labelledby="due-today">
         <div class="flex justify-center"><%= domain_tile(:check, :action, size: :lg) %></div>
         <h2 id="due-today" class="mt-3 text-lg font-semibold"><%= t(".nothing_due") %></h2>
-        <p class="mt-1 text-sm text-muted">
-          <%= t(".all_good") %>
-        </p>
-        <% if @tomorrow.empty? && @this_week.empty? && @next_days.empty? && @next_occurrence %>
+        <% if @late.none? %><p class="mt-1 text-sm text-muted"><%= t(".all_good") %></p><% end %>
+        <% if @next_occurrence %>
           <% task = @next_occurrence.task %>
           <p class="mt-1 text-sm text-muted">
             <%= t(".next_task", what: task.watering? ? t(".water_plant", name: task.subject.name) : task.title) %>
             <%= render DueLabelComponent.new(due_at: @next_occurrence.due_at) %>
           </p>
-        <% end %>
-        <%# What was done is in "Fait aujourd'hui" just below: not counted again here. %>
-        <% if @has_plants %>
-          <%= link_to t(".see_plants"), plants_path, class: "mt-4 #{button_class(:secondary)}" %>
-        <% else %>
-          <%= link_to t(".see_house_tasks"), house_tasks_path, class: "mt-4 #{button_class(:secondary)}" %>
         <% end %>
       </section>
     <% end %>
@@ -104,11 +79,6 @@
           <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
         <% end %>
       <% end %>
-    <% end %>
-
-    <% { "tomorrow" => @tomorrow, "this-week" => @this_week, "next-days" => @next_days }.each do |id, occurrences| %>
-      <% next if occurrences.empty? %>
-      <%= render "upcoming", occurrences:, id:, title: t(".#{id.underscore}") %>
     <% end %>
   <% else %>
     <%= render EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>

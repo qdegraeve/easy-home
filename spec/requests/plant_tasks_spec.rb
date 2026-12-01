@@ -166,7 +166,7 @@ RSpec.describe "Plant tasks", type: :request do
       expect(response.body).not_to include("Ailleurs", "Arrêtée")
     end
 
-    it "lists the late tasks, then waterings and other tasks of the day, and the next week only" do
+    it "lists the waterings and other tasks of the day, the late ones behind the badge, nothing ahead" do
       add_task(title: "Engrais", recurrence_type: "once", due_on: "2026-11-15")
       add_task(title: "Rempoter", recurrence_type: "once", due_on: "2026-12-15")
       plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-16 00:00"))
@@ -174,10 +174,13 @@ RSpec.describe "Plant tasks", type: :request do
 
       get root_path
 
-      expect(response.body).to include("En retard · 1", "Aujourd&#39;hui · 1", "J&#39;ai arrosé : Citronnier")
-      expect(response.body).to include("Marquer comme fait : Engrais (Citronnier)")
-      expect(response.body).to include("prévu hier")
-      expect(response.body).not_to include("Rempoter")
+      expect(response.body).to include("1 en retard", "Aujourd&#39;hui · 1")
+      expect(response.body).not_to include("Rempoter", "Engrais")
+
+      get agenda_late_path
+
+      expect(response.body).to include("En retard · 1", "Marquer comme fait : Engrais (Citronnier)", "prévu hier")
+      expect(response.body).not_to include("J&#39;ai arrosé : Citronnier")
     end
   end
 end

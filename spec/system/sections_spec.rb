@@ -23,8 +23,9 @@ RSpec.describe "Sections", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Aujourd'hui")
+    click_on "1 en retard"
     click_on "J'ai arrosé : Basilic"
-    expect(page).to have_content("Rien à faire aujourd'hui.")
+    expect(page).to have_content("Plus rien en retard.")
 
     open_plant("Basilic")
     expect(page).to have_css("h1", text: "Basilic")
@@ -46,6 +47,7 @@ RSpec.describe "Sections", type: :system do
     expect(page).to have_no_css("h2", text: "16 novembre 2026")
 
     go_to_tab("Aujourd'hui")
+    click_on "1 en retard"
     expect(page).to have_button("J'ai arrosé : Basilic")
   end
 

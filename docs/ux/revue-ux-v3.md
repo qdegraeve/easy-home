@@ -436,3 +436,26 @@ Ces décisions priment sur les propositions ci-dessus.
 11. Onglets Agenda · Maison · Réglages, page Historique, Android et publication de l'app.
 12. Infos pratiques (modèle chiffré, case Sensible, catalogue).
 13. Infos et invités (accès par info, « Tout ouvrir » sans les sensibles, accueil « Pendant ton séjour »).
+
+## Retour après les vues Liste et Mois (1er décembre 2026)
+
+Constat du propriétaire : la vue Liste et la vue Mois se recouvrent ; les jours du bandeau de la semaine font défiler
+la page sans qu'on comprenne pourquoi ; dans la vue Mois, ce qui est en retard n'est pas en rouge.
+
+Décisions (elles priment sur la section 2 et sur la décision 7) :
+
+1. **Sélecteur `Semaine | Mois | Tâches`**. La vue Liste disparaît ; Tâches reste la troisième vue.
+2. **Semaine** (vue par défaut) : la bande des 7 jours (flèches de semaine en semaine, les mêmes marques que la grille
+   du mois), puis **aujourd'hui directement dessous** (Fait, Reporter, « Fait aujourd'hui » avec Annuler) : le geste du
+   matin ne demande aucun appui de plus. Hier, Demain et Cette semaine disparaissent de la page : hier et les jours à
+   venir s'ouvrent depuis la bande.
+3. **Toucher un jour** (bande de la semaine ou grille du mois) **ouvre le jour dans une modale** : ce qui est à faire
+   (Fait, Reporter), fait (par qui, Annuler), non fait, reporté, prévu ou probable. Plus de détail sous la grille du
+   mois, plus de défilement. « Ajouter le … » s'y ajoutera (PR 10).
+4. **Badge « N en retard »** en rouge en haut de l'agenda (Semaine et Mois) : il ouvre la liste des tâches en retard
+   dans une modale (Fait, Reporter, « Arroser · 3 »). Les retards ne sont plus mélangés à la journée.
+5. **Grille du mois** : un jour passé avec une tâche encore en retard, ou une tâche à ne pas rater oubliée, a un anneau
+   **rouge** ; l'anneau gris ne reste que pour un oubli souple déjà réglé.
+
+Modale : comme la feuille d'une tâche, une page (`/agenda/days/2026-12-12`, `/agenda/late`) que l'app Android présente
+en modale native (path configuration) et que le navigateur affiche avec un lien retour.

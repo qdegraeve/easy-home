@@ -1,7 +1,7 @@
 <%# The views of the agenda (owner decision 3): a segmented control. Each view replaces the other, in the history of the
     browser as in the Android app (a new screen would stack on each switch). %>
 <nav aria-label="<%= t(".label") %>" class="inline-flex rounded-full bg-subtle p-1">
-  <% { list: root_path, month: agenda_month_path, tasks: agenda_tasks_path }.each do |view, path| %>
+  <% { week: root_path, month: agenda_month_path, tasks: agenda_tasks_path }.each do |view, path| %>
     <%= link_to t(".#{view}"), path,
           aria: { current: ("page" if view == current) },
           data: { turbo_action: "replace" },

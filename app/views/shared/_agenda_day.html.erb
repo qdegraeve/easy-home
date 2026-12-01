@@ -1,0 +1,30 @@
+<%# A day of the agenda (week strip, month grid): its number, then a check (all done), a red ring (late, or a task
+    that must not be missed missed), a grey ring (missed), or a dot per domain of what comes (an outline when only
+    probable). It opens the day (AgendaDaysController), a modal in the Android app. Locals: day, entries, muted. %>
+<% today = Time.zone.today %>
+<% mark = past_day_mark(entries) if day < today %>
+<% dots, more = day_dots(entries) unless day < today %>
+<%= link_to agenda_day_path(day.iso8601),
+      id: "day-#{day.iso8601}",
+      aria: { current: ("date" if day == today), label: day_label(day, entries, mark) },
+      class: class_names(
+        "flex min-h-12 flex-col items-center justify-start rounded-2xl pt-1 active:bg-subtle",
+        "bg-action text-white active:bg-action-strong": day == today,
+        "text-muted": local_assigns[:muted] && day != today
+      ) do %>
+  <span class="font-title text-sm font-bold" aria-hidden="true"><%= day.day %></span>
+  <span class="mt-0.5 flex h-3 items-center gap-0.5" aria-hidden="true">
+    <% case mark %>
+    <% when :done %>
+      <%= icon(:check, size: 12, class: "text-action") %>
+    <% when :late %>
+      <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span>
+    <% when :missed %>
+      <span class="size-3 rounded-full ring-2 ring-field ring-inset"></span>
+    <% end %>
+    <% Array(dots).each do |dot| %>
+      <span class="<%= class_names("size-1.5 rounded-full", dot, "ring-1 ring-white": day == today) %>"></span>
+    <% end %>
+    <% if more.to_i.positive? %><span class="text-[10px] font-semibold leading-none">+<%= more %></span><% end %>
+  </span>
+<% end %>

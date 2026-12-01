@@ -27,8 +27,10 @@ Rails.application.routes.draw do
   get "house", to: "house#show", as: :house
   # The agenda's tasks view: every task of the household by subject (the list view is the root).
   get "agenda/tasks", to: "agenda_tasks#index", as: :agenda_tasks
-  # The agenda's month view: ?month=2026-12&day=2026-12-12.
+  # The agenda's month view (?month=2026-12), a day of the agenda and what is late (modals in the Android app).
   get "agenda/month", to: "agenda_months#show", as: :agenda_month
+  get "agenda/days/:date", to: "agenda_days#show", as: :agenda_day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
+  get "agenda/late", to: "agenda_late#show", as: :agenda_late
   # "Que voulez-vous ajouter ?" (the + of Maison), and the tasks of the house itself (bins…).
   get "house/new", to: "house#new", as: :new_house_item
   get "house/tasks", to: "house_tasks#index", as: :house_tasks

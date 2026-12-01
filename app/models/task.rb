@@ -2,7 +2,7 @@ class Task < ApplicationRecord
   belongs_to :household
   belongs_to :subject, polymorphic: true, optional: true
   has_many :occurrences, class_name: "TaskOccurrence", dependent: :destroy
-  has_one :pending_occurrence, -> { pending }, class_name: "TaskOccurrence"
+  has_one :pending_occurrence, -> { pending }, class_name: "TaskOccurrence", inverse_of: :task
   # Photos of the task, shown in its sheet with how to do it ("the filter to unscrew").
   has_many :photos, -> { order(taken_at: :desc, id: :desc) }, as: :subject, dependent: :destroy, inverse_of: :subject
 

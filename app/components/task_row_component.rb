@@ -34,11 +34,7 @@ class TaskRowComponent < ViewComponent::Base
   end
 
   def mark_icon
-    return :droplet if task.watering?
-    return :triangle_alert if task.critical?
-    return :house unless task.subject
-
-    task.subject.try(:icon) || :list_todo
+    helpers.task_icon(task)
   end
 
   # Button name for screen readers, an action: "J'ai arrosé : Citronnier", "Marquer comme fait : Tailler
