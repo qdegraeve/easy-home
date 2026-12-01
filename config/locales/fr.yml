@@ -193,6 +193,7 @@ fr:
       back: "← Agenda"
       to_do: "À faire · %{count}"
       done: "Fait · %{count}"
+      not_done: "Non fait ou reporté · %{count}"
       other: "Prévu"
       nothing: "Rien ce jour-là."
       history: "Voir tout l'historique"

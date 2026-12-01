@@ -31,7 +31,7 @@ class HomeController < ApplicationController
   def load_week
     monday = begin
       Date.iso8601(params[:week].to_s).beginning_of_week
-    rescue Date::Error
+    rescue ArgumentError
       @today.beginning_of_week
     end
     @week = monday..monday.end_of_week

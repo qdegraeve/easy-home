@@ -1,5 +1,8 @@
 <%# A day: a modal in the Android app (path configuration), a page in the browser. "Fait" and "Annuler" come back
-    here. %>
+    here, in place. %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
 <div class="mx-auto max-w-2xl">
   <%= back_link_to t(".back"), root_path %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title>
@@ -12,9 +15,11 @@
       <%= render TaskListComponent.new(occurrences: @due, title: t(".to_do", count: @due.size), id: "day-due") %>
     <% end %>
 
-    <% if @closed.any? %>
-      <%= render ListGroupComponent.new(title: t(".done", count: @closed.count(&:done?)), id: "day-closed") do |group| %>
-        <% @closed.each do |entry| %>
+    <% { done: @done, not_done: @not_done }.each do |kind, entries| %>
+      <% next if entries.empty? %>
+      <% id = "day-#{kind.to_s.dasherize}" %>
+      <%= render ListGroupComponent.new(title: t(".#{kind}", count: entries.size), id:) do |group| %>
+        <% entries.each do |entry| %>
           <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
         <% end %>
       <% end %>
@@ -36,7 +41,7 @@
       <% end %>
     <% end %>
 
-    <% if @due.none? && @closed.none? && @planned.none? %>
+    <% if [ @due, @done, @not_done, @planned ].all?(&:empty?) %>
       <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= t(".nothing") %></p>
     <% end %>
 

@@ -52,10 +52,10 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       page = response.parsed_body
       expect(page.at_css("h1").text.squish).to eq("Jeudi 3 décembre")
       expect(page.text).to include("Il y a 7 jours")
-      expect(headings(page)).to eq([ "Fait · 2" ])
-      expect(rows(page, "day-closed").first(2).map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
-      expect(rows(page, "day-closed").last).to start_with("Sortir la poubelle grise Non fait")
-      expect(page.css("section[aria-labelledby=day-closed] button[aria-label^='Annuler']").size).to eq(2)
+      expect(headings(page)).to eq([ "Fait · 2", "Non fait ou reporté · 1" ])
+      expect(rows(page, "day-done").map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
+      expect(rows(page, "day-not-done")).to eq([ "Sortir la poubelle grise Non fait, prévu le jeu 3 déc." ])
+      expect(page.css("section[aria-labelledby=day-done] button[aria-label^='Annuler']").size).to eq(2)
       expect(page.at_css("a[href='#{journal_path}']")).to be_present
     end
 
@@ -98,6 +98,19 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(rows(response.parsed_body, "day-planned")).to eq([ "Changer les draps Prévu si fait à temps" ])
     end
 
+    it "only says what is planned on a day ahead, without Fait: it may have been done early today" do
+      pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+      ph = task("Mesurer le pH", "sliding", { "interval" => 1, "unit" => "weeks" }, due_on: "2026-12-10", subject: pool)
+      Tasks::Complete.new.call(occurrence: ph.pending_occurrence, user:)
+      sign_in
+
+      get agenda_day_path("2026-12-17")
+
+      page = response.parsed_body
+      expect(rows(page, "day-planned")).to eq([ "Mesurer le pH Piscine · Toutes les semaines" ])
+      expect(page.at_css("button[aria-label^='Marquer comme fait']")).to be_nil
+    end
+
     it "says when nothing happens, and leaves a date it cannot read" do
       sign_in
 
@@ -120,8 +133,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
 
       get agenda_day_path("2026-12-12")
 
-      expect(rows(response.parsed_body, "day-due").map { |row| row[/\A[^·]+/].strip })
-        .to eq([ "Mesurer le pH Piscine" ])
+      expect(rows(response.parsed_body, "day-planned")).to eq([ "Mesurer le pH Piscine · Une fois" ])
     end
   end
 

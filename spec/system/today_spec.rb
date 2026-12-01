@@ -39,37 +39,35 @@ RSpec.describe "Today", type: :system do
     expect(page).to have_content("Terrasse 2 · sans emplacement 1")
     expect(page).to have_no_button("J'ai arrosé : Basilic")
 
+    # Done in one tap, back where it was done.
     click_on "Tout arroser : 3 plantes"
     expect(page).to have_content("3 arrosages notés.")
-    expect(page).to have_no_css("#late-badge")
+    expect(page).to have_css("#late-nothing", text: "Plus rien en retard.")
 
     # A wrong tap is repaired on the spot.
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("3 annulés, prochaines échéances recalculées.")
-    expect(page).to have_css("#late-badge", text: "3 en retard")
+    expect(page).to have_content("En retard · 3")
 
-    # The detail: everything checked, uncheck the one not watered.
-    click_on "3 en retard"
+    # The detail, of these three only: everything checked, uncheck the one not watered; back to what is late.
     within("[aria-labelledby=late]") { click_on "Arroser" }
     expect(page).to have_css("h1", text: "Arroser 3 plantes")
     within("section", text: "Terrasse") { uncheck "Menthe" }
     click_on "Valider les arrosages cochés"
 
     expect(page).to have_content("2 arrosages notés.")
-    expect(page).to have_css("#late-badge", text: "1 en retard")
-    # What was done stays in view, with who did it.
-    within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
+    expect(page).to have_content("En retard · 1")
 
-    # A single completion, from what is late, can be undone from its toast too.
-    click_on "1 en retard"
+    # A single completion can be undone from its toast too.
     click_on "J'ai arrosé : Menthe"
     expect(page).to have_css("#late-nothing", text: "Plus rien en retard.")
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("Annulé, prochaine échéance recalculée.")
     expect(page).to have_button("J'ai arrosé : Menthe")
 
-    # Undone from "Fait aujourd'hui" too, always in view under the week.
+    # What was done stays in view under the week, with who did it, and is undone from there too.
     click_on "← Agenda"
+    within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
     within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
     within("dialog", text: "du journal ?") { click_on "Retirer" }
     expect(page).to have_css("section[aria-labelledby=done-today]", text: "Fait aujourd'hui · 1")

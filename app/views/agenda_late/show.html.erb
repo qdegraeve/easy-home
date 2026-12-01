@@ -1,5 +1,8 @@
 <%# What is late: a modal in the Android app (path configuration), a page in the browser. "Fait" and "Reporter"
-    come back here, until nothing is left. %>
+    come back here, in place, until nothing is left. %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
 <div class="mx-auto max-w-2xl">
   <%= back_link_to t(".back"), root_path %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>

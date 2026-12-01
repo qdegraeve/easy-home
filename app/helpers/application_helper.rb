@@ -73,7 +73,12 @@ module ApplicationHelper
     )
   end
 
-  # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
+  # A path of this app to come back to (?return_to=), never another site: nil otherwise.
+  def safe_return_path(path)
+    path = path.to_s
+    path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
+  end
+
   # The icon of a task in a list: a drop for a watering, an alert for a task that must not be missed, its subject's
   # icon (a plant, an equipment), else the house.
   def task_icon(task)
@@ -84,6 +89,7 @@ module ApplicationHelper
     task.subject.try(:icon) || :list_todo
   end
 
+  # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
   def task_domain(task)
     case task.subject
     when Plant then :plants

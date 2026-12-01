@@ -21,12 +21,12 @@ RSpec.describe "Agenda", type: :system do
     click_on "Se connecter"
     find("a#day-2026-11-17").click
     expect(page).to have_css("h1", text: "Mardi 17 novembre")
-    within("section[aria-labelledby=day-closed]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
+    within("section[aria-labelledby=day-done]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
     within("dialog") { click_on "Retirer" }
 
     # Back on the day: still to do, late.
     within("section[aria-labelledby=day-due]") { expect(page).to have_content("Purger les radiateurs") }
-    expect(page).to have_no_css("section[aria-labelledby=day-closed]")
+    expect(page).to have_no_css("section[aria-labelledby=day-done]")
     click_on "← Agenda"
     expect(page).to have_css("#late-badge", text: "1 en retard")
   end
