@@ -46,7 +46,9 @@ class TaskListComponent < ViewComponent::Base
     request = helpers.request
     return request.fullpath unless request.headers["Turbo-Frame"] && request.referer
 
-    URI(request.referer).request_uri
+    helpers.safe_return_path(URI(request.referer).request_uri) || request.fullpath
+  rescue URI::InvalidURIError
+    request.fullpath
   end
 
   # "Terrasse 3 · salon 1": where the plants to water are, by location (plants without location last).

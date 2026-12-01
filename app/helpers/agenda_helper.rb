@@ -69,7 +69,7 @@ module AgendaHelper
         kind = chip_kind(entry, day, today)
         entry.task.watering? ? [ :watering, kind ] : [ entry, kind ]
       end
-      .sort_by { |(_, kind), _| CHIP_ORDER.index(kind) }
+      .each_with_index.sort_by { |((_, kind), _), index| [ CHIP_ORDER.index(kind), index ] }.map(&:first)
       .map do |(_, kind), list|
         task = list.first.task
         label = task.watering? ? t("agenda.chips.water", count: list.size) : task.title
@@ -78,9 +78,18 @@ module AgendaHelper
   end
 
   # The data of a link to a day or to what is late: in a dialog over the agenda on a computer
-  # (modal_link_controller.js), a native modal in the Android app (path configuration).
+  # (modal_link_controller.js), a native modal in the Android app (path configuration). Never prefetched on hover: the
+  # prefetch would load the whole page, then reused by the dialog.
   def modal_link_data
-    hotwire_native_app? ? {} : { controller: "modal-link", action: "modal-link#route" }
+    return {} if hotwire_native_app?
+
+    { controller: "modal-link", action: "modal-link#route", turbo_prefetch: false }
+  end
+
+  # The content of a day or of what is late: in the frame of the dialog when loaded there (everything in it targets the
+  # page), as is on a page of its own (no second "modal" frame beside the one of the layout).
+  def modal_frame(&)
+    turbo_frame_request? ? turbo_frame_tag("modal", target: "_top", &) : capture(&)
   end
 
   # For screen readers: "samedi 12 décembre, 3 choses prévues", "jeudi 3 décembre, en retard ou non fait…".

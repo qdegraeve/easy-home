@@ -3,7 +3,7 @@
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<%= turbo_frame_tag "modal", target: "_top" do %>
+<%= modal_frame do %>
 <div class="mx-auto max-w-2xl">
   <% if turbo_frame_request? %>
     <button type="button" data-action="modal#close" aria-label="<%= t("agenda.close") %>"

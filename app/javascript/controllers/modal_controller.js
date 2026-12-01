@@ -21,9 +21,15 @@ export default class extends Controller {
     if (!this.element.open) this.element.showModal()
   }
 
-  // A click on the backdrop lands on the dialog itself, not on its content.
+  // A click on the backdrop lands on the dialog itself (its content, padding included, is inside).
   clickOutside(event) {
     if (event.target === this.element) this.close()
+  }
+
+  // A response without the frame (signed out, an error): shown as a page rather than nothing at all.
+  missing(event) {
+    event.preventDefault()
+    event.detail.visit(event.detail.response)
   }
 
   close() {

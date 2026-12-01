@@ -39,6 +39,15 @@ RSpec.describe "Agenda on a computer", type: :system do
     expect(page).to have_no_css("dialog#modal-dialog[open]")
     expect(page).to have_css("#month-title", text: "Novembre 2026")
 
+    # Closed by Escape and by its button too.
+    find("a#day-2026-11-20").click
+    expect(page).to have_css("dialog#modal-dialog[open]")
+    find("dialog#modal-dialog[open]").send_keys(:escape)
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+    find("a#day-2026-11-20").click
+    within("dialog#modal-dialog[open]") { click_on "Fermer" }
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+
     find("#late-badge", text: "1 en retard").click
     within("dialog#modal-dialog[open]") { click_on "Marquer comme fait : Purger les radiateurs" }
     expect(page).to have_no_css("dialog#modal-dialog[open]")
