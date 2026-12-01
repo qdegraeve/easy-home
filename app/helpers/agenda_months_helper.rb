@@ -11,18 +11,24 @@ module AgendaMonthsHelper
   MAX_DOTS = 3
   CLOSED = %i[done missed postponed].freeze
 
-  # Row of the detail of a day: one task, or the waterings of the same kind (and by the same person) together.
+  # Row of the detail of a day: one task, or the waterings of several plants of the same kind (and done by the same
+  # person, or by the rain) together.
   DayRow = Data.define(:kind, :entries) do
     def task
       entries.first.task
     end
+
     def occurrence
       entries.first.occurrence
+    end
+
+    def waterings?
+      task.watering? && entries.many?
     end
   end
 
   # The mark of a past day: :missed_critical (a task that must not be missed, missed), :missed (something missed or
-  # still late), :done (everything done), nil (nothing). Today and the days ahead have dots instead.
+  # still late), :done (everything done), nil (nothing, or only postponed). Today and the days ahead have dots.
   def past_day_mark(entries)
     return if entries.blank?
     return :missed_critical if entries.any? { |entry| entry.kind == :missed && entry.task.critical? }
@@ -42,42 +48,49 @@ module AgendaMonthsHelper
     [ dots.first(MAX_DOTS), [ dots.size - MAX_DOTS, 0 ].max ]
   end
 
-  # For screen readers: "samedi 12 décembre 2026, 3 choses prévues", "jeudi 3 décembre 2026, non fait".
-  def day_label(day, entries, mark)
+  # For screen readers: "samedi 12 décembre, 3 choses prévues, affiché", "jeudi 3 décembre, non fait".
+  def day_label(day, entries, mark, selected:)
     coming = Array(entries).count { |entry| !entry.kind.in?(CLOSED) }
     summary = if day < Time.zone.today
       t("agenda_months.day.mark.#{mark}") if mark
     elsif coming.positive?
       t("agenda_months.day.coming", count: coming)
     end
-    [ l(day, format: :long), summary ].compact.join(", ")
+    [ l(day, format: "%A %-d %B"), summary, (t("agenda_months.day.selected") if selected) ].compact.join(", ")
   end
 
   # The rows of the detail of a day: the waterings of several plants on one line, the rest one per task.
   def day_rows(entries)
     entries
-      .group_by { |entry| entry.task.watering? ? [ :watering, entry.kind, entry.occurrence&.completed_by ] : entry }
+      .group_by do |entry|
+        next entry unless entry.task.watering?
+
+        occurrence = entry.occurrence
+        [ :watering, entry.kind, occurrence&.by_rain?, occurrence&.completed_by_id ]
+      end
       .map { |_, list| DayRow.new(kind: list.first.kind, entries: list) }
   end
 
   def day_row_title(row)
     return row.task.title unless row.task.watering?
-    return t("agenda_months.show.water", name: row.task.subject.name) if row.entries.one?
+    return t("agenda_months.show.water", name: row.task.subject.name) unless row.waterings?
 
     t("agenda_months.show.water_many", count: row.entries.size)
   end
 
-  # "Piscine · chaque samedi", "par Léa à 18 h 10", "Non fait · à ne pas rater", "prévu si fait à temps"…
-  def day_row_detail(row, day)
-    case row.kind
-    when :done then done_detail(row.occurrence)
-    when :missed then t("agenda_months.show.missed#{'_critical' if row.task.critical?}")
-    when :postponed then t("agenda_months.show.postponed")
-    when :probable then t("agenda_months.show.probable")
-    else
-      return t("agenda_months.show.late") if row.kind == :due && day < Time.zone.today
+  # Where a row leads: the sheet of its task, the list of the plants for several waterings.
+  def day_row_path(row)
+    row.waterings? ? plants_path : task_path(row.task)
+  end
 
-      [ (row.task.subject.name unless row.task.watering? || row.task.subject.nil?), rhythm_label(row.task) ]
+  # "Piscine · chaque samedi", "par Léa à 18 h 10", "Non fait · à ne pas rater", "prévu si fait à temps"; for
+  # several waterings, the plants ("Basilic, Ficus et Menthe") after who did them.
+  def day_row_detail(row, day)
+    status = status_detail(row, day)
+    if row.waterings?
+      [ status, names_sentence(row.entries.map { |entry| entry.task.subject.name }) ].compact.join(" · ")
+    else
+      status || [ (row.task.subject.name unless row.task.watering? || row.task.subject.nil?), rhythm_label(row.task) ]
         .compact.join(" · ")
     end
   end
@@ -91,12 +104,24 @@ module AgendaMonthsHelper
 
   private
 
-  def done_detail(occurrence)
+  # What became of it, nil for a date due ahead or planned (its rhythm says more).
+  def status_detail(row, day)
+    case row.kind
+    when :done then done_detail(row.occurrence, time: !row.waterings?)
+    when :missed then t("agenda_months.show.missed#{'_critical' if row.task.critical?}")
+    when :postponed then t("agenda_months.show.postponed")
+    when :probable then t("agenda_months.show.probable")
+    when :due then (t("agenda_months.show.late") if day < Time.zone.today)
+    end
+  end
+
+  # "par Léa à 18 h 10", "par Léa" (several waterings, at several times), "arrosé par la pluie", "fait à 18 h 10".
+  def done_detail(occurrence, time:)
     return t("agenda_months.show.by_rain") if occurrence.by_rain?
 
-    time = l(occurrence.completed_at, format: :hour)
-    return t("agenda_months.show.done_at", time:) unless occurrence.completed_by
-
-    t("agenda_months.show.done_by", name: occurrence.completed_by.display_name, time:)
+    name = occurrence.completed_by&.display_name
+    at = l(occurrence.completed_at, format: :hour)
+    key = [ ("by" if name), ("at" if time) ].compact.join("_").presence || "plain"
+    t("agenda_months.show.done.#{key}", name:, time: at)
   end
 end

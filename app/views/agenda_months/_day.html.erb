@@ -5,7 +5,8 @@
 <% dots, more = day_dots(entries) unless past %>
 <%= link_to agenda_month_path(month: @month.strftime("%Y-%m"), day: day.iso8601),
       id: "day-#{day.iso8601}",
-      aria: { current: ("date" if day == @today), label: day_label(day, entries, mark) },
+      data: { turbo_action: "replace" },
+      aria: { current: ("date" if day == @today), label: day_label(day, entries, mark, selected: day == @day) },
       class: class_names(
         "flex min-h-12 flex-col items-center justify-start rounded-2xl pt-1",
         "bg-sun-soft": day == @today && day != @day,
@@ -19,9 +20,11 @@
     <% when :done %>
       <%= icon(:check, size: 12, class: day == @day ? "text-white" : "text-action") %>
     <% when :missed_critical %>
-      <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span>
+      <span class="<%= class_names("size-3 rounded-full ring-2 ring-inset",
+                                   day == @day ? "bg-alert ring-white" : "ring-alert") %>"></span>
     <% when :missed %>
-      <span class="size-3 rounded-full ring-2 ring-field ring-inset"></span>
+      <span class="<%= class_names("size-3 rounded-full ring-2 ring-inset",
+                                   day == @day ? "ring-white" : "ring-field") %>"></span>
     <% end %>
     <% Array(dots).each do |dot| %>
       <span class="<%= class_names("size-1.5 rounded-full", dot, "ring-1 ring-white": day == @day) %>"></span>

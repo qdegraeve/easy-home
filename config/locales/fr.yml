@@ -162,18 +162,22 @@ fr:
       next: "Mois suivant : %{month}"
       key:
         done: "tout fait"
-        missed: "non fait, à ne pas rater"
+        missed_critical: "non fait, à ne pas rater"
+        missed: "non fait ou en retard"
         probable: "date probable"
       water: "Arroser %{name}"
       water_many:
         one: "Arroser · %{count} plante"
         other: "Arroser · %{count} plantes"
-      done_by: "par %{name} à %{time}"
-      done_at: "fait à %{time}"
+      done:
+        by_at: "par %{name} à %{time}"
+        by: "par %{name}"
+        at: "fait à %{time}"
+        plain: "fait"
       by_rain: "arrosé par la pluie"
       missed: "Non fait"
       missed_critical: "Non fait · à ne pas rater"
-      postponed: "Reporté au lendemain"
+      postponed: "Reporté"
       probable: "Prévu si fait à temps"
       late: "En retard"
       nothing: "Rien ce jour-là."
@@ -189,6 +193,7 @@ fr:
           one: "il y a %{count} jour"
           other: "il y a %{count} jours"
     day:
+      selected: "affiché"
       coming:
         one: "%{count} chose prévue"
         other: "%{count} choses prévues"

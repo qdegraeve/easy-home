@@ -5,18 +5,19 @@
 </div>
 <div class="mt-3"><%= render "shared/agenda_views", current: :month %></div>
 
-<%# Month to month and day to day within this frame: the selector and the tabs stay. %>
-<%= turbo_frame_tag "agenda_month", class: "mt-6 block space-y-6 lg:max-w-2xl" do %>
-  <div class="rounded-3xl bg-surface p-3">
+<%# Month to month and day to day replace the page, with the month and the day in its URL (a refresh, or back from a
+    task, keeps them), without stacking a screen in the Android app (like the views selector). %>
+<div class="mt-6 space-y-6 lg:max-w-2xl">
+  <div class="rounded-3xl bg-surface px-2 py-3">
     <div class="flex items-center justify-between">
       <% previous_month, next_month = @month.prev_month, @month.next_month %>
-      <%= link_to agenda_month_path(month: previous_month.strftime("%Y-%m")),
+      <%= link_to agenda_month_path(month: previous_month.strftime("%Y-%m")), data: { turbo_action: "replace" },
             class: "grid size-11 place-items-center rounded-full active:bg-subtle",
             aria: { label: t(".previous", month: l(previous_month, format: :month_year)) } do %>
         <%= icon(:chevron_left) %>
       <% end %>
       <h2 class="font-semibold" id="month-title"><%= l(@month, format: :month_year).upcase_first %></h2>
-      <%= link_to agenda_month_path(month: next_month.strftime("%Y-%m")),
+      <%= link_to agenda_month_path(month: next_month.strftime("%Y-%m")), data: { turbo_action: "replace" },
             class: "grid size-11 place-items-center rounded-full active:bg-subtle",
             aria: { label: t(".next", month: l(next_month, format: :month_year)) } do %>
         <%= icon(:chevron_right) %>
@@ -40,7 +41,7 @@
           <tr>
             <% week.each do |day| %>
               <% entries = @days[day] %>
-              <td class="p-0.5">
+              <td class="p-0">
                 <%= render "day", day:, entries: %>
               </td>
             <% end %>
@@ -53,7 +54,10 @@
     <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
       <li class="flex items-center gap-1"><%= icon(:check, size: 12, class: "text-action") %><%= t(".key.done") %></li>
       <li class="flex items-center gap-1">
-        <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span><%= t(".key.missed") %>
+        <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span><%= t(".key.missed_critical") %>
+      </li>
+      <li class="flex items-center gap-1">
+        <span class="size-3 rounded-full ring-2 ring-field ring-inset"></span><%= t(".key.missed") %>
       </li>
       <li class="flex items-center gap-1">
         <span class="size-1.5 rounded-full border border-plants"></span><%= t(".key.probable") %>
@@ -64,4 +68,4 @@
   <% if @day %>
     <%= render "day_detail", day: @day, entries: @days.fetch(@day, []) %>
   <% end %>
-<% end %>
+</div>
