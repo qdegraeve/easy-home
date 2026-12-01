@@ -1,16 +1,16 @@
-<div class="flex items-baseline justify-between gap-3 lg:max-w-2xl">
+<div class="flex items-baseline justify-between gap-3 lg:max-w-4xl">
   <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
   <%= link_to @household.name, households_path,
         class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
 </div>
-<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2 lg:max-w-4xl">
   <%= render "shared/agenda_views", current: :month %>
   <%= render "shared/late_badge", count: @late_count %>
 </div>
 
 <%# Month to month replaces the page, with the month in its URL (a refresh, or back from a day, keeps it), without
     stacking a screen in the Android app (like the views selector). A day opens itself. %>
-<div class="mt-6 space-y-6 lg:max-w-2xl">
+<div class="mt-6 space-y-6 lg:max-w-4xl">
   <div class="rounded-3xl bg-surface px-2 py-3">
     <div class="flex items-center justify-between">
       <% previous_month, next_month = @month.prev_month, @month.next_month %>
@@ -44,8 +44,8 @@
           <tr>
             <% week.each do |day| %>
               <% entries = @days[day] %>
-              <td class="p-0">
-                <%= render "shared/agenda_day", day:, entries:, muted: day.month != @month.month %>
+              <td class="h-px p-0 align-top">
+                <%= render "cell", day:, entries:, muted: day.month != @month.month %>
               </td>
             <% end %>
           </tr>
@@ -53,20 +53,12 @@
       </tbody>
     </table>
 
-    <%# The key of the marks, once. %>
-    <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
-      <li class="flex items-center gap-1">
-        <%= icon(:check, size: 12, class: "text-action") %><%= t("agenda.key.done") %>
-      </li>
-      <li class="flex items-center gap-1">
-        <span class="size-3 rounded-full ring-2 ring-alert ring-inset"></span><%= t("agenda.key.late") %>
-      </li>
-      <li class="flex items-center gap-1">
-        <span class="size-3 rounded-full ring-2 ring-field ring-inset"></span><%= t("agenda.key.missed") %>
-      </li>
-      <li class="flex items-center gap-1">
-        <span class="size-1.5 rounded-full border border-plants"></span><%= t("agenda.key.probable") %>
-      </li>
+    <%# The key of the chips, once. %>
+    <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs text-muted" aria-hidden="true">
+      <li><span class="rounded bg-waste-soft px-1 font-semibold text-waste"><%= t("agenda.key.planned") %></span></li>
+      <li><span class="rounded border border-dashed border-field px-1"><%= t("agenda.key.probable") %></span></li>
+      <li><span class="rounded bg-alert px-1 font-semibold text-white"><%= t("agenda.key.late") %></span></li>
+      <li><span class="rounded bg-subtle px-1 line-through"><%= t("agenda.key.closed") %></span></li>
     </ul>
   </div>
 </div>

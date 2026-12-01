@@ -44,6 +44,45 @@ module AgendaHelper
     [ dots.first(MAX_DOTS), [ dots.size - MAX_DOTS, 0 ].max ]
   end
 
+  # A chip of the month grid, Google Agenda style: what it is, read without opening the day.
+  Chip = Data.define(:label, :tone)
+  # The look of a chip by what it says (written in full for Tailwind): to do in the colour of its domain, probable in a
+  # dashed outline, late or a critical one missed in red, done or missed greyed.
+  CHIP_TONES = {
+    plants: "bg-plants-soft text-plants",
+    house: "bg-waste-soft text-waste",
+    pool: "bg-pool-soft text-pool",
+    pets: "bg-pets-soft text-pets",
+    gear: "bg-gear-soft text-gear",
+    probable: "border border-dashed border-field text-muted",
+    late: "bg-alert text-white",
+    closed: "bg-subtle text-muted line-through"
+  }.freeze
+  CHIP_ORDER = %i[late due planned probable missed done].freeze
+
+  # The chips of a day: late first, then what is due, planned, probable, then what was missed or done; the waterings of
+  # the same kind on one chip ("Arroser 3"). A postponement says nothing: its new date has its own chip.
+  def day_chips(day, entries)
+    today = Time.zone.today
+    Array(entries).reject { |entry| entry.kind == :postponed }
+      .group_by do |entry|
+        kind = chip_kind(entry, day, today)
+        entry.task.watering? ? [ :watering, kind ] : [ entry, kind ]
+      end
+      .sort_by { |(_, kind), _| CHIP_ORDER.index(kind) }
+      .map do |(_, kind), list|
+        task = list.first.task
+        label = task.watering? ? t("agenda.chips.water", count: list.size) : task.title
+        Chip.new(label:, tone: chip_tone(kind, task))
+      end
+  end
+
+  # The data of a link to a day or to what is late: in a dialog over the agenda on a computer
+  # (modal_link_controller.js), a native modal in the Android app (path configuration).
+  def modal_link_data
+    hotwire_native_app? ? {} : { controller: "modal-link", action: "modal-link#route" }
+  end
+
   # For screen readers: "samedi 12 décembre, 3 choses prévues", "jeudi 3 décembre, en retard ou non fait…".
   def day_label(day, entries, mark)
     coming = Array(entries).count { |entry| !entry.kind.in?(CLOSED) }
@@ -83,6 +122,22 @@ module AgendaHelper
     else
       [ (row.task.subject.name unless row.task.watering? || row.task.subject.nil?), rhythm_label(row.task) ]
         .compact.join(" · ")
+    end
+  end
+
+  def chip_kind(entry, day, today)
+    return :late if entry.kind == :due && day < today
+    return :late if entry.kind == :missed && entry.task.critical?
+
+    entry.kind
+  end
+
+  def chip_tone(kind, task)
+    case kind
+    when :late then CHIP_TONES[:late]
+    when :probable then CHIP_TONES[:probable]
+    when :done, :missed then CHIP_TONES[:closed]
+    else CHIP_TONES.fetch(task_domain(task), CHIP_TONES[:house])
     end
   end
 

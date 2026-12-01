@@ -1,0 +1,8 @@
+<%# The dialog over the agenda on a computer (modal_controller.js): a day or what is late, loaded in its frame by the
+    links with modal_link_data. Its content targets the whole page: an action closes it and refreshes the agenda. %>
+<dialog id="modal-dialog" aria-labelledby="modal-title" data-controller="modal"
+        data-action="turbo:frame-load->modal#open click->modal#clickOutside close->modal#clear"
+        class="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl bg-paper p-6 shadow-xl
+               backdrop:bg-ink/40">
+  <%= turbo_frame_tag "modal", target: "_top", data: { modal_target: "frame" } %>
+</dialog>

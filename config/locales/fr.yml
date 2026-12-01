@@ -184,10 +184,15 @@ fr:
       one: "%{count} en retard"
       other: "%{count} en retard"
     key:
-      done: "tout fait"
-      late: "en retard ou à ne pas rater"
-      missed: "non fait"
-      probable: "date probable"
+      planned: "à faire"
+      probable: "probable"
+      late: "en retard"
+      closed: "fait ou passé"
+    chips:
+      water:
+        one: "Arroser"
+        other: "Arroser %{count}"
+    close: "Fermer"
   agenda_days:
     show:
       back: "← Agenda"
