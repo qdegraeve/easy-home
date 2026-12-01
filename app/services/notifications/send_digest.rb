@@ -38,13 +38,13 @@ module Notifications
     end
 
     def notification(occurrences)
-      ApplicationPushNotification
-        .with_data(path: "/")
-        .new(
-          title: I18n.t("notifications.digest.title", count: occurrences.size),
-          body: items(occurrences).join(", ").upcase_first.truncate(MAX_BODY_LENGTH),
-          thread_id: "digest"
-        )
+      ApplicationPushNotification.data_only(
+        kind: :digest,
+        title: I18n.t("notifications.digest.title", count: occurrences.size),
+        body: items(occurrences).join(", ").upcase_first.truncate(MAX_BODY_LENGTH),
+        path: "/",
+        thread: "digest"
+      )
     end
 
     # In the order of the screen (TaskListComponent): the waterings are grouped first, then the critical tasks lead.

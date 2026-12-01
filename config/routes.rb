@@ -15,6 +15,12 @@ Rails.application.routes.draw do
   resources :push_devices, only: :create
   resource :test_notification, only: :create
   get "configurations/android_v1", to: "configurations#android_v1", as: :android_v1_configuration
+  # Called by the apps without a session (ADR 0021). Versioned: a breaking change gets a v2.
+  namespace :api do
+    namespace :v1 do
+      resources :push_completions, only: :create
+    end
+  end
   resources :passwords, param: :token
 
   resources :households, only: [ :index, :new, :create, :edit, :update ] do

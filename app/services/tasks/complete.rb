@@ -2,7 +2,8 @@ module Tasks
   # Marks an occurrence as done and creates the next one from the task's recurrence (none for a one-off task). The
   # task is locked: a double tap, or a concurrent archive, is serialized and the second one gets a Failure. One
   # completion per day: doing the same task twice on the same day changes nothing to the recurrence and would skew
-  # the log. The rain completes a watering too (Plants::RecordRain): no user then.
+  # the log. The rain completes a watering too (Plants::RecordRain): no user then. Its reminder, if sent, leaves the
+  # phones (Notifications::DismissReminder, ADR 0021).
   class Complete
     include Dry::Monads[:result, :do]
 
@@ -22,6 +23,7 @@ module Tasks
         )
         task.occurrences.create!(due_at: next_due_at) if next_due_at
       end
+      Notifications::DismissReminder.new.call(occurrence:)
 
       Success(occurrence)
     end
