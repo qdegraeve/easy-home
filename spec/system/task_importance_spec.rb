@@ -37,6 +37,7 @@ RSpec.describe "Task importance", type: :system do
     Tasks::MarkMissed.new.call
     visit root_path
     expect(page).to have_no_content("Traitement")
+    click_on "1 en retard"
     expect(page).to have_content("Arrosage · prévu il y a 3 j")
 
     go_to_tab("Journal")

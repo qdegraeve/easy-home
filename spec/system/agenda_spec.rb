@@ -1,14 +1,14 @@
 require "rails_helper"
 
-# Critical journey: a mistake of yesterday repaired from the agenda (UX review v3, "Annuler sur une ligne faite"),
-# without going to the journal.
+# Critical journeys of the agenda (UX review v3, decisions of December 1st): a day opened from the week, a mistake of
+# yesterday repaired there without going to the journal; the tasks view; the month view.
 RSpec.describe "Agenda", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
   # Wednesday November 18th 2026.
   around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
 
-  it "undoes from Hier a task ticked by mistake yesterday: it is late again, gone from Hier" do
+  it "opens yesterday from the week and undoes a task ticked by mistake: it is late again, behind the badge" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                          recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-17" })
@@ -19,15 +19,19 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    find("summary", text: "Hier · 1 fait").click
-    within("details#yesterday") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
+    find("a#day-2026-11-17").click
+    expect(page).to have_css("h1", text: "Mardi 17 novembre")
+    within("section[aria-labelledby=day-closed]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
     within("dialog") { click_on "Retirer" }
 
-    within("section[aria-labelledby=late]") { expect(page).to have_content("Purger les radiateurs") }
-    expect(page).to have_no_css("details#yesterday")
+    # Back on the day: still to do, late.
+    within("section[aria-labelledby=day-due]") { expect(page).to have_content("Purger les radiateurs") }
+    expect(page).to have_no_css("section[aria-labelledby=day-closed]")
+    click_on "← Agenda"
+    expect(page).to have_css("#late-badge", text: "1 en retard")
   end
 
-  it "switches to the tasks view, filters an equipment, does a task done when needed, then back to the list" do
+  it "switches to the tasks view, filters an equipment, does a task done when needed, then back to the week" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     household = user.households.sole
     dishwasher = create(:equipment, household:, name: "Lave-vaisselle")
@@ -53,7 +57,7 @@ RSpec.describe "Agenda", type: :system do
     # Back on the same filter after "Fait".
     within("#task-filters") { expect(page).to have_css("a[aria-current=page]", text: "Lave-vaisselle") }
     expect(page).to have_no_content("Sortir la poubelle jaune")
-    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Liste" }
+    within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Semaine" }
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
   end
 
@@ -69,15 +73,14 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     within("nav[aria-label=\"Vues de l'agenda\"]") { click_on "Mois" }
-    expect(page).to have_css("#day-title", text: "Mercredi 18 novembre · aujourd'hui")
+    expect(page).to have_css("#month-title", text: "Novembre 2026")
     click_on "Mois suivant : décembre 2026"
     expect(page).to have_css("#month-title", text: "Décembre 2026")
     find("a#day-2026-12-08").click
 
-    within("#day-detail") do
-      expect(page).to have_css("#day-title", text: "Mardi 8 décembre · dans 20 jours")
-      click_on "Sortir la poubelle"
-    end
+    expect(page).to have_css("h1", text: "Mardi 8 décembre")
+    expect(page).to have_content("Dans 20 jours")
+    within("section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
     expect(page).to have_css("[data-screen-title]", text: "Sortir la poubelle")
   end
 end

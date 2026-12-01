@@ -1,0 +1,48 @@
+<%# A day: a modal in the Android app (path configuration), a page in the browser. "Fait" and "Annuler" come back
+    here. %>
+<div class="mx-auto max-w-2xl">
+  <%= back_link_to t(".back"), root_path %>
+  <h1 class="mt-2 text-2xl font-bold" data-screen-title>
+    <%= page_title l(@day, format: "%A %-d %B").upcase_first %>
+  </h1>
+  <p class="text-sm text-muted"><%= relative_day(@day).upcase_first %></p>
+
+  <div class="mt-6 space-y-6">
+    <% if @due.any? %>
+      <%= render TaskListComponent.new(occurrences: @due, title: t(".to_do", count: @due.size), id: "day-due") %>
+    <% end %>
+
+    <% if @closed.any? %>
+      <%= render ListGroupComponent.new(title: t(".done", count: @closed.count(&:done?)), id: "day-closed") do |group| %>
+        <% @closed.each do |entry| %>
+          <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @planned.any? %>
+      <%= render ListGroupComponent.new(title: t(".other"), id: "day-planned") do |group| %>
+        <% planned_rows(@planned).each do |row| %>
+          <% group.with_row do %>
+            <%= link_to planned_row_path(row), class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+              <%= domain_tile(task_icon(row.task), row.task.critical? ? :alert : task_domain(row.task)) %>
+              <span class="min-w-0 flex-1">
+                <span class="block font-medium"><%= planned_row_title(row) %></span>
+                <span class="block text-sm text-muted"><%= planned_row_detail(row) %></span>
+              </span>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @due.none? && @closed.none? && @planned.none? %>
+      <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= t(".nothing") %></p>
+    <% end %>
+
+    <% if @day < Time.zone.today %>
+      <%= link_to t(".history"), journal_path,
+            class: "inline-flex min-h-11 items-center text-sm font-semibold text-action underline" %>
+    <% end %>
+  </div>
+</div>

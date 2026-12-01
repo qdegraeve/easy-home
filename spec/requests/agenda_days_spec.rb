@@ -1,0 +1,153 @@
+require "rails_helper"
+
+RSpec.describe "Agenda, a day and what is late", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
+  # Thursday December 10th 2026.
+  around { |example| travel_to(Time.zone.parse("2026-12-10 10:00")) { example.run } }
+
+  let(:user) { create(:user, :with_household, name: "Léa") }
+  let(:household) { user.households.first }
+
+  def task(title, type, config, due_on: nil, **attributes)
+    created = create(:task, household:, title:, template_key: nil, recurrence_type: type,
+                            recurrence_config: config, **attributes)
+    created.occurrences.create!(due_at: Date.parse(due_on).in_time_zone) if due_on
+    created
+  end
+
+  def sign_in(as = user)
+    post session_path, params: { email: as.email, password: "passwordpassword" }
+  end
+
+  def rows(page, id)
+    page.css("section[aria-labelledby=#{id}] li").map { |row| row.text.squish }
+  end
+
+  def headings(page)
+    page.css("main section h2").map { |heading| heading.text.squish }
+  end
+
+  describe "GET /agenda/days/:date" do
+    it "redirects a visitor to the sign in form" do
+      get agenda_day_path("2026-12-10")
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "shows a past day: who did what and when, undoable, what was missed, and the history" do
+      plants = %w[Basilic Ficus].map { |name| create(:plant, household:, name:) }
+      plants.each do |plant|
+        watering = create(:task, household:, subject: plant)
+        watering.occurrences.create!(due_at: Date.new(2026, 12, 3).in_time_zone, status: :done, completed_by: user,
+                                     completed_at: Time.zone.parse("2026-12-03 18:10"))
+      end
+      bins = task("Sortir la poubelle grise", "once", { "due_on" => "2026-12-03" }, importance: :critical)
+      bins.occurrences.create!(due_at: Date.new(2026, 12, 3).in_time_zone, status: :missed,
+                               completed_at: Time.zone.parse("2026-12-04 02:00"))
+      sign_in
+
+      get agenda_day_path("2026-12-03")
+
+      page = response.parsed_body
+      expect(page.at_css("h1").text.squish).to eq("Jeudi 3 décembre")
+      expect(page.text).to include("Il y a 7 jours")
+      expect(headings(page)).to eq([ "Fait · 2" ])
+      expect(rows(page, "day-closed").first(2).map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
+      expect(rows(page, "day-closed").last).to start_with("Sortir la poubelle grise Non fait")
+      expect(page.css("section[aria-labelledby=day-closed] button[aria-label^='Annuler']").size).to eq(2)
+      expect(page.at_css("a[href='#{journal_path}']")).to be_present
+    end
+
+    it "shows today: what is due with Fait and Reporter, then what was done" do
+      task("Changer les draps", "once", { "due_on" => "2026-12-10" }, due_on: "2026-12-10")
+      done = task("Vider le lave-vaisselle", "once", { "due_on" => "2026-12-10" }, due_on: "2026-12-10")
+      Tasks::Complete.new.call(occurrence: done.pending_occurrence, user:)
+      sign_in
+
+      get agenda_day_path("2026-12-10")
+
+      page = response.parsed_body
+      expect(headings(page)).to eq([ "À faire · 1", "Fait · 1" ])
+      expect(page.at_css("button[aria-label='Marquer comme fait : Changer les draps']")).to be_present
+      expect(page.at_css("button[aria-label='Reporter à demain : Changer les draps']")).to be_present
+      expect(page.text).not_to include("Voir tout l'historique")
+    end
+
+    it "shows a day ahead: the rhythm of what is planned, the waterings together, what is only probable" do
+      pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+      task("Nettoyer le skimmer", "fixed", { "anchor_on" => "2026-12-12", "interval" => 1, "unit" => "weeks" },
+           due_on: "2026-12-12", subject: pool)
+      task("Changer les draps", "sliding", { "interval" => 1, "unit" => "weeks" }, due_on: "2026-12-05")
+      %w[Basilic Ficus].each do |name|
+        create(:plant, :watered, household:, name:, interval_days: 3,
+                                 last_watered_at: Time.zone.parse("2026-12-10 08:00"))
+      end
+      sign_in
+
+      # The skimmer every Saturday from the 12th; the waterings on the 13th, then probably the 16th and the 19th.
+      get agenda_day_path("2026-12-19")
+
+      expect(rows(response.parsed_body, "day-planned")).to eq([
+        "Nettoyer le skimmer Piscine · Chaque semaine, le samedi",
+        "Arroser · 2 plantes Prévu si fait à temps · Basilic et Ficus"
+      ])
+
+      get agenda_day_path("2026-12-17")
+
+      expect(rows(response.parsed_body, "day-planned")).to eq([ "Changer les draps Prévu si fait à temps" ])
+    end
+
+    it "says when nothing happens, and leaves a date it cannot read" do
+      sign_in
+
+      get agenda_day_path("2026-12-24")
+
+      expect(response.parsed_body.at_css("#day-nothing").text).to eq("Rien ce jour-là.")
+
+      get agenda_day_path("2026-02-31")
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "shows a guest only what is opened to them" do
+      pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+      task("Mesurer le pH", "once", { "due_on" => "2026-12-12" }, due_on: "2026-12-12", subject: pool)
+      task("Sortir la poubelle", "once", { "due_on" => "2026-12-12" }, due_on: "2026-12-12")
+      guest = create(:household_member, household:, role: :guest)
+      Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{pool.id}" ] })
+      sign_in(guest.user)
+
+      get agenda_day_path("2026-12-12")
+
+      expect(rows(response.parsed_body, "day-due").map { |row| row[/\A[^·]+/].strip })
+        .to eq([ "Mesurer le pH Piscine" ])
+    end
+  end
+
+  describe "GET /agenda/late" do
+    it "lists what is late, the task that must not be missed first, with Fait and Reporter" do
+      task("Purger les radiateurs", "once", { "due_on" => "2026-12-04" }, due_on: "2026-12-04")
+      task("Sortir la poubelle", "once", { "due_on" => "2026-12-09" }, due_on: "2026-12-09", importance: :critical)
+      task("Changer les draps", "once", { "due_on" => "2026-12-10" }, due_on: "2026-12-10")
+      sign_in
+
+      get agenda_late_path
+
+      page = response.parsed_body
+      expect(headings(page)).to eq([ "En retard · 2" ])
+      expect(rows(page, "late").map { |row| row[/\A\D+?(?= ·| prévu)/] })
+        .to eq([ "Sortir la poubelle", "Purger les radiateurs" ])
+      expect(page.at_css("button[aria-label='Reporter à demain : Purger les radiateurs']")).to be_present
+      expect(page.text).not_to include("Changer les draps")
+    end
+
+    it "says when nothing is late anymore" do
+      sign_in
+
+      get agenda_late_path
+
+      expect(response.parsed_body.at_css("#late-nothing").text).to eq("Plus rien en retard.")
+    end
+  end
+end

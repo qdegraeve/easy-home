@@ -71,6 +71,7 @@ RSpec.describe "Bins", type: :system do
     travel_to(Time.zone.parse("2026-12-08 02:00"))
     Tasks::MarkMissed.new.call
     go_to_tab("Aujourd'hui")
+    click_on "1 en retard"
     click_on "Marquer comme fait : Préparer la saison cyclonique"
     expect(page).to have_content("Préparer la saison cyclonique noté.")
     go_to_tab("Maison")
