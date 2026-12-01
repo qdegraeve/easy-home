@@ -58,7 +58,7 @@ RSpec.describe Catalogue do
 
   it "offers a rule after the last time one period from today, as if just done" do
     suggestion = described_class::Suggestion.new(
-      key: "dishwasher.filter", importance: "flexible", reminder_minute: nil,
+      key: "dishwasher.filter", importance: "flexible", reminder_minute: nil, icon: nil,
       recurrence: { "type" => "sliding", "interval" => 1, "unit" => "months" }
     )
 
@@ -72,5 +72,12 @@ RSpec.describe Catalogue do
       expect(kind.suggestion_keys - described_class.suggestions.keys).to be_empty, kind.key
     end
     expect(described_class.equipment_kind_keys).to include("other")
+  end
+
+  it "gives the bins a bin in front of their rows, a known icon, and no icon to the others" do
+    icons = described_class.suggestions.values.to_h { |suggestion| [ suggestion.key, suggestion.icon ] }
+
+    expect(icons.compact).to eq(%w[bins.yellow bins.grey bins.yellow_back bins.bulky].index_with(:trash_2))
+    expect(IconComponent::SHAPES).to have_key("trash-2")
   end
 end

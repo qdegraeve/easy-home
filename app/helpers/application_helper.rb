@@ -79,11 +79,14 @@ module ApplicationHelper
     path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
   end
 
-  # The icon of a task, by what it is about (UX review v3, "Organisation en trois onglets"): a drop for a watering, a
-  # bin for the bins of the catalogue, a sprout for a plant, its own icon for an equipment, else the house.
+  # The icon of an element, by what a task is about (UX review v3, "Organisation en trois onglets"): a drop for a
+  # watering, the icon of its suggestion (a bin for the bins of the catalogue), a sprout for a plant, its own icon for
+  # an equipment, else the house.
   def task_icon(task)
     return :droplet if task.watering?
-    return :trash_2 if task.template_key.to_s.start_with?("bins.")
+
+    suggestion_icon = Catalogue.suggestion(task.suggestion_key)&.icon
+    return suggestion_icon if suggestion_icon
 
     case task.subject
     when nil then :house
@@ -92,7 +95,7 @@ module ApplicationHelper
     end
   end
 
-  # The tile in front of a task row: its icon in the colour of its domain (the same as its chip in the agenda), and a
+  # The tile in front of a task row: its icon in the color of its domain (the same as its chip in the agenda), and a
   # small red mark when it must not be missed, so that the domain stays readable. domain: :neutral for a row greyed
   # out (missed, postponed).
   def task_tile(task, domain: task_domain(task), icon_name: task_icon(task))

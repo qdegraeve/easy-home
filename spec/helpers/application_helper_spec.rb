@@ -39,17 +39,21 @@ RSpec.describe ApplicationHelper, type: :helper do
 
       expect(helper.task_icon(build_stubbed(:task, subject: plant, template_key: Plant::WATERING_TEMPLATE_KEY)))
         .to eq(:droplet)
-      expect(helper.task_icon(build_stubbed(:task, subject: nil, template_key: "bins.yellow"))).to eq(:trash_2)
+      bins = build_stubbed(:task, subject: nil, template_key: nil, suggestion_key: "bins.yellow")
+      expect(helper.task_icon(bins)).to eq(:trash_2)
       expect(helper.task_icon(build_stubbed(:task, subject: plant, template_key: nil))).to eq(:sprout)
       pool = build_stubbed(:equipment, kind: "pool")
       expect(helper.task_icon(build_stubbed(:task, subject: pool, template_key: nil))).to eq(:waves)
       expect(helper.task_icon(build_stubbed(:task, subject: nil, template_key: nil))).to eq(:house)
+      # A suggestion without icon, or a task made by hand: what it is about.
+      expect(helper.task_icon(build_stubbed(:task, subject: pool, template_key: nil, suggestion_key: "pool.ph")))
+        .to eq(:waves)
     end
   end
 
   describe "#task_tile" do
     it "keeps the colour of the domain for a task that must not be missed, with a red mark said to screen readers" do
-      bins = build_stubbed(:task, subject: nil, template_key: "bins.grey", importance: :critical)
+      bins = build_stubbed(:task, subject: nil, template_key: nil, suggestion_key: "bins.grey", importance: :critical)
 
       tile = Capybara.string(helper.task_tile(bins))
 

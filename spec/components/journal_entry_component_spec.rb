@@ -35,6 +35,17 @@ RSpec.describe JournalEntryComponent, type: :component do
     expect(line(entry(watering, source: :rain))).to start_with("Citronnier Arrosé par la pluie · 18 h 30")
   end
 
+  # The tile: what the task is about in the color of its domain, greyed when not done; the rain keeps its cloud.
+  it "shows what the task is about, greyed out when it was not done" do
+    tile = ->(occurrence) { render_inline(described_class.new(entry: occurrence, user: me)).at_css("span.size-10") }
+
+    expect(tile.(entry(pruning, by: me))["class"]).to include("bg-plants-soft")
+    expect(tile.(entry(pruning, by: me)).at_css("svg")["data-icon"]).to eq("sprout")
+    expect(tile.(entry(bins, status: :missed))["class"]).to include("bg-subtle")
+    expect(tile.(entry(bins, status: :missed)).at_css("svg")["data-icon"]).to eq("house")
+    expect(tile.(entry(watering, source: :rain)).at_css("svg")["data-icon"]).to eq("cloud-rain")
+  end
+
   it "names another member by the start of the e-mail" do
     sam = create(:user, email: "sam.dupont@example.com")
 

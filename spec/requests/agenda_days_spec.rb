@@ -96,6 +96,8 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_day_path("2026-12-17")
 
       expect(rows(response.parsed_body, "day-planned")).to eq([ "Changer les draps Prévu si fait à temps" ])
+      icons = response.parsed_body.css("section[aria-labelledby=day-planned] li span.size-10 svg")
+      expect(icons.map { |icon| icon["data-icon"] }).to eq(%w[house])
     end
 
     it "only says what is planned on a day ahead, without Fait: it may have been done early today" do

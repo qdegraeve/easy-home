@@ -483,8 +483,8 @@ Tâches, semaine avec aujourd'hui dessous, page Historique en fil).
    La **semaine** est une grille de pastilles comme le mois, du lundi au dimanche : **2 jours par ligne sur téléphone**
    (libellés entiers, 4 pastilles puis « +N »), **7 colonnes sur ordinateur** (6 pastilles puis « +N »). Le badge
    « N en retard » reste en haut de l'agenda. Un jour à venir s'ouvre sans bouton Fait.
-4. **Chaque ligne de tâche** porte l'icône de son domaine dans une pastille de la couleur du domaine, la même que les
-   pastilles du mois.
+4. **Chaque ligne de tâche** porte l'icône de l'élément (poubelle, plante, équipement, maison) dans une pastille de la
+   couleur de son domaine, la même que les pastilles du mois ; une tâche à ne pas rater y ajoute une marque rouge.
 5. **Supprimés** : la vue Tâches de l'agenda (`/agenda/tasks`), le Journal en fil, les filtres par sujet (la recherche
    les remplace).
 
