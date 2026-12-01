@@ -26,11 +26,12 @@ RSpec.describe Notifications::SendDigest do
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob).with(
         "ApplicationPushNotification",
-        hash_including(
+        push(
+          kind: :digest,
           title: "3 tâches aujourd'hui",
           body: "Arroser 2 plantes, Pailler le pied (Citronnier)",
-          thread_id: "digest",
-          data: { path: "/" }
+          path: "/",
+          thread: "digest"
         ),
         device
       ).and have_enqueued_job(ApplicationPushNotificationJob).with(anything, anything, other_phone)
@@ -46,7 +47,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user: guest.user, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with("ApplicationPushNotification", hash_including(body: "Arroser Citronnier"), guest_phone)
+      .with("ApplicationPushNotification", push(body: "Arroser Citronnier"), guest_phone)
 
     guest.update!(access_ends_on: Date.new(2026, 11, 15))
     guest.user.update_column(:last_digest_on, nil)
@@ -61,7 +62,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, hash_including(body: "Traitement (Citronnier), arroser Citronnier"), device)
+      .with(anything, push(body: "Traitement (Citronnier), arroser Citronnier"), device)
   end
 
   it "lists only the tasks that must not be missed when the user asked so, and nothing on the other days" do
@@ -76,7 +77,7 @@ RSpec.describe Notifications::SendDigest do
       .occurrences.create!(due_at: today.in_time_zone)
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, hash_including(title: "1 tâche aujourd'hui", body: "Traitement (Citronnier)"), device)
+      .with(anything, push(title: "1 tâche aujourd'hui", body: "Traitement (Citronnier)"), device)
   end
 
   it "sends nothing when nothing is due, and does not try again the same day" do
@@ -104,7 +105,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, hash_including(title: "1 tâche aujourd'hui", body: "Arroser Citronnier"), device)
+      .with(anything, push(title: "1 tâche aujourd'hui", body: "Arroser Citronnier"), device)
   end
 
   it "skips the tasks of an archived plant" do
@@ -113,7 +114,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, hash_including(body: "Arroser Citronnier"), device)
+      .with(anything, push(body: "Arroser Citronnier"), device)
   end
 
   it "names a task without subject by its title, and shortens a long list" do
@@ -125,7 +126,7 @@ RSpec.describe Notifications::SendDigest do
 
     described_class.new.call(user:, today:)
 
-    body = enqueued_jobs.sole[:args].second["body"]
+    body = enqueued_jobs.sole[:args].second["data"]["body"]
     expect(body).to start_with("Tâche numéro 0, Tâche numéro 1")
     expect(body).to end_with("...")
     expect(body.length).to eq(described_class::MAX_BODY_LENGTH)
@@ -140,7 +141,7 @@ RSpec.describe Notifications::SendDigest do
 
     described_class.new.call(user:, today:)
 
-    expect(enqueued_jobs.sole[:args].second["body"])
+    expect(enqueued_jobs.sole[:args].second["data"]["body"])
       .to eq("Ce soir 19 h : sortir la poubelle jaune, à 14 h 30 : aérer la cave")
   end
 
@@ -154,6 +155,6 @@ RSpec.describe Notifications::SendDigest do
 
     described_class.new.call(user:, today:)
 
-    expect(enqueued_jobs.sole[:args].second["body"]).to eq("Sortir la poubelle, Aérer")
+    expect(enqueued_jobs.sole[:args].second["data"]["body"]).to eq("Sortir la poubelle, Aérer")
   end
 end

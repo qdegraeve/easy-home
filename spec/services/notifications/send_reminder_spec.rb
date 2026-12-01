@@ -21,11 +21,25 @@ RSpec.describe Notifications::SendReminder do
     expect { described_class.new.call(occurrence: bins) }
       .to have_enqueued_job(ApplicationPushNotificationJob).with(
         "ApplicationPushNotification",
-        hash_including(title: "Sortir la poubelle jaune", thread_id: "task-#{bins.task_id}",
-                       data: { path: "/tasks/#{bins.task_id}" }),
+        push(kind: :reminder, title: "Sortir la poubelle jaune", path: "/tasks/#{bins.task_id}",
+             thread: "task-#{bins.task_id}"),
         device
       ).and have_enqueued_job(ApplicationPushNotificationJob).with(anything, anything, other_phone)
     expect(bins.reload).to have_attributes(reminders_sent: 1, last_reminded_at: Time.current)
+  end
+
+  it "gives each account its own notification, whose Fait button does this occurrence as this account (ADR 0021)" do
+    other = create(:household_member, household:, role: :member).user
+    other_phone = create(:push_device, owner: create(:session, user: other))
+
+    described_class.new.call(occurrence: bins)
+
+    tokens = enqueued_jobs.to_h do |job|
+      _class_name, notification, phone = ActiveJob::Arguments.deserialize(job[:args])
+      [ phone, notification[:data][:token] ]
+    end
+    expect(TaskOccurrence.from_completion_token(tokens[device])).to eq([ bins, user ])
+    expect(TaskOccurrence.from_completion_token(tokens[other_phone])).to eq([ bins, other ])
   end
 
   it "says a follow-up, and names the plant or equipment of the task, never its instructions" do
@@ -37,7 +51,7 @@ RSpec.describe Notifications::SendReminder do
 
     expect { described_class.new.call(occurrence:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, hash_including(title: "Toujours à faire : tailler · Citronnier"), device)
+      .with(anything, push(title: "Toujours à faire : tailler · Citronnier"), device)
     expect(enqueued_jobs.to_s).not_to include("Couper les gourmands")
   end
 

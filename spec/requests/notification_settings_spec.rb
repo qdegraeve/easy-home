@@ -190,7 +190,7 @@ RSpec.describe "Notification settings", type: :request do
 
       expect { post test_notification_path }
         .to have_enqueued_job(ApplicationPushNotificationJob).exactly(:once)
-        .with("ApplicationPushNotification", hash_including(title: "Notification de test"), device)
+        .with("ApplicationPushNotification", push(title: "Notification de test"), device)
       expect(flash[:notice]).to eq("Notification de test envoyée à 1 téléphone.")
     end
 
