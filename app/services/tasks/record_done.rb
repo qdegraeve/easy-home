@@ -1,7 +1,7 @@
 module Tasks
   # "Fait" on a task done when needed (Recurrence::OnDemand): it has no open occurrence, so the completion is recorded
   # directly as a done line of the journal, due the day it was done. Under the task lock, once a day, on an active task
-  # only, like Tasks::Complete. Undone from the journal like any completion (Tasks::CancelCompletion).
+  # only, like Tasks::Complete. Undone from its day like any completion (Tasks::CancelCompletion).
   class RecordDone
     include Dry::Monads[:result, :do]
 

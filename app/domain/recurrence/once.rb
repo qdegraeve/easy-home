@@ -13,6 +13,10 @@ module Recurrence
       due_on.in_time_zone if last_completed_at.nil?
     end
 
+    def dates_between(from:, to:, first_on:)
+      (from..to).cover?(first_on) ? [ first_on ] : []
+    end
+
     def period_days
       nil
     end

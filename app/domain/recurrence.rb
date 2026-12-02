@@ -8,6 +8,9 @@
 #   occurrence; not_before: earliest acceptable day (only Fixed uses it, to skip the past dates of its rule).
 # - #period_days: approximate length of a period (tolerance), nil without one.
 # - #dated?: whether the task has due dates (not "quand il le faut", Recurrence::OnDemand).
+# - #dates_between(from:, to:, first_on:): the dates in from..to of the series that starts on first_on (the open
+#   occurrence, or the day it is done) and goes on by the rule, each done on its day: certain for Fixed, probable for
+#   Sliding (the calendar, CalendarQuery). Once: first_on alone; OnDemand: none.
 # What happens after a miss depends on the rule and the importance: Tolerance.after_miss.
 module Recurrence
   class InvalidConfig < ArgumentError; end
@@ -22,7 +25,13 @@ module Recurrence
     when "once" then Once.new(due_on: date(config["due_on"]))
     when "on_demand" then OnDemand.new
     when "fixed"
-      Fixed.new(anchor_on: date(config["anchor_on"]), interval: config["interval"], unit: config["unit"])
+      Fixed.new(
+        anchor_on: date(config["anchor_on"]),
+        interval: config["interval"],
+        unit: config["unit"],
+        weekdays: config["weekdays"],
+        day: config["day"]
+      )
     else raise InvalidConfig, "Unknown recurrence type: #{type.inspect}"
     end
   end

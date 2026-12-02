@@ -1,6 +1,6 @@
 # 0013. Identité visuelle : palette en jetons Tailwind et icônes Lucide copiées
 
-- Statut : acceptée
+- Statut : acceptée, palette amendée par 0022
 - Date : 2026-11-21
 
 ## Contexte

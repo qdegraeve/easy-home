@@ -1,25 +1,32 @@
 # One line of the journal (UX review, "qui a fait quoi"): what changes from a line to the next first (the plant
 # watered, the task done), then what happened, who did it and when. A completion can be undone from here; a postponed
-# or missed occurrence is a discreet line, nothing to undo. Used by the journal and by "Fait aujourd'hui".
+# or missed occurrence is a discreet line, nothing to undo. Used by the journal and by the agenda (today, yesterday),
+# where the avatar of who did it comes before (UX review v3, "on y voit les gens").
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
 class JournalEntryComponent < ViewComponent::Base
-  def initialize(entry:, user:)
+  def initialize(entry:, user:, avatar: false)
     @entry = entry
     @task = entry.task
     @user = user
+    @avatar = avatar
   end
 
   private
 
   attr_reader :entry, :task, :user
 
+  # The person who did it, a member still there.
+  def avatar_of
+    entry.completed_by if @avatar && entry.done? && !entry.by_rain?
+  end
+
   def title
     task.watering? ? task.subject&.name || task.title : task.title
   end
 
-  # "Arrosé · par Sam · 18 h 00", "Citronnier · Échéance reportée · par vous", "Non fait, prévu le lun 16 nov.".
+  # "Arrosé · par Sam · 18 h 00", "Citronnier · Échéance reportée · par toi", "Non fait, prévu le lun 16 nov.".
   def meta
     parts = [ (task.subject.name if task.subject && !task.watering?) ]
     if entry.missed?
@@ -32,7 +39,7 @@ class JournalEntryComponent < ViewComponent::Base
     parts.compact.join(" · ")
   end
 
-  # "par vous", "par Sam", "par la pluie", "par un ancien membre" (account deleted, ADR 0019) (User#display_name).
+  # "par toi", "par Sam", "par la pluie", "par un ancien membre" (account deleted, ADR 0019) (User#display_name).
   def author
     return t(entry.done? && task.watering? ? ".watered_by_rain" : ".by_rain") if entry.by_rain?
     return t(".by_former_member") unless entry.completed_by
@@ -41,12 +48,10 @@ class JournalEntryComponent < ViewComponent::Base
     t(".by", name: entry.completed_by.display_name)
   end
 
+  # What the task is about, like the other rows; the rain keeps its cloud, the cause of the entry. Missed or postponed
+  # is said by the greyed tile and the text.
   def icon_name
-    return :x if entry.missed?
-    return :redo_2 if entry.postponed?
-    return :cloud_rain if entry.by_rain?
-
-    task.watering? ? :droplet : :check
+    entry.by_rain? ? :cloud_rain : helpers.task_icon(task)
   end
 
   # "Arrosage · Basilic", "Tailler · Citronnier": names the line in the cancel button and its confirmation.

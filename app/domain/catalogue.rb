@@ -5,8 +5,9 @@ module Catalogue
   FILE = Rails.root.join("config/catalogue.yml")
 
   # An immutable suggestion: its key ("bins.yellow"), importance, recurrence ({ "type", "interval", "unit", "month",
-  # "day" }) and reminder time (minutes after midnight, or nil); its texts come from I18n.
-  Suggestion = Data.define(:key, :importance, :recurrence, :reminder_minute) do
+  # "day" }), reminder time (minutes after midnight, or nil) and icon (a task of the house without subject: the bins;
+  # nil otherwise); its texts come from I18n.
+  Suggestion = Data.define(:key, :importance, :recurrence, :reminder_minute, :icon) do
     def title
       I18n.t("catalogue.suggestions.#{key}.title")
     end
@@ -56,7 +57,44 @@ module Catalogue
     end
   end
 
+  # A kind of practical information: its key ("wifi"), group of the list, icon and whether it has a detail; its texts
+  # come from I18n.
+  InfoKind = Data.define(:key, :group, :icon, :detail) do
+    def name
+      I18n.t("catalogue.info_kinds.#{key}.name")
+    end
+
+    def value_label
+      I18n.t("catalogue.info_kinds.#{key}.value")
+    end
+
+    def detail_label
+      I18n.t("catalogue.info_kinds.#{key}.detail", default: nil)
+    end
+
+    def group_name
+      I18n.t("catalogue.info_groups.#{group}")
+    end
+  end
+
   class << self
+    def info_kinds
+      @info_kinds ||= Ractor.make_shareable(
+        data.fetch("info_kinds").map do |key, entry|
+          InfoKind.new(key:, group: entry.fetch("group"), icon: entry.fetch("icon").to_sym,
+                       detail: entry.fetch("detail"))
+        end
+      )
+    end
+
+    def info_kind(key)
+      info_kinds.find { |kind| kind.key == key.to_s }
+    end
+
+    def info_kind_keys
+      info_kinds.map(&:key)
+    end
+
     def equipment_kinds
       @equipment_kinds ||= Ractor.make_shareable(
         data.fetch("equipment_kinds").map do |key, entry|
@@ -98,7 +136,7 @@ module Catalogue
       @suggestions ||= Ractor.make_shareable(
         data.fetch("suggestions").to_h do |key, entry|
           [ key, Suggestion.new(key:, importance: entry.fetch("importance"), recurrence: entry.fetch("recurrence"),
-                                reminder_minute: entry["reminder_minute"]) ]
+                                reminder_minute: entry["reminder_minute"], icon: entry["icon"]&.to_sym) ]
         end
       )
     end

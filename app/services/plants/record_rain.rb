@@ -3,7 +3,7 @@ module Plants
   # once, then applied to the open waterings due by tomorrow of the plants placed where it rains
   # (Location#rain_exposed): heavy rain completes them (the next one starts from today), a shower postpones them by one
   # day (Rain.effect). Plants indoors or under a roof are never touched, nor a watering done today. Each change goes
-  # through the usual services, under the task lock, and is undone from the journal like a manual one.
+  # through the usual services, under the task lock, and is undone from its day like a manual one.
   #
   # The rule is applied again until it went through (Rainfall#applied_at): a restart in the middle is caught up by the
   # next run, and the tasks already closed by the rain that day are skipped. "Today" is the day of the application time

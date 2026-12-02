@@ -152,9 +152,9 @@ Gradle fusionne ces fichiers avec ceux de `main`, **seulement en debug**, comme 
 - `HotwireBottomNavigationController` (Hotwire Native) relie la barre d'onglets aux navigateurs : un appui change
   d'onglet, un second appui sur l'onglet actif revient à sa page de départ ; la barre se masque dans une modal et quand
   le clavier est ouvert. `lazyLoadTabs` : un onglet ne charge sa page qu'au premier appui.
-- `navigatorConfigurations()` : déclare **trois navigateurs**, un par onglet (`MainTabs.kt`) : `today` sur `/`,
-  `house` sur `/house`, `journal` sur `/journal`. Chacun a **sa propre pile** : on peut ouvrir une plante dans Maison,
-  passer dans Journal, puis revenir dans Maison sur la même plante.
+- `navigatorConfigurations()` : déclare **trois navigateurs**, un par onglet (`MainTabs.kt`) : `tasks` sur `/`
+  (Tâches : Aujourd'hui, puis Historique), `agenda` sur `/agenda`, `house` sur `/house`. Chacun a **sa propre pile** :
+  on peut ouvrir une plante dans Maison, passer dans l'Agenda, puis revenir dans Maison sur la même plante.
 
 Note sur `R.layout.activity_main` : `R` est une classe générée par le build qui donne un identifiant à chaque
 ressource. C'est un peu l'équivalent des helpers de routes générés par Rails (`plants_path`).
@@ -230,17 +230,17 @@ foyer garde ses liens de compte (`shared/_account_nav`). La barre d'onglets web 
 
 Comportements propres aux onglets (`MainActivity`) :
 
-- **Retour à jour** : revenir sur un onglet rafraîchit sa page (un arrosage fait dans Aujourd'hui apparaît dans
-  Journal, un changement de foyer dans Maison).
-- **Retour du téléphone** : dans un onglet, il remonte sa pile ; à la page de départ de Maison ou de Journal, il ramène
-  à Aujourd'hui ; à la page de départ d'Aujourd'hui, il quitte l'app.
+- **Retour à jour** : revenir sur un onglet rafraîchit sa page (un arrosage fait dans Tâches apparaît dans
+  l'Agenda, un changement de foyer dans Maison).
+- **Retour du téléphone** : dans un onglet, il remonte sa pile ; à la page de départ de l'Agenda ou de Maison, il
+  ramène à Tâches ; à la page de départ de Tâches, il quitte l'app.
 - **Déconnexion** : sur les pages de connexion, la barre d'onglets est masquée ; on se reconnecte dans l'onglet où l'on
   était. Une fois reconnecté, la barre revient et **tous** les onglets repartent de leur page de départ pour la
   nouvelle session (sinon, se reconnecter depuis Maison y mettait l'accueil à la place de Maison). Seule la page
   affichée compte : les autres onglets chargent des pages en arrière-plan (leur page de départ, une redirection vers
   la connexion) qui ne disent rien de la connexion de l'utilisateur ; les prendre en compte faisait réapparaître les
-  onglets sur la connexion et laissait des onglets vides. Vérifié sur le téléphone : déconnexion depuis Maison,
-  Journal et Aujourd'hui, puis reconnexion, et relance de l'app déconnectée.
+  onglets sur la connexion et laissait des onglets vides. Vérifié sur le téléphone (onglets de la v0.2) : déconnexion depuis
+  Maison, Journal et Aujourd'hui, puis reconnexion, et relance de l'app déconnectée.
 - **Insets** : la barre d'onglets se place au-dessus de la barre système ; masquée (modal, clavier), ce sont les pages
   qui prennent cette marge, pour que leur bas (toasts, boutons) reste visible.
 - **Supprimer une plante** (`data-turbo-action="replace"`) : la fiche quitte la pile. Depuis Maison > Plantes, on
@@ -391,7 +391,7 @@ Chrome : chrome://inspect  ◄────────────────�
 Ce qui se passe au lancement, d'après les journaux :
 
 1. Android crée `EasyHomeApplication` : configuration et chargement des règles.
-2. Android ouvre `MainActivity` : le navigateur de l'onglet Aujourd'hui visite `BASE_URL` (`/`) ; Maison et Journal
+2. Android ouvre `MainActivity` : le navigateur de l'onglet Tâches visite `BASE_URL` (`/`) ; l'Agenda et Maison
    attendent leur premier appui.
 3. Rails redirige vers `/session/new` si tu n'es pas connecté ; la règle `replace_root` s'applique.
 4. La page est chargée à froid (*cold boot*) : HTML, CSS et JavaScript complets, une seule fois.

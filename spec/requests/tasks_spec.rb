@@ -50,7 +50,7 @@ RSpec.describe "Tasks", type: :request do
     expect(task.reload.reminder_minute).to be_nil
   end
 
-  it "repeats a task every N months after the last time, and refuses months on fixed dates" do
+  it "repeats a task every N months after the last time or on a day of the month, and refuses days on fixed dates" do
     sign_in(user)
 
     post tasks_path, params: { task: { title: "Manœuvrer le groupe de sécurité", recurrence_type: "sliding",
@@ -60,8 +60,13 @@ RSpec.describe "Tasks", type: :request do
     get edit_task_path(household.tasks.sole)
     expect(response.parsed_body.at_css("select[name='task[unit]'] option[selected]")["value"]).to eq("months")
 
-    post tasks_path, params: { task: { title: "Saison", recurrence_type: "fixed", due_on: "2026-11-16", interval: "3",
+    post tasks_path, params: { task: { title: "Compteur", recurrence_type: "fixed", due_on: "2026-11-16", interval: "1",
                                        unit: "months" } }
+    follow_redirect!
+    expect(response.parsed_body.text.squish).to include("Chaque mois, le 16 · aujourd'hui")
+
+    post tasks_path, params: { task: { title: "Saison", recurrence_type: "fixed", due_on: "2026-11-16", interval: "3",
+                                       unit: "days" } }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("pour un jour fixe")
   end
@@ -206,6 +211,28 @@ RSpec.describe "Tasks", type: :request do
       follow_redirect!
       get house_tasks_path, headers: app # the screen under the sheet, loaded again
       expect(response.parsed_body.text).to include("Tâche « Aérer » supprimée.")
+    end
+
+    it "lists its passages, newest first: when, by whom, on time, how late, missed or postponed" do
+      ph = create(:task, household:, title: "Mesurer le pH", template_key: nil, recurrence_type: "sliding",
+                         recurrence_config: { "interval" => 1, "unit" => "weeks" })
+      tom = create(:household_member, household:, user: create(:user, name: "Tom")).user
+      { "2026-11-02" => [ :done, "2026-11-02", user ], "2026-11-06" => [ :done, "2026-11-08", tom ],
+        "2026-11-10" => [ :missed, "2026-11-11", nil ], "2026-11-12" => [ :postponed, "2026-11-12", user ] }
+        .each do |due_on, (status, closed_on, by)|
+          ph.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, status:, completed_by: by,
+                                 completed_at: Date.parse(closed_on).in_time_zone.change(hour: 19))
+        end
+      sign_in(user)
+
+      get task_path(ph)
+
+      page = response.parsed_body
+      expect(page.at_css("#task-passages").text.squish).to eq("Ses 4 derniers passages")
+      expect(page.css("section[aria-labelledby=task-passages] li").map { |row| row.text.squish }).to eq([
+        "jeu 12 nov. Reporté", "mar 10 nov. Non fait", "T dim 8 nov. par Tom 2 jours de retard",
+        "#{user.display_name.first.upcase} lun 2 nov. par toi à temps"
+      ])
     end
 
     it "postpones from the sheet, back to it" do

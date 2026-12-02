@@ -30,6 +30,17 @@ module Recurrence
       after_period(last_completed_at.to_date).in_time_zone(last_completed_at.time_zone)
     end
 
+    # first_on, then one period after the other: probable dates, if each is done on its day.
+    def dates_between(from:, to:, first_on:)
+      dates = []
+      date = first_on
+      while date <= to
+        dates << date if date >= from
+        date = after_period(date)
+      end
+      dates
+    end
+
     # The interval in days, for the rules counted in days (the watering of a plant), nil otherwise.
     def interval_days
       interval if unit == "days"

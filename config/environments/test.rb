@@ -54,4 +54,10 @@ Rails.application.configure do
 
   # A password easy to type, accepted outside production whatever PasswordPolicy says (ADR 0020).
   config.x.allowed_passwords = [ "passwordpassword" ]
+
+  # Active Record Encryption (the values of the practical information): fixed keys, for the specs only. Development
+  # and production read theirs from their credentials (active_record_encryption), never from the repository.
+  config.active_record.encryption.primary_key = "test-only-primary-key-not-a-secret"
+  config.active_record.encryption.deterministic_key = "test-only-deterministic-key-not-a-secret"
+  config.active_record.encryption.key_derivation_salt = "test-only-key-derivation-salt-not-a-secret"
 end

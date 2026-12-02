@@ -48,7 +48,7 @@ RSpec.describe Plants::RequestAnalysis do
     result = described_class.new.call(plant:, user:, params: { photo_ids: [ create(:photo).id ] })
 
     expect(result.failure.last.errors.full_messages)
-      .to eq([ "Photos à analyser : choisissez parmi les photos de cette plante" ])
+      .to eq([ "Photos à analyser : choisis parmi les photos de cette plante" ])
   end
 
   it "answers already_pending when two requests cross each other" do

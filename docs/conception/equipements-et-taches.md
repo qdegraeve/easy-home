@@ -83,7 +83,7 @@ Household ─┬─< Plant ───────┬─< Photo (subject)
   Scalable : un nouvel objet à entretenir = une ligne de catalogue, pas une table.
 - `Task#subject` reste polymorphe ; `Photo` le devient (migration en deux temps). Un « contrat de sujet » commun
   (nom, foyer, tâches, photos) vérifié par une spec partagée.
-- `tasks` : `instructions` (Comment faire), `reminder_minute`, `suggestion_key` (d'où vient la tâche, sans effet) ;
+- `tasks` : `instructions` (Comment faire), `reminder_minute`, `suggestion_key` (d'où vient la tâche ; donne l'icône de ses lignes) ;
   rythmes `once`, `sliding` (avec unités), `fixed`, `on_demand`.
 - **Catalogue** des suggestions en YAML (`config/catalogue.yml`) + textes en I18n ; copiés dans la tâche à sa création
   (l'utilisateur peut tout modifier ensuite). Pas de table.
@@ -167,7 +167,7 @@ Les PR 1 à 3 livrent la poubelle qui marche avant tout équipement.
 | Colonne | Type | Contraintes | Rôle |
 |---|---|---|---|
 | `instructions` | text | null ; ≤ 5 000 (validation) | « Comment faire » |
-| `suggestion_key` | string | null | suggestion d'origine (`bins.yellow`) ; aucun comportement n'en dépend |
+| `suggestion_key` | string | null | suggestion d'origine (`bins.yellow`) ; seule l'icône des lignes en dépend (`icon` du catalogue) |
 | `reminder_minute` | integer | null ; CHECK `reminder_minute BETWEEN 300 AND 1320` ; validation au quart d'heure | rappel le jour de l'échéance, en minutes après minuit, fuseau de l'application (sans heure d'été, ADR 0017) ; null = résumé du matin seulement |
 
 - `recurrence_type` : `once`, `sliding`, `fixed`, `on_demand` (enum Rails, chaîne).

@@ -1,0 +1,16 @@
+<%# The views of the Tâches tab, Aujourd'hui | Historique (UX review v3, "Organisation en trois onglets"): a segmented
+    control, like the agenda's. In the browser each view replaces the other in its history. In the Android app,
+    Historique is pushed above Aujourd'hui, which stays the start page of the tab (where a notification, a second tap
+    on the tab and "back" lead); Aujourd'hui itself clears the stack ("/" is replace_root). Locals: current. %>
+<nav aria-label="<%= t(".label") %>" class="inline-flex rounded-full bg-subtle p-1">
+  <% { today: root_path, history: history_path }.each do |view, path| %>
+    <%= link_to t(".#{view}"), path,
+          aria: { current: ("page" if view == current) },
+          data: { turbo_action: ("replace" unless hotwire_native_app?) },
+          class: class_names(
+            "inline-flex min-h-9 items-center rounded-full px-4 text-sm font-semibold",
+            "bg-surface text-ink shadow-sm": view == current,
+            "text-muted hover:text-ink": view != current
+          ) %>
+  <% end %>
+</nav>

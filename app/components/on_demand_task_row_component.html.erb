@@ -1,7 +1,5 @@
 <div class="flex items-center gap-3 px-3 py-2">
-  <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-plants">
-    <%= helpers.icon(mark_icon) %>
-  </span>
+  <%= helpers.task_tile(task) %>
   <%= link_to helpers.task_path(task),
         class: "-mx-1 block min-h-11 min-w-0 flex-1 rounded-xl px-1 active:bg-subtle" do %>
     <span class="block font-medium">

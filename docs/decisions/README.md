@@ -15,7 +15,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0010](0010-modele-par-type-et-taches-polymorphes.md) | Un modèle par type d'élément, tâches rattachées par un sujet polymorphe | Acceptée, amendée par 0016 |
 | [0011](0011-stockage-des-photos.md) | Stockage des photos : Active Storage sur disque, images normalisées sans métadonnées | Acceptée |
 | [0012](0012-notifications-push.md) | Notifications push : résumé du matin par action_push_native et Firebase | Acceptée |
-| [0013](0013-identite-visuelle-et-icones.md) | Identité visuelle : palette en jetons Tailwind et icônes Lucide copiées | Acceptée |
+| [0013](0013-identite-visuelle-et-icones.md) | Identité visuelle : palette en jetons Tailwind et icônes Lucide copiées | Acceptée (palette : 0022) |
 | [0014](0014-bridge-components.md) | Bridge components : boutons et menus natifs pilotés par les pages | Acceptée |
 | [0015](0015-arrosage-par-la-pluie.md) | La pluie compte comme un arrosage | Acceptée |
 | [0016](0016-equipement-generique-et-domaines.md) | Un modèle par domaine qui calcule, un équipement générique pour le reste | Acceptée |
@@ -24,6 +24,8 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0019](0019-membres-invitations-et-invites.md) | Membres, invitation par lien et invités par sujet | Acceptée (invitation par e-mail : 0020) |
 | [0020](0020-authentification.md) | Authentification : générateur Rails, invitation par e-mail, mots de passe longs | Acceptée |
 | [0021](0021-fait-depuis-la-notification.md) | « Fait » depuis la notification : jeton signé, données seules | Acceptée |
+| [0022](0022-identite-lagon.md) | Identité « Lagon » : une palette plus familiale | Acceptée (palette « Abricot » le 2 déc. 2026) |
+| [0023](0023-infos-pratiques-chiffrees.md) | Infos pratiques : valeurs chiffrées par Active Record Encryption | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 

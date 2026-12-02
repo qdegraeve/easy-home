@@ -10,10 +10,11 @@ RSpec.describe "Plants", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Ajouter une plante"
+    click_on "Ajouter"
+    click_on "Une plante"
 
     # Invalid input (the browser blocks the others): the server error shows and values are kept. The household has no
     # place yet: the one of this first plant is typed here.
@@ -37,8 +38,8 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_content(/Terrasse ·\s+Mi-ombre/)
 
     # Watering from the home page, once a day.
-    go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    go_to_tab("Tâches")
+    expect(page).to have_content("Aujourd'hui · 1")
     click_on "J'ai arrosé : Basilic"
     expect(page).to have_content("Arrosage noté pour « Basilic ».")
     expect(page).to have_content("Rien à faire aujourd'hui.")

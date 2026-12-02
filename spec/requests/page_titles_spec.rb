@@ -23,13 +23,16 @@ RSpec.describe "Page titles", type: :request do
 
     {
       root_path => "Aujourd'hui",
+      agenda_path => "Agenda",
+      agenda_month_path => "Agenda",
       house_path => "Maison",
       plants_path => "Plantes",
-      journal_path => "Journal",
+      history_path => "Historique",
       settings_path => "Réglages",
       plant_path(plant) => "Citronnier",
       new_plant_path => "Ajouter une plante",
-      edit_household_path(user.households.sole) => "Ma maison",
+      edit_household_path(user.households.sole) => "Adresse de la maison",
+      locations_path => "Emplacements",
       edit_notification_settings_path => "Notifications",
       edit_plant_photo_path(plant, photo) => "Date de la photo",
       edit_task_path(pruning) => "Modifier « Tailler »",

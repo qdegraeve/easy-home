@@ -18,7 +18,7 @@
 - Build : Android Gradle Plugin 9.4 (Kotlin intégré), Gradle 9.9 (wrapper versionné), compileSdk et targetSdk 37,
   minSdk 28, Java 17. La CI construit l'APK de debug (job « Android ») ; Dependabot suit les dépendances Gradle.
 - Code : `EasyHomeApplication` (configuration Hotwire, chargement de la path configuration), `MainActivity` et
-  `MainTabs` (trois onglets natifs, un navigateur chacun ; voir `docs/android-coque.md`).
+  `MainTabs` (trois onglets natifs, Tâches · Agenda · Maison, un navigateur chacun ; voir `docs/android-coque.md`).
 - **Le Kotlin reste de la plomberie** : navigation, notifications, stockage sécurisé, bridge. Toute logique métier vit dans Rails.
 
 ## Ce qui est web et ce qui est natif
@@ -130,7 +130,7 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
   droit retiré, jeton expiré) : « Pas pu la marquer comme faite », qui ouvre la tâche.
 - Un message à l'ancien format (serveur pas encore à jour) s'affiche encore : l'app peut être installée avant le
   déploiement.
-- Toucher la notification ouvre son `data.path` dans l'onglet Aujourd'hui.
+- Toucher la notification ouvre son `data.path` dans l'onglet Tâches (dont la page de départ est Aujourd'hui).
 
 **Configuration** :
 

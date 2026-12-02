@@ -12,12 +12,12 @@ RSpec.describe "Members", type: :system do
     task.occurrences.create!(due_at: Time.current, status: :done, completed_at: Time.current, completed_by: lea)
 
     visit new_session_path
-    fill_in "Votre adresse e-mail", with: manager.email
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: manager.email
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_css("h1", text: "Aujourd'hui")
 
-    go_to_tab("Journal")
+    open_history
     expect(page).to have_content("par Léa")
 
     click_on "Réglages"
@@ -34,7 +34,7 @@ RSpec.describe "Members", type: :system do
     expect(page).to have_content("Léa ne fait plus partie du foyer.")
     expect(page).to have_no_link("Gérer Léa")
 
-    go_to_tab("Journal")
+    open_history
     expect(page).to have_content("par Léa")
   end
 end

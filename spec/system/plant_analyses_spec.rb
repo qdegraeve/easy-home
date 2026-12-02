@@ -16,11 +16,12 @@ RSpec.describe "Plant analyses", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    click_on "Ajouter une plante"
+    click_on "Ajouter"
+    click_on "Une plante"
     fill_in "Nom", with: "Citronnier"
     fill_in "Arrosage", with: "3"
     attach_file "Photo", picture("plant_with_gps.jpg")
@@ -49,7 +50,7 @@ RSpec.describe "Plant analyses", type: :system do
     fill_in "Une question, une remarque ? (facultatif)", with: "Est-ce que ça va mieux ?"
     click_on "Lancer l'analyse"
     expect(page).to have_content("Analyse lancée")
-    expect(page).to have_content("Votre remarque : Est-ce que ça va mieux ?")
+    expect(page).to have_content("Ta remarque : Est-ce que ça va mieux ?")
 
     perform_enqueued_jobs
     refresh
@@ -78,8 +79,8 @@ RSpec.describe "Plant analyses", type: :system do
     @fake_plant_analyzer.error = "claude failed: Failed to authenticate"
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Citronnier")
     click_on "Nouvelle analyse"
@@ -117,8 +118,8 @@ RSpec.describe "Plant analyses", type: :system do
     create(:photo, plant:, taken_at: Time.zone.parse("2026-11-12 09:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Citronnier")
     click_on "Nouvelle analyse"
@@ -153,8 +154,8 @@ RSpec.describe "Plant analyses", type: :system do
     create(:plant_analysis, :with_proposals, plant:)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Citronnier")
     click_on "Voir l'analyse"

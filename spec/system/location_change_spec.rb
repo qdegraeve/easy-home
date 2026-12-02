@@ -13,13 +13,14 @@ RSpec.describe "Change of a location", type: :system do
     create(:plant_analysis, :done, plant: lemon, place: lemon.place)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
     expect(page).to have_no_content("analyse à revoir")
-    click_on "Adresse et emplacements"
+    click_on "Plantes"
+    click_on "Gérer les emplacements"
     click_on "Modifier l'emplacement « Terrasse »"
     expect(page).to have_content("signalera l'analyse de sa plante à revoir")
     find("label", text: "Plein soleil").click

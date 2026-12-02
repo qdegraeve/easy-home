@@ -1,5 +1,36 @@
 fr:
   catalogue:
+    info_groups:
+      internet: "Internet"
+      entry: "Entrer dans la maison"
+      house: "Compteurs et contacts"
+    info_kinds:
+      wifi:
+        name: "Wi-Fi"
+        value: "Mot de passe"
+        detail: "Réseau"
+      entry_code:
+        name: "Code d'entrée"
+        value: "Code"
+      alarm:
+        name: "Alarme"
+        value: "Code"
+      key_box:
+        name: "Boîte à clés"
+        value: "Code"
+        detail: "Où"
+      meter:
+        name: "Compteur"
+        value: "Numéro"
+        detail: "Où"
+      contact:
+        name: "Contact utile"
+        value: "Téléphone"
+        detail: "Qui, pour quoi"
+      other:
+        name: "Autre"
+        value: "Valeur"
+        detail: "Détail"
     equipment_kinds:
       pool: "Piscine"
       dishwasher: "Lave-vaisselle"

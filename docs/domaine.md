@@ -72,6 +72,12 @@ Equipment                        # générique, pas de champ propre à un type (
   notes : text                   # « À savoir »
   has_many :tasks, as: :subject ; has_many :photos, as: :subject   # suppression : tâches et journal effacés
 
+HouseholdInfo                    # info pratique (ADR 0023) : Wi-Fi, code d'entrée, compteur, contact…
+  household, kind (catalogue : wifi, entry_code, alarm, key_box, meter, contact, other ; choisi à l'ajout)
+  title, detail (en clair : le réseau, où est le compteur)
+  value : text chiffrée          # le mot de passe, le code, le numéro (Active Record Encryption)
+  sensitive : boolean            # masquée jusqu'à « Afficher » ; plus tard, ouverte à un invité une par une
+
 Photo
   subject (polymorphe : Plant, Equipment, Task)   # requis en base ; ancienne colonne plant_id ignorée, supprimée ensuite
   taken_at                       # date de prise de vue (EXIF, sinon envoi), modifiable
@@ -106,7 +112,7 @@ Task
   title
   instructions : text            # « Comment faire » (5 000 caractères au plus), lu dans la feuille de la tâche
   template_key (ex. "plant.watering")   # tâche gérée par son sujet (réglée depuis la plante)
-  suggestion_key                 # suggestion d'origine (ex. "bins.yellow"), sans comportement
+  suggestion_key                 # suggestion d'origine (ex. "bins.yellow") ; donne l'icône des lignes (poubelle)
   importance (flexible | critical)   # souple (défaut, arrosage) ou « à ne pas rater » : en tête, en rouge, sans marge
   recurrence_type (once | sliding | fixed | on_demand)   # modifiable
   recurrence_config : jsonb      # paramètres du type de récurrence
@@ -221,9 +227,15 @@ Ruby pur dans `app/domain/recurrence/`, sans ActiveRecord :
   dernière réalisation (`unit`, `start_on` facultatif, date de la première échéance) ; un 31 tombe le dernier jour
   d'un mois plus court. Config `{ "interval", "unit", "start_on" }` (migration depuis `interval_days`, 23 novembre
   2026, l'ancien format n'est plus lu) ; `#interval_days` reste un lecteur pour l'arrosage, compté en jours ;
-- `Recurrence::Fixed` : une ancre (`anchor_on`, « prochaine fois le ») et un pas de N semaines (1 à 52) ou N ans
-  (1 à 10) ; le jour de la semaine ou la date de l'année se déduit de l'ancre (un 29 février tombe le 28 les autres
-  années). Une ancre passée s'ouvre à sa prochaine date, qui devient l'ancre ; modifier « Prochaine fois le » déplace
+- `Recurrence::Fixed` : une ancre (`anchor_on`, « prochaine fois le ») et un pas de N semaines (1 à 52), N mois
+  (1 à 12, « chaque mois le 15 ») ou N ans (1 à 10) ; le jour du mois ou la date de l'année se déduit de l'ancre (un 31
+  tombe le dernier jour d'un mois plus court, un 29 février le 28 les autres années). En semaines, `weekdays` donne
+  les jours choisis (ISO, lundi = 1 : la piscine lundi, mercredi et samedi, `[1, 3, 6]`) ; absent, le jour de l'ancre
+  (aucune migration). En mois et en années, `day` garde le jour voulu quand l'ancre est une date ramenée à la fin
+  d'un mois plus court (un 31 ajouté en retard s'ouvre le 30, puis revient au 31). Changer le pas, l'unité ou les
+  jours sans changer la date repart de cette date. Une ancre hors des jours choisis s'ouvre au premier jour choisi qui la suit, et les semaines se
+  comptent depuis celle de cette date (une semaine sur deux : les semaines 0, 2, 4…). Période moyenne pour la
+  tolérance : `7 × N / nombre de jours` (3 fois par semaine : 2 jours, 1 jour de tolérance). Une ancre passée s'ouvre à sa prochaine date, qui devient l'ancre ; modifier « Prochaine fois le » déplace
   toute la série, modifier le reste (titre, Comment faire) ne touche ni l'ancre ni l'échéance ouverte (une poubelle
   reportée reste un mardi). Un « Fait » tapé sur une page affichée avant qu'un oubli ait ouvert la collecte suivante
   est refusé (« Trop tard »). Annuler un « Fait » rejoue la règle : la date reportée revient après un report ; une
@@ -232,6 +244,17 @@ Ruby pur dans `app/domain/recurrence/`, sans ActiveRecord :
   ni rappelée) ; « Fait », sur la fiche de l'équipement ou de la plante, dans les tâches de la maison ou dans la
   feuille, enregistre directement une échéance faite (`Tasks::RecordDone`, une fois par jour), annulable depuis le
   journal ; la ligne montre la dernière fois. Le rythme se change en un rythme daté en modifiant la tâche.
+
+**Projection des dates** (calendrier de l'agenda) : chaque règle répond à `#dates_between(from:, to:, first_on:)`,
+la série qui part de `first_on` (l'échéance ouverte, ou aujourd'hui pour une tâche en retard) en supposant chaque
+date faite le jour même. `Fixed` donne des dates certaines (une date reportée hors de la règle, puis les dates de la
+règle) ; `Sliding` des dates probables, une période après l'autre (un 31 fait le 28 février revient le 28, comme une
+vraie réalisation) ; `Once` sa seule date ; `OnDemand` aucune. `CalendarQuery` assemble les jours d'une période :
+fait (le jour de la réalisation, par qui, ou la pluie), non fait et reporté (le jour prévu), à faire (le jour prévu,
+en retard s'il est passé), puis les dates prévues (`planned`, jours fixes) et probables (`probable`, après la
+dernière fois, ou toute tâche en retard : rien ne s'ouvre avant qu'elle soit faite), au plus 3 mois devant. Un oubli
+rouvert n'apparaît qu'une fois, en retard ; une tâche faite un autre jour que prévu n'apparaît que le jour où elle a
+été faite. Calcul en mémoire, sans cache ni table.
 
 Interface commune : `#next_due_at(last_completed_at:, last_due_on:, not_before:)`, `#period_days` (tolérance : un
 quart de la période, de 0 à 3 jours) et `#dated?`, construits depuis `recurrence_type` + `recurrence_config` par
@@ -308,7 +331,8 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - L'accueil liste **« À faire aujourd'hui »** : toutes les échéances ouvertes dues aujourd'hui ou en retard, arrosages
   et autres tâches.
 - Une tâche ne se fait qu'une fois par jour (`Tasks::Complete`) : un second « J'ai arrosé » le même jour est refusé.
-- Une réalisation enregistrée par erreur s'annule depuis le journal (`Tasks::CancelCompletion`) : elle disparaît et
+- Une réalisation enregistrée par erreur s'annule depuis « Fait aujourd'hui » ou la modale de son jour
+  (`Tasks::CancelCompletion`) : elle disparaît et
   l'échéance ouverte est recalculée depuis la réalisation précédente.
 - Archiver une plante désactive sa tâche et supprime l'échéance ouverte ; restaurer la recalcule depuis le dernier
   arrosage.

@@ -16,6 +16,7 @@ RSpec.describe User, type: :model do
     it "is the first name, squished, else the start of the email" do
       expect(build(:user, name: "  Léa  ").display_name).to eq("Léa")
       expect(build(:user, name: "   ", email: "lea.martin@example.com").display_name).to eq("Lea")
+      expect(build(:user, name: nil, email: "_sam@example.com").display_name).to eq("Sam")
     end
   end
 end

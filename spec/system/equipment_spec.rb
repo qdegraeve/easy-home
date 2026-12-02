@@ -13,8 +13,8 @@ RSpec.describe "Equipment", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
@@ -35,7 +35,7 @@ RSpec.describe "Equipment", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Nettoyer le filtre » ajoutée.")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content(/Nettoyer le filtre\s+Clim de la chambre · aujourd'hui/)
     click_link "Nettoyer le filtre"
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")
@@ -60,8 +60,8 @@ RSpec.describe "Equipment", type: :system do
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s
     expect(page).to have_content("Photo ajoutée.")
     expect(page).to have_css("img[alt='Photo de Clim de la chambre']") # its face
-    click_on "Historique"
-    expect(page).to have_content("par vous")
+    within("nav[aria-label=\"Parties de l'équipement\"]") { click_on "Historique" } # the sheet's, not the app's
+    expect(page).to have_content("par toi")
     click_on "Modifier"
     click_on "Supprimer l'équipement"
     within("dialog", text: "Ses tâches, leur historique et ses photos partent aussi.") do

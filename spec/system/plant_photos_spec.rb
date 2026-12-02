@@ -15,11 +15,12 @@ RSpec.describe "Plant photos", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    click_on "Ajouter une plante"
+    click_on "Ajouter"
+    click_on "Une plante"
     fill_in "Nom", with: "Citronnier"
     fill_in "Arrosage", with: "3"
     expect(page).to have_button("Prendre ou choisir une photo")
@@ -112,11 +113,13 @@ RSpec.describe "Plant photos", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    click_on "Ajouter une plante"
+    open_house
+    click_on "Ajouter"
+    click_on "Une plante"
     fill_in "Nom", with: "Citronnier"
     attach_file "Photo", original
     expect(page).to have_content("phone_photo.jpg")

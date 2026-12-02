@@ -9,31 +9,17 @@ RSpec.describe "My house", type: :request do
   end
 
   describe "GET /households/:id/edit" do
-    it "shows the address and the locations" do
-      create(:location, household:, name: "Terrasse", exposure: :partial_shade, sheltered: true)
+    it "shows the address, back to the settings" do
+      household.update!(address: "1 rue des Lilas")
       sign_in(user)
 
       get edit_household_path(household)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.text.squish).to include("Ma maison", "Terrasse", "Mi-ombre · abrité du vent")
+      expect(response.parsed_body.text.squish).to include("Adresse de la maison", "← Réglages")
+      expect(response.parsed_body.at_css("input[name='household[address]']")["value"]).to eq("1 rue des Lilas")
     end
 
-    it "asks before deleting a location, telling how many plants lose it" do
-      create(:location, household:, name: "Abri")
-      create_list(:plant, 1, household:, location: create(:location, household:, name: "Salon"))
-      create_list(:plant, 2, household:, location: create(:location, household:, name: "Terrasse"))
-      sign_in(user)
-
-      get edit_household_path(household)
-
-      forms = response.parsed_body.css("form[data-confirm-tone=danger]")
-      expect(forms.map { |form| form["data-turbo-confirm"] }).to eq([
-        "Supprimer l'emplacement « Abri » ?",
-        "Supprimer l'emplacement « Salon » ? Sa plante restera, sans emplacement.",
-        "Supprimer l'emplacement « Terrasse » ? Ses 2 plantes resteront, sans emplacement."
-      ])
-    end
 
     it "does not find the household of someone else" do
       sign_in(user)
@@ -53,17 +39,64 @@ RSpec.describe "My house", type: :request do
     end
   end
 
+  describe "GET /locations" do
+    it "shows the locations of the current household, back to the plants" do
+      create(:location, household:, name: "Terrasse", exposure: :partial_shade, sheltered: true)
+      create(:location, name: "Ailleurs")
+      sign_in(user)
+
+      get locations_path
+
+      text = response.parsed_body.text.squish
+      expect(text).to include("Emplacements", "← Plantes", "Terrasse", "Mi-ombre · abrité du vent")
+      expect(text).not_to include("Ailleurs")
+    end
+
+    it "rejects a guest" do
+      sign_in(create(:household_member, household:, role: :guest).user)
+
+      get locations_path
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "asks before deleting a location, telling how many plants lose it" do
+      create(:location, household:, name: "Abri")
+      create_list(:plant, 1, household:, location: create(:location, household:, name: "Salon"))
+      create_list(:plant, 2, household:, location: create(:location, household:, name: "Terrasse"))
+      sign_in(user)
+
+      get locations_path
+
+      forms = response.parsed_body.css("form[data-confirm-tone=danger]")
+      expect(forms.map { |form| form["data-turbo-confirm"] }).to eq([
+        "Supprimer l'emplacement « Abri » ?",
+        "Supprimer l'emplacement « Salon » ? Sa plante restera, sans emplacement.",
+        "Supprimer l'emplacement « Terrasse » ? Ses 2 plantes resteront, sans emplacement."
+      ])
+    end
+  end
+
   describe "GET /house" do
-    it "shows the inventory to everyone, and the places of the house to a manager, not to a guest" do
-      create(:plant, :watered, household:, name: "Basilic")
+    it "does not speak of plants without any, and lists them once there is one" do
       sign_in(user)
       get house_path
-      expect(response.parsed_body.text.squish).to include("Plantes 1 plante", "Adresse et emplacements")
+      expect(response.parsed_body.at_css("main").text).not_to match(/plante/i)
+      expect(response.parsed_body.text.squish).to include("Rien pour l'instant")
 
-      delete session_path
-      sign_in(create(:household_member, household:, role: :guest).user)
+      create(:plant, :watered, household:, name: "Basilic")
       get house_path
-      expect(response.body).not_to include("Adresse et emplacements")
+      expect(response.parsed_body.text.squish).to include("Plantes 1 plante")
+      expect(response.parsed_body.text).not_to include("Rien pour l'instant")
+    end
+
+    it "keeps the row when every plant is archived, to restore one" do
+      create(:plant, :watered, household:, name: "Basilic", archived_at: Time.current)
+      sign_in(user)
+
+      get house_path
+
+      expect(response.parsed_body.at_css("main a[href='#{plants_path}']").text.squish).to eq("Plantes Aucune plante")
     end
   end
 
@@ -98,16 +131,14 @@ RSpec.describe "My house", type: :request do
       expect(household.reload.latitude).to be_nil
     end
 
-    it "shows a member the address without the form, and the places they manage" do
+    it "shows a member the address without the form" do
       household.update!(address: "1 rue des Lilas")
-      create(:location, household:, name: "Terrasse")
       sign_in(create(:household_member, household:, role: :member).user)
 
       get edit_household_path(household)
 
       page = response.parsed_body
       expect(page.text.squish).to include("1 rue des Lilas", "Seul un gestionnaire du foyer peut changer l'adresse.")
-      expect(page.text).to include("Terrasse")
       expect(page.at_css("form[action='#{household_path(household)}']")).to be_nil
     end
 
@@ -138,7 +169,7 @@ RSpec.describe "My house", type: :request do
         location: { name: "Terrasse", exposure: "full_sun", sheltered: "1" }
       }
 
-      expect(response).to redirect_to(edit_household_path(household))
+      expect(response).to redirect_to(locations_path)
       expect(household.locations.sole).to have_attributes(name: "Terrasse", exposure: "full_sun", sheltered: true)
     end
 
@@ -178,7 +209,7 @@ RSpec.describe "My house", type: :request do
 
       delete location_path(location)
 
-      expect(response).to redirect_to(edit_household_path(household))
+      expect(response).to redirect_to(locations_path)
       expect(Location.exists?(location.id)).to be(false)
     end
 

@@ -1,6 +1,6 @@
 module Today
-  # Detail of the watering line of the home page: the plants to water today, by location, all checked; unchecking the
-  # ones not watered keeps the gesture quick for the usual case.
+  # Detail of a watering line ("Arroser · 3", today or late): the plants of that line (?ids=), by location, all checked;
+  # unchecking the ones not watered keeps the gesture quick for the usual case. Without ids, every watering due.
   class WateringsController < ApplicationController
     def show
       @household = current_household
@@ -9,7 +9,9 @@ module Today
       authorize @household, :show?
       @occurrences = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
         .merge(Task.where(template_key: Plant::WATERING_TEMPLATE_KEY))
-        .includes(task: { subject: :location }).order(:due_at, :id).to_a
+        .includes(task: { subject: :location }).order(:due_at, :id)
+      @occurrences = @occurrences.where(id: Array(params[:ids])) if params[:ids].present?
+      @occurrences = @occurrences.to_a
       return redirect_to(root_path, notice: t(".nothing")) if @occurrences.empty?
 
       @by_location = @occurrences.group_by { |occurrence| occurrence.task.subject.location }

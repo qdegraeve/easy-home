@@ -1,0 +1,12 @@
+<div class="mx-auto max-w-md">
+  <%= back_link_to t("household_infos.back"), household_infos_path %>
+  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", title: @info.title) %></h1>
+
+  <div class="mt-6">
+    <%= render "form", info: @info, url: household_info_path(@info), method: :patch, submit: t(".submit") %>
+  </div>
+  <%= button_to t(".destroy"), household_info_path(@info), method: :delete,
+        form: { class: "mt-6 flex justify-center",
+                data: confirm_data(t(".destroy_confirm", title: @info.title), button: t(".destroy"), danger: true) },
+        class: small_action_class(:danger) %>
+</div>

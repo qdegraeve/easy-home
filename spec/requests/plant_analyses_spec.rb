@@ -34,7 +34,7 @@ RSpec.describe "Plant analyses", type: :request do
     analysis = plant.analyses.sole
     expect(response).to redirect_to(plant_analysis_path(plant, analysis))
     follow_redirect!
-    expect(response.body).to include("Analyse lancée", "Analyse en cours", "Votre remarque : Taches ?")
+    expect(response.body).to include("Analyse lancée", "Analyse en cours", "Ta remarque : Taches ?")
     get plant_path(plant)
     expect(response.body).to include("Analyse en cours")
     expect(response.body).not_to include("Nouvelle analyse")

@@ -8,6 +8,18 @@ RSpec.describe "Home", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
+    it "proposes to add something to a new household, without speaking of plants" do
+      user = create(:user, :with_household)
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+
+      get root_path
+
+      text = response.parsed_body.text.squish
+      expect(text).to include("Rien de prévu pour l'instant")
+      expect(text).not_to match(/plante/i)
+      expect(response.parsed_body.at_css("main a[href='#{new_house_item_path}']")).to be_present
+    end
+
     it "renders the household page for a signed in user" do
       user = create(:user, :with_household)
       post session_path, params: { email: user.email, password: "passwordpassword" }
@@ -48,13 +60,13 @@ RSpec.describe "Home", type: :request do
 
     before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
-    it "says so, with the next task when none comes in the next days" do
+    it "says so, with the next task when none comes in the next week" do
       create(
         :plant,
         :watered,
         household: user.households.sole,
         name: "Cactus",
-        interval_days: 10,
+        interval_days: 14,
         last_watered_at: Time.zone.parse("2026-11-10 08:00")
       )
 
@@ -64,8 +76,7 @@ RSpec.describe "Home", type: :request do
       expect(text).to include(
         "Rien à faire aujourd'hui.",
         "Tout est à jour dans la maison.",
-        "Prochaine tâche : Arroser Cactus, dans 4 j",
-        "Voir les plantes"
+        "Prochaine tâche : Arroser Cactus, dans 8 j"
       )
     end
 
@@ -109,9 +120,9 @@ RSpec.describe "Home", type: :request do
 
       get root_path
 
-      section = response.parsed_body.at_css("#done-today").text.squish
-      expect(section).to include("Fait aujourd'hui · 2", "Citronnier Arrosé · par vous · 9 h 15",
-                                 "Basilic Arrosé · par Sam · 8 h 00")
+      section = response.parsed_body.at_css("section[aria-labelledby=done-today]").text.squish
+      expect(section).to include("Fait aujourd'hui · 2", "Citronnier U Arrosé · par toi · 9 h 15",
+                                 "Basilic S Arrosé · par Sam · 8 h 00")
       expect(section).not_to include("Menthe", "Voisin")
     end
   end
@@ -185,6 +196,116 @@ RSpec.describe "Home", type: :request do
 
       expect(TaskOccurrence.by_rain.done.count).to eq(2)
       expect(response.parsed_body.text.squish).to include("Pluie hier : elle compte comme un arrosage pour Citronnier.")
+    end
+  end
+
+  describe "GET / today, apart from the agenda" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    # Wednesday November 18th 2026.
+    around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
+
+    let(:user) { create(:user, :with_household, name: "Léa") }
+    let(:household) { user.households.sole }
+
+    def task(title, due_on, **occurrence)
+      task = create(:task, household:, title:, template_key: nil, recurrence_type: "once",
+                           recurrence_config: { "due_on" => due_on })
+      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, **occurrence)
+    end
+
+    def sign_in(as = user)
+      post session_path, params: { email: as.email, password: "passwordpassword" }
+    end
+
+    it "says hello and how much is left today, then what is late and today, in the Tâches tab" do
+      task("Mesurer le pH", "2026-11-16")
+      task("Purger les radiateurs", "2026-11-14")
+      task("Changer les draps", "2026-11-18")
+      task("Nettoyer le skimmer", "2026-11-21")
+      sign_in
+
+      get root_path
+
+      page = response.parsed_body
+      expect(page.at_css("h1").text).to eq("Aujourd'hui")
+      expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa. 1 chose à faire aujourd'hui.")
+      expect(page.css("main section h2").map { |heading| heading.text.squish })
+        .to eq([ "En retard · 2", "Aujourd'hui · 1" ])
+      expect(page.css("section[aria-labelledby=late] li").map { |row| row.text.squish[/\A\D+?(?= prévu)/] })
+        .to eq([ "Purger les radiateurs", "Mesurer le pH" ])
+      expect(page.at_css("#late-badge")).to be_nil
+      expect(page.text).not_to include("Nettoyer le skimmer")
+      # The week and the views of the agenda are in the agenda, a tab of its own.
+      expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
+      expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Maison])
+      expect(page.at_css("nav[aria-label=Sections] a[aria-current=page]").text.squish).to eq("Tâches")
+      views = page.css("nav[aria-label='Vues des tâches'] a")
+      expect(views.map { |view| [ view.text, view["href"], view["aria-current"], view["data-turbo-action"] ] })
+        .to eq([ [ "Aujourd'hui", root_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
+    end
+
+    it "pushes the history above today in the Android app, so that today stays the start page of the tab" do
+      sign_in
+
+      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+      views = response.parsed_body.css("nav[aria-label='Vues des tâches'] a")
+      expect(views.map { |view| view["data-turbo-action"] }).to eq([ nil, nil ])
+    end
+
+    it "lists the tasks done when needed last, with their Fait and their last time" do
+      salt = create(:task, household:, title: "Remettre du sel", template_key: nil, recurrence_type: "on_demand",
+                           recurrence_config: {})
+      salt.occurrences.create!(due_at: Date.new(2026, 11, 10).in_time_zone, status: :done, completed_by: user,
+                               completed_at: Time.zone.parse("2026-11-10 18:00"))
+      create(:task, household:, title: "Ancien", template_key: nil, recurrence_type: "on_demand",
+                    recurrence_config: {}, active: false)
+      sign_in
+
+      get root_path
+
+      section = response.parsed_body.at_css("section[aria-labelledby=on-demand]")
+      expect(section.at_css("h2").text.squish).to eq("Quand il le faut")
+      expect(section.css("li").map { |row| row.text.squish })
+        .to eq([ "Remettre du sel Quand il le faut · dernière fois : mar 10 nov." ])
+      expect(section.at_css("button[aria-label='Marquer comme fait : Remettre du sel']")).to be_present
+    end
+
+    it "shows what was done yesterday nowhere but in the agenda, and nothing late when nothing is" do
+      task("Purger les radiateurs", "2026-11-17", status: :done, completed_by: user,
+                                                  completed_at: Time.zone.parse("2026-11-17 18:00"))
+      sign_in
+
+      get root_path
+
+      page = response.parsed_body
+      expect(page.at_css("section[aria-labelledby=late]")).to be_nil
+      expect(page.text).not_to include("Purger les radiateurs")
+      expect(page.text.squish).to include("Rien de prévu pour l'instant")
+    end
+
+    it "shows a guest only what is opened to them: today, done and late" do
+      ficus = create(:plant, household:, name: "Ficus")
+      pool = create(:equipment, household:, name: "Piscine")
+      guest = create(:household_member, household:, role: :guest)
+      Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Plant:#{ficus.id}" ] })
+      [ [ ficus, "Tailler le ficus" ], [ pool, "Mesurer le pH" ] ].each do |subject, title|
+        task = create(:task, household:, subject:, title:, template_key: nil, recurrence_type: "once",
+                             recurrence_config: { "due_on" => "2026-11-18" })
+        task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+      end
+      late = create(:task, household:, subject: pool, title: "Brosser", template_key: nil, recurrence_type: "once",
+                           recurrence_config: { "due_on" => "2026-11-16" })
+      late.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+      sign_in(guest.user)
+
+      get root_path
+
+      page = response.parsed_body
+      expect(page.text).to include("Tailler le ficus")
+      expect(page.text).not_to include("Mesurer le pH", "Brosser")
+      expect(page.at_css("section[aria-labelledby=late]")).to be_nil
     end
   end
 end

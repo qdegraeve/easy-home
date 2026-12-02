@@ -1,10 +1,25 @@
 <div class="mx-auto max-w-md">
-  <%= task_back_link(@subject) %>
+  <%# Back where it was opened from (Tâches, the agenda), else to its subject. %>
+  <%= @return_to ? back_link_to(t(".back"), @return_to) : task_back_link(@subject) %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+
+  <% keep = { on: @on&.iso8601, return_to: @return_to }.compact %>
+  <% choices = task_subject_choices(@household, **keep) %>
+  <% if choices.values.sum(&:size) > 1 %>
+    <%# For what: choosing reloads the form for it (the subject comes from the URL only, never from the body). %>
+    <label class="mt-6 block">
+      <span class="block text-sm font-semibold"><%= t(".for") %></span>
+      <select data-controller="navigate-select" data-action="navigate-select#visit" id="task-for"
+              class="mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3">
+        <% current = new_task_path_for(@subject, **keep) %>
+        <%= grouped_options_for_select(choices, current) %>
+      </select>
+    </label>
+  <% end %>
 
   <div class="mt-6">
     <%= render "form", form: @form, url: @subject ? polymorphic_path([ @subject, :tasks ]) : tasks_path,
           method: :post, adding: true, house: @subject.nil?, suggestions: @suggestions, subject: @subject,
-          submit: t(".submit") %>
+          submit: t(".submit"), keep: %>
   </div>
 </div>
