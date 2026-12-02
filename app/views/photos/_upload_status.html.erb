@@ -1,0 +1,20 @@
+<%# Where a photo upload stands, filled by photo_picker_controller.js: on its way (a spinner), or not arrived (no
+    network). Shaped like the toasts, above the floating button; its arrival is the toast of the next page. %>
+<div
+  hidden
+  role="status"
+  data-photo-picker-target="status"
+  class="group pointer-events-none fixed inset-x-0 bottom-20 z-30 mx-auto max-w-md px-4"
+>
+  <div
+    class="flex items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-lg
+           group-data-[state=error]:bg-alert"
+  >
+    <span
+      aria-hidden="true"
+      class="size-4 shrink-0 animate-spin rounded-full border-2 border-white/40 border-t-white
+             group-data-[state=error]:hidden"
+    ></span>
+    <span data-photo-picker-target="message" class="min-w-0 break-words"></span>
+  </div>
+</div>

@@ -95,4 +95,44 @@ RSpec.describe "Plant photos", type: :system do
     expect(page).to have_no_content("Photo du 8 novembre 2026")
     expect(page).to have_no_css("img[alt='Photo du dim 8 nov.']")
   end
+
+  # A phone photo: several MB, turned by its EXIF orientation, dated by its EXIF shooting date. Generated here (noise,
+  # which does not compress) rather than committed.
+  def phone_photo
+    path = Rails.root.join("tmp/phone_photo.jpg").to_s
+    noise = (Vips::Image.gaussnoise(2600, 1800, mean: 128, sigma: 60) * [ 1, 1, 1 ]).cast(:uchar).copy
+    noise.set_type(GObject::GSTR_TYPE, "exif-ifd2-DateTimeOriginal", "2026:11:10 08:15:00")
+    noise.set_type(GObject::GINT_TYPE, "orientation", 6) # shot holding the phone upright: 1800 × 2600 once turned
+    noise.jpegsave(path, Q: 95)
+    path
+  end
+
+  it "shrinks a phone photo before sending it, keeping its shooting date and its upright orientation" do
+    original = phone_photo
+    create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+
+    visit root_path
+    fill_in "Votre adresse e-mail", with: "quentin@example.com"
+    fill_in "Votre mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+
+    click_on "Ajouter une plante"
+    fill_in "Nom", with: "Citronnier"
+    attach_file "Photo", original
+    expect(page).to have_content("phone_photo.jpg")
+    # The field now holds the shrunk photo, at most 2048 px and much lighter than the original (noise compresses
+    # badly: a real photo is ten times lighter).
+    lighter = page.document.synchronize do
+      size = page.evaluate_script("document.querySelector('input[type=file]').files[0].size")
+      size < File.size(original) / 2 || raise(Capybara::ExpectationNotMet, "still #{size} bytes")
+    end
+    expect(lighter).to be(true)
+    click_on "Ajouter la plante"
+    expect(page).to have_content("Plante « Citronnier » ajoutée.")
+
+    photo = Photo.last
+    expect(photo.taken_at).to eq(Time.zone.parse("2026-11-10 08:15"))
+    stored = Vips::Image.new_from_buffer(photo.image.download, "")
+    expect([ stored.width, stored.height ]).to eq([ 1418, 2048 ]) # upright, turned once only
+  end
 end

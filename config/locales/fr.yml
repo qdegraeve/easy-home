@@ -270,6 +270,8 @@ fr:
       new_photo: "Nouvelle photo"
       add_photo: "Ajouter une photo"
       add_photo_label: "Photo"
+      sending: "Envoi de la photo…"
+      failed: "La photo n'est pas partie : vérifie le réseau et réessaie."
   subject_photos:
     create:
       success: "Photo ajoutée."

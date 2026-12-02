@@ -3,7 +3,9 @@
     sent once chosen. In the Android app, a floating button stays in the page: the web view opens a file chooser only
     on a tap of the user in the page, never on a click asked by the app. %>
 <%= form_with model: PhotoUpload.new, url:, class: "mt-3",
-              data: { controller: "photo-picker" } do |f| %>
+              data: { controller: "photo-picker", photo_picker_sending_value: t("photos.picker.sending"),
+                      photo_picker_failed_value: t("photos.picker.failed") } do |f| %>
+  <%= render "photos/upload_status" %>
   <%= f.label :file, t("photos.picker.new_photo"), class: "sr-only" %>
   <%# Hidden from screen readers too: the button below is the way to choose. %>
   <%= f.file_field :file, accept: "image/*", required: true, class: "sr-only", tabindex: -1, aria: { hidden: true },
