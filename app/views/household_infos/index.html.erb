@@ -1,3 +1,7 @@
+<% content_for :head do %>
+  <%# A value shown by "Afficher" must not come back from a snapshot of the page (back, preview). %>
+  <%= turbo_exempts_page_from_cache %>
+<% end %>
 <%= back_link_to t(".back"), house_path %>
 <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 <p class="text-sm text-muted"><%= @household.name %></p>

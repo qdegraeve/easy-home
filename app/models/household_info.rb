@@ -15,7 +15,8 @@ class HouseholdInfo < ApplicationRecord
   validates :value, length: { maximum: VALUE_MAX }
   validates :detail, length: { maximum: DETAIL_MAX }
 
+  # Its kind in the catalogue; "other" for a kind no longer there (the list and the form keep working).
   def kind_info
-    Catalogue.info_kind(kind)
+    Catalogue.info_kind(kind) || Catalogue.info_kind("other")
   end
 end

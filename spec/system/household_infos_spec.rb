@@ -16,13 +16,14 @@ RSpec.describe "Practical information", type: :system do
     click_on "Wi-Fi"
     fill_in "Réseau", with: "Maison-Test"
     fill_in "Mot de passe", with: "correct-horse"
+    check "Sensible"
     click_on "Ajouter l'info"
 
     expect(page).to have_content("Info « Wi-Fi » ajoutée.")
     within("section[aria-labelledby=infos-internet]") do
       expect(page).to have_content("Réseau · Maison-Test")
       expect(page).to have_no_content("correct-horse")
-      click_on "Afficher"
+      click_on "Afficher : Wi-Fi"
       expect(page).to have_content("correct-horse")
       click_on "Masquer"
       expect(page).to have_no_content("correct-horse")

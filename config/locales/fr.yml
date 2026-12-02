@@ -296,7 +296,8 @@ fr:
       back: "← Maison"
       title: "Infos pratiques"
       empty_title: "Aucune info pour l'instant"
-      empty_body: "Le Wi-Fi, le code du portail, où est le compteur d'eau : ce que tout le foyer doit pouvoir retrouver."
+      empty_body: >-
+        Le Wi-Fi, le code du portail, où est le compteur d'eau : ce que tout le foyer doit pouvoir retrouver.
       add: "Ajouter une info"
       add_label: "Info"
     info:
@@ -304,6 +305,7 @@ fr:
       hide: "Masquer"
       copy: "Copier"
       copy_label: "Copier : %{what}"
+      show_label: "Afficher : %{title}"
       copied: "Copié"
       sensitive: "Sensible"
       edit: "Modifier"
@@ -311,7 +313,8 @@ fr:
     new:
       title: "Ajouter une info"
       choose: "Quelle info ?"
-      sensitive_note: "Un code ou un mot de passe est sensible par défaut : masqué, jamais envoyé dans une notification."
+      sensitive_note: >-
+        Coche « Sensible » pour un code ou un mot de passe : masqué jusqu'à « Afficher », jamais dans une notification.
       submit: "Ajouter l'info"
     edit:
       title: "Modifier « %{title} »"

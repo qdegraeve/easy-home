@@ -27,6 +27,7 @@
           <span class="hidden font-mono" data-secret-target="value"><%= info.value %></span>
           <button type="button" class="<%= small_action_class %>" data-action="secret#toggle"
                   data-secret-target="toggle" aria-expanded="false"
+                  aria-label="<%= t("household_infos.info.show_label", title: info.title) %>"
                   data-show-label="<%= t("household_infos.info.show") %>"
                   data-hide-label="<%= t("household_infos.info.hide") %>">
             <%= t("household_infos.info.show") %>
@@ -38,9 +39,10 @@
           <span class="font-mono" data-secret-target="value"><%= info.value %></span>
         <% end %>
         <button type="button" class="<%= small_action_class %>" data-action="secret#copy" data-secret-target="copy"
-                aria-label="<%= t("household_infos.info.copy_label", what: kind.value_label) %>">
+                aria-label="<%= t("household_infos.info.copy_label", what: "#{info.title}, #{kind.value_label}") %>">
           <%= t("household_infos.info.copy") %>
         </button>
+        <span class="sr-only" role="status" data-secret-target="status"></span>
       </div>
     <% end %>
   </div>

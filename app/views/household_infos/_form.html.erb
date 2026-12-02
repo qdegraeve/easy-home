@@ -19,7 +19,7 @@
   <% end %>
   <div>
     <%= f.label :value, kind.value_label, class: "block text-sm font-semibold" %>
-    <%= f.text_field :value, maxlength: HouseholdInfo::VALUE_MAX, autocomplete: "off", spellcheck: false,
+    <%= f.text_field :value, maxlength: HouseholdInfo::VALUE_MAX, autocomplete: "off", spellcheck: false, autocapitalize: "none", autocorrect: "off",
           class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3 font-mono" %>
   </div>
   <label class="flex items-start gap-3">

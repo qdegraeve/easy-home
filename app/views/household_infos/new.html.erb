@@ -3,7 +3,7 @@
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
   <div class="mt-6">
-    <% if @info.kind_info %>
+    <% if Catalogue.info_kind(@info.kind) %>
       <%= render "form", info: @info, url: household_infos_path, method: :post, submit: t(".submit") %>
     <% else %>
       <%# Which kind first: it gives the labels of the form and whether the value is sensitive by default. %>

@@ -13,6 +13,7 @@ describe("a value of the practical information", () => {
         <button data-action="secret#toggle" data-secret-target="toggle" aria-expanded="false"
                 data-show-label="Afficher" data-hide-label="Masquer">Afficher</button>
         <button data-action="secret#copy" data-secret-target="copy">Copier</button>
+        <span role="status" data-secret-target="status"></span>
       </div>`
     application = Application.start()
     application.register("secret", SecretController)
@@ -38,7 +39,7 @@ describe("a value of the practical information", () => {
     expect(target("toggle").textContent).toBe("Afficher")
   })
 
-  it("copies the value, even masked, and says so on the button for a moment", async () => {
+  it("copies the value, even masked, and says so for a moment, on the button and to screen readers", async () => {
     vi.useFakeTimers()
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
@@ -46,8 +47,13 @@ describe("a value of the practical information", () => {
     target("copy").click()
     await vi.waitFor(() => expect(target("copy").textContent).toBe("Copié"))
     expect(writeText).toHaveBeenCalledWith("4821")
+    expect(target("status").textContent).toBe("Copié") // said to screen readers
 
+    // A second tap restarts the delay, and the label comes back.
+    target("copy").click()
+    await Promise.resolve()
     vi.advanceTimersByTime(2000)
-    expect(target("copy").textContent).toBe("Copier")
+    await vi.waitFor(() => expect(target("copy").textContent).toBe("Copier"))
+    expect(target("status").textContent).toBe("")
   })
 })

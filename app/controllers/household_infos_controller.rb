@@ -1,6 +1,6 @@
 # "Infos pratiques" (UX review v3), a section of Maison: the Wi-Fi, the gate code, where the meters are, a useful
 # contact, by group of the catalogue. Members add and change them; a sensitive value is masked until "Afficher".
-# "new" without a kind first asks which one (?kind=wifi prefills the form with its name and whether it is sensitive).
+# "new" without a kind first asks which one (?kind=wifi prefills the form with its name).
 class HouseholdInfosController < ApplicationController
   def index
     @household = current_household
@@ -10,6 +10,7 @@ class HouseholdInfosController < ApplicationController
     infos = policy_scope(HouseholdInfo).where(household: @household).order(:created_at).to_a
     groups = Catalogue.info_kinds.map(&:group).uniq
     @groups = infos.group_by { |info| info.kind_info.group }.sort_by { |group, _| groups.index(group) }
+    no_store # codes and passwords: never in a cache
   end
 
   def new
@@ -17,7 +18,7 @@ class HouseholdInfosController < ApplicationController
     return redirect_to(new_household_path) unless household
 
     kind = Catalogue.info_kind(params[:kind])
-    @info = household.infos.build(kind: kind&.key, title: kind&.name, sensitive: kind&.sensitive)
+    @info = household.infos.build(kind: kind&.key, title: kind&.name)
     authorize @info
   end
 
@@ -37,6 +38,7 @@ class HouseholdInfosController < ApplicationController
 
   def edit
     @info = find_info
+    no_store
   end
 
   def update

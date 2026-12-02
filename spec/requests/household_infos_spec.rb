@@ -37,10 +37,10 @@ RSpec.describe "Household infos", type: :request do
     meter = page.at_css("section[aria-labelledby=infos-house] li")
     expect(meter.at_css("[data-secret-target=value]").text).to eq("123456")
     expect(meter.at_css("[data-secret-target=mask]")).to be_nil
-    expect(meter.at_css("button[aria-label='Copier : Numéro']")).to be_present
+    expect(meter.at_css("button[aria-label='Copier : Compteur électrique, Numéro']")).to be_present
   end
 
-  it "asks which kind first, then prefills its name and whether it is sensitive, with the labels of the kind" do
+  it "asks which kind first, then prefills its name, with the labels of the kind, Sensible unchecked" do
     sign_in
 
     get new_household_info_path
@@ -50,7 +50,7 @@ RSpec.describe "Household infos", type: :request do
     get new_household_info_path(kind: "wifi")
     page = response.parsed_body
     expect(page.at_css("input[name='household_info[title]']")["value"]).to eq("Wi-Fi")
-    expect(page.at_css("input[name='household_info[sensitive]'][type=checkbox]")["checked"]).to eq("checked")
+    expect(page.at_css("input[name='household_info[sensitive]'][type=checkbox]")["checked"]).to be_nil
     expect(page.css("form label").map { |label| label.text.squish }.first(3))
       .to eq([ "Titre", "Réseau", "Mot de passe" ])
 
@@ -119,11 +119,20 @@ RSpec.describe "Household infos", type: :request do
     expect(response).to have_http_status(:not_found)
     patch household_info_path(secret), params: { household_info: { value: "y" } }
     expect(response).to have_http_status(:not_found)
+    delete household_info_path(secret)
+    expect(response).to have_http_status(:not_found)
     expect(secret.reload.value).to eq("x")
 
     sign_in(guest.user)
     get household_infos_path
     expect(response.body).not_to include("mot-de-passe")
+
+    # Not even a guest given everything: a sensitive info never opens with the rest (decision 5).
+    guest.update!(guest_full_access: true)
+    get household_infos_path
+    expect(response.body).not_to include("mot-de-passe")
+    get house_path
+    expect(response.parsed_body.at_css("a[href='#{household_infos_path}']")).to be_nil
     expect(response.parsed_body.at_css("a[href='#{new_household_info_path}']")).to be_nil
     post household_infos_path, params: { household_info: { kind: "wifi", title: "Wi-Fi", value: "z" } }
     expect(response).to have_http_status(:forbidden)

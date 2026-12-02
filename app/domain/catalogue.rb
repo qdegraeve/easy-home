@@ -57,9 +57,9 @@ module Catalogue
     end
   end
 
-  # A kind of practical information: its key ("wifi"), group of the list, icon, whether its value is sensitive by
-  # default and whether it has a detail; its texts come from I18n.
-  InfoKind = Data.define(:key, :group, :icon, :sensitive, :detail) do
+  # A kind of practical information: its key ("wifi"), group of the list, icon and whether it has a detail; its texts
+  # come from I18n.
+  InfoKind = Data.define(:key, :group, :icon, :detail) do
     def name
       I18n.t("catalogue.info_kinds.#{key}.name")
     end
@@ -82,7 +82,7 @@ module Catalogue
       @info_kinds ||= Ractor.make_shareable(
         data.fetch("info_kinds").map do |key, entry|
           InfoKind.new(key:, group: entry.fetch("group"), icon: entry.fetch("icon").to_sym,
-                       sensitive: entry.fetch("sensitive"), detail: entry.fetch("detail"))
+                       detail: entry.fetch("detail"))
         end
       )
     end

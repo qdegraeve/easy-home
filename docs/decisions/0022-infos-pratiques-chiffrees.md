@@ -19,9 +19,10 @@ les chiffrer dès la première PR, et de marquer certaines infos « Sensible ».
   En test, des clés fixes et sans valeur dans `config/environments/test.rb`.
 - **Jamais dans un journal** : `household_info.value` est filtré des paramètres (`filter_parameter_logging.rb`). Une
   valeur n'entre ni dans une notification ni dans un e-mail.
-- **« Sensible »** (case de l'info, cochée par défaut pour un code ou un mot de passe) : masquée dans la liste
-  jusqu'à « Afficher ». La valeur est dans la page (le masque est un confort, pas une protection) : la protection
-  est l'accès, limité aux membres, puis aux invités info par info (PR suivante).
+- **« Sensible »** (case de l'info, décochée par défaut, décision 5) : masquée dans la liste jusqu'à « Afficher ».
+  La page n'est jamais gardée dans un cache (Turbo ni navigateur), pour qu'une valeur affichée ne revienne pas. La
+  valeur est dans la page (le masque est un confort, pas une protection) : la protection est l'accès, limité aux
+  membres ; un invité n'en voit aucune, même avec « Tout ouvrir », jusqu'à la PR suivante (ouverture info par info).
 
 ## Alternatives écartées
 
@@ -34,7 +35,8 @@ les chiffrer dès la première PR, et de marquer certaines infos « Sensible ».
 
 - **Avant le déploiement**, ajouter les clés de production :
   `bin/rails db:encryption:init` affiche trois clés à coller sous `active_record_encryption:` dans
-  `bin/rails credentials:edit --environment production`. Sans elles, lire ou écrire une info lève une erreur.
+  `bin/rails credentials:edit --environment production`. Sans elles, l'app démarre, mais lire ou écrire une info
+  lève une erreur (500).
 - Perdre la clé maîtresse des credentials de production rend les valeurs illisibles, comme le reste des credentials :
   elle est déjà sauvegardée hors du Mac (`docs/infrastructure.md`).
 - Une sauvegarde de la base ne contient que des valeurs chiffrées.
