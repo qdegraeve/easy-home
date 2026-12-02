@@ -1,7 +1,7 @@
 # 0021. Identité « Lagon » : une palette plus familiale
 
 - Statut : acceptée
-- Date : 2026-11-30
+- Date : 2026-11-30, amendée le 2026-12-02 (palette « Abricot »)
 - Amende : 0013 (palette ; les icônes Lucide et l'absence d'emoji restent)
 
 ## Contexte
@@ -38,3 +38,24 @@ une application familiale. La revue UX v3 (`docs/ux/revue-ux-v3.md`, « Directio
 
 - La couleur Android ne change qu'à la prochaine publication de l'app.
 - Les composants (case « Fait », pastilles de domaine, avatars des membres, bandeaux) suivent dans la PR suivante.
+
+## Amendement du 2 décembre 2026 : palette « Abricot »
+
+Retour du propriétaire après usage : « Le gris de fond n'est pas joli, les couleurs jurent, l'ensemble n'est pas
+homogène ni accueillant. Il n'y a pas d'âme. » Deux palettes ont été proposées et appliquées aux vrais écrans
+(`docs/maquettes/v3/palette.html`, `palette-a.css`, `palette-b.css`) ; il a choisi **A, « Abricot »**.
+
+- **Mêmes noms de jetons**, nouvelles valeurs (`palette-a.css`), avec un fond blanc à la demande du propriétaire
+  (« je préférais le fond blanc ») : page blanche (`paper` `#ffffff`), cartes ivoire très léger qui s'en détachent
+  sans être grises (`surface` `#fbf5ee`), une seule action bleu cobalt (`action` `#2f59ab`), le bandeau
+  d'« aujourd'hui » en miel (`sun-soft`), le rouge (`alert`) seulement pour un retard ou une tâche à ne pas rater.
+  `line` et `field` sont tirés de la teinte ivoire ; `ink` et `muted` sont des bleu nuit.
+- **Une seule famille pour les domaines** : même clarté et même intensité (OKLCH), seule la teinte change, répartie
+  sur le cercle (animaux, maison, plantes, piscine, équipements, infos). Elles vont ensemble côte à côte dans une
+  semaine d'agenda.
+- **Contrastes** vérifiés (WCAG AA) : textes ≥ 4,5:1 sur leur fond, repères d'interface ≥ 3:1 (le tableau est dans
+  `palette.html`).
+- **Android et manifeste web** reprennent `action` et `paper` (blanc). Le logo du site (vert sapin) et l'icône de
+  l'app Android (bleu-vert, `launcher_background`) gardent leur couleur : en changer est une décision à part.
+- Les valeurs de la section « Décision » plus haut (Lagon) sont remplacées par celles-ci ; les noms et les rôles des
+  jetons restent.
