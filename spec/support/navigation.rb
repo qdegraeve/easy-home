@@ -11,6 +11,14 @@ module NavigationHelpers
     expect(page).to have_css("h1", text: "Maison")
   end
 
+  # The history, the second view of the Tâches tab, waited for (same reason).
+  def open_history
+    go_to_tab("Tâches")
+    expect(page).to have_css("h1", text: "Aujourd'hui")
+    within("nav[aria-label='Vues des tâches']") { click_on "Historique" }
+    expect(page).to have_css("h1", text: "Historique")
+  end
+
   # The agenda, its week view, waited for (same reason).
   def open_agenda
     go_to_tab("Agenda")

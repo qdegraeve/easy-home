@@ -23,8 +23,7 @@ RSpec.describe "History", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Historique")
-    expect(page).to have_css("h1", text: "Historique")
+    open_history
     expect(page).to have_content("Arrosage · 1 plante")
 
     fill_in "Chercher une tâche", with: "PISCINE"
@@ -38,8 +37,7 @@ RSpec.describe "History", type: :system do
       expect(page).to have_content(/mer 9 déc\. par toi\s+2 jours de retard/)
     end
 
-    go_to_tab("Historique")
-    expect(page).to have_css("h1", text: "Historique")
+    open_history
     fill_in "Chercher une tâche", with: "petunia"
     expect(page).to have_content("1 tâche")
     click_on "Arroser Pétunia"

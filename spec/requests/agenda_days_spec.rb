@@ -166,14 +166,8 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(page.text).not_to include("Changer les draps")
     end
 
-    it "goes back where it was opened from, today's page or the agenda, with its tab" do
+    it "goes back to the agenda, in its tab" do
       sign_in
-
-      get agenda_late_path(from: "today")
-
-      page = response.parsed_body
-      expect(page.at_css("main a", text: "← Aujourd'hui")["href"]).to eq(root_path)
-      expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Aujourd'hui")
 
       get agenda_late_path
 

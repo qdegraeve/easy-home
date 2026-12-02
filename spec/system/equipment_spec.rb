@@ -35,7 +35,7 @@ RSpec.describe "Equipment", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Nettoyer le filtre » ajoutée.")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content(/Nettoyer le filtre\s+Clim de la chambre · aujourd'hui/)
     click_link "Nettoyer le filtre"
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")

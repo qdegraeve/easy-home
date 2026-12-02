@@ -218,7 +218,7 @@ RSpec.describe "Home", type: :request do
       post session_path, params: { email: as.email, password: "passwordpassword" }
     end
 
-    it "says hello and how much is left today, then today only, with what is late behind a red badge" do
+    it "says hello and how much is left today, then what is late and today, in the Tâches tab" do
       task("Mesurer le pH", "2026-11-16")
       task("Purger les radiateurs", "2026-11-14")
       task("Changer les draps", "2026-11-18")
@@ -230,26 +230,40 @@ RSpec.describe "Home", type: :request do
       page = response.parsed_body
       expect(page.at_css("h1").text).to eq("Aujourd'hui")
       expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa. 1 chose à faire aujourd'hui.")
-      expect(page.css("main section h2").map { |heading| heading.text.squish }).to eq([ "Aujourd'hui · 1" ])
-      expect(page.at_css("#late-badge").text.squish).to eq("2 en retard")
-      expect(page.at_css("#late-badge")["href"]).to eq(agenda_late_path(from: "today"))
-      expect(page.text).not_to include("Mesurer le pH", "Nettoyer le skimmer")
-      # The week and the views of the agenda are in the agenda, a tab of its own in the browser.
+      expect(page.css("main section h2").map { |heading| heading.text.squish })
+        .to eq([ "En retard · 2", "Aujourd'hui · 1" ])
+      expect(page.css("section[aria-labelledby=late] li").map { |row| row.text.squish[/\A\D+?(?= prévu)/] })
+        .to eq([ "Purger les radiateurs", "Mesurer le pH" ])
+      expect(page.at_css("#late-badge")).to be_nil
+      expect(page.text).not_to include("Nettoyer le skimmer")
+      # The week and the views of the agenda are in the agenda, a tab of its own.
       expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
-      expect(page.at_css("#week-title")).to be_nil
-      expect(page.at_css("nav[aria-label=Sections] a[href='#{agenda_path}']").text.squish).to eq("Agenda")
-      expect(page.at_css("#agenda-link")).to be_nil
+      expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Maison])
+      expect(page.at_css("nav[aria-label=Sections] a[aria-current=page]").text.squish).to eq("Tâches")
+      views = page.css("nav[aria-label='Vues des tâches'] a")
+      expect(views.map { |view| [ view.text, view["href"], view["aria-current"], view["data-turbo-action"] ] })
+        .to eq([ [ "Aujourd'hui", root_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
     end
 
-    it "links to the agenda in the Android app, which has no tab for it yet" do
+    it "lists the tasks done when needed last, with their Fait and their last time" do
+      salt = create(:task, household:, title: "Remettre du sel", template_key: nil, recurrence_type: "on_demand",
+                           recurrence_config: {})
+      salt.occurrences.create!(due_at: Date.new(2026, 11, 10).in_time_zone, status: :done, completed_by: user,
+                               completed_at: Time.zone.parse("2026-11-10 18:00"))
+      create(:task, household:, title: "Ancien", template_key: nil, recurrence_type: "on_demand",
+                    recurrence_config: {}, active: false)
       sign_in
 
-      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+      get root_path
 
-      expect(response.parsed_body.at_css("a#agenda-link")["href"]).to eq(agenda_path)
+      section = response.parsed_body.at_css("section[aria-labelledby=on-demand]")
+      expect(section.at_css("h2").text.squish).to eq("Quand il le faut")
+      expect(section.css("li").map { |row| row.text.squish })
+        .to eq([ "Remettre du sel Quand il le faut · dernière fois : mar 10 nov." ])
+      expect(section.at_css("button[aria-label='Marquer comme fait : Remettre du sel']")).to be_present
     end
 
-    it "shows what was done yesterday nowhere but in the agenda, and no badge when nothing is late" do
+    it "shows what was done yesterday nowhere but in the agenda, and nothing late when nothing is" do
       task("Purger les radiateurs", "2026-11-17", status: :done, completed_by: user,
                                                   completed_at: Time.zone.parse("2026-11-17 18:00"))
       sign_in
@@ -257,7 +271,7 @@ RSpec.describe "Home", type: :request do
       get root_path
 
       page = response.parsed_body
-      expect(page.at_css("#late-badge")).to be_nil
+      expect(page.at_css("section[aria-labelledby=late]")).to be_nil
       expect(page.text).not_to include("Purger les radiateurs")
       expect(page.text.squish).to include("Rien de prévu pour l'instant")
     end
@@ -282,7 +296,7 @@ RSpec.describe "Home", type: :request do
       page = response.parsed_body
       expect(page.text).to include("Tailler le ficus")
       expect(page.text).not_to include("Mesurer le pH", "Brosser")
-      expect(page.at_css("#late-badge")).to be_nil
+      expect(page.at_css("section[aria-labelledby=late]")).to be_nil
     end
   end
 end

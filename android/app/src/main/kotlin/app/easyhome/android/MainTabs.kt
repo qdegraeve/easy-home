@@ -4,12 +4,12 @@ import android.content.Context
 import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.tabs.HotwireBottomTab
 
-// The three sections of the app (UX review): one native tab each, with its own navigation stack. Their start pages
-// are Rails routes: /, /house, /journal.
+// The three sections of the app (UX review v3, "Organisation en trois onglets"): one native tab each, with its own
+// navigation stack. Their start pages are Rails routes: / (Tâches: Aujourd'hui, then Historique), /agenda, /house.
 fun mainTabs(context: Context) = listOf(
-    tab(context, R.string.tab_today, R.drawable.ic_tab_today, "today", R.id.today_navigator_host, ""),
-    tab(context, R.string.tab_house, R.drawable.ic_tab_house, "house", R.id.house_navigator_host, "house"),
-    tab(context, R.string.tab_journal, R.drawable.ic_tab_journal, "journal", R.id.journal_navigator_host, "journal")
+    tab(context, R.string.tab_tasks, R.drawable.ic_tab_tasks, "tasks", R.id.tasks_navigator_host, ""),
+    tab(context, R.string.tab_agenda, R.drawable.ic_tab_agenda, "agenda", R.id.agenda_navigator_host, "agenda"),
+    tab(context, R.string.tab_house, R.drawable.ic_tab_house, "house", R.id.house_navigator_host, "house")
 )
 
 private fun tab(context: Context, title: Int, icon: Int, name: String, hostId: Int, path: String) = HotwireBottomTab(

@@ -39,7 +39,7 @@ class MainActivity : HotwireActivity() {
         onNotificationPermission = null
     }
 
-    // The page of a tapped notification, opened once the "Aujourd'hui" tab is ready (cold start).
+    // The page of a tapped notification, opened once the "Tâches" tab is ready (cold start).
     private var pendingNotificationPath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,8 +59,8 @@ class MainActivity : HotwireActivity() {
             lazyLoadTabs = true
         )
         bottomNavigation.load(tabs, savedInstanceState?.getInt(SELECTED_TAB) ?: 0)
-        // Each tab keeps its own page: refreshed when it comes back, so that a watering done in "Aujourd'hui" shows in
-        // "Journal" without pulling down. (A tab shown for the first time loads anyway: no destination yet.)
+        // Each tab keeps its own page: refreshed when it comes back, so that a watering done in "Tâches" shows in the
+        // agenda without pulling down. (A tab shown for the first time loads anyway: no destination yet.)
         bottomNavigation.setOnTabSelectedListener { _, _ ->
             delegate.currentNavigator?.currentDestination?.refresh(displayProgress = false)
             updateMainAction()
@@ -113,7 +113,7 @@ class MainActivity : HotwireActivity() {
             onPageChanged(navigator)
             updateMainAction()
         }
-        // Opened from a notification: its page once "Aujourd'hui" exists (its start page loads first anyway).
+        // Opened from a notification: its page once "Tâches" exists (its start page loads first anyway).
         if (navigator.configuration.name == tabs.first().configuration.name) {
             pendingNotificationPath?.takeIf { it != "/" }?.let { path ->
                 navigatorHosts.post { navigator.route(BuildConfig.BASE_URL.trimEnd('/') + path) }
@@ -151,7 +151,7 @@ class MainActivity : HotwireActivity() {
         }
     }
 
-    // "Back" at the start page of "Maison" or "Journal" returns to "Aujourd'hui" instead of leaving the app; inside a
+    // "Back" at the start page of "Agenda" or "Maison" returns to "Tâches" instead of leaving the app; inside a
     // tab, the usual "back" of the tab's stack (Hotwire's own callback, registered before this one).
     private val backToFirstTab = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {

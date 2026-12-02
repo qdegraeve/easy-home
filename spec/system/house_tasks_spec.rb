@@ -28,7 +28,7 @@ RSpec.describe "House tasks", type: :system do
     expect(page).to have_content("Tâche « Sortir la poubelle jaune » ajoutée.")
     expect(page).to have_css("h1", text: "Tâches de la maison")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Aujourd'hui · 1")
     click_link "Sortir la poubelle jaune"
     expect(page).to have_css("h1", text: "Sortir la poubelle jaune")
@@ -38,7 +38,7 @@ RSpec.describe "House tasks", type: :system do
     click_on "Marquer comme fait : Sortir la poubelle jaune"
     expect(page).to have_content("Sortir la poubelle jaune noté.")
 
-    go_to_tab("Historique")
+    open_history
     expect(page).to have_content(/Sortir la poubelle jaune\s+\S+\s+Fait aujourd'hui par toi/)
   end
 
@@ -58,7 +58,7 @@ RSpec.describe "House tasks", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tous les 3 mois · aujourd'hui")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     click_on "Marquer comme fait : Manœuvrer le groupe de sécurité"
     expect(page).to have_content("Manœuvrer le groupe de sécurité noté.")
     go_to_tab("Maison")

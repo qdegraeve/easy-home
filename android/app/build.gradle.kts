@@ -27,8 +27,8 @@ android {
         applicationId = "app.easyhome.android"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     // Release signing key: kept outside the repository, configured in local.properties. Without it (CI), the

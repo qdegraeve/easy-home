@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One navigator per tab (Aujourd'hui, Maison, Journal), each with its own stack, above the bottom navigation. -->
+<!-- One navigator per tab (Tâches, Agenda, Maison), each with its own stack, above the bottom navigation. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -14,7 +14,14 @@
         android:layout_weight="1">
 
         <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/today_navigator_host"
+            android:id="@+id/tasks_navigator_host"
+            android:name="dev.hotwire.navigation.navigator.NavigatorHost"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:defaultNavHost="false" />
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/agenda_navigator_host"
             android:name="dev.hotwire.navigation.navigator.NavigatorHost"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -22,13 +29,6 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/house_navigator_host"
-            android:name="dev.hotwire.navigation.navigator.NavigatorHost"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:defaultNavHost="false" />
-
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/journal_navigator_host"
             android:name="dev.hotwire.navigation.navigator.NavigatorHost"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
