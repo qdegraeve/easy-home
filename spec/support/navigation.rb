@@ -2,6 +2,9 @@
 module NavigationHelpers
   def go_to_tab(name)
     within("nav[aria-label=Sections]") { click_on name }
+    # Turbo may show the cached copy of the page first (a preview), then replace it: a click on the copy would land on
+    # a detached element ("elementFromPoint is not a function" in Cuprite). Wait for the page itself.
+    expect(page).to have_no_css("html[data-turbo-preview]")
   end
 
   # The house page itself, waited for: a click right after the tab could land on the page it replaces (an element
