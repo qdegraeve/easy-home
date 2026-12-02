@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identité Lagon</title>
+  <meta name="description" content="Planche de la nouvelle identité visuelle : palette, typographie, formes, ton.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper: #FFFFFF; --surface: #F5F3F0; --subtle: #ECE8E2; --line: #E6E1DA; --field: #8C857A;
+  --ink: #1F2430; --muted: #5B6170;
+  --action: #0E7C86; --action-strong: #0A626A; --action-soft: #DDF1F2;
+  --sun: #FFD54A; --sun-soft: #FFF4CC;
+  --alert: #C2410C; --alert-text: #A8360A; --alert-soft: #FFE6DA; --warn: #8A6200;
+  --plants: #2A7030; --plants-soft: #E3F3DF; --home: #8A6500; --home-soft: #FFF0BF;
+  --pool: #0B6E78; --pool-soft: #D9F1F3; --pets: #A64B23; --pets-soft: #FDE3D6;
+  --gear: #4A55A2; --gear-soft: #E6E8FA; --infos: #8E3A6E; --infos-soft: #F9E1EF;
+  --lea: #0E7C86; --tom: #C2410C; --nina: #4A55A2; --marc: #2A7030;
+  --title: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; color: var(--ink); background: #E7E3DC;
+  font-size: 16px; line-height: 1.375; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ic { flex-shrink: 0; display: block; }
+.num { font-variant-numeric: tabular-nums; }
+.t-title { font-family: var(--title); }
+
+.stage { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px 16px 48px;
+  flex-wrap: wrap; }
+.notes { width: 340px; max-width: 100%; font-size: 14px; line-height: 1.5; }
+.notes h1 { font-family: var(--title); font-size: 24px; margin: 0 0 4px; }
+.notes h2 { font-family: var(--title); font-size: 16px; margin: 16px 0 4px; }
+.notes .back { color: var(--action-strong); font-weight: 600; display: inline-flex; gap: 6px; align-items: center;
+  margin-bottom: 12px; }
+.notes ol, .notes ul { padding-left: 20px; margin: 8px 0; }
+.notes li { margin-bottom: 6px; }
+.notes code { font-size: 13px; background: rgba(0,0,0,.06); padding: 1px 4px; border-radius: 4px; }
+.toggle { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px;
+  background: var(--paper); border-radius: 14px; cursor: pointer; }
+
+.phone { width: 390px; max-width: 100%; height: 844px; background: var(--paper); border-radius: 36px;
+  box-shadow: 0 0 0 10px #1b1b1b; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+@media (max-width: 420px) { .phone { border-radius: 0; box-shadow: none; height: 100vh; }
+  .stage { padding: 0 0 32px; } .notes { padding: 0 16px; } }
+.phone-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px 6px; }
+.statusbar { height: 28px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 20px; font-size: 13px; font-weight: 600; }
+.appbar { height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 2px; padding: 0 4px; }
+.appbar .title { flex: 1; min-width: 0; padding: 0 8px; }
+.appbar .title b { display: block; font-family: var(--title); font-size: 24px; font-weight: 800; line-height: 1.1; }
+.appbar .title small { display: block; font-size: 13px; color: var(--muted); }
+.iconbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 24px; }
+.textbtn { height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 700; color: var(--action-strong);
+  background: var(--action-soft); display: inline-flex; align-items: center; white-space: nowrap; margin-right: 8px; }
+.content { flex: 1; overflow-y: auto; padding: 4px 16px 96px; position: relative; scrollbar-width: none; }
+.content::-webkit-scrollbar { display: none; }
+.tabbar { height: 80px; flex-shrink: 0; display: flex; background: var(--paper); border-top: 1px solid var(--line);
+  padding-bottom: 12px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--muted); }
+.tab .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.tab.on { color: var(--ink); font-weight: 800; }
+.tab.on .pill { background: var(--action-soft); color: var(--action-strong); }
+.gesture { height: 18px; flex-shrink: 0; display: grid; place-items: center; }
+.gesture::after { content: ""; width: 120px; height: 4px; border-radius: 2px; background: var(--ink); opacity: .5; }
+.fab { position: absolute; right: 16px; bottom: 112px; width: 60px; height: 60px; border-radius: 20px;
+  background: var(--action); color: #fff; display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(14,124,134,.3); z-index: 10; }
+
+.band { border-radius: 24px; padding: 16px 18px; margin: 4px 0 8px; }
+.band.sun { background: var(--sun-soft); } .band.lagoon { background: var(--action-soft); }
+.band.coral { background: var(--pets-soft); }
+.band h2 { font-family: var(--title); font-size: 26px; font-weight: 800; margin: 0; line-height: 1.15; }
+.band p { margin: 4px 0 0; color: var(--ink); font-size: 15px; }
+.seg { display: flex; background: var(--surface); border-radius: 999px; padding: 4px; margin: 0 0 12px; }
+.seg span { flex: 1; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  gap: 6px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.seg span.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); }
+
+.week { display: flex; justify-content: space-between; margin: 12px 0 4px; }
+.week .d { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px;
+  color: var(--muted); font-weight: 600; }
+.week .n { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; font-family:
+  var(--title);
+  font-size: 16px; font-weight: 800; color: var(--ink); }
+.week .today .n { background: var(--sun); }
+.week .past .n { color: var(--muted); font-weight: 700; }
+.dots { display: flex; gap: 3px; height: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; display: block; }
+
+.group-title { font-family: var(--title); font-size: 16px; font-weight: 800; margin: 20px 4px 8px; display: flex;
+  justify-content: space-between; align-items: baseline; }
+.group-title small { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); }
+.group-title.alert { color: var(--alert-text); }
+.list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; right: 12px; left: 64px; border-top: 1px solid
+  var(--line); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { font-weight: 600; }
+.row .m { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row .m.alert { color: var(--alert-text); font-weight: 700; }
+.row .end { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.row.alert-row { background: var(--alert-soft); }
+.tile { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.d-plants { background: var(--plants-soft); color: var(--plants); }
+.d-home { background: var(--home-soft); color: var(--home); }
+.d-pool { background: var(--pool-soft); color: var(--pool); }
+.d-pets { background: var(--pets-soft); color: var(--pets); }
+.d-gear { background: var(--gear-soft); color: var(--gear); }
+.d-infos { background: var(--infos-soft); color: var(--infos); }
+.check { width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--field); display: grid;
+  place-items: center; flex-shrink: 0; color: transparent; background: var(--paper); }
+.check.on { background: var(--action); border-color: var(--action); color: #fff; }
+.row.is-done .t { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.av { width: 22px; height: 22px; border-radius: 11px; color: #fff; font-size: 11px; font-weight: 800; display:
+  inline-grid;
+  place-items: center; font-family: var(--title); flex-shrink: 0; }
+.av.lg { width: 40px; height: 40px; border-radius: 20px; font-size: 17px; }
+.av.lea { background: var(--lea); } .av.tom { background: var(--tom); } .av.nina { background: var(--nina); }
+.av.marc { background: var(--marc); }
+.stack { display: inline-flex; } .stack .av { box-shadow: 0 0 0 2px #fff; } .stack .av + .av { margin-left: -6px; }
+.link { color: var(--action-strong); font-weight: 700; font-size: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); display: inline-flex;
+  align-items: center; gap: 6px; font-weight: 600; font-size: 14px; color: var(--ink); }
+.chip.on { background: var(--ink); color: #fff; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--subtle);
+  color: var(--muted); }
+.badge.crit { background: var(--alert-soft); color: var(--alert-text); }
+.badge.guest { background: var(--plants-soft); color: var(--plants); }
+.badge.sens { background: var(--infos-soft); color: var(--infos); }
+.btn { display: flex; width: 100%; height: 52px; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; font-weight: 700; font-size: 16px; }
+.btn.primary { background: var(--action); color: #fff; }
+.btn.secondary { background: var(--action-soft); color: var(--action-strong); }
+.fold { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 20px;
+  padding: 12px 14px; margin-top: 12px; font-size: 15px; }
+.fold b { font-family: var(--title); }
+.dashed { border: 1.5px dashed var(--field); background: transparent; }
+.label { display: block; font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+.input { width: 100%; min-height: 52px; border: 1.5px solid var(--field); background: var(--paper); border-radius: 16px;
+  padding: 12px 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(31,36,48,.45); z-index: 30; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 28px 28px 0 0;
+  padding: 10px 16px 28px; z-index: 31; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--subtle); margin: 0 auto 14px; }
+.sheet h3 { font-family: var(--title); font-size: 20px; font-weight: 800; margin: 0 0 12px; }
+.hide-plants .plants-only { display: none !important; }
+.show-plants .no-plants-only { display: none !important; }
+
+.board { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+.board > a.back { color: var(--action-strong); font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+.board h1 { font-family: var(--title); font-size: 36px; font-weight: 800; margin: 12px 0 4px; }
+.board h2 { font-family: var(--title); font-size: 22px; font-weight: 800; margin: 36px 0 12px; }
+.board p.lead { font-size: 17px; max-width: 720px; margin: 0; }
+.panel { background: var(--paper); border-radius: 24px; padding: 20px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw { border-radius: 18px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.sw .c { height: 72px; }
+.sw .k { padding: 8px 10px; font-size: 12px; line-height: 1.4; }
+.sw .k b { display: block; font-size: 13px; }
+.sw code { font-size: 11px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.do, .dont { border-radius: 20px; padding: 14px 16px; font-size: 14px; }
+.do { background: var(--plants-soft); } .dont { background: var(--alert-soft); }
+.do b, .dont b { font-family: var(--title); display: block; margin-bottom: 4px; }
+.type-sample { display: flex; flex-direction: column; gap: 10px; }
+.alt { display: flex; gap: 8px; flex-wrap: wrap; }
+.alt span { width: 56px; height: 56px; border-radius: 16px; }
+table.map { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--paper); border-radius: 20px;
+  overflow: hidden; }
+table.map th, table.map td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line);
+  vertical-align: top; }
+table.map th { font-family: var(--title); background: var(--surface); }
+.bar-demo { width: 360px; max-width: 100%; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.bar-demo .tabbar { height: 72px; padding-bottom: 4px; }
+.bar-demo p { margin: 0; padding: 10px 14px; font-size: 13px; background: var(--surface); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--paper); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--title); font-size: 18px; }
+.card span { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body class="">
+<div class="board">
+<a class="back" href="index.html">
+  <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m12 19-7-7 7-7"/>
+  <path d="M19 12H5"/></svg> Toutes les maquettes</a>
+<h1>Identité « Lagon »</h1>
+<p class="lead">La maison un dimanche à La Réunion : fond blanc franc, aplats clairs pour se repérer, un lagon pour
+  agir,
+  un curcuma pour aujourd'hui, des formes rondes et des prénoms. Remplace le « carnet de maison » (papier beige, encre,
+  vert sapin) jugé trop « pro ». On garde : icônes Lucide, une seule couleur d'action, rouge rare, pas d'emoji.</p>
+
+<h2>Couleurs de base</h2>
+<div class="swatches">
+  <div class="sw">
+  <div class="c" style="background:#FFFFFF">
+  </div>
+  <div class="k"><b>Blanc</b><code>paper</code> · <code>#FFFFFF</code><br>Fond d'écran
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#F5F3F0">
+  </div>
+  <div class="k"><b>Galet</b><code>surface</code> · <code>#F5F3F0</code><br>Groupes, champs
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#ECE8E2">
+  </div>
+  <div class="k"><b>Sable</b><code>subtle</code> · <code>#ECE8E2</code><br>Appui, puces
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#1F2430">
+  </div>
+  <div class="k"><b>Nuit</b><code>ink</code> · <code>#1F2430</code><br>Texte · 15,5:1
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#5B6170">
+  </div>
+  <div class="k"><b>Basalte</b><code>muted</code> · <code>#5B6170</code><br>Secondaire · 6,2:1
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#0E7C86">
+  </div>
+  <div class="k"><b>Lagon</b><code>action</code> · <code>#0E7C86</code><br>Agir · 4,9:1
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#DDF1F2">
+  </div>
+  <div class="k"><b>Lagon clair</b><code>action-soft</code> · <code>#DDF1F2</code><br>Bouton secondaire
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#FFD54A">
+  </div>
+  <div class="k"><b>Curcuma</b><code>sun</code> · <code>#FFD54A</code><br>Aujourd'hui (pas de texte)
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#FFF4CC">
+  </div>
+  <div class="k"><b>Curcuma clair</b><code>sun-soft</code> · <code>#FFF4CC</code><br>Bandeau Agenda
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#C2410C">
+  </div>
+  <div class="k"><b>Piment</b><code>alert</code> · <code>#C2410C</code><br>À ne pas rater · 5,2:1
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#FFE6DA">
+  </div>
+  <div class="k"><b>Piment clair</b><code>alert-soft</code> · <code>#FFE6DA</code><br>Ligne en retard
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#8A6200">
+  </div>
+  <div class="k"><b>Ocre</b><code>warn</code> · <code>#8A6200</code><br>À surveiller · 5,5:1
+  </div>
+  </div>
+  </div>
+
+<h2>Domaines (pastilles et icônes seulement)</h2>
+<div class="swatches">
+  <div class="sw">
+  <div class="c" style="background:#E3F3DF;display:grid;place-items:center;color:#2A7030">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" />
+  <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" />
+  <path d="M5 21h14" /></svg>
+  </div>
+  <div class="k"><b>Plantes</b><code>#2A7030</code> / <code>#E3F3DF</code>
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#FFF0BF;display:grid;place-items:center;color:#8A6500">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M3 6h18"/>
+  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>
+  <path d="M10 11v6"/>
+  <path d="M14 11v6"/></svg>
+  </div>
+  <div class="k"><b>Maison, poubelles</b><code>#8A6500</code> / <code>#FFF0BF</code>
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#D9F1F3;display:grid;place-items:center;color:#0B6E78">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" />
+  <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" />
+  <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>
+  </div>
+  <div class="k"><b>Piscine</b><code>#0B6E78</code> / <code>#D9F1F3</code>
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#FDE3D6;display:grid;place-items:center;color:#A64B23">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 3.54 7 6-.94 2.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+  <path d="M18 12v.5"/>
+  <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+  <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg>
+  </div>
+  <div class="k"><b>Animaux</b><code>#A64B23</code> / <code>#FDE3D6</code>
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#E6E8FA;display:grid;place-items:center;color:#4A55A2">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259
+  7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+  </div>
+  <div class="k"><b>Équipements</b><code>#4A55A2</code> / <code>#E6E8FA</code>
+  </div>
+  </div>
+  <div class="sw">
+  <div class="c" style="background:#F9E1EF;display:grid;place-items:center;color:#8E3A6E">
+  <svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0
+  0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/>
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+  </div>
+  <div class="k"><b>Infos pratiques</b><code>#8E3A6E</code> / <code>#F9E1EF</code>
+  </div>
+  </div>
+  </div>
+
+<h2>Les gens</h2>
+<div class="panel" style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+  <div style="display:flex;align-items:center;gap:8px"><span class="av lea lg">L</span><span>Léa</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="av tom lg">T</span><span>Tom</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="av nina lg">N</span><span>Nina</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="av marc lg">M</span><span>Marc (invité)</span>
+  </div>
+  <span style="font-size:14px;color:var(--muted)">Une couleur par personne, attribuée à l'arrivée dans le foyer.
+  Initiale blanche, Nunito 800.</span></div>
+
+<h2>Typographie</h2>
+<div class="cols">
+  <div class="panel type-sample">
+    <span class="t-title" style="font-size:28px;font-weight:800;line-height:34px">Jeudi 10 décembre</span>
+    <span style="font-size:13px;color:var(--muted)">Titre d'écran · Nunito 800 · 28/34</span>
+    <span class="t-title" style="font-size:16px;font-weight:800">Aujourd'hui</span>
+    <span style="font-size:13px;color:var(--muted)">Titre de groupe · Nunito 800 · 16/20, encre, casse normale</span>
+    <span style="font-size:16px">Sortir la poubelle grise</span>
+    <span style="font-size:13px;color:var(--muted)">Corps · police système (Roboto) · 16/22</span>
+    <span style="font-size:14px;color:var(--muted)">Lave-vaisselle · ce soir 19 h</span>
+    <span style="font-size:13px;color:var(--muted)">Méta · 14/20 basalte</span>
+  </div>
+  <div class="panel">
+    <p style="margin:0 0 8px"><b class="t-title">Pourquoi Nunito</b></p>
+    <ul style="margin:0;padding-left:18px;font-size:14px">
+      <li>Terminaisons arrondies : amical sans être enfantin, lisible en petit.</li>
+      <li>Licence OFL, variable, un seul fichier woff2 (~40 Ko) <b>auto-hébergé</b> dans
+        <code>app/assets/fonts/</code> : aucun appel à Google depuis l'app (ici, chargée depuis Google Fonts pour la
+        maquette seulement).</li>
+      <li>Seulement pour les titres, chiffres du calendrier et avatars ; le texte courant reste en police système.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Formes et composants</h2>
+<div class="cols">
+  <div class="panel">
+    <div class="list">
+<div class="row "><span class="tile d-home">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>
+        <path d="M10 11v6"/>
+        <path d="M14 11v6"/></svg></span>
+        <div class="main">
+        <div class="t">Sortir la poubelle grise
+        </div>
+        <div class="m "><span class="badge crit">À ne pas rater</span> ce soir 19 h
+        </div>
+        </div><span class="check" aria-label="Fait">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" /></svg></span>
+        </div>
+<div class="row is-done"><span class="tile d-home">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 3.54 7 6-.94 2.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+        <path d="M18 12v.5"/>
+        <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+        <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7
+        13.33"/></svg></span>
+        <div class="main">
+        <div class="t">Nourrir les poissons
+        </div>
+        <div class="m "><span class="av tom">T</span> par Tom à 7 h 40
+        </div>
+        </div><span class="check on" aria-label="Fait">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" /></svg></span>
+        </div>
+<div class="row alert-row"><span class="tile d-home">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>
+        <path d="M10 11v6"/>
+        <path d="M14 11v6"/></svg></span>
+        <div class="main">
+        <div class="t">Sortir la poubelle jaune
+        </div>
+        <div class="m alert">Prévu hier · à ne pas rater
+        </div>
+        </div><span class="check" aria-label="Fait">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" /></svg></span>
+        </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted)">Groupe : galet, rayon 20, sans ombre ni bordure. Pastille 40 px
+      rayon 14. Case « Fait » : cercle 36 px, se remplit en lagon (coche dessinée en 150 ms, sans animation si
+      mouvement réduit).</p>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <span class="btn primary">Enregistrer</span>
+    <span class="btn secondary">
+      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="M12 5v14" /></svg>Ajouter le sam. 12 déc.</span>
+    <span class="btn" style="color:var(--alert-text)">Supprimer</span>
+    <div class="chips"><span class="chip on">Toutes</span><span class="chip">La maison</span>
+      <span class="chip">Piscine</span></div>
+<div class="seg"><span class="on">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12h.01"/>
+      <path d="M3 18h.01"/>
+      <path d="M3 6h.01"/>
+      <path d="M8 12h13"/>
+      <path d="M8 18h13"/>
+      <path d="M8 6h13"/></svg>Liste</span><span>
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 2v4"/>
+      <path d="M16 2v4"/>
+      <rect width="18" height="18" x="3" y="4" rx="2"/>
+      <path d="M3 10h18"/>
+      <path d="M8 14h.01"/>
+      <path d="M12 14h.01"/>
+      <path d="M16 14h.01"/>
+      <path d="M8 18h.01"/>
+      <path d="M12 18h.01"/>
+      <path d="M16 18h.01"/></svg>Mois</span>
+      </div>
+    <p style="font-size:13px;color:var(--muted);margin:0">Boutons et puces en pilule, 52 px. Bandeau d'onglet :
+      aplat clair, rayon 24.</p>
+  </div>
+</div>
+
+<h2>Bandeaux d'onglet</h2>
+<div class="cols">
+  <section class="band sun"><h2>Jeudi 10 décembre</h2><p>Bonjour Léa. 4 choses à faire aujourd'hui.</p></section>
+  <section class="band lagoon"><h2>14 tâches</h2><p>4 aujourd'hui · 1 en retard</p></section>
+  <section class="band coral"><h2>Maison Lebon</h2><p>Léa, Tom, Nina · Marc invité</p></section>
+</div>
+
+<h2>Ton</h2>
+<div class="cols">
+  <div class="do"><b>Oui</b>Bonjour Léa. 4 choses à faire aujourd'hui.<br>Fait par Tom à 7 h 40.<br>
+    Tout est fait. Bonne soirée !<br>Pendant ton séjour.</div>
+  <div class="dont"><b>Non</b>Tout est à jour dans la maison. (neutre, administratif)<br>
+    La page se mettra à jour toute seule. (explication inutile)<br>Super ! Bravo ! (exclamations partout)<br>
+    Emojis dans les titres et les boutons.</div>
+</div>
+<p style="font-size:14px">Tutoiement proposé (à trancher). Prénoms plutôt que rôles. Infinitif pour les actions.
+  Une seule exclamation, en fin de journée.</p>
+
+<h2>Ce qu'on ne fait toujours pas</h2>
+<div class="cols">
+  <div class="dont"><b>Travers « IA » (revue v2)</b>Emoji d'interface, dégradés, cartes blanches ombrées sur fond gris,
+    sur-titres en capitales espacées, bulles de chat, textes d'aide longs.</div>
+  <div class="do"><b>D'où vient la chaleur</b>Des aplats de couleur, des formes rondes, des prénoms et du ton ; pas
+    d'effets.</div>
+</div>
+
+<h2>Alternative écartée : « Case créole »</h2>
+<div class="panel">
+  <div class="alt"><span style="background:#FBF3E8"></span><span style="background:#B5532F"></span>
+    <span style="background:#2E5E4E"></span><span style="background:#F2C14E"></span>
+    <span style="background:#3B2F2A"></span></div>
+  <p style="font-size:14px;margin:12px 0 0">Crème, terracotta, vert bouteille. Plus chaude encore, mais retombe sur un
+    fond crème proche du « blanc cassé » critiqué, et le terracotta se confond avec le rouge d'alerte. Gardée pour
+    comparaison.</p>
+</div>
+</div>
+
+</body>
+</html>
