@@ -1,0 +1,47 @@
+<%# A practical information: its title, its detail in clear (the network, where the meter is), then its value with
+    "Copier"; a sensitive one is masked until "Afficher" (secret_controller.js), never shown by default.
+    Locals: info. %>
+<% kind = info.kind_info %>
+<div class="flex gap-3 px-3 py-3" id="<%= dom_id(info) %>">
+  <%= domain_tile(kind.icon, :infos) %>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-2">
+      <h3 class="font-medium"><%= info.title %></h3>
+      <% if policy(info).edit? %>
+        <%= link_to t("household_infos.info.edit"), edit_household_info_path(info),
+              class: "shrink-0 text-sm font-semibold text-action underline",
+              aria: { label: t("household_infos.info.edit_label", title: info.title) } %>
+      <% end %>
+    </div>
+    <% if info.detail.present? %>
+      <p class="text-sm text-muted">
+        <% if kind.detail_label %><%= kind.detail_label %> · <% end %><%= info.detail %>
+      </p>
+    <% end %>
+    <% if info.value.present? %>
+      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1"
+           data-controller="secret" data-secret-copied-value="<%= t("household_infos.info.copied") %>">
+        <span class="text-sm text-muted"><%= kind.value_label %></span>
+        <% if info.sensitive %>
+          <span class="font-mono tracking-widest" data-secret-target="mask" aria-hidden="true">••••••</span>
+          <span class="hidden font-mono" data-secret-target="value"><%= info.value %></span>
+          <button type="button" class="<%= small_action_class %>" data-action="secret#toggle"
+                  data-secret-target="toggle" aria-expanded="false"
+                  data-show-label="<%= t("household_infos.info.show") %>"
+                  data-hide-label="<%= t("household_infos.info.hide") %>">
+            <%= t("household_infos.info.show") %>
+          </button>
+          <span class="rounded-full bg-infos-soft px-2 text-xs font-semibold text-infos">
+            <%= t("household_infos.info.sensitive") %>
+          </span>
+        <% else %>
+          <span class="font-mono" data-secret-target="value"><%= info.value %></span>
+        <% end %>
+        <button type="button" class="<%= small_action_class %>" data-action="secret#copy" data-secret-target="copy"
+                aria-label="<%= t("household_infos.info.copy_label", what: kind.value_label) %>">
+          <%= t("household_infos.info.copy") %>
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -46,5 +46,8 @@ application.register("required-with", RequiredWithController)
 import RhythmPreviewController from "./rhythm_preview_controller"
 application.register("rhythm-preview", RhythmPreviewController)
 
+import SecretController from "./secret_controller"
+application.register("secret", SecretController)
+
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)

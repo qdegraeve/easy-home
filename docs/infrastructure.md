@@ -148,7 +148,7 @@ Les valeurs ne sont jamais dans le dépôt. Trois endroits :
 | Où | Quoi |
 |---|---|
 | Bitwarden Secrets Manager, lu par `.kamal/secrets` | `RAILS_MASTER_KEY` (clé des credentials de production), `KAMAL_REGISTRY_PASSWORD`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `TUNNEL_TOKEN`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_HEALTHCHECK_URL` |
-| Credentials Rails chiffrées (`config/credentials/*.yml.enc`, versionnées) | `secret_key_base`, compte de service Firebase (`action_push_native.fcm`) |
+| Credentials Rails chiffrées (`config/credentials/*.yml.enc`, versionnées) | `secret_key_base`, compte de service Firebase (`action_push_native.fcm`), clés de chiffrement des infos pratiques (`active_record_encryption`, ADR 0022) |
 | Fichiers locaux du Mac, jamais versionnés | `config/application.yml` (`APP_HOST`, `KAMAL_HOST`, `KAMAL_SSH_USER`, `MAIL_FROM`), `config/credentials/*.key`, `android/local.properties` (adresse de production, clé de signature de l'app), `android/app/google-services.json`, la clé de signature Android elle-même |
 
 `BWS_ACCESS_TOKEN` (accès à Bitwarden) vit dans le shell du Mac. Les deux pertes irréparables : `RESTIC_PASSWORD`

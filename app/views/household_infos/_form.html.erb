@@ -1,0 +1,36 @@
+<%# The labels follow the kind (Wi-Fi: network and password; a meter: where and number). The value is encrypted
+    in the database; "Sensible" masks it in the list and keeps it from a guest given everything at once. %>
+<% kind = info.kind_info %>
+<%= form_with model: info, url:, method:, class: "space-y-4" do |f| %>
+  <%= render "shared/errors", record: info %>
+  <% if info.new_record? %><%= f.hidden_field :kind %><% end %>
+
+  <div>
+    <%= f.label :title, class: "block text-sm font-semibold" %>
+    <%= f.text_field :title, required: true, maxlength: 100,
+          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+  </div>
+  <% if kind.detail %>
+    <div>
+      <%= f.label :detail, kind.detail_label, class: "block text-sm font-semibold" %>
+      <%= f.text_area :detail, rows: 2, maxlength: HouseholdInfo::DETAIL_MAX,
+            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+    </div>
+  <% end %>
+  <div>
+    <%= f.label :value, kind.value_label, class: "block text-sm font-semibold" %>
+    <%= f.text_field :value, maxlength: HouseholdInfo::VALUE_MAX, autocomplete: "off", spellcheck: false,
+          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3 font-mono" %>
+  </div>
+  <label class="flex items-start gap-3">
+    <%= f.check_box :sensitive, class: "mt-1 size-5 accent-action", aria: { describedby: "sensitive-help" } %>
+    <span>
+      <span class="block font-semibold"><%= HouseholdInfo.human_attribute_name(:sensitive) %></span>
+      <span id="sensitive-help" class="block text-[13px] text-muted">
+        <%= t("household_infos.form.sensitive_help") %>
+      </span>
+    </span>
+  </label>
+
+  <%= f.submit submit, class: button_class(:primary, block: true) %>
+<% end %>

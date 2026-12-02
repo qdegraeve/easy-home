@@ -72,6 +72,12 @@ Equipment                        # générique, pas de champ propre à un type (
   notes : text                   # « À savoir »
   has_many :tasks, as: :subject ; has_many :photos, as: :subject   # suppression : tâches et journal effacés
 
+HouseholdInfo                    # info pratique (ADR 0022) : Wi-Fi, code d'entrée, compteur, contact…
+  household, kind (catalogue : wifi, entry_code, alarm, key_box, meter, contact, other ; choisi à l'ajout)
+  title, detail (en clair : le réseau, où est le compteur)
+  value : text chiffrée          # le mot de passe, le code, le numéro (Active Record Encryption)
+  sensitive : boolean            # masquée jusqu'à « Afficher » ; plus tard, ouverte à un invité une par une
+
 Photo
   subject (polymorphe : Plant, Equipment, Task)   # requis en base ; ancienne colonne plant_id ignorée, supprimée ensuite
   taken_at                       # date de prise de vue (EXIF, sinon envoi), modifiable

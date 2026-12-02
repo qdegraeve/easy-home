@@ -6,7 +6,9 @@
     <%= render ListGroupComponent.new(title: t(".choose"), id: "add") do |group| %>
       <% [ [ :sprout, :plants, ".plant", ".plant_hint", new_plant_path ],
            [ :wrench, :gear, ".equipment", ".equipment_hint", new_equipment_path ],
-           [ :house, :house, ".task", ".task_hint", new_task_path ] ].each do |icon_name, domain, label, hint, path| %>
+           [ :house, :house, ".task", ".task_hint", new_task_path ],
+           [ :sticky_note, :infos, ".info", ".info_hint", new_household_info_path ] ]
+           .each do |icon_name, domain, label, hint, path| %>
         <% group.with_row do %>
           <%= link_to path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
             <%= domain_tile(icon_name, domain) %>

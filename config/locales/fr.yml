@@ -81,6 +81,11 @@ fr:
       plant: "Plante"
       equipment: "Équipement"
     attributes:
+      household_info:
+        title: "Titre"
+        value: "Valeur"
+        detail: "Détail"
+        sensitive: "Sensible"
       user:
         name: "Prénom"
         email: "E-mail"
@@ -267,8 +272,12 @@ fr:
         one: "%{count} tâche"
         other: "%{count} tâches"
       add: "Ajouter"
-      add_label: "Ajouter une plante, un équipement ou une tâche"
+      add_label: "Ajouter une plante, un équipement, une tâche ou une info"
       empty: "Rien pour l'instant : ajoute un équipement ou une tâche de la maison."
+      infos: "Infos pratiques"
+      infos_count:
+        one: "%{count} info"
+        other: "%{count} infos"
     new:
       back: "← Maison"
       title: "Ajouter"
@@ -279,6 +288,44 @@ fr:
       equipment_hint: "Piscine, lave-vaisselle, chauffe-eau… et son entretien"
       task: "Une tâche de la maison"
       task_hint: "Les poubelles, aérer la cave…"
+      info: "Une info pratique"
+      info_hint: "Wi-Fi, code d'entrée, compteurs, un contact…"
+  household_infos:
+    back: "← Infos pratiques"
+    index:
+      back: "← Maison"
+      title: "Infos pratiques"
+      empty_title: "Aucune info pour l'instant"
+      empty_body: "Le Wi-Fi, le code du portail, où est le compteur d'eau : ce que tout le foyer doit pouvoir retrouver."
+      add: "Ajouter une info"
+      add_label: "Info"
+    info:
+      show: "Afficher"
+      hide: "Masquer"
+      copy: "Copier"
+      copy_label: "Copier : %{what}"
+      copied: "Copié"
+      sensitive: "Sensible"
+      edit: "Modifier"
+      edit_label: "Modifier « %{title} »"
+    new:
+      title: "Ajouter une info"
+      choose: "Quelle info ?"
+      sensitive_note: "Un code ou un mot de passe est sensible par défaut : masqué, jamais envoyé dans une notification."
+      submit: "Ajouter l'info"
+    edit:
+      title: "Modifier « %{title} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer l'info"
+      destroy_confirm: "Supprimer « %{title} » ? Personne ne pourra plus la retrouver."
+    form:
+      sensitive_help: "Masquée tant qu'on ne touche pas « Afficher », jamais dans une notification ni un e-mail."
+    create:
+      success: "Info « %{title} » ajoutée."
+    update:
+      success: "Info « %{title} » enregistrée."
+    destroy:
+      success: "Info « %{title} » supprimée."
   equipment:
     back: "← Équipements"
     form:
