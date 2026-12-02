@@ -9,3 +9,4 @@
   <%= render "shared/agenda_views", current: %>
   <%= render "shared/late_badge", count: @late_count %>
 </div>
+<%= render "shared/add_task", return_to: request.fullpath %>

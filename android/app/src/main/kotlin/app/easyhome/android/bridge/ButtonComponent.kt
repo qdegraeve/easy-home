@@ -49,9 +49,11 @@ class ButtonComponent(
     private fun show(button: ExtendedFloatingActionButton, message: Message?) {
         if (message == null) return button.hide()
         val data = JSONObject(message.jsonData)
-        // The label says what the button does ("Tâche"); the description, for screen readers, says it in full.
+        // The label says what the button does ("Tâche"); the description, for screen readers, says it in full. A
+        // compact button is the icon alone (the "+" of Tâches and the agenda); the next page may want its word back.
         button.text = data.optString("label").ifBlank { data.optString("title") }
         button.contentDescription = data.optString("title")
+        if (data.optBoolean("compact")) button.shrink() else button.extend()
         val icon = ICONS[data.optString("icon")] ?: R.drawable.ic_plus
         button.icon = ContextCompat.getDrawable(button.context, icon)
         button.setOnClickListener { replyWith(message) }

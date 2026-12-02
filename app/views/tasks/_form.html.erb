@@ -8,6 +8,9 @@
         action: "change->rhythm-preview#update input->rhythm-preview#update"
       } do |f| %>
   <%= render "shared/errors", record: form %>
+  <% local_assigns.fetch(:keep, {}).slice(:on, :return_to).each do |name, value| %>
+    <%= hidden_field_tag name, value %>
+  <% end %>
 
   <div>
     <%= f.label :title, class: "block text-sm font-semibold" %>
@@ -22,7 +25,8 @@
       <p class="text-sm font-semibold"><%= t("tasks.form.suggestions") %></p>
       <div class="mt-1 flex flex-wrap gap-x-2">
         <% suggestions.each do |suggestion| %>
-          <%= link_to new_task_path_for(subject, suggestion: suggestion.key), class: chip_class do %>
+          <%= link_to new_task_path_for(subject, suggestion: suggestion.key, **local_assigns.fetch(:keep, {})),
+                class: chip_class do %>
             <span class="<%= chip_inner_class %>"><%= suggestion.title %></span>
           <% end %>
         <% end %>

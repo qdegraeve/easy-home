@@ -48,10 +48,17 @@ describe("bridge components", () => {
 
     const [message] = app.messages
     expect(message).toMatchObject({ component: "button", event: "connect",
-                                    data: { title: "Ajouter une plante", icon: "plus" } })
+                                    data: { title: "Ajouter une plante", icon: "plus", compact: false } })
 
     app.reply(message)
     expect(click).toHaveBeenCalledOnce()
+  })
+
+  it("asks for the icon alone when compact (the + of Tâches and the agenda)", async () => {
+    await mount(`<a href="#add" data-controller="bridge--button" data-bridge-title="Ajouter une tâche"
+                    data-bridge-icon="plus" data-bridge-compact="true"></a>`)
+
+    expect(app.messages[0].data).toMatchObject({ title: "Ajouter une tâche", compact: true })
   })
 
   it("sends the label and the order of a second button, then drops it when it leaves the page", async () => {

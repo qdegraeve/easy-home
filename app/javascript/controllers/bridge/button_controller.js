@@ -14,10 +14,12 @@ export default class extends BridgeComponent {
     const title = this.bridgeElement.bridgeAttribute("title")
     const icon = this.bridgeElement.bridgeAttribute("icon")
     const label = this.bridgeElement.bridgeAttribute("label") // the word on the button: "Tâche"
+    // compact: the icon alone ("+" on Tâches and the agenda, where it is clear enough).
+    const compact = this.bridgeElement.bridgeAttribute("compact") === "true"
     // order: the main button is the lowest (1 by default); key: the same button when it connects again (morph).
     const order = Number(this.bridgeElement.bridgeAttribute("order") || 1)
     this.key = title
-    this.send("connect", { title, label, icon, order, key: title }, () => this.element.click())
+    this.send("connect", { title, label, icon, order, compact, key: title }, () => this.element.click())
   }
 
   // The element leaves the page (another tab, a refresh that no longer has it): the app drops its button.
