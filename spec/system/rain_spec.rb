@@ -17,13 +17,12 @@ RSpec.describe "Rain", type: :system do
                              last_watered_at: Time.zone.parse("2026-11-13 08:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_content("Citronnier")
 
-    go_to_tab("Maison")
-    click_on "Adresse et emplacements"
+    open_locations
     click_on "Modifier l'emplacement « Jardin »"
     check "Reçoit la pluie"
     click_on "Enregistrer"
@@ -36,18 +35,19 @@ RSpec.describe "Rain", type: :system do
     RecordRainJob.perform_now
 
     travel_to(Time.zone.parse("2026-11-17 07:30"))
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Pluie hier : elle compte comme un arrosage pour Citronnier.")
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
-    click_on "Voir le journal"
+    click_on "Voir ce jour"
+    expect(page).to have_css("h1", text: "Lundi 16 novembre")
     expect(page).to have_content("Arrosé par la pluie")
     click_on "Annuler « Arrosage · Citronnier » du lun 16 nov."
     within("dialog", text: "Retirer « Arrosage · Citronnier »") { click_on "Retirer" }
     expect(page).to have_no_content("par la pluie")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_no_content("Pluie hier")
-    expect(page).to have_css("section[aria-labelledby=due-today]", text: "Citronnier")
+    expect(page).to have_css("section[aria-labelledby=late]", text: "Citronnier")
   end
 end

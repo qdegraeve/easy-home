@@ -5,9 +5,7 @@
     <%= render ListGroupComponent.new(title: t(".account"), id: "account") do |group| %>
       <% group.with_row do %>
         <%= link_to edit_account_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-muted">
-            <%= icon(:user) %>
-          </span>
+          <%= avatar(Current.user) %>
           <span class="min-w-0 flex-1">
             <span class="block font-medium"><%= Current.user.display_name %></span>
             <span class="block break-words text-sm text-muted"><%= Current.user.email %></span>
@@ -19,15 +17,14 @@
 
     <%= render ListGroupComponent.new(title: t(".preferences"), id: "preferences") do |group| %>
       <% [
+        ([ :map_pin, t(".address"), edit_household_path(@household) ] if @address_visible),
         ([ :users, t(".members"), members_path ] if @members_visible),
         [ :bell, t(".notifications"), edit_notification_settings_path ],
         [ :house, t(".households"), households_path ]
       ].compact.each do |icon_name, label, path| %>
         <% group.with_row do %>
           <%= link_to path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-subtle text-muted">
-              <%= icon(icon_name) %>
-            </span>
+            <%= domain_tile(icon_name, :neutral) %>
             <span class="flex-1 font-medium"><%= label %></span>
             <%= icon(:chevron_right, class: "text-muted") %>
           <% end %>

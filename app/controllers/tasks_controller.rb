@@ -12,15 +12,20 @@ class TasksController < ApplicationController
 
   before_action :load_target, only: [ :new, :create ]
 
+  PASSAGES = 30
+
   def show
     @task = find_task
     @occurrence = @task.pending_occurrence
     @last_done_at = @task.occurrences.done.maximum(:completed_at)
     @photos = @task.photos.with_attached_image.to_a
+    # Its passages, newest first (UX review v3, "Organisation en trois onglets"): when, by whom, on time or late.
+    @passages = @task.occurrences.where(status: %i[done missed postponed]).includes(:completed_by)
+      .order(completed_at: :desc, id: :desc).limit(PASSAGES).to_a
   end
 
   # A suggestion of the catalogue (?suggestion=bins.yellow) prefills the form of a task of the house; unknown, or for a
-  # plant, it is ignored.
+  # plant, it is ignored. ?on=2026-12-12: added from a day of the agenda, its first date (UX review v3).
   def new
     suggestion = suggestions.find { |offered| offered.key == params[:suggestion] }
     @form = if suggestion
@@ -28,14 +33,20 @@ class TasksController < ApplicationController
     else
       TaskForm.new(due_on: Time.zone.today, unit: DEFAULT_UNITS.fetch(@subject&.class&.name))
     end
+    @form.due_on = @on if @on
     @suggestions = suggestions.reject { |offered| offered == suggestion }
   end
 
+  # Back where the task was added from (?return_to=, Tâches or the agenda), else to its subject: in the Android app the
+  # form, a modal, is dismissed and the screen under it shows the toast (like the task sheet).
   def create
     result = Tasks::Add.new.call(subject: @subject, household: @household, params: task_params)
 
     if result.success?
-      redirect_to back_path(result.value!), notice: t(".success", title: result.value!.title)
+      notice = t(".success", title: result.value!.title)
+      return close_task_sheet(@return_to, notice) if @return_to
+
+      redirect_to back_path(result.value!), notice:
     else
       code, @form = result.failure
       return forbidden if code == :subject_archived # the subject was archived meanwhile
@@ -82,6 +93,16 @@ class TasksController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize Task.new(household: @household, subject: @subject), :create?
+    @on = on_param
+    @return_to = helpers.safe_return_path(params[:return_to])
+  end
+
+  # The day the task was added from (?on=2026-12-12), today or later; nil otherwise.
+  def on_param
+    day = Date.iso8601(params[:on].to_s)
+    day if day >= Time.zone.today && day.year <= 2100
+  rescue ArgumentError
+    nil
   end
 
   # The suggestions for the subject (an equipment's kind, the house; none for a plant), but for those already added.
@@ -104,7 +125,7 @@ class TasksController < ApplicationController
   def task_params
     params.expect(
       task: [ :title, :recurrence_type, :due_on, :interval, :unit, :critical, :reminder_time,
-              :instructions, :suggestion_key ]
+              :instructions, :suggestion_key, weekdays: [] ]
     )
   end
 end

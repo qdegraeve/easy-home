@@ -27,7 +27,7 @@ RSpec.describe "Locations", type: :request do
 
     change(location, exposure: "full_sun", sheltered: true)
 
-    expect(response).to redirect_to(edit_household_path(household))
+    expect(response).to redirect_to(locations_path)
     expect(location.reload).to have_attributes(exposure: "full_sun", sheltered: true)
   end
 

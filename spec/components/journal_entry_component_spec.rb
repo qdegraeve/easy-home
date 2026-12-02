@@ -28,11 +28,22 @@ RSpec.describe JournalEntryComponent, type: :component do
   end
 
   it "starts with what changes, then what happened, who and when" do
-    expect(line(entry(watering, by: me))).to start_with("Citronnier Arrosé · par vous · 18 h 30")
-    expect(line(entry(pruning, by: me))).to start_with("Tailler Citronnier · par vous · 18 h 30")
-    expect(line(entry(bins, by: me))).to start_with("Poubelle jaune par vous · 18 h 30")
+    expect(line(entry(watering, by: me))).to start_with("Citronnier Arrosé · par toi · 18 h 30")
+    expect(line(entry(pruning, by: me))).to start_with("Tailler Citronnier · par toi · 18 h 30")
+    expect(line(entry(bins, by: me))).to start_with("Poubelle jaune par toi · 18 h 30")
     expect(line(entry(watering))).to start_with("Citronnier Arrosé · par un ancien membre · 18 h 30") # account deleted
     expect(line(entry(watering, source: :rain))).to start_with("Citronnier Arrosé par la pluie · 18 h 30")
+  end
+
+  # The tile: what the task is about in the color of its domain, greyed when not done; the rain keeps its cloud.
+  it "shows what the task is about, greyed out when it was not done" do
+    tile = ->(occurrence) { render_inline(described_class.new(entry: occurrence, user: me)).at_css("span.size-10") }
+
+    expect(tile.(entry(pruning, by: me))["class"]).to include("bg-plants-soft")
+    expect(tile.(entry(pruning, by: me)).at_css("svg")["data-icon"]).to eq("sprout")
+    expect(tile.(entry(bins, status: :missed))["class"]).to include("bg-subtle")
+    expect(tile.(entry(bins, status: :missed)).at_css("svg")["data-icon"]).to eq("house")
+    expect(tile.(entry(watering, source: :rain)).at_css("svg")["data-icon"]).to eq("cloud-rain")
   end
 
   it "names another member by the start of the e-mail" do
@@ -42,7 +53,7 @@ RSpec.describe JournalEntryComponent, type: :component do
   end
 
   it "keeps postponed and missed lines discreet, with nothing to undo" do
-    expect(line(entry(pruning, status: :postponed, by: me))).to eq("Tailler Citronnier · Échéance reportée · par vous")
+    expect(line(entry(pruning, status: :postponed, by: me))).to eq("Tailler Citronnier · Échéance reportée · par toi")
     expect(line(entry(watering, status: :postponed, source: :rain)))
       .to eq("Citronnier Arrosage reporté · par la pluie")
     expect(line(entry(watering, status: :missed))).to eq("Citronnier Arrosage non fait, prévu le dim 15 nov.")
@@ -57,7 +68,8 @@ RSpec.describe JournalEntryComponent, type: :component do
 
     watering.update!(active: false)
     render_inline(described_class.new(entry: entry(watering, by: me), user: me))
-    expect(page).to have_css("form[data-turbo-confirm='Retirer « Arrosage · Citronnier » (lun 16 nov.) du journal ?']")
+    expect(page.find("form[data-turbo-confirm]")["data-turbo-confirm"])
+      .to eq("Retirer « Arrosage · Citronnier » (lun 16 nov.) de l'historique ?")
     expect(page).to have_css("form[data-confirm-cancel='Garder'][data-confirm-button='Retirer']")
   end
 end

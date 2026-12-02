@@ -2,7 +2,7 @@ class Task < ApplicationRecord
   belongs_to :household
   belongs_to :subject, polymorphic: true, optional: true
   has_many :occurrences, class_name: "TaskOccurrence", dependent: :destroy
-  has_one :pending_occurrence, -> { pending }, class_name: "TaskOccurrence"
+  has_one :pending_occurrence, -> { pending }, class_name: "TaskOccurrence", inverse_of: :task
   # Photos of the task, shown in its sheet with how to do it ("the filter to unscrew").
   has_many :photos, -> { order(taken_at: :desc, id: :desc) }, as: :subject, dependent: :destroy, inverse_of: :subject
 
@@ -93,12 +93,16 @@ class Task < ApplicationRecord
 
   # The first due date of a task added or edited with "Prochaine fois le" (on): that day, never past the tolerance; for
   # fixed dates, the first date of the rule from there (a past anchor jumps to its next date, like a collection), which
-  # then becomes the anchor, so that the series never starts before it (Tasks::Reschedule replays from the anchor).
+  # then becomes the anchor, so that the series never starts before it (Tasks::Reschedule replays from the anchor). In
+  # months and years, a first date pushed back to the end of a shorter month keeps the wanted day (a 31st stays one).
   def first_due_at!(on)
     return due_within_tolerance(on.in_time_zone) unless fixed?
 
-    due_at = recurrence.next_due_at(last_completed_at: nil, not_before: Time.zone.today - grace_days.to_i)
-    self.recurrence_config = recurrence_config.merge("anchor_on" => due_at.to_date.iso8601)
+    rule = recurrence
+    due_at = rule.next_due_at(last_completed_at: nil, not_before: Time.zone.today - grace_days.to_i)
+    config = recurrence_config.merge("anchor_on" => due_at.to_date.iso8601)
+    config["day"] = rule.day if rule.day && rule.day != due_at.day
+    self.recurrence_config = config
     save! if persisted? && changed?
     due_at
   end

@@ -1,7 +1,7 @@
+# Today, the first view of the Tâches tab (UX review v3, "Organisation en trois onglets"): what is late, what is left
+# to do today, what was done today (undoable), then the tasks done when needed, with their "Fait". The days around are
+# in the agenda (AgendaWeeksController, AgendaMonthsController), the tasks one by one in the history.
 class HomeController < ApplicationController
-  # "Bientôt": the tasks of the next days, folded under the ones of today (UX review).
-  UPCOMING_DAYS = 3
-
   def show
     @household = current_household
     return redirect_to(new_household_path) unless @household
@@ -13,11 +13,13 @@ class HomeController < ApplicationController
     @has_plants = policy_scope(Plant).where(household: @household).active.exists?
     tasks = policy_scope(Task).where(household: @household)
     @has_content = @has_plants || tasks.to_do.exists? || tasks.active.on_demand.exists?
-    occurrences = DueOccurrencesQuery.new(policy_scope(TaskOccurrence))
-      .call(household_ids: @household.id, days_ahead: UPCOMING_DAYS)
+    @today = Time.zone.today
+    due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .includes(task: { subject: :location }).order(:due_at, :id).to_a
-    @due_today, @upcoming = occurrences.partition { |occurrence| occurrence.due_at <= Time.zone.today.end_of_day }
+    @late, @due_today = due.partition { |occurrence| occurrence.due_at.to_date < @today }
     load_done_today
+    load_on_demand
+    @has_content ||= @done_today.any?
     load_nothing_due_details if @due_today.empty?
     load_rain
   end
@@ -42,14 +44,23 @@ class HomeController < ApplicationController
   # can be found again (UX review).
   def load_done_today
     @done_today = policy_scope(TaskOccurrence).done.joins(:task).where(tasks: { household_id: @household.id })
-      .where(completed_at: Time.zone.today.all_day).includes(:completed_by, task: :subject)
+      .where(completed_at: @today.all_day).includes(:completed_by, task: :subject)
       .order(completed_at: :desc, id: :desc).to_a
   end
 
-  # For the "nothing to do" state: the next task when none comes in the next days.
+  # "Quand il le faut": the tasks without a date (the dishwasher salt), each with its "Fait" and its last time; they
+  # are nowhere else in a list (neither due nor planned).
+  def load_on_demand
+    @on_demand_tasks = policy_scope(Task).where(household: @household).active.on_demand.includes(:subject)
+      .sort_by { |task| HistoryHelper.searchable(task.title) }
+    @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
+  end
+
+  # For the "nothing to do today" state: the next task to come.
   def load_nothing_due_details
     @next_occurrence = policy_scope(TaskOccurrence).pending.joins(:task)
       .where(tasks: { household_id: @household.id, active: true })
+      .where(due_at: @today.tomorrow.beginning_of_day..)
       .includes(task: :subject).order(:due_at, :id).first
   end
 end

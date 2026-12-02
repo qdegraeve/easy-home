@@ -31,6 +31,99 @@ module ApplicationHelper
     "#{exposure}, #{shelter}"
   end
 
+  # Colors of a domain tile (ADR 0022, palette "Abricot"): its icon on its soft background. Full class names, so that
+  # Tailwind finds them.
+  DOMAIN_TILES = {
+    plants: "bg-plants-soft text-plants",
+    house: "bg-waste-soft text-waste",
+    pool: "bg-pool-soft text-pool",
+    pets: "bg-pets-soft text-pets",
+    gear: "bg-gear-soft text-gear",
+    infos: "bg-infos-soft text-infos",
+    action: "bg-action-soft text-action",
+    alert: "bg-alert-soft text-alert",
+    neutral: "bg-subtle text-muted"
+  }.freeze
+
+  # The rounded square in front of a row: domain_tile(:sprout, :plants).
+  def domain_tile(icon_name, domain = :neutral, size: :md)
+    tag.span(
+      icon(icon_name, size: size == :lg ? 28 : 20),
+      class: [
+        size == :lg ? "size-14 rounded-3xl" : "size-10 rounded-[14px]",
+        "grid shrink-0 place-items-center",
+        DOMAIN_TILES.fetch(domain)
+      ]
+    )
+  end
+
+  # A person's color, always the same for them (from the id: nothing stored). White text keeps 4.5:1 on each.
+  AVATAR_COLORS = %w[bg-action bg-alert bg-gear bg-plants bg-infos bg-waste].freeze
+
+  # A round avatar: the initial of a user on their color (UX review v3, "on y voit les gens").
+  def avatar(user, size: :md)
+    tag.span(
+      user.display_name.first.upcase,
+      class: [
+        size == :sm ? "size-6 text-xs" : "size-10 text-base",
+        "grid shrink-0 place-items-center rounded-full font-title font-extrabold text-white",
+        AVATAR_COLORS[user.id % AVATAR_COLORS.size]
+      ],
+      aria: { hidden: true }
+    )
+  end
+
+  # A path of this app to come back to (?return_to=), never another site: nil otherwise. No backslash, space nor
+  # control character either: a browser drops a tab or a line feed, "/\t/evil.example" would lead to //evil.example.
+  def safe_return_path(path)
+    path = path.to_s
+    path if path.start_with?("/") && !path.start_with?("//") && !path.match?(/[\\\x00-\x20\x7f]/)
+  end
+
+  # The icon of an element, by what a task is about (UX review v3, "Organisation en trois onglets"): a drop for a
+  # watering, the icon of its suggestion (a bin for the bins of the catalogue), a sprout for a plant, its own icon for
+  # an equipment, else the house.
+  def task_icon(task)
+    return :droplet if task.watering?
+
+    suggestion_icon = Catalogue.suggestion(task.suggestion_key)&.icon
+    return suggestion_icon if suggestion_icon
+
+    case task.subject
+    when nil then :house
+    when Plant then :sprout
+    else task.subject.try(:icon) || :wrench
+    end
+  end
+
+  # The tile in front of a task row: its icon in the color of its domain (the same as its chip in the agenda), and a
+  # small red mark when it must not be missed, so that the domain stays readable. domain: :neutral for a row greyed
+  # out (missed, postponed).
+  def task_tile(task, domain: task_domain(task), icon_name: task_icon(task))
+    tile = domain_tile(icon_name, domain)
+    return tile unless task.critical?
+
+    mark = tag.span(
+      icon(:triangle_alert, size: 10, label: t("tasks.critical_mark")),
+      class: "absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-alert text-white " \
+             "ring-2 ring-surface"
+    )
+    tag.span(tile + mark, class: "relative shrink-0")
+  end
+
+  # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
+  def task_domain(task)
+    case task.subject
+    when Plant then :plants
+    when Equipment then equipment_domain(task.subject)
+    else :house
+    end
+  end
+
+  def equipment_domain(equipment)
+    equipment.kind == "pool" ? :pool : :gear
+  end
+
   # Section heading content: an icon then the text.
   def heading_with_icon(name, text, icon_class: "text-muted")
     safe_join([ icon(name, class: icon_class), text ], " ")
@@ -38,7 +131,7 @@ module ApplicationHelper
 
   BUTTON_VARIANTS = {
     primary: "bg-action font-semibold text-white hover:bg-action-strong active:bg-action-strong",
-    secondary: "bg-action-soft font-semibold text-action hover:bg-subtle active:bg-subtle",
+    secondary: "bg-action-soft font-semibold text-action-strong hover:bg-subtle active:bg-subtle",
     tertiary: "font-semibold text-action hover:bg-subtle active:bg-subtle",
     danger: "font-semibold text-alert hover:bg-alert-soft active:bg-alert-soft",
     # On the dark photo viewer: white text, the danger tone is carried by the confirmation.
@@ -50,7 +143,7 @@ module ApplicationHelper
   # Destructive actions use :danger, always behind a confirmation.
   def button_class(variant = :primary, block: false)
     class_names(
-      "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm",
+      "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm",
       BUTTON_VARIANTS.fetch(variant),
       "w-full": block
     )
@@ -112,12 +205,12 @@ module ApplicationHelper
   end
 
   SECTIONS = {
-    today: %w[home today/waterings],
+    tasks: %w[home today/waterings history],
+    agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
     house: %w[
       house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
       locations
-    ],
-    journal: %w[journal]
+    ]
   }.freeze
 
   # The web tab bar is shown once signed in with a household (not on the sign-in pages, nor on the first household

@@ -39,14 +39,24 @@ RSpec.describe "Configurations", type: :request do
       expect(properties_for(photo)).to include("context" => "default", "pull_to_refresh_enabled" => false)
     end
     expect(properties_for("/house/tasks")).to include("context" => "default")
+    # The agenda is a tab of its own, its views replace each other; a day and what is late are modals.
+    %w[/agenda /agenda?week=2026-12-07 /agenda/month?month=2026-12].each do |agenda|
+      expect(properties_for(agenda)).to include("context" => "default")
+      expect(properties_for(agenda)).not_to have_key("presentation")
+    end
+    %w[/agenda/days/2026-12-12 /agenda/late].each do |modal|
+      expect(properties_for(modal)).to include("context" => "modal")
+    end
     expect(properties_for("/households")).to include("context" => "modal")
     expect(properties_for("/households/new")).to include("context" => "modal")
     expect(properties_for("/households/3/edit")).to include("context" => "modal")
     expect(properties_for("/")).to include("context" => "default", "presentation" => "replace_root")
     expect(properties_for("/?notice=1")).to include("presentation" => "replace_root")
-    # Until the native tabs, Maison and Journal are pushed: "back" returns to Aujourd'hui instead of leaving the app.
+    # The start pages of Agenda and Maison: "back" there returns to Tâches (MainActivity), never replace_root.
     expect(properties_for("/house")).not_to have_key("presentation")
-    expect(properties_for("/journal")).not_to have_key("presentation")
+    expect(properties_for("/journal")).not_to have_key("presentation") # the history (the tab of the app 0.2)
+    expect(properties_for("/history")).to include("context" => "default")
+    expect(properties_for("/history")).not_to have_key("presentation")
     expect(properties_for("/settings")).to include("context" => "default")
     expect(properties_for("/settings")).not_to have_key("presentation")
     expect(properties_for("/session/new")).to include("context" => "default", "presentation" => "replace_root")

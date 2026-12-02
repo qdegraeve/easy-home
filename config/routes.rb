@@ -27,14 +27,22 @@ Rails.application.routes.draw do
     resource :selection, only: :create, module: :households
     resources :locations, only: :create
   end
-  resources :locations, only: [ :edit, :update, :destroy ]
+  resources :locations, only: [ :index, :edit, :update, :destroy ]
   resources :address_suggestions, only: :index
-  # The three sections of the app (UX review): Aujourd'hui (root), Maison, Journal; and the settings.
+  # The sections of the app (UX review): Tâches (root, then the history), the agenda (below), Maison; the settings.
   get "house", to: "house#show", as: :house
+  # The agenda's week view (?week=2026-12-07): today's list is the root, apart from the agenda.
+  get "agenda", to: "agenda_weeks#show", as: :agenda
+  # The agenda's month view (?month=2026-12), a day of the agenda and what is late (modals in the Android app).
+  get "agenda/month", to: "agenda_months#show", as: :agenda_month
+  get "agenda/days/:date", to: "agenda_days#show", as: :agenda_day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
+  get "agenda/late", to: "agenda_late#show", as: :agenda_late
   # "Que voulez-vous ajouter ?" (the + of Maison), and the tasks of the house itself (bins…).
   get "house/new", to: "house#new", as: :new_house_item
   get "house/tasks", to: "house_tasks#index", as: :house_tasks
-  resource :journal, only: :show, controller: "journal"
+  # The history (one line per task) replaces the journal; the old address still leads there (Android tab, links).
+  resource :history, only: :show, controller: "history"
+  get "journal", to: redirect("/history", status: 302)
   resource :settings, only: :show
   resources :plants do
     resource :archive, only: [ :create, :destroy ], module: :plants
@@ -54,6 +62,8 @@ Rails.application.routes.draw do
       end
     end
   end
+  # Practical information of the house (UX review v3): the Wi-Fi, the gate code, the meters.
+  resources :household_infos, path: "infos", except: :show
   # What the household maintains (ADR 0016): "equipment" is uncountable, its list is equipment_index_path.
   resources :equipment do
     # The screen after adding one: its suggested upkeep tasks.
@@ -61,6 +71,8 @@ Rails.application.routes.draw do
     resources :tasks, only: [ :new, :create ]
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
   end
+  # The next dates of the rhythm as typed in the task form (a Turbo Frame refreshed on each change).
+  resource :rhythm_preview, only: :show
   # A task without subject is created here (the house); show is the task sheet.
   resources :tasks, only: [ :new, :create, :show, :edit, :update, :destroy ] do
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"

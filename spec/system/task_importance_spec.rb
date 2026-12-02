@@ -14,8 +14,8 @@ RSpec.describe "Task importance", type: :system do
                              last_watered_at: Time.zone.parse("2026-11-09 08:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     open_plant("Citronnier")
     click_on "Ajouter une tâche"
@@ -25,7 +25,7 @@ RSpec.describe "Task importance", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Traitement » ajoutée.")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     within("section[aria-labelledby=due-today]") do
       expect(page.all("li").first).to have_text("Traitement")
       expect(page).to have_css(".text-alert", text: "aujourd'hui")
@@ -37,11 +37,12 @@ RSpec.describe "Task importance", type: :system do
     Tasks::MarkMissed.new.call
     visit root_path
     expect(page).to have_no_content("Traitement")
-    expect(page).to have_content("Arrosage · prévu il y a 3 j")
+    within("section[aria-labelledby=late]") { expect(page).to have_content("Arrosage · prévu il y a 3 j") }
 
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-11-16")
     expect(page).to have_content("Citronnier · Non fait, prévu le lun 16 nov.") # the treatment
-    expect(page).to have_content("Arrosage non fait, prévu le lun 16 nov.")
+    # The watering missed and reopened is said once on its day: still to do (CalendarQuery).
+    within("section[aria-labelledby=day-due]") { expect(page).to have_content("Arrosage · prévu il y a 3 j") }
 
     open_plant("Citronnier")
     open_plant_tab("Historique")
@@ -55,10 +56,10 @@ RSpec.describe "Task importance", type: :system do
                              last_watered_at: Time.zone.parse("2026-11-09 08:00"))
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
 
     # Tapped by mistake: undone from the toast.
     click_on "Reporter à demain : Arrosage (Citronnier)"
@@ -66,21 +67,21 @@ RSpec.describe "Task importance", type: :system do
     expect(page).to have_content("Rien à faire aujourd'hui.")
     within("#toasts") { click_on "Annuler" }
     expect(page).to have_content("Décalage annulé.")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    expect(page).to have_content("Aujourd'hui · 1")
 
     click_on "Reporter à demain : Arrosage (Citronnier)"
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
-    go_to_tab("Journal")
+    visit agenda_day_path("2026-11-16")
     expect(page).to have_content("Citronnier")
-    expect(page).to have_content("Arrosage reporté · par vous", count: 1)
+    expect(page).to have_content("Arrosage reporté · par toi", count: 1)
     open_plant("Citronnier")
     open_plant_tab("Historique")
     expect(page).to have_content("Arrosage : échéance reportée")
 
     travel_to(Time.zone.parse("2026-11-17 09:00"))
-    go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    go_to_tab("Tâches")
+    expect(page).to have_content("Aujourd'hui · 1")
     expect(page).to have_button("J'ai arrosé : Citronnier")
   end
 end

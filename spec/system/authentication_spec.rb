@@ -7,8 +7,8 @@ RSpec.describe "Authentication", type: :system do
   it "signs the user in then out" do
     visit root_path
 
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     expect(page).to have_css("h1", text: "Aujourd'hui")
@@ -25,8 +25,8 @@ RSpec.describe "Authentication", type: :system do
   it "rejects a wrong password" do
     visit new_session_path
 
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "mauvais"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "mauvais"
     click_on "Se connecter"
 
     expect(page).to have_content("Adresse e-mail ou mot de passe incorrect.")

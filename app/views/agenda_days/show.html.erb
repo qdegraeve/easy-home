@@ -1,0 +1,66 @@
+<%# A day: a modal in the Android app (path configuration), a page in the browser. "Fait" and "Annuler" come back
+    here, in place. %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<%= modal_frame do %>
+<div class="mx-auto max-w-2xl">
+  <% if turbo_frame_request? %>
+    <button type="button" data-action="modal#close" aria-label="<%= t("agenda.close") %>"
+            class="float-right -mr-2 -mt-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle">
+      <%= icon(:x) %>
+    </button>
+  <% else %>
+    <%= back_link_to t(".back"), agenda_path(week: @day.iso8601) %>
+  <% end %>
+  <h1 class="mt-2 text-2xl font-bold" id="modal-title" data-screen-title>
+    <%= page_title l(@day, format: "%A %-d %B").upcase_first %>
+  </h1>
+  <p class="text-sm text-muted"><%= relative_day(@day).upcase_first %></p>
+
+  <div class="mt-6 space-y-6">
+    <% if @due.any? %>
+      <%= render TaskListComponent.new(occurrences: @due, title: t(".to_do", count: @due.size), id: "day-due") %>
+    <% end %>
+
+    <% { done: @done, not_done: @not_done }.each do |kind, entries| %>
+      <% next if entries.empty? %>
+      <% id = "day-#{kind.to_s.dasherize}" %>
+      <%= render ListGroupComponent.new(title: t(".#{kind}", count: entries.size), id:) do |group| %>
+        <% entries.each do |entry| %>
+          <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @planned.any? %>
+      <%= render ListGroupComponent.new(title: t(".other"), id: "day-planned") do |group| %>
+        <% planned_rows(@planned).each do |row| %>
+          <% group.with_row do %>
+            <%= link_to planned_row_path(row),
+                  class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+              <%= task_tile(row.task) %>
+              <span class="min-w-0 flex-1">
+                <span class="block font-medium"><%= planned_row_title(row) %></span>
+                <span class="block text-sm text-muted"><%= planned_row_detail(row) %></span>
+              </span>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if [ @due, @done, @not_done, @planned ].all?(&:empty?) %>
+      <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= t(".nothing") %></p>
+    <% end %>
+
+    <%# Added on this day (today or later): the form opens with it as its first date, then back to its week. %>
+    <% if @day >= Time.zone.today && policy(Task.new(household: @household)).create? %>
+      <%= link_to new_task_path(on: @day.iso8601, return_to: agenda_path(week: @day.iso8601)), id: "add-on-day",
+            class: button_class(:secondary, block: true) do %>
+        <%= icon(:plus) %><%= t(".add", day: l(@day, format: "%a %-d %b")) %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>

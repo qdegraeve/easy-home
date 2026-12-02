@@ -28,52 +28,47 @@ RSpec.describe "Today", type: :system do
     plant.call("Cactus", watered: "2026-11-15 08:00")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    # One line for the three waterings due, where they are; the one of the coming days folded under "Bientôt".
-    expect(page).to have_content("À faire aujourd'hui · 3")
+    # Nothing today; the three waterings late, first on the page, on one line, where they are.
+    expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
+    expect(page).to have_content("En retard · 3")
     expect(page).to have_content("Terrasse 2 · sans emplacement 1")
     expect(page).to have_no_button("J'ai arrosé : Basilic")
-    expect(page).to have_content("Bientôt · 1")
-    find("summary", text: "Bientôt").click
-    expect(page).to have_content("Arroser Cactus")
 
+    # Done in one tap, back where it was done.
     click_on "Tout arroser : 3 plantes"
     expect(page).to have_content("3 arrosages notés.")
-    expect(page).to have_content("Rien à faire aujourd'hui.")
-    # The page is refreshed in place: "Bientôt", opened by the user, stays open.
-    expect(page).to have_css("details[open]", text: "Arroser Cactus")
+    expect(page).to have_no_css("section[aria-labelledby=late]")
 
     # A wrong tap is repaired on the spot.
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("3 annulés, prochaines échéances recalculées.")
-    expect(page).to have_content("À faire aujourd'hui · 3")
+    expect(page).to have_content("En retard · 3")
 
-    # The detail: everything checked, uncheck the one not watered.
-    within("[aria-labelledby=due-today]") { click_on "Arroser" }
+    # The detail, of these three only: everything checked, uncheck the one not watered; back to what is late.
+    within("[aria-labelledby=late]") { click_on "Arroser" }
     expect(page).to have_css("h1", text: "Arroser 3 plantes")
     within("section", text: "Terrasse") { uncheck "Menthe" }
     click_on "Valider les arrosages cochés"
 
     expect(page).to have_content("2 arrosages notés.")
-    expect(page).to have_content("À faire aujourd'hui · 1")
-    # What was done stays visible, folded, with who did it.
-    find("summary", text: "Fait aujourd'hui · 2").click
-    within("#done-today") { expect(page).to have_content("Arrosé · par vous", count: 2) }
+    expect(page).to have_content("En retard · 1")
 
     # A single completion can be undone from its toast too.
     click_on "J'ai arrosé : Menthe"
-    expect(page).to have_content("Rien à faire aujourd'hui.")
+    expect(page).to have_no_css("section[aria-labelledby=late]")
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("Annulé, prochaine échéance recalculée.")
     expect(page).to have_button("J'ai arrosé : Menthe")
 
-    # Undone from "Fait aujourd'hui" too, which stayed open through the refreshes.
-    within("#done-today") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
-    within("dialog", text: "du journal ?") { click_on "Retirer" }
-    expect(page).to have_css("details#done-today[open]", text: "Fait aujourd'hui · 1")
-    expect(page).to have_content("À faire aujourd'hui · 2")
+    # What was done stays in view on today's page, with who did it, and is undone from there too.
+    within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
+    within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
+    within("dialog", text: "de l'historique ?") { click_on "Retirer" }
+    expect(page).to have_css("section[aria-labelledby=done-today]", text: "Fait aujourd'hui · 1")
+    expect(page).to have_content("En retard · 2")
   end
 end

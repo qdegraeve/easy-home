@@ -12,8 +12,8 @@ RSpec.describe "House tasks", type: :system do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
     go_to_tab("Maison")
@@ -28,8 +28,8 @@ RSpec.describe "House tasks", type: :system do
     expect(page).to have_content("Tâche « Sortir la poubelle jaune » ajoutée.")
     expect(page).to have_css("h1", text: "Tâches de la maison")
 
-    go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    go_to_tab("Tâches")
+    expect(page).to have_content("Aujourd'hui · 1")
     click_link "Sortir la poubelle jaune"
     expect(page).to have_css("h1", text: "Sortir la poubelle jaune")
     expect(page).to have_content("Tâche de la maison")
@@ -38,27 +38,27 @@ RSpec.describe "House tasks", type: :system do
     click_on "Marquer comme fait : Sortir la poubelle jaune"
     expect(page).to have_content("Sortir la poubelle jaune noté.")
 
-    go_to_tab("Journal")
-    expect(page).to have_content(/Sortir la poubelle jaune\s+par vous · 10 h 00/)
+    open_history
+    expect(page).to have_content(/Sortir la poubelle jaune\s+\S+\s+Fait aujourd'hui par toi/)
   end
 
   it "repeats a task every 3 months after the last time: done today, back in 3 months" do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit new_task_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit new_task_path
     fill_in "Tâche", with: "Manœuvrer le groupe de sécurité"
-    choose "Tous les N jours, semaines, mois ou ans après la dernière fois"
+    choose "Régulièrement", allow_label_click: true
     fill_in "Prochaine fois le", with: Date.new(2026, 11, 16)
     fill_in "Répétition", with: "3"
     select "mois", from: "Unité"
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tous les 3 mois · aujourd'hui")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     click_on "Marquer comme fait : Manœuvrer le groupe de sécurité"
     expect(page).to have_content("Manœuvrer le groupe de sécurité noté.")
     go_to_tab("Maison")

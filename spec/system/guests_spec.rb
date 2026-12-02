@@ -16,8 +16,8 @@ RSpec.describe "Guests", type: :system do
     create(:equipment, household:, name: "Piscine")
 
     visit new_session_path
-    fill_in "Votre adresse e-mail", with: manager.email
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: manager.email
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     click_on "Réglages"
     click_on "Membres du foyer"
@@ -37,7 +37,7 @@ RSpec.describe "Guests", type: :system do
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
     visit link
-    expect(page).to have_content("Quentin vous invite comme invité.")
+    expect(page).to have_content("Quentin t'invite comme invité.")
     fill_in "Prénom", with: "Marc"
     fill_in "Mot de passe", with: "passwordpassword"
     fill_in "Confirmation du mot de passe", with: "passwordpassword"
@@ -58,8 +58,8 @@ RSpec.describe "Guests", type: :system do
     expect(page).to have_no_link("Ajouter une tâche")
 
     travel_to(Time.zone.parse("2027-01-06 09:00"))
-    go_to_tab("Aujourd'hui")
-    expect(page).to have_content("Votre accès à Maison s'est terminé le")
+    go_to_tab("Tâches")
+    expect(page).to have_content("Ton accès à Maison s'est terminé le")
     expect(page).to have_no_content("Ficus")
   end
 end

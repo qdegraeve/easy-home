@@ -48,11 +48,11 @@ RSpec.describe "Guests", type: :request do
     expect(ficus.reload.name).to eq("Ficus")
   end
 
-  it "lists in the journal and on Maison only what is opened" do
+  it "lists in the history and on Maison only what is opened" do
     ficus.tasks.sole.occurrences.done.update_all(completed_by_id: manager.user_id)
     orchid
 
-    get journal_path
+    get history_path
     expect(response.body).to include("Ficus")
     expect(response.body).not_to include("Orchidée")
 

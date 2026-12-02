@@ -11,8 +11,8 @@ RSpec.describe "Plant tasks", type: :system do
     create(:plant, :watered, household: user.households.first, name: "Citronnier", interval_days: 7)
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     expect(page).to have_content("Rien à faire aujourd'hui.")
     open_plant("Citronnier")
@@ -22,7 +22,7 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Ajouter une tâche"
     fill_in "Tâche", with: "Engrais"
     expect(page).to have_no_field("Répétition")
-    choose "Tous les N jours, semaines, mois ou ans après la dernière fois"
+    choose "Régulièrement", allow_label_click: true
     fill_in "Prochaine fois le", with: Date.new(2026, 11, 16)
     fill_in "Répétition", with: "14"
     select "jours", from: "Unité"
@@ -41,8 +41,8 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Une fois · dans 4 j")
 
-    go_to_tab("Aujourd'hui")
-    expect(page).to have_content("À faire aujourd'hui · 1")
+    go_to_tab("Tâches")
+    expect(page).to have_content("Aujourd'hui · 1")
     click_on "Marquer comme fait : Engrais (Citronnier)"
     expect(page).to have_content("Engrais noté pour « Citronnier ».")
     expect(page).to have_content("Rien à faire aujourd'hui.")

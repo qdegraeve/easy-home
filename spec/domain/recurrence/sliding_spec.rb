@@ -114,4 +114,37 @@ RSpec.describe Recurrence::Sliding do
       expect { described_class.new(interval: 1, unit: "hours") }.to raise_error(Recurrence::InvalidConfig)
     end
   end
+
+  describe "#dates_between" do
+    def dates(rule, from, to, first_on)
+      rule.dates_between(from: Date.parse(from), to: Date.parse(to), first_on: Date.parse(first_on)).map(&:iso8601)
+    end
+
+    it "gives first_on then one period after the other, within the range" do
+      rule = described_class.new(interval: 3)
+
+      expect(dates(rule, "2026-12-01", "2026-12-12", "2026-12-01"))
+        .to eq(%w[2026-12-01 2026-12-04 2026-12-07 2026-12-10])
+      expect(dates(rule, "2026-12-05", "2026-12-12", "2026-12-01")).to eq(%w[2026-12-07 2026-12-10])
+    end
+
+    it "counts weeks, months and years like next_due_at does after a completion on each date" do
+      { "weeks" => 2, "months" => 1, "years" => 1 }.each do |unit, interval|
+        rule = described_class.new(interval:, unit:)
+        chained = [ Date.new(2027, 1, 31) ]
+        while chained.size < 6
+          chained << rule.next_due_at(last_completed_at: chained.last.in_time_zone.change(hour: 18)).to_date
+        end
+
+        expect(rule.dates_between(from: chained.first, to: chained.last, first_on: chained.first)).to eq(chained)
+      end
+    end
+
+    it "drifts like the real completions: a 31st done on February 28th comes back on the 28th" do
+      rule = described_class.new(interval: 1, unit: "months")
+
+      expect(dates(rule, "2027-01-01", "2027-04-30", "2027-01-31"))
+        .to eq(%w[2027-01-31 2027-02-28 2027-03-28 2027-04-28])
+    end
+  end
 end

@@ -52,7 +52,7 @@ RSpec.describe "Equipment", type: :request do
 
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
     get equipment_path(equipment, tab: "history")
-    expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par vous")
+    expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par toi")
   end
 
   it "lists the equipment of the household on Maison and on its page, not another household's" do

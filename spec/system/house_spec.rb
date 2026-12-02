@@ -1,16 +1,18 @@
 require "rails_helper"
 
-# Critical journey: the address and locations feed the watering advice (see docs/tests.md).
+# Critical journey: the address (in the settings) and the locations (under the plants) feed the watering advice
+# (see docs/tests.md).
 RSpec.describe "My house", type: :system do
   it "picks the address in the suggestions, sees the computed altitude, then manages locations" do
-    create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    lemon = create(:plant, household: user.households.sole, name: "Citronnier")
 
     visit root_path
-    fill_in "Votre adresse e-mail", with: "quentin@example.com"
-    fill_in "Votre mot de passe", with: "passwordpassword"
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Maison")
-    click_on "Adresse et emplacements"
+    click_on "Réglages"
+    click_on "Adresse de la maison"
 
     fill_in "Adresse", with: "12 exemples ville"
     click_on "12 Rue des Exemples 97400 Ville-Exemple"
@@ -20,6 +22,8 @@ RSpec.describe "My house", type: :system do
     expect(page).to have_field("Adresse", with: "12 Rue des Exemples 97400 Ville-Exemple")
     expect(page).to have_field("Altitude", with: "320")
 
+    open_locations
+
     fill_in "Nom", with: "Terrasse"
     find("label", text: "Mi-ombre").click
     check "Abrité du vent"
@@ -28,7 +32,7 @@ RSpec.describe "My house", type: :system do
     expect(page).to have_content("Emplacement « Terrasse » ajouté.")
     expect(page).to have_content("Mi-ombre · abrité du vent", normalize_ws: true)
 
-    lemon = create(:plant, household: Household.sole, location: Location.find_by!(name: "Terrasse"), name: "Citronnier")
+    lemon.update!(location: Location.find_by!(name: "Terrasse"))
     refresh
     click_on "Supprimer l'emplacement « Terrasse »"
     within("dialog", text: "Sa plante restera, sans emplacement.") { click_on "Revenir" }

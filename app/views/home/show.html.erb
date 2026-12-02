@@ -3,14 +3,23 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 
-<div class="flex items-start justify-between gap-3">
-  <div>
+<%# The honey band (ADR 0022): which day, a hello, how much is left today. %>
+<div class="rounded-3xl bg-sun-soft px-4 py-4 lg:max-w-2xl">
+  <div class="flex items-baseline justify-between gap-3">
+    <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
     <%= link_to @household.name, households_path,
-          class: "text-sm font-semibold text-action underline-offset-2 hover:underline" %>
-    <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-    <p class="text-sm text-muted"><%= l(Time.zone.today, format: :long).upcase_first %></p>
+          class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
+  </div>
+  <p class="mt-1 font-semibold"><%= l(@today, format: :long).upcase_first %></p>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-sm">
+      <%= t(".hello", name: Current.user.display_name) %>
+      <%= t(".left_today", count: @due_today.size) %>
+    </p>
   </div>
 </div>
+<div class="mt-3"><%= render "shared/tasks_views", current: :today %></div>
+<%= render "shared/add_task", return_to: root_path %>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <% if @guest && (state = @guest.access_period_state) %>
@@ -26,20 +35,23 @@
   <% if @rain %>
     <% rainfall = @rain[:rainfall] %>
     <p class="flex items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-sm" id="rain">
-      <span class="grid size-9 shrink-0 place-items-center rounded-full bg-action-soft text-action">
-        <%= icon(:cloud_rain) %>
-      </span>
+      <%= domain_tile(:cloud_rain, :action) %>
       <span class="min-w-0 flex-1">
         <%= t(
           ".rain.#{rainfall.effect}",
           names: names_sentence(@rain[:names]),
-          when: t(rainfall.fell_on == Time.zone.today ? ".rain.today" : ".rain.yesterday")
+          when: t(rainfall.fell_on == @today ? ".rain.today" : ".rain.yesterday")
         ) %>
-        <%= link_to t(".rain.see_journal"), journal_path, class: "font-semibold text-action underline" %>
+        <%= link_to t(".rain.see_day"), agenda_day_path(rainfall.fell_on.iso8601), data: modal_link_data,
+              class: "font-semibold text-action underline" %>
       </span>
     </p>
   <% end %>
   <% if @has_content %>
+    <%# What is late first, then today: the morning gesture needs no other tap. %>
+    <% if @late.any? %>
+      <%= render TaskListComponent.new(occurrences: @late, title: t(".late", count: @late.size), id: "late") %>
+    <% end %>
     <% if @due_today.any? %>
       <%= render TaskListComponent.new(
         occurrences: @due_today,
@@ -47,79 +59,43 @@
         id: "due-today"
       ) %>
     <% else %>
-      <%# Nothing left today: said clearly, with what was done and what comes next, so that the screen never looks
-          empty by mistake. %>
+      <%# Nothing left today: said clearly, with what comes next, so that the screen never looks empty by mistake. %>
       <section class="rounded-2xl bg-surface px-4 py-8 text-center" aria-labelledby="due-today">
-        <span class="mx-auto grid size-14 place-items-center rounded-full bg-action-soft text-action">
-          <%= icon(:check, size: 28) %>
-        </span>
+        <div class="flex justify-center"><%= domain_tile(:check, :action, size: :lg) %></div>
         <h2 id="due-today" class="mt-3 text-lg font-semibold"><%= t(".nothing_due") %></h2>
-        <p class="mt-1 text-sm text-muted">
-          <%= t(".all_good") %>
-        </p>
-        <% if @upcoming.empty? && @next_occurrence %>
+        <% if @late.none? %><p class="mt-1 text-sm text-muted"><%= t(".all_good") %></p><% end %>
+        <% if @next_occurrence %>
           <% task = @next_occurrence.task %>
           <p class="mt-1 text-sm text-muted">
             <%= t(".next_task", what: task.watering? ? t(".water_plant", name: task.subject.name) : task.title) %>
             <%= render DueLabelComponent.new(due_at: @next_occurrence.due_at) %>
           </p>
         <% end %>
-        <%# What was done is in "Fait aujourd'hui" just below: not counted again here. %>
-        <% if @has_plants %>
-          <%= link_to t(".see_plants"), plants_path, class: "mt-4 #{button_class(:secondary)}" %>
-        <% else %>
-          <%= link_to t(".see_house_tasks"), house_tasks_path, class: "mt-4 #{button_class(:secondary)}" %>
-        <% end %>
       </section>
     <% end %>
 
+    <%# Done today stays in view, with who did it and "Annuler": a task gone from the list is found again here. %>
     <% if @done_today.any? %>
-      <details id="done-today" class="group/fold">
-        <summary class="<%= summary_class %>">
-          <%= t(".done_today_list", count: @done_today.size) %><%= summary_chevron %>
-        </summary>
-        <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
-          <% @done_today.each do |entry| %>
-            <li><%= render JournalEntryComponent.new(entry:, user: Current.user) %></li>
-          <% end %>
-        </ul>
-      </details>
+      <% done_title = t(".done_today_list", count: @done_today.size) %>
+      <%= render ListGroupComponent.new(title: done_title, id: "done-today") do |group| %>
+        <% @done_today.each do |entry| %>
+          <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
+        <% end %>
+      <% end %>
     <% end %>
 
-    <%# Ids: a morph refresh keeps each list open or folded as the user left it, even when the other one appears. %>
-    <% if @upcoming.any? %>
-      <details id="upcoming" class="group/fold">
-        <summary class="<%= summary_class %>">
-          <%= t(".upcoming", count: @upcoming.size) %><%= summary_chevron %>
-        </summary>
-        <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
-          <% @upcoming.each do |occurrence| %>
-            <% task = occurrence.task %>
-            <li>
-              <%
-                label = if task.watering?
-                  t(".water_plant", name: task.subject.name)
-                elsif task.subject
-                  t(".task_of", title: task.title, name: task.subject.name)
-                else
-                  task.title
-                end
-              %>
-              <%# A task opens its sheet (how to do it can be read ahead); a watering, its plant. %>
-              <%= link_to task.watering? ? polymorphic_path(task.subject) : task_path(task),
-                    class: "flex min-h-12 items-center justify-between gap-3 px-3 py-2 text-sm active:bg-subtle" do %>
-                <span><%= label %></span>
-                <span class="shrink-0 text-muted"><%= render DueLabelComponent.new(due_at: occurrence.due_at) %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      </details>
+    <%# Done when needed: no date, so neither late nor due; "Fait" records it, the last time says when. %>
+    <% if @on_demand_tasks.any? %>
+      <%= render ListGroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
+        <% @on_demand_tasks.each do |task| %>
+          <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
+        <% end %>
+      <% end %>
     <% end %>
   <% else %>
-    <%= render EmptyStateComponent.new(icon: :sprout, title: t(".empty_title"), text: t(".empty_body")) do %>
-      <% if policy(Plant.new(household: @household)).create? %>
-        <%= link_to t(".add"), new_plant_path, class: button_class(:secondary) %>
+    <%= render EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
+      <% if policy(Task.new(household: @household)).create? %>
+        <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary) %>
       <% end %>
     <% end %>
   <% end %>

@@ -22,6 +22,18 @@ application.register("bridge--push", Bridge__PushController)
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
+import HistorySearchController from "./history_search_controller"
+application.register("history-search", HistorySearchController)
+
+import ModalController from "./modal_controller"
+application.register("modal", ModalController)
+
+import ModalLinkController from "./modal_link_controller"
+application.register("modal-link", ModalLinkController)
+
+import NavigateSelectController from "./navigate_select_controller"
+application.register("navigate-select", NavigateSelectController)
+
 import PhotoPickerController from "./photo_picker_controller"
 application.register("photo-picker", PhotoPickerController)
 
@@ -30,6 +42,12 @@ application.register("photo-viewer", PhotoViewerController)
 
 import RequiredWithController from "./required_with_controller"
 application.register("required-with", RequiredWithController)
+
+import RhythmPreviewController from "./rhythm_preview_controller"
+application.register("rhythm-preview", RhythmPreviewController)
+
+import SecretController from "./secret_controller"
+application.register("secret", SecretController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)

@@ -28,7 +28,7 @@ RSpec.describe "Plants", type: :request do
 
       get root_path
 
-      expect(response.body).to include("À faire aujourd&#39;hui · 1", "J&#39;ai arrosé : Basilic")
+      expect(response.body).to include("Aujourd&#39;hui · 1", "J&#39;ai arrosé : Basilic")
       expect(response.body).not_to include("J&#39;ai arrosé : Aloe")
 
       get plants_path
@@ -47,6 +47,18 @@ RSpec.describe "Plants", type: :request do
 
       get plants_path
       expect(response.body).not_to include("Ajouter une plante")
+      expect(response.body).not_to include(locations_path)
+    end
+
+    it "leads a member to the locations, which they manage" do
+      create(:plant, :watered, household:, name: "Basilic")
+      sign_in(user)
+
+      get plants_path
+      expect(response.parsed_body.at_css("a[href='#{locations_path}']").text.squish).to eq("Gérer les emplacements")
+
+      get locations_path
+      expect(response).to have_http_status(:ok)
     end
   end
 
@@ -83,7 +95,7 @@ RSpec.describe "Plants", type: :request do
       post plants_path, params: { plant: { name: "", watering_interval_days: "2",
                                            photo: fixture_file_upload("plant.png", "image/png") } }
 
-      expect(response.body).to include("Choisissez la photo à nouveau")
+      expect(response.body).to include("Choisis la photo à nouveau")
       expect(household.plants).to be_empty
     end
   end
@@ -132,7 +144,7 @@ RSpec.describe "Plants", type: :request do
       post plants_path, params: { plant: { name: "Basilic", watering_interval_days: "2", new_location_name: "Salon" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Exposition de l&#39;emplacement : choisissez soleil, mi-ombre ou ombre")
+      expect(response.body).to include("Exposition de l&#39;emplacement : choisis soleil, mi-ombre ou ombre")
       expect(response.body).to include('value="Salon"')
       expect(Location.count + Plant.count).to eq(0)
     end
