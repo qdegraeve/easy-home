@@ -47,15 +47,16 @@ homogène ni accueillant. Il n'y a pas d'âme. » Deux palettes ont été propos
 
 - **Mêmes noms de jetons**, nouvelles valeurs (`palette-a.css`), avec un fond blanc à la demande du propriétaire
   (« je préférais le fond blanc ») : page blanche (`paper` `#ffffff`), cartes ivoire très léger qui s'en détachent
-  sans être grises (`surface` `#fbf5ee`), une seule action bleu cobalt (`action` `#2f59ab`), le bandeau
-  d'« aujourd'hui » en miel (`sun-soft`), le rouge (`alert`) seulement pour un retard ou une tâche à ne pas rater.
+  sans être grises (`surface` `#fbf5ee`), une seule action verte, celle de Lagon et du logo (`action` `#0b707a` ;
+  le cobalt de la proposition A, essayé, a été écarté par le propriétaire), le bandeau d'« aujourd'hui » en miel
+  (`sun-soft`), le rouge (`alert`) seulement pour un retard ou une tâche à ne pas rater.
   `line` et `field` sont tirés de la teinte ivoire ; `ink` et `muted` sont des bleu nuit.
 - **Une seule famille pour les domaines** : même clarté et même intensité (OKLCH), seule la teinte change, répartie
   sur le cercle (animaux, maison, plantes, piscine, équipements, infos). Elles vont ensemble côte à côte dans une
   semaine d'agenda.
 - **Contrastes** vérifiés (WCAG AA) : textes ≥ 4,5:1 sur leur fond, repères d'interface ≥ 3:1 (le tableau est dans
   `palette.html`).
-- **Android et manifeste web** reprennent `action` et `paper` (blanc). Le logo du site (vert sapin) et l'icône de
+- **Android et manifeste web** reprennent `action` (vert) et `paper` (blanc). Le logo du site (vert sapin) et l'icône de
   l'app Android (bleu-vert, `launcher_background`) gardent leur couleur : en changer est une décision à part.
 - Les valeurs de la section « Décision » plus haut (Lagon) sont remplacées par celles-ci ; les noms et les rôles des
   jetons restent.
