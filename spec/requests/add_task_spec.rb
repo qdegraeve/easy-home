@@ -103,11 +103,29 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     expect(response).to redirect_to(agenda_path(week: "2026-12-12"))
     expect(flash[:notice]).to eq("Tâche « Vider le filtre » ajoutée.")
 
-    post tasks_path, params: task_params.merge(return_to: "//elsewhere.example/agenda")
-    expect(response).to redirect_to(house_tasks_path)
+    [ "//elsewhere.example/agenda", "/\t/elsewhere.example", "/\\elsewhere.example", "https://elsewhere.example" ]
+      .each do |elsewhere|
+        post tasks_path, params: task_params.merge(return_to: elsewhere)
+        expect(response).to redirect_to(house_tasks_path), elsewhere
+      end
 
     post tasks_path, params: task_params.merge(return_to: root_path), headers: native
     expect(response).to redirect_to(%r{/resume_historical_location})
-    expect(household.tasks.where(title: "Vider le filtre").count).to eq(3)
+    expect(household.tasks.where(title: "Vider le filtre").count).to eq(6)
+  end
+
+  it "keeps the day and the way back when the form comes back with an error" do
+    create(:equipment, household:, name: "Piscine", kind: "pool")
+    sign_in
+
+    post tasks_path, params: { task: { title: "", recurrence_type: "once", due_on: "2026-12-12" }, on: "2026-12-12",
+                               return_to: agenda_path(week: "2026-12-12") }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    page = response.parsed_body
+    expect(page.at_css("input[name=on]")["value"]).to eq("2026-12-12")
+    expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_path(week: "2026-12-12"))
+    expect(page.at_css("select#task-for option", text: "Piscine")["value"])
+      .to include("on=2026-12-12")
   end
 end

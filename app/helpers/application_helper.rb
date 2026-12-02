@@ -73,10 +73,11 @@ module ApplicationHelper
     )
   end
 
-  # A path of this app to come back to (?return_to=), never another site: nil otherwise.
+  # A path of this app to come back to (?return_to=), never another site: nil otherwise. No backslash, space nor
+  # control character either: a browser drops a tab or a line feed, "/\t/evil.example" would lead to //evil.example.
   def safe_return_path(path)
     path = path.to_s
-    path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
+    path if path.start_with?("/") && !path.start_with?("//") && !path.match?(/[\\\x00-\x20\x7f]/)
   end
 
   # The icon of an element, by what a task is about (UX review v3, "Organisation en trois onglets"): a drop for a

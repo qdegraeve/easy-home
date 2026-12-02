@@ -38,15 +38,17 @@ module TasksHelper
 
   # "Pour" of a new task (UX review v3): the house, then each equipment, then each plant the user may add a task to,
   # as [label, path of the form for it] by group; the day and the way back follow (?on=, ?return_to=).
+  # One check for all: adding a task depends on the role in the household (TaskPolicy#create?), not on the subject;
+  # the archived plants, which get no new task, are left out.
   def task_subject_choices(household, **params)
-    house = [ [ t("tasks.new.house"), new_task_path(**params) ] ]
-    house = [] unless policy(Task.new(household:)).create?
+    return {} unless policy(Task.new(household:)).create?
+
     groups = { t("tasks.new.equipment") => Equipment, t("tasks.new.plants") => Plant }.transform_values do |model|
       scope = policy_scope(model).where(household:)
       scope = scope.active if model == Plant
-      scope.order(:name).select { |subject| policy(Task.new(household:, subject:)).create? }
-        .map { |subject| [ subject.name, new_task_path_for(subject, **params) ] }
+      scope.order(:name).map { |subject| [ subject.name, new_task_path_for(subject, **params) ] }
     end
+    house = [ [ t("tasks.new.house"), new_task_path(**params) ] ]
     { t("tasks.new.house_group") => house, **groups }.reject { |_, choices| choices.empty? }
   end
 

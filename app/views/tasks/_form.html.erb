@@ -8,8 +8,8 @@
         action: "change->rhythm-preview#update input->rhythm-preview#update"
       } do |f| %>
   <%= render "shared/errors", record: form %>
-  <% if (return_to = local_assigns.fetch(:keep, {})[:return_to]) %>
-    <%= hidden_field_tag :return_to, return_to %>
+  <% local_assigns.fetch(:keep, {}).slice(:on, :return_to).each do |name, value| %>
+    <%= hidden_field_tag name, value %>
   <% end %>
 
   <div>
