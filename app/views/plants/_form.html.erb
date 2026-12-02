@@ -4,7 +4,10 @@
   <%= render "shared/errors", record: form %>
 
   <% if adding %>
-    <div data-controller="photo-picker" data-photo-picker-send-value="false">
+    <div data-controller="photo-picker" data-photo-picker-send-value="false"
+         data-photo-picker-sending-value="<%= t("photos.picker.sending") %>"
+         data-photo-picker-failed-value="<%= t("photos.picker.failed") %>">
+      <%= render "photos/upload_status" %>
       <%= f.label :photo, class: "block text-sm font-semibold" %>
       <%# Hidden from screen readers too: the button below is the way to choose. %>
       <%= f.file_field :photo, accept: "image/*", class: "sr-only", tabindex: -1, aria: { hidden: true },

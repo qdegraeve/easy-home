@@ -71,10 +71,9 @@
     </nav>
   </div>
 
-  <%# In the Android app, these actions go to the "⋮" menu of the native top bar (bridge--menu): swapped for those of
-      the photo shown, the menu is sent again. %>
-  <div class="mt-6 flex flex-wrap justify-center gap-2" data-controller="bridge--menu"
-       data-photo-viewer-target="menu">
+  <%# The actions of the photo shown, swapped when another one is shown; in the page in the Android app too (no "⋮"
+      menu: they stay in sight). %>
+  <div class="mt-6 flex justify-center gap-4" data-photo-viewer-target="menu">
     <%= render "actions", plant: @plant, photo: @photo, can_update: %>
   </div>
 
