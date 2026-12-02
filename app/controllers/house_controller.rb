@@ -15,6 +15,7 @@ class HouseController < ApplicationController
     @equipment_count = policy_scope(Equipment).where(household: @household).count
     house_tasks = policy_scope(Task).where(household: @household).without_subject
     @house_tasks_count = house_tasks.to_do.count + house_tasks.active.on_demand.count
+    @infos_count = policy_scope(HouseholdInfo).where(household: @household).count
   end
 
   def new

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,6 +73,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true
     t.index ["household_member_id"], name: "index_guest_accesses_on_household_member_id"
     t.index ["subject_type", "subject_id"], name: "index_guest_accesses_on_subject"
+  end
+
+  create_table "household_infos", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "value"
+    t.text "detail"
+    t.boolean "sensitive", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_household_infos_on_household_id"
   end
 
   create_table "household_members", force: :cascade do |t|
@@ -277,6 +289,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "equipment", "households"
   add_foreign_key "guest_accesses", "household_members", on_delete: :cascade
+  add_foreign_key "household_infos", "households"
   add_foreign_key "household_members", "households"
   add_foreign_key "household_members", "users"
   add_foreign_key "invitations", "household_members", on_delete: :cascade

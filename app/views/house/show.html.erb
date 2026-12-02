@@ -46,6 +46,18 @@
         <% end %>
       <% end %>
     <% end %>
+    <% if @infos_count.positive? %>
+      <% group.with_row do %>
+        <%= link_to household_infos_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
+          <%= domain_tile(:sticky_note, :infos) %>
+          <span class="flex-1">
+            <span class="block font-medium"><%= t(".infos") %></span>
+            <span class="text-sm text-muted"><%= t(".infos_count", count: @infos_count) %></span>
+          </span>
+          <%= icon(:chevron_right, class: "text-muted") %>
+        <% end %>
+      <% end %>
+    <% end %>
     <%# Without any row (a new household): shown instead of the rows. %>
     <p class="rounded-2xl bg-surface p-4 text-sm text-muted"><%= t(".empty") %></p>
   <% end %>

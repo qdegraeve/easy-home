@@ -12,6 +12,18 @@ equipment_kinds:
   car: { icon: car, suggestions: [] }
   other: { icon: wrench, suggestions: [] }
 
+# Kinds of practical information (UX review v3, "Infos pratiques"), in the order of the form, by group of the list:
+# their icon and whether they have a detail (the network of a Wi-Fi, where a meter is). "Sensible" is unchecked by
+# default whatever the kind (decision 5). Their texts in config/locales/catalogue.fr.yml.
+info_kinds:
+  wifi: { group: internet, icon: wifi, detail: true }
+  entry_code: { group: entry, icon: key_round, detail: false }
+  alarm: { group: entry, icon: shield, detail: false }
+  key_box: { group: entry, icon: key_round, detail: true }
+  meter: { group: house, icon: gauge, detail: true }
+  contact: { group: house, icon: phone, detail: true }
+  other: { group: house, icon: sticky_note, detail: true }
+
 # Offered by the task form opened from Maison (a task of the house, no subject), in this order.
 household_suggestions: [bins.yellow, bins.grey, bins.yellow_back, bins.bulky]
 
