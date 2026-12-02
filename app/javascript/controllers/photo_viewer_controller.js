@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Photo viewer of a plant: its photos side by side in a strip snapped on each photo, the oldest on the left. The
 // finger scrolls the strip natively (momentum, snap), the arrows and the arrow keys scroll it to the next photo. No
 // page is loaded: in the Android app, the screen and its top bar stay. Once the strip stops, the page follows the
-// photo shown: date, position, cover mark, arrows, actions ("⋮" menu in the app) and address (refresh, "back").
+// photo shown: date, position, cover mark, arrows, actions (icons under the photo) and address (refresh, "back").
 const SETTLE_DELAY = 120 // ms without scroll: stopped, where the scrollend event is missing
 const HAS_SCROLLEND = "onscrollend" in window
 
