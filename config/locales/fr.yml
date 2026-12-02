@@ -202,6 +202,7 @@ fr:
       not_done: "Non fait ou reporté · %{count}"
       other: "Prévu"
       nothing: "Rien ce jour-là."
+      add: "Ajouter le %{day}"
   agenda_late:
     show:
       back: "← Agenda"
@@ -965,6 +966,12 @@ fr:
     new:
       title: "Ajouter une tâche"
       submit: "Ajouter la tâche"
+      for: "Pour"
+      back: "← Retour"
+      house_group: "La maison"
+      house: "La maison"
+      equipment: "Équipements"
+      plants: "Plantes"
     create:
       success: "Tâche « %{title} » ajoutée."
     edit:
@@ -1112,6 +1119,9 @@ fr:
       shade: "Ombre"
   shared:
     back_to: "← %{name}"
+    add_task:
+      title: "Ajouter une tâche"
+      label: "Tâche"
     tasks_views:
       label: "Vues des tâches"
       today: "Aujourd'hui"

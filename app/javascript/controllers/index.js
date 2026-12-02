@@ -31,6 +31,9 @@ application.register("modal", ModalController)
 import ModalLinkController from "./modal_link_controller"
 application.register("modal-link", ModalLinkController)
 
+import NavigateSelectController from "./navigate_select_controller"
+application.register("navigate-select", NavigateSelectController)
+
 import PhotoPickerController from "./photo_picker_controller"
 application.register("photo-picker", PhotoPickerController)
 

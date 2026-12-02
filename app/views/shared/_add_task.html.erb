@@ -1,0 +1,12 @@
+<%# "Ajouter une tâche" from Tâches and the agenda (UX review v3): the form opens with "Pour" (the house first), and
+    comes back here once added (return_to). In the Android app, the floating "+" (bridge--button). Nothing for whom
+    may not add a task of the house (a guest). Locals: return_to. %>
+<% if policy(Task.new(household: @household)).create? %>
+  <%= link_to new_task_path(return_to:), id: "add-task",
+        class: "inline-flex min-h-11 items-center gap-1 rounded-full bg-action px-4 text-sm font-semibold text-white " \
+               "hover:bg-action-strong",
+        data: { controller: "bridge--button", bridge_title: t("shared.add_task.title"),
+                bridge_label: t("shared.add_task.label"), bridge_icon: "plus" } do %>
+    <%= icon(:plus, size: 18) %><%= t("shared.add_task.title") %>
+  <% end %>
+<% end %>

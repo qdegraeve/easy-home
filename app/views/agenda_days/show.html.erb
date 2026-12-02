@@ -53,6 +53,14 @@
     <% if [ @due, @done, @not_done, @planned ].all?(&:empty?) %>
       <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= t(".nothing") %></p>
     <% end %>
+
+    <%# Added on this day (today or later): the form opens with it as its first date, then back to its week. %>
+    <% if @day >= Time.zone.today && policy(Task.new(household: @household)).create? %>
+      <%= link_to new_task_path(on: @day.iso8601, return_to: agenda_path(week: @day.iso8601)), id: "add-on-day",
+            class: button_class(:secondary, block: true) do %>
+        <%= icon(:plus) %><%= t(".add", day: l(@day, format: "%a %-d %b")) %>
+      <% end %>
+    <% end %>
   </div>
 </div>
 <% end %>
