@@ -126,7 +126,7 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
   au premier plan.
 - À venir, action « Fait » : un `BroadcastReceiver` appelle l'API avec le jeton, sans ouvrir l'app, puis met à jour ou
   retire la notification.
-- Toucher la notification ouvre son `data.path` dans l'onglet Aujourd'hui.
+- Toucher la notification ouvre son `data.path` dans l'onglet Tâches (dont la page de départ est Aujourd'hui).
 
 **Configuration** :
 

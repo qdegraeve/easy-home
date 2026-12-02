@@ -1,6 +1,6 @@
 # A task done when needed (Recurrence::OnDemand) in a list: what to do and when it was last done ("dernière fois :
 # sam 14 nov.", "jamais fait"), opening its sheet, with a "Fait" button that records it (Tasks::RecordDone); once done
-# today, a calm "done today" instead. Never in "Aujourd'hui": it has no due date.
+# today, a calm "done today" instead. Under "Quand il le faut" in "Aujourd'hui", never due: it has no date.
 #
 #   render OnDemandTaskRowComponent.new(task:, last_done_at: nil)
 class OnDemandTaskRowComponent < ViewComponent::Base

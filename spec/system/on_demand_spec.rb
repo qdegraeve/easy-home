@@ -1,8 +1,8 @@
 require "rails_helper"
 
 # Critical journey: a task done when needed (see docs/tests.md and docs/conception/equipements-et-taches.md): the salt
-# of the dishwasher, under "Quand il le faut" on today's page, done from the page of its equipment with the last time shown, undone
-# from the journal, then turned into a monthly task that gets a due date.
+# of the dishwasher, under "Quand il le faut" on today's page, done from there and from the page of its equipment
+# with the last time shown, undone, then turned into a monthly task that gets a due date.
 RSpec.describe "Tasks done when needed", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -24,7 +24,13 @@ RSpec.describe "Tasks done when needed", type: :system do
     expect(page).to have_content(/Remettre du sel\s+Quand il le faut · jamais fait/)
 
     go_to_tab("Tâches")
-    within("section[aria-labelledby=on-demand]") { expect(page).to have_content("Remettre du sel") }
+    within("section[aria-labelledby=on-demand]") { click_on "Marquer comme fait : Remettre du sel (Lave-vaisselle)" }
+    expect(page).to have_content("Remettre du sel noté pour « Lave-vaisselle ».")
+    within("section[aria-labelledby=done-today]") do
+      click_on "Annuler « Remettre du sel · Lave-vaisselle » du lun 16 nov."
+    end
+    within("dialog", text: "de l'historique ?") { click_on "Retirer" }
+    expect(page).to have_content("Remettre du sel annulé")
 
     visit equipment_path(dishwasher)
     click_on "Marquer comme fait : Remettre du sel"

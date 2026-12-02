@@ -71,7 +71,7 @@ class MainActivity : HotwireActivity() {
         if (savedInstanceState == null) pendingNotificationPath = PushNotifications.pathOf(intent)
     }
 
-    // A notification tapped while the app runs (single instance): its page, in "Aujourd'hui".
+    // A notification tapped while the app runs (single instance): its page, in "Tâches".
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         PushNotifications.pathOf(intent)?.let(::openFromNotification)
@@ -84,8 +84,8 @@ class MainActivity : HotwireActivity() {
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    // "Aujourd'hui" back to its start page, then the notification's page on top of it (the digest points to "/",
-    // the start page itself: refreshed).
+    // "Tâches" back to its start page (today's, never replaced: _tasks_views pushes Historique), then the
+    // notification's page on top of it (the digest points to "/", the start page itself: refreshed).
     private fun openFromNotification(path: String) {
         bottomNavigation.selectTab(0)
         navigatorHosts.post {

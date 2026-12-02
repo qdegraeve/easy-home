@@ -42,5 +42,9 @@ RSpec.describe "History", type: :system do
     expect(page).to have_content("1 tâche")
     click_on "Arroser Pétunia"
     expect(page).to have_css("h1", text: "Pétunia")
+
+    open_history
+    within("nav[aria-label='Vues des tâches']") { click_on "Aujourd'hui" }
+    expect(page).to have_css("h1", text: "Aujourd'hui")
   end
 end

@@ -2,7 +2,8 @@ require "rails_helper"
 
 # Critical journey: the upkeep suggested for a new equipment (see docs/tests.md and
 # docs/conception/equipements-et-taches.md, "Ajouter un équipement"). A dishwasher added, its suggested tasks offered
-# unchecked with their first date, two of them checked and added with how to do them, nothing due on Aujourd'hui (the salt under "Quand il le faut").
+# unchecked with their first date, two of them checked and added with how to do them, nothing due on
+# Aujourd'hui (the salt under "Quand il le faut").
 RSpec.describe "Equipment suggestions", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 

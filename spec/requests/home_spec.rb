@@ -245,6 +245,15 @@ RSpec.describe "Home", type: :request do
         .to eq([ [ "Aujourd'hui", root_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
     end
 
+    it "pushes the history above today in the Android app, so that today stays the start page of the tab" do
+      sign_in
+
+      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+      views = response.parsed_body.css("nav[aria-label='Vues des tâches'] a")
+      expect(views.map { |view| view["data-turbo-action"] }).to eq([ nil, nil ])
+    end
+
     it "lists the tasks done when needed last, with their Fait and their last time" do
       salt = create(:task, household:, title: "Remettre du sel", template_key: nil, recurrence_type: "on_demand",
                            recurrence_config: {})
