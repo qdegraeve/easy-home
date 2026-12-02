@@ -18,10 +18,8 @@
     </p>
   </div>
 </div>
-<div class="mt-3 flex flex-wrap items-center justify-between gap-2 lg:max-w-2xl">
-  <%= render "shared/tasks_views", current: :today %>
-  <%= render "shared/add_task", return_to: root_path %>
-</div>
+<div class="mt-3"><%= render "shared/tasks_views", current: :today %></div>
+<%= render "shared/add_task", return_to: root_path %>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <% if @guest && (state = @guest.access_period_state) %>

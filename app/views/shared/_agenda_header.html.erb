@@ -7,8 +7,6 @@
 </div>
 <div class="mt-3 flex flex-wrap items-center justify-between gap-2 lg:max-w-4xl">
   <%= render "shared/agenda_views", current: %>
-  <div class="flex items-center gap-2">
-    <%= render "shared/late_badge", count: @late_count %>
-    <%= render "shared/add_task", return_to: request.fullpath %>
-  </div>
+  <%= render "shared/late_badge", count: @late_count %>
 </div>
+<%= render "shared/add_task", return_to: request.fullpath %>

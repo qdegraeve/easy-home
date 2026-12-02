@@ -17,7 +17,7 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     post session_path, params: { email: as.email, password: "passwordpassword" }
   end
 
-  it "offers to add a task from Tâches, the history and the agenda, coming back there, the floating + in the app" do
+  it "offers a floating + on Tâches, the history and the agenda, coming back there, compact in the app too" do
     sign_in
 
     { root_path => root_path, history_path => history_path, agenda_path => agenda_path,
@@ -27,6 +27,9 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
       link = response.parsed_body.at_css("a#add-task")
       expect(link["href"]).to eq(new_task_path(return_to: back)), page_path
       expect(link["data-controller"]).to eq("bridge--button")
+      # A "+" alone, said in full to screen readers; compact in the app too.
+      expect([ link.text.squish, link["aria-label"], link["data-bridge-compact"] ])
+        .to eq([ "", "Ajouter une tâche", "true" ])
     end
   end
 

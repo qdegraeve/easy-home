@@ -22,7 +22,8 @@ RSpec.describe "Add a task", type: :system do
 
     expect(page).to have_css("h1", text: "Ajouter une tâche")
     select "Piscine", from: "Pour"
-    expect(page).to have_link("← Piscine") # the form of the pool itself (the old one shows the choice at once)
+    # The form of the pool itself, its suggestions (the old form shows the choice at once).
+    expect(page).to have_link("Mesurer le pH et le chlore")
     expect(page).to have_select("Pour", selected: "Piscine")
     fill_in "Tâche", with: "Vider le panier du skimmer"
     choose "Une fois", allow_label_click: true
