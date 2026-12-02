@@ -31,7 +31,7 @@ module ApplicationHelper
     "#{exposure}, #{shelter}"
   end
 
-  # Colors of a domain tile (Lagon identity, ADR 0021): its icon on its soft background. Full class names, so that
+  # Colors of a domain tile (ADR 0021, palette "Abricot"): its icon on its soft background. Full class names, so that
   # Tailwind finds them.
   DOMAIN_TILES = {
     plants: "bg-plants-soft text-plants",

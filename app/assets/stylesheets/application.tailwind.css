@@ -5,14 +5,13 @@
 @source not "../../../.reviews";
 
 /* "Abricot" palette (ADR 0021, amended on December 2nd 2026; docs/maquettes/v3/palette.html): classes such as
-   bg-paper, text-ink, bg-action. A warm apricot ivory page, white cards lifted off it, one cobalt blue action (its
-   complement), honey only to mark "today" (never text), red only for what is late or must not be missed. The six
+   bg-paper, text-ink, bg-action. A white page, light ivory cards on it (never grey), one cobalt blue action, honey only to mark "today" (never text), red only for what is late or must not be missed. The six
    domains share one lightness and one chroma (OKLCH), only their hue turns: a color for the icon and a soft one for
    the tile behind it. `line` separates; `field` outlines what can be filled or chosen (3:1, WCAG 1.4.11).
    Text colors keep 4.5:1 on paper, surface and their soft background. */
 @theme {
-  --color-paper: #fbf2e8;
-  --color-surface: #ffffff;
+  --color-paper: #ffffff;
+  --color-surface: #fbf5ee;
   --color-subtle: #f2e8db;
   --color-line: #e9ded0;
   --color-field: #938374;

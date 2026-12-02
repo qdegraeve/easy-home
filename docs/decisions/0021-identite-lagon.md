@@ -45,14 +45,17 @@ Retour du propriétaire après usage : « Le gris de fond n'est pas joli, les co
 homogène ni accueillant. Il n'y a pas d'âme. » Deux palettes ont été proposées et appliquées aux vrais écrans
 (`docs/maquettes/v3/palette.html`, `palette-a.css`, `palette-b.css`) ; il a choisi **A, « Abricot »**.
 
-- **Mêmes noms de jetons**, nouvelles valeurs (`palette-a.css`) : page ivoire abricot (`paper` `#fbf2e8`), cartes
-  blanches qui s'en détachent (`surface`), une seule action bleu cobalt (`action` `#2f59ab`, complément de
-  l'abricot), « aujourd'hui » en miel (`sun`), le rouge (`alert`) seulement pour un retard ou une tâche à ne pas
-  rater. Les textes et gris (`ink`, `muted`, `line`, `field`) sont tirés de la teinte de la page.
+- **Mêmes noms de jetons**, nouvelles valeurs (`palette-a.css`), avec un fond blanc à la demande du propriétaire
+  (« je préférais le fond blanc ») : page blanche (`paper` `#ffffff`), cartes ivoire très léger qui s'en détachent
+  sans être grises (`surface` `#fbf5ee`), une seule action bleu cobalt (`action` `#2f59ab`), le bandeau
+  d'« aujourd'hui » en miel (`sun-soft`), le rouge (`alert`) seulement pour un retard ou une tâche à ne pas rater.
+  `line` et `field` sont tirés de la teinte ivoire ; `ink` et `muted` sont des bleu nuit.
 - **Une seule famille pour les domaines** : même clarté et même intensité (OKLCH), seule la teinte change, répartie
   sur le cercle (animaux, maison, plantes, piscine, équipements, infos). Elles vont ensemble côte à côte dans une
   semaine d'agenda.
 - **Contrastes** vérifiés (WCAG AA) : textes ≥ 4,5:1 sur leur fond, repères d'interface ≥ 3:1 (le tableau est dans
   `palette.html`).
-- **Android et manifeste web** reprennent `action` et `paper`. Le logo et l'icône de l'app gardent leur vert
-  sapin pour l'instant.
+- **Android et manifeste web** reprennent `action` et `paper` (blanc). Le logo du site (vert sapin) et l'icône de
+  l'app Android (bleu-vert, `launcher_background`) gardent leur couleur : en changer est une décision à part.
+- Les valeurs de la section « Décision » plus haut (Lagon) sont remplacées par celles-ci ; les noms et les rôles des
+  jetons restent.
