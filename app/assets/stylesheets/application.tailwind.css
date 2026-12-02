@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
-/* Classes come from app/ only: docs/ and .reviews/ hold mockups and reports with old colors. */
+/* Classes come from app/ only: docs/ and .reviews/ hold mockups and reports with old colors; .claude/ holds the
+   worktrees of other branches, whose every change would otherwise rebuild the CSS of the dev server. */
 @source not "../../../docs";
 @source not "../../../.reviews";
+@source not "../../../.claude";
 
 /* "Carnet de maison" palette (docs/ux/revue-ux.md, Identité): classes such as bg-paper, text-ink, bg-action.
    One action color (green); domain colors only for small marks and icons; brick red only for what must not
