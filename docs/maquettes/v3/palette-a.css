@@ -1,0 +1,48 @@
+/* Palette A, "Abricot": an apricot ivory page, white cards, one cobalt blue action (its complement), honey for
+   "today". Domain colors share one lightness and one chroma (OKLCH L 0.51, C 0.115; soft L 0.945, C 0.04), only
+   the hue turns: pets 48, waste 85, plants 140, pool 215, gear 295, infos 345.
+   Contrasts: docs/maquettes/v3/palette.html. To try it: replace the --color-* values of
+   app/assets/stylesheets/application.tailwind.css. */
+@theme {
+  /* Surfaces */
+  --color-paper: #fbf2e8; /* page background: warm apricot ivory */
+  --color-surface: #ffffff; /* cards and groups, lifted off the page */
+  --color-subtle: #f2e8db; /* pressed state, neutral tile, closed chip */
+  --color-line: #e9ded0; /* separators (decorative) */
+  --color-field: #938374; /* outline of inputs and probable chips, 3:1 */
+
+  /* Text */
+  --color-ink: #1f2635; /* main text, navy black */
+  --color-muted: #5a6475; /* secondary text, 4.5:1 on paper, surface, subtle and sun-soft */
+
+  /* Action: buttons, active tab, links, "Fait" check */
+  --color-action: #2f59ab;
+  --color-action-strong: #1d438c;
+  --color-action-soft: #e1ecff;
+
+  /* Today: honey marker (never text) and the band behind the day */
+  --color-sun: #c6790f;
+  --color-sun-soft: #ffe8c3;
+
+  /* Late only */
+  --color-alert: #ba3728;
+  --color-alert-soft: #ffe7e2;
+
+  /* To review (plants analyses) */
+  --color-warn: #906106;
+  --color-warn-soft: #fcebc7;
+
+  /* Domains: full color for text and icons, soft for the chip or tile behind */
+  --color-plants: #3f7632;
+  --color-plants-soft: #dff4db;
+  --color-waste: #816008;
+  --color-waste-soft: #f9ebcf;
+  --color-pool: #007386;
+  --color-pool-soft: #d0f4fe;
+  --color-pets: #9a4e23;
+  --color-pets-soft: #ffe8dc;
+  --color-gear: #6b57a0;
+  --color-gear-soft: #eee9ff;
+  --color-infos: #934875;
+  --color-infos-soft: #ffe4f2;
+}

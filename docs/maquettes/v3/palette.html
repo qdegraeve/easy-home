@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palettes A et B</title>
+  <style>
+    .pal-a {
+      --paper: #fbf2e8; --surface: #ffffff; --subtle: #f2e8db; --line: #e9ded0; --field: #938374; --ink: #1f2635;
+      --muted: #5a6475; --action: #2f59ab; --action-strong: #1d438c; --action-soft: #e1ecff; --sun: #c6790f;
+      --sun-soft: #ffe8c3; --alert: #ba3728; --alert-soft: #ffe7e2; --warn: #906106; --warn-soft: #fcebc7;
+      --waste: #816008; --waste-soft: #f9ebcf; --pool: #007386; --pool-soft: #d0f4fe; --plants: #3f7632;
+      --plants-soft: #dff4db; --pets: #9a4e23; --pets-soft: #ffe8dc; --gear: #6b57a0; --gear-soft: #eee9ff;
+      --infos: #934875; --infos-soft: #ffe4f2;
+    }
+    .pal-b {
+      --paper: #f9efec; --surface: #fffdfc; --subtle: #f0e4e0; --line: #e6d9d5; --field: #95817c; --ink: #33232e;
+      --muted: #6e5e68; --action: #7b3469; --action-strong: #632454; --action-soft: #f8e2f1; --sun: #b17f22;
+      --sun-soft: #f9f1cb; --alert: #b6322b; --alert-soft: #ffe4e0; --warn: #876114; --warn-soft: #faeecd;
+      --waste: #786425; --waste-soft: #f2ebd5; --pool: #147284; --pool-soft: #d6f1f8; --plants: #457347;
+      --plants-soft: #dff1df; --pets: #8b5834; --pets-soft: #fce6d9; --gear: #476796; --gear-soft: #e0ecff;
+      --infos: #6e5a90; --infos-soft: #eee7fd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background:
+      #ffffff;
+      color: #1f2430;
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+         h1, h2, h3 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin: 0 0 8px; }
+    h1 {
+      font-size: 26px; }
+    .intro { max-width: 760px; margin: 0 auto 24px; }
+    .grid { display: grid; gap:
+      24px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .pal {
+      background:
+      var(--paper);
+      color: var(--ink);
+      border-radius: 28px;
+      padding: 20px 16px;
+      min-width:
+      0;
+    }
+    .pal p.lead { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--surface);
+      border-radius: 20px; padding: 12px; margin-bottom: 16px; }
+    .card h3 { font-size: 15px; color:
+      var(--muted); font-weight: 600; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill,
+      minmax(92px, 1fr)); gap: 8px; }
+    .sw { font-size: 11px; line-height: 1.3; }
+    .sw i { display: block;
+      height: 40px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 4px; }
+    .sw b { display:
+      block; font-size: 12px; }
+    .sw span { color: var(--muted); font-family: ui-monospace, monospace; }
+   
+      .band { background: var(--sun-soft); border-radius: 28px; padding: 16px; margin-bottom: 16px; }
+    .band
+      .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .band strong {
+      font-size: 24px; font-weight: 800; }
+    .band a { color: var(--action-strong); font-weight: 600; font-size:
+      14px; text-decoration: none; }
+    .band .sub { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+   
+      .task { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+    .task + .task { border-top: 1px
+      solid var(--line); }
+    .tile { display: grid; place-items: center; width: 40px; height: 40px;
+      border-radius: 14px; flex: none; }
+    .tile svg { width: 20px; height: 20px; }
+    .task .txt { flex: 1;
+      min-width: 0; }
+    .task .txt b { display: block; font-weight: 600; }
+    .task .txt small { color:
+      var(--muted); font-size: 13px; }
+    .task .txt small.late { color: var(--alert); font-weight: 600; }
+   
+      .check {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--field); flex: none;
+   
+        display: grid; place-items: center;
+    }
+    .check.done { background: var(--action); border-color:
+      var(--action); color: #ffffff; }
+    .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px; }
+    .day { min-width: 0; }
+    .day .d { font-size: 11px; color: var(--muted); text-align:
+      center; margin-bottom: 4px; }
+    .day.today .d {
+      color: var(--ink); font-weight: 700; border-bottom:
+      3px solid var(--sun); padding-bottom: 1px;
+    }
+    .day.today { background: var(--sun-soft); border-radius:
+      10px; padding: 2px; }
+    .chip {
+      display: block; font-size: 10px; font-weight: 600; border-radius:
+      6px; padding: 2px 3px; margin-bottom: 3px;
+      overflow: hidden; text-overflow: ellipsis; white-space:
+      nowrap;
+    }
+    .chip.late { background: var(--alert); color: #ffffff; }
+    .chip.closed { background:
+      var(--subtle); color: var(--muted); text-decoration: line-through; }
+    .chip.probable { border: 1px dashed
+      var(--field); color: var(--muted); }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+     
+      display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px;
+     
+      font-weight: 600; font-size: 14px; border: 0;
+    }
+    .btn.primary { background: var(--action); color:
+      #ffffff; }
+    .btn.secondary { background: var(--action-soft); color: var(--action-strong); }
+   
+      .btn.tertiary { background: transparent; color: var(--action); }
+    .tabs { display: flex; border-top: 1px
+      solid var(--line); margin: 0 -12px -12px; }
+    .tabs span { flex: 1; text-align: center; font-size: 12px;
+      padding: 10px 0; color: var(--muted); }
+    .tabs span.on { color: var(--action); font-weight: 600; }
+   
+      .avatars { display: flex; gap: 6px; margin-top: 12px; }
+    .avatars span {
+      width: 32px; height: 32px;
+      border-radius: 50%; display: grid; place-items: center; color: #ffffff;
+      font-weight: 800; font-size:
+      14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align:
+      left; padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color:
+      var(--muted); font-weight: 600; }
+    td.r { text-align: right; font-variant-numeric: tabular-nums;
+      white-space: nowrap; }
+    .pair { display: inline-block; padding: 1px 6px; border-radius: 6px; font-weight:
+      600; }
+    .ok { color: var(--plants); }
+    .lim { color: var(--warn); font-weight: 700; }
+    code {
+      font-size: 12px; }
+    .note { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div
+      class="intro">
+    <h1>Deux palettes pour Easy Home</h1>
+    <p>
+      Mêmes jetons que l’app
+      (<code>--color-*</code>), nouvelles valeurs. Dans chaque palette, les six couleurs de
+      domaine sont
+      calculées en OKLCH avec la même clarté et la même intensité : seule la teinte tourne, d’où une
+      famille
+      homogène. Contrastes calculés avec la luminance relative WCAG 2.x. Fichiers :
+     
+      <code>palette-a.css</code>, <code>palette-b.css</code>.
+    </p>
+  </div>
+  <div class="grid">
+    <section class="pal pal-a">
+      <h2>A · Abricot</h2>
+      <p class="lead">Une page ivoire abricot, des cartes blanches, un seul bleu de cobalt pour agir : le bleu est
+        le
+        complément exact de l’abricot, il ressort sans crier. Les six domaines sont des couleurs franches et gaies,
+        toutes de même clarté et même intensité, et le miel marque aujourd’hui.</p>
+      <div class="band">
+        <div class="row1"><strong>Aujourd’hui</strong><a href="#">La maison</a></div>
+        <p style="margin:4px 0 0;font-weight:600">Mercredi 2 décembre</p>
+        <p class="sub">Salut Alex, il te reste 3 tâches aujourd’hui.</p>
+      </div>
+      <div class="card">
+        <h3>Tâches</h3>
+        <div class="task">
+          <span class="tile" style="background:var(--waste-soft);color:var(--waste)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>
+          <span class="txt"><b>Sortir la poubelle jaune</b><small class="">Ce soir</small></span>
+          <span class="check"></span>
+        </div>
+        <div class="task">
+          <span class="tile" style="background:var(--plants-soft);color:var(--plants)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6
+            5z"/></svg></span>
+          <span class="txt"><b>Arroser le basilic</b><small class="late">En retard de 2 jours</small></span>
+          <span class="check"></span>
+        </div>
+        <div class="task">
+          <span class="tile" style="background:var(--pool-soft);color:var(--pool)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5
+            4-1.5"/><path d="M8 13V5a2 2 0 0 1 4 0"/></svg></span>
+          <span class="txt"><b>Analyser l’eau de la piscine</b><small class="">Fait par Léa</small></span>
+          <span class="check done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Semaine</h3>
+        <div class="week">
+          <div class="day">
+            <div class="d">lun.</div>
+            <span class="chip" style="background:var(--pets-soft);color:var(--pets)">Croquettes</span>
+            <span class="chip late">Filtre</span>
+          </div>
+          <div class="day">
+            <div class="d">mar.</div>
+            <span class="chip" style="background:var(--waste-soft);color:var(--waste)">Poubelle</span>
+            <span class="chip closed">Arroser</span>
+          </div>
+          <div class="day today">
+            <div class="d">mer.</div>
+            <span class="chip" style="background:var(--plants-soft);color:var(--plants)">Arroser</span>
+            <span class="chip" style="background:var(--pool-soft);color:var(--pool)">Chlore</span>
+          </div>
+          <div class="day">
+            <div class="d">jeu.</div>
+            <span class="chip" style="background:var(--gear-soft);color:var(--gear)">Chaudière</span>
+          </div>
+          <div class="day">
+            <div class="d">ven.</div>
+            <span class="chip" style="background:var(--infos-soft);color:var(--infos)">Wi-Fi</span>
+            <span class="chip probable">Pluie ?</span>
+          </div>
+          <div class="day">
+            <div class="d">sam.</div>
+            <span class="chip" style="background:var(--pool-soft);color:var(--pool)">Robot</span>
+          </div>
+          <div class="day">
+            <div class="d">dim.</div>
+            <span class="chip" style="background:var(--waste-soft);color:var(--waste)">Verre</span>
+          </div>
+        </div>
+        <p class="note" style="margin:8px 0 0">Les six domaines côte à côte, le retard en rouge plein, aujourd’hui
+          sur son bandeau.</p>
+      </div>
+      <div class="card">
+        <h3>Actions</h3>
+        <div class="btns">
+          <span class="btn primary">Ajouter une tâche</span>
+          <span class="btn secondary">Reporter</span>
+          <span class="btn tertiary">Annuler</span>
+        </div>
+        <div class="avatars">
+          <span style="background:var(--action)">A</span>
+          <span style="background:var(--alert)">A</span>
+          <span style="background:var(--gear)">G</span>
+          <span style="background:var(--plants)">P</span>
+          <span style="background:var(--infos)">I</span>
+          <span style="background:var(--waste)">W</span>
+        </div>
+        <div class="tabs" style="margin-top:12px">
+          <span class="on">Tâches</span><span>Agenda</span><span>Maison</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Nuancier</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#fbf2e8"></i><b>paper</b><span>#fbf2e8</span></div>
+          <div class="sw"><i style="background:#ffffff"></i><b>surface</b><span>#ffffff</span></div>
+          <div class="sw"><i style="background:#f2e8db"></i><b>subtle</b><span>#f2e8db</span></div>
+          <div class="sw"><i style="background:#e9ded0"></i><b>line</b><span>#e9ded0</span></div>
+          <div class="sw"><i style="background:#938374"></i><b>field</b><span>#938374</span></div>
+          <div class="sw"><i style="background:#1f2635"></i><b>ink</b><span>#1f2635</span></div>
+          <div class="sw"><i style="background:#5a6475"></i><b>muted</b><span>#5a6475</span></div>
+          <div class="sw"><i style="background:#2f59ab"></i><b>action</b><span>#2f59ab</span></div>
+          <div class="sw"><i style="background:#1d438c"></i><b>action-strong</b><span>#1d438c</span></div>
+          <div class="sw"><i style="background:#e1ecff"></i><b>action-soft</b><span>#e1ecff</span></div>
+          <div class="sw"><i style="background:#c6790f"></i><b>sun</b><span>#c6790f</span></div>
+          <div class="sw"><i style="background:#ffe8c3"></i><b>sun-soft</b><span>#ffe8c3</span></div>
+          <div class="sw"><i style="background:#ba3728"></i><b>alert</b><span>#ba3728</span></div>
+          <div class="sw"><i style="background:#ffe7e2"></i><b>alert-soft</b><span>#ffe7e2</span></div>
+          <div class="sw"><i style="background:#906106"></i><b>warn</b><span>#906106</span></div>
+          <div class="sw"><i style="background:#fcebc7"></i><b>warn-soft</b><span>#fcebc7</span></div>
+          <div class="sw"><i style="background:#816008"></i><b>waste (maison)</b><span>#816008</span></div>
+          <div class="sw"><i style="background:#f9ebcf"></i><b>waste-soft</b><span>#f9ebcf</span></div>
+          <div class="sw"><i style="background:#007386"></i><b>pool (piscine)</b><span>#007386</span></div>
+          <div class="sw"><i style="background:#d0f4fe"></i><b>pool-soft</b><span>#d0f4fe</span></div>
+          <div class="sw"><i style="background:#3f7632"></i><b>plants (plantes)</b><span>#3f7632</span></div>
+          <div class="sw"><i style="background:#dff4db"></i><b>plants-soft</b><span>#dff4db</span></div>
+          <div class="sw"><i style="background:#9a4e23"></i><b>pets (animaux)</b><span>#9a4e23</span></div>
+          <div class="sw"><i style="background:#ffe8dc"></i><b>pets-soft</b><span>#ffe8dc</span></div>
+          <div class="sw"><i style="background:#6b57a0"></i><b>gear (équipements)</b><span>#6b57a0</span></div>
+          <div class="sw"><i style="background:#eee9ff"></i><b>gear-soft</b><span>#eee9ff</span></div>
+          <div class="sw"><i style="background:#934875"></i><b>infos (infos pratiques)</b><span>#934875</span></div>
+          <div class="sw"><i style="background:#ffe4f2"></i><b>infos-soft</b><span>#ffe4f2</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Contrastes (WCAG 2.x)</h3>
+        <table>
+          <tr><th>Paire</th><th>Usage</th><th class="r">Ratio</th><th class="r">Seuil</th></tr>
+          <tr><td><span class="pair" style="background:#f9ebcf;color:#816008">waste sur
+            waste-soft</span></td><td>texte</td><td class="r ok">4,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#816008">waste sur
+            paper</span></td><td>texte</td><td class="r ok">5,25</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#816008">waste sur
+            surface</span></td><td>texte</td><td class="r ok">5,82</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#816008;color:#ffffff">blanc sur
+            waste</span></td><td>texte</td><td class="r ok">5,82</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#d0f4fe;color:#007386">pool sur
+            pool-soft</span></td><td>texte</td><td class="r lim">4,76</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#007386">pool sur
+            paper</span></td><td>texte</td><td class="r ok">5,00</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#007386">pool sur
+            surface</span></td><td>texte</td><td class="r ok">5,53</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#007386;color:#ffffff">blanc sur
+            pool</span></td><td>texte</td><td class="r ok">5,53</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#dff4db;color:#3f7632">plants sur
+            plants-soft</span></td><td>texte</td><td class="r lim">4,70</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#3f7632">plants sur
+            paper</span></td><td>texte</td><td class="r ok">4,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#3f7632">plants sur
+            surface</span></td><td>texte</td><td class="r ok">5,46</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#3f7632;color:#ffffff">blanc sur
+            plants</span></td><td>texte</td><td class="r ok">5,46</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe8dc;color:#9a4e23">pets sur
+            pets-soft</span></td><td>texte</td><td class="r ok">5,11</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#9a4e23">pets sur
+            paper</span></td><td>texte</td><td class="r ok">5,44</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#9a4e23">pets sur
+            surface</span></td><td>texte</td><td class="r ok">6,02</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#9a4e23;color:#ffffff">blanc sur
+            pets</span></td><td>texte</td><td class="r ok">6,02</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#eee9ff;color:#6b57a0">gear sur
+            gear-soft</span></td><td>texte</td><td class="r ok">5,07</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#6b57a0">gear sur
+            paper</span></td><td>texte</td><td class="r ok">5,43</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#6b57a0">gear sur
+            surface</span></td><td>texte</td><td class="r ok">6,01</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#6b57a0;color:#ffffff">blanc sur
+            gear</span></td><td>texte</td><td class="r ok">6,01</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe4f2;color:#934875">infos sur
+            infos-soft</span></td><td>texte</td><td class="r ok">5,15</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#934875">infos sur
+            paper</span></td><td>texte</td><td class="r ok">5,54</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#934875">infos sur
+            surface</span></td><td>texte</td><td class="r ok">6,13</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#934875;color:#ffffff">blanc sur
+            infos</span></td><td>texte</td><td class="r ok">6,13</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#1f2635">ink sur
+            paper</span></td><td>texte</td><td class="r ok">13,68</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#1f2635">ink sur
+            surface</span></td><td>texte</td><td class="r ok">15,14</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f2e8db;color:#1f2635">ink sur
+            subtle</span></td><td>texte</td><td class="r ok">12,50</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe8c3;color:#1f2635">ink sur
+            sun-soft</span></td><td>texte</td><td class="r ok">12,68</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#5a6475">muted sur
+            paper</span></td><td>texte</td><td class="r ok">5,40</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#5a6475">muted sur
+            surface</span></td><td>texte</td><td class="r ok">5,98</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f2e8db;color:#5a6475">muted sur
+            subtle</span></td><td>texte</td><td class="r ok">4,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe8c3;color:#5a6475">muted sur
+            sun-soft</span></td><td>texte</td><td class="r ok">5,00</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#2f59ab">action sur
+            paper</span></td><td>texte</td><td class="r ok">6,04</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#2f59ab">action sur
+            surface</span></td><td>texte</td><td class="r ok">6,69</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#e1ecff;color:#2f59ab">action sur
+            action-soft</span></td><td>texte</td><td class="r ok">5,62</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f2e8db;color:#2f59ab">action sur
+            subtle</span></td><td>texte</td><td class="r ok">5,53</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#2f59ab;color:#ffffff">blanc sur
+            action</span></td><td>texte</td><td class="r ok">6,69</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#1d438c;color:#ffffff">blanc sur
+            action-strong</span></td><td>texte</td><td class="r ok">9,40</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#e1ecff;color:#1d438c">action-strong sur
+            action-soft</span></td><td>texte</td><td class="r ok">7,90</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe8c3;color:#1d438c">action-strong sur
+            sun-soft</span></td><td>texte</td><td class="r ok">7,87</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#1f2635;color:#e1ecff">action-soft sur
+            ink</span></td><td>texte</td><td class="r ok">12,72</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ba3728;color:#ffffff">blanc sur
+            alert</span></td><td>texte</td><td class="r ok">5,73</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#ba3728">alert sur
+            paper</span></td><td>texte</td><td class="r ok">5,18</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#ba3728">alert sur
+            surface</span></td><td>texte</td><td class="r ok">5,73</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe7e2;color:#ba3728">alert sur
+            alert-soft</span></td><td>texte</td><td class="r ok">4,85</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#906106">warn sur
+            paper</span></td><td>texte</td><td class="r ok">4,87</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#906106">warn sur
+            surface</span></td><td>texte</td><td class="r ok">5,39</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fcebc7;color:#906106">warn sur
+            warn-soft</span></td><td>texte</td><td class="r lim">4,58</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#1f2635;border:2px solid #938374">field sur
+            paper</span></td><td>contour de champ</td><td class="r ok">3,30</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#1f2635;border:2px solid #938374">field sur
+            surface</span></td><td>contour de champ</td><td class="r ok">3,66</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#1f2635;border:2px solid #c6790f">sun sur
+            paper</span></td><td>repère du jour</td><td class="r lim">3,09</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#1f2635;border:2px solid #c6790f">sun sur
+            surface</span></td><td>repère du jour</td><td class="r ok">3,42</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#fbf2e8;color:#1f2635;box-shadow:inset 0 0 0 4px
+            #ffffff">surface sur paper</span></td><td>cartes / page (décoratif)</td><td class="r ">1,11</td><td
+            class="r">—</td></tr>
+          <tr><td><span class="pair" style="background:#ffffff;color:#1f2635;box-shadow:inset 0 0 0 4px
+            #e9ded0">line sur surface</span></td><td>séparateur (décoratif)</td><td class="r ">1,33</td><td
+            class="r">—</td></tr>
+        </table>
+        <p class="note">En orange : au-dessus du seuil mais à moins de 0,3. Cartes et séparateurs sont décoratifs
+          (pas de seuil WCAG).</p>
+      </div>
+    </section>
+    <section class="pal pal-b">
+      <h2>B · Figue</h2>
+      <p class="lead">Un lin rosé pour la page, un blanc chaud pour les cartes, une prune profonde pour agir et des
+        gris teintés de prune : un ensemble feutré, cosy, plus « maison de famille ». Les domaines sont plus poudrés
+        que dans A, toujours de même clarté et même intensité, et le doré marque aujourd’hui.</p>
+      <div class="band">
+        <div class="row1"><strong>Aujourd’hui</strong><a href="#">La maison</a></div>
+        <p style="margin:4px 0 0;font-weight:600">Mercredi 2 décembre</p>
+        <p class="sub">Salut Alex, il te reste 3 tâches aujourd’hui.</p>
+      </div>
+      <div class="card">
+        <h3>Tâches</h3>
+        <div class="task">
+          <span class="tile" style="background:var(--waste-soft);color:var(--waste)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>
+          <span class="txt"><b>Sortir la poubelle jaune</b><small class="">Ce soir</small></span>
+          <span class="check"></span>
+        </div>
+        <div class="task">
+          <span class="tile" style="background:var(--plants-soft);color:var(--plants)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6
+            5z"/></svg></span>
+          <span class="txt"><b>Arroser le basilic</b><small class="late">En retard de 2 jours</small></span>
+          <span class="check"></span>
+        </div>
+        <div class="task">
+          <span class="tile" style="background:var(--pool-soft);color:var(--pool)"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5
+            4-1.5"/><path d="M8 13V5a2 2 0 0 1 4 0"/></svg></span>
+          <span class="txt"><b>Analyser l’eau de la piscine</b><small class="">Fait par Léa</small></span>
+          <span class="check done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Semaine</h3>
+        <div class="week">
+          <div class="day">
+            <div class="d">lun.</div>
+            <span class="chip" style="background:var(--pets-soft);color:var(--pets)">Croquettes</span>
+            <span class="chip late">Filtre</span>
+          </div>
+          <div class="day">
+            <div class="d">mar.</div>
+            <span class="chip" style="background:var(--waste-soft);color:var(--waste)">Poubelle</span>
+            <span class="chip closed">Arroser</span>
+          </div>
+          <div class="day today">
+            <div class="d">mer.</div>
+            <span class="chip" style="background:var(--plants-soft);color:var(--plants)">Arroser</span>
+            <span class="chip" style="background:var(--pool-soft);color:var(--pool)">Chlore</span>
+          </div>
+          <div class="day">
+            <div class="d">jeu.</div>
+            <span class="chip" style="background:var(--gear-soft);color:var(--gear)">Chaudière</span>
+          </div>
+          <div class="day">
+            <div class="d">ven.</div>
+            <span class="chip" style="background:var(--infos-soft);color:var(--infos)">Wi-Fi</span>
+            <span class="chip probable">Pluie ?</span>
+          </div>
+          <div class="day">
+            <div class="d">sam.</div>
+            <span class="chip" style="background:var(--pool-soft);color:var(--pool)">Robot</span>
+          </div>
+          <div class="day">
+            <div class="d">dim.</div>
+            <span class="chip" style="background:var(--waste-soft);color:var(--waste)">Verre</span>
+          </div>
+        </div>
+        <p class="note" style="margin:8px 0 0">Les six domaines côte à côte, le retard en rouge plein, aujourd’hui
+          sur son bandeau.</p>
+      </div>
+      <div class="card">
+        <h3>Actions</h3>
+        <div class="btns">
+          <span class="btn primary">Ajouter une tâche</span>
+          <span class="btn secondary">Reporter</span>
+          <span class="btn tertiary">Annuler</span>
+        </div>
+        <div class="avatars">
+          <span style="background:var(--action)">A</span>
+          <span style="background:var(--alert)">A</span>
+          <span style="background:var(--gear)">G</span>
+          <span style="background:var(--plants)">P</span>
+          <span style="background:var(--infos)">I</span>
+          <span style="background:var(--waste)">W</span>
+        </div>
+        <div class="tabs" style="margin-top:12px">
+          <span class="on">Tâches</span><span>Agenda</span><span>Maison</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Nuancier</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#f9efec"></i><b>paper</b><span>#f9efec</span></div>
+          <div class="sw"><i style="background:#fffdfc"></i><b>surface</b><span>#fffdfc</span></div>
+          <div class="sw"><i style="background:#f0e4e0"></i><b>subtle</b><span>#f0e4e0</span></div>
+          <div class="sw"><i style="background:#e6d9d5"></i><b>line</b><span>#e6d9d5</span></div>
+          <div class="sw"><i style="background:#95817c"></i><b>field</b><span>#95817c</span></div>
+          <div class="sw"><i style="background:#33232e"></i><b>ink</b><span>#33232e</span></div>
+          <div class="sw"><i style="background:#6e5e68"></i><b>muted</b><span>#6e5e68</span></div>
+          <div class="sw"><i style="background:#7b3469"></i><b>action</b><span>#7b3469</span></div>
+          <div class="sw"><i style="background:#632454"></i><b>action-strong</b><span>#632454</span></div>
+          <div class="sw"><i style="background:#f8e2f1"></i><b>action-soft</b><span>#f8e2f1</span></div>
+          <div class="sw"><i style="background:#b17f22"></i><b>sun</b><span>#b17f22</span></div>
+          <div class="sw"><i style="background:#f9f1cb"></i><b>sun-soft</b><span>#f9f1cb</span></div>
+          <div class="sw"><i style="background:#b6322b"></i><b>alert</b><span>#b6322b</span></div>
+          <div class="sw"><i style="background:#ffe4e0"></i><b>alert-soft</b><span>#ffe4e0</span></div>
+          <div class="sw"><i style="background:#876114"></i><b>warn</b><span>#876114</span></div>
+          <div class="sw"><i style="background:#faeecd"></i><b>warn-soft</b><span>#faeecd</span></div>
+          <div class="sw"><i style="background:#786425"></i><b>waste (maison)</b><span>#786425</span></div>
+          <div class="sw"><i style="background:#f2ebd5"></i><b>waste-soft</b><span>#f2ebd5</span></div>
+          <div class="sw"><i style="background:#147284"></i><b>pool (piscine)</b><span>#147284</span></div>
+          <div class="sw"><i style="background:#d6f1f8"></i><b>pool-soft</b><span>#d6f1f8</span></div>
+          <div class="sw"><i style="background:#457347"></i><b>plants (plantes)</b><span>#457347</span></div>
+          <div class="sw"><i style="background:#dff1df"></i><b>plants-soft</b><span>#dff1df</span></div>
+          <div class="sw"><i style="background:#8b5834"></i><b>pets (animaux)</b><span>#8b5834</span></div>
+          <div class="sw"><i style="background:#fce6d9"></i><b>pets-soft</b><span>#fce6d9</span></div>
+          <div class="sw"><i style="background:#476796"></i><b>gear (équipements)</b><span>#476796</span></div>
+          <div class="sw"><i style="background:#e0ecff"></i><b>gear-soft</b><span>#e0ecff</span></div>
+          <div class="sw"><i style="background:#6e5a90"></i><b>infos (infos pratiques)</b><span>#6e5a90</span></div>
+          <div class="sw"><i style="background:#eee7fd"></i><b>infos-soft</b><span>#eee7fd</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Contrastes (WCAG 2.x)</h3>
+        <table>
+          <tr><th>Paire</th><th>Usage</th><th class="r">Ratio</th><th class="r">Seuil</th></tr>
+          <tr><td><span class="pair" style="background:#f2ebd5;color:#786425">waste sur
+            waste-soft</span></td><td>texte</td><td class="r ok">4,83</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#786425">waste sur
+            paper</span></td><td>texte</td><td class="r ok">5,09</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#786425">waste sur
+            surface</span></td><td>texte</td><td class="r ok">5,68</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#786425;color:#ffffff">blanc sur
+            waste</span></td><td>texte</td><td class="r ok">5,76</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#d6f1f8;color:#147284">pool sur
+            pool-soft</span></td><td>texte</td><td class="r lim">4,72</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#147284">pool sur
+            paper</span></td><td>texte</td><td class="r ok">4,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#147284">pool sur
+            surface</span></td><td>texte</td><td class="r ok">5,49</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#147284;color:#ffffff">blanc sur
+            pool</span></td><td>texte</td><td class="r ok">5,57</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#dff1df;color:#457347">plants sur
+            plants-soft</span></td><td>texte</td><td class="r lim">4,68</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#457347">plants sur
+            paper</span></td><td>texte</td><td class="r ok">4,90</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#457347">plants sur
+            surface</span></td><td>texte</td><td class="r ok">5,45</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#457347;color:#ffffff">blanc sur
+            plants</span></td><td>texte</td><td class="r ok">5,53</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fce6d9;color:#8b5834">pets sur
+            pets-soft</span></td><td>texte</td><td class="r ok">4,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#8b5834">pets sur
+            paper</span></td><td>texte</td><td class="r ok">5,25</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#8b5834">pets sur
+            surface</span></td><td>texte</td><td class="r ok">5,84</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#8b5834;color:#ffffff">blanc sur
+            pets</span></td><td>texte</td><td class="r ok">5,93</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#e0ecff;color:#476796">gear sur
+            gear-soft</span></td><td>texte</td><td class="r ok">4,83</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#476796">gear sur
+            paper</span></td><td>texte</td><td class="r ok">5,09</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#476796">gear sur
+            surface</span></td><td>texte</td><td class="r ok">5,68</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#476796;color:#ffffff">blanc sur
+            gear</span></td><td>texte</td><td class="r ok">5,76</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#eee7fd;color:#6e5a90">infos sur
+            infos-soft</span></td><td>texte</td><td class="r ok">4,96</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#6e5a90">infos sur
+            paper</span></td><td>texte</td><td class="r ok">5,27</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#6e5a90">infos sur
+            surface</span></td><td>texte</td><td class="r ok">5,87</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#6e5a90;color:#ffffff">blanc sur
+            infos</span></td><td>texte</td><td class="r ok">5,95</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#33232e">ink sur
+            paper</span></td><td>texte</td><td class="r ok">13,08</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#33232e">ink sur
+            surface</span></td><td>texte</td><td class="r ok">14,58</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f0e4e0;color:#33232e">ink sur
+            subtle</span></td><td>texte</td><td class="r ok">11,88</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9f1cb;color:#33232e">ink sur
+            sun-soft</span></td><td>texte</td><td class="r ok">13,00</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#6e5e68">muted sur
+            paper</span></td><td>texte</td><td class="r ok">5,37</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#6e5e68">muted sur
+            surface</span></td><td>texte</td><td class="r ok">5,98</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f0e4e0;color:#6e5e68">muted sur
+            subtle</span></td><td>texte</td><td class="r ok">4,87</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9f1cb;color:#6e5e68">muted sur
+            sun-soft</span></td><td>texte</td><td class="r ok">5,33</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#7b3469">action sur
+            paper</span></td><td>texte</td><td class="r ok">7,32</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#7b3469">action sur
+            surface</span></td><td>texte</td><td class="r ok">8,16</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f8e2f1;color:#7b3469">action sur
+            action-soft</span></td><td>texte</td><td class="r ok">6,76</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f0e4e0;color:#7b3469">action sur
+            subtle</span></td><td>texte</td><td class="r ok">6,65</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#7b3469;color:#ffffff">blanc sur
+            action</span></td><td>texte</td><td class="r ok">8,28</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#632454;color:#ffffff">blanc sur
+            action-strong</span></td><td>texte</td><td class="r ok">10,99</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f8e2f1;color:#632454">action-strong sur
+            action-soft</span></td><td>texte</td><td class="r ok">8,97</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9f1cb;color:#632454">action-strong sur
+            sun-soft</span></td><td>texte</td><td class="r ok">9,67</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#33232e;color:#f8e2f1">action-soft sur
+            ink</span></td><td>texte</td><td class="r ok">12,07</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#b6322b;color:#ffffff">blanc sur
+            alert</span></td><td>texte</td><td class="r ok">6,03</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#b6322b">alert sur
+            paper</span></td><td>texte</td><td class="r ok">5,34</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#b6322b">alert sur
+            surface</span></td><td>texte</td><td class="r ok">5,95</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#ffe4e0;color:#b6322b">alert sur
+            alert-soft</span></td><td>texte</td><td class="r ok">5,01</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#876114">warn sur
+            paper</span></td><td>texte</td><td class="r ok">4,96</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#876114">warn sur
+            surface</span></td><td>texte</td><td class="r ok">5,52</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#faeecd;color:#876114">warn sur
+            warn-soft</span></td><td>texte</td><td class="r ok">4,85</td><td class="r">4,5</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#33232e;border:2px solid #95817c">field sur
+            paper</span></td><td>contour de champ</td><td class="r lim">3,26</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#33232e;border:2px solid #95817c">field sur
+            surface</span></td><td>contour de champ</td><td class="r ok">3,63</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#33232e;border:2px solid #b17f22">sun sur
+            paper</span></td><td>repère du jour</td><td class="r lim">3,14</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#33232e;border:2px solid #b17f22">sun sur
+            surface</span></td><td>repère du jour</td><td class="r ok">3,49</td><td class="r">3,0</td></tr>
+          <tr><td><span class="pair" style="background:#f9efec;color:#33232e;box-shadow:inset 0 0 0 4px
+            #fffdfc">surface sur paper</span></td><td>cartes / page (décoratif)</td><td class="r ">1,11</td><td
+            class="r">—</td></tr>
+          <tr><td><span class="pair" style="background:#fffdfc;color:#33232e;box-shadow:inset 0 0 0 4px
+            #e6d9d5">line sur surface</span></td><td>séparateur (décoratif)</td><td class="r ">1,36</td><td
+            class="r">—</td></tr>
+        </table>
+        <p class="note">En orange : au-dessus du seuil mais à moins de 0,3. Cartes et séparateurs sont décoratifs
+          (pas de seuil WCAG).</p>
+      </div>
+    </section>
+  </div>
+  <section class="intro" style="margin-top:32px">
+    <h2>Android (<code>android/app/src/main/res/values/colors.xml</code>)</h2>
+    <table style="max-width:560px">
+      <tr><th>Nom</th><th>Jeton web</th><th>A · Abricot</th><th>B · Figue</th></tr>
+      <tr><td><code>brand</code></td><td><code>action</code></td><td><span class="pair"
+        style="background:#2F59AB;color:#fff">#2F59AB</span></td><td><span class="pair"
+        style="background:#7B3469;color:#fff">#7B3469</span></td></tr>
+      <tr><td><code>background</code></td><td><code>paper</code></td><td><span class="pair"
+        style="background:#FBF2E8;color:#1f2430">#FBF2E8</span></td><td><span class="pair"
+        style="background:#F9EFEC;color:#1f2430">#F9EFEC</span></td></tr>
+      <tr><td><code>ink</code></td><td><code>ink</code></td><td><span class="pair"
+        style="background:#1F2635;color:#fff">#1F2635</span></td><td><span class="pair"
+        style="background:#33232E;color:#fff">#33232E</span></td></tr>
+      <tr><td><code>muted</code></td><td><code>muted</code></td><td><span class="pair"
+        style="background:#5A6475;color:#fff">#5A6475</span></td><td><span class="pair"
+        style="background:#6E5E68;color:#fff">#6E5E68</span></td></tr>
+      <tr><td><code>action_soft</code></td><td><code>action-soft</code></td><td><span class="pair"
+        style="background:#E1ECFF;color:#1f2430">#E1ECFF</span></td><td><span class="pair"
+        style="background:#F8E2F1;color:#1f2430">#F8E2F1</span></td></tr>
+    </table>
+    <p class="note">
+      <code>themes.xml</code> ne change pas : il lit ces noms (colorPrimary = brand, fond et barre du haut =
+      background, indicateur d’onglet = action_soft). Le manifeste web (<code>theme_color</code>,
+      <code>background_color</code>) prend <code>paper</code>.
+    </p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Palette B, "Figue": a rosy linen page, near-white cards, one plum action, warm plum-tinted greys, golden honey
+   for "today". Dustier domain colors than A, sharing one lightness and one chroma (OKLCH L 0.51, C 0.085; soft
+   L 0.94, C 0.03), only the hue turns: pets 55, waste 92, plants 145, pool 215, gear 258, infos 300.
+   Contrasts: docs/maquettes/v3/palette.html. To try it: replace the --color-* values of
+   app/assets/stylesheets/application.tailwind.css. */
+@theme {
+  /* Surfaces */
+  --color-paper: #f9efec; /* page background: rosy linen */
+  --color-surface: #fffdfc; /* cards and groups, warm white */
+  --color-subtle: #f0e4e0; /* pressed state, neutral tile, closed chip */
+  --color-line: #e6d9d5; /* separators (decorative) */
+  --color-field: #95817c; /* outline of inputs and probable chips, 3:1 */
+
+  /* Text */
+  --color-ink: #33232e; /* main text, plum black */
+  --color-muted: #6e5e68; /* secondary text, 4.5:1 on paper, surface, subtle and sun-soft */
+
+  /* Action: buttons, active tab, links, "Fait" check */
+  --color-action: #7b3469;
+  --color-action-strong: #632454;
+  --color-action-soft: #f8e2f1;
+
+  /* Today: golden marker (never text) and the band behind the day */
+  --color-sun: #b17f22;
+  --color-sun-soft: #f9f1cb;
+
+  /* Late only */
+  --color-alert: #b6322b;
+  --color-alert-soft: #ffe4e0;
+
+  /* To review (plants analyses) */
+  --color-warn: #876114;
+  --color-warn-soft: #faeecd;
+
+  /* Domains: full color for text and icons, soft for the chip or tile behind */
+  --color-plants: #457347;
+  --color-plants-soft: #dff1df;
+  --color-waste: #786425;
+  --color-waste-soft: #f2ebd5;
+  --color-pool: #147284;
+  --color-pool-soft: #d6f1f8;
+  --color-pets: #8b5834;
+  --color-pets-soft: #fce6d9;
+  --color-gear: #476796;
+  --color-gear-soft: #e0ecff;
+  --color-infos: #6e5a90;
+  --color-infos-soft: #eee7fd;
+}
