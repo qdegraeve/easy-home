@@ -37,6 +37,7 @@ module NavigationHelpers
     click_on "Plantes"
     expect(page).to have_css("h1", text: "Plantes")
     click_on name
+    expect(page).to have_css("h1", text: name) # the plant page itself, before a click on one of its tabs
   end
 
   # Soins / Photos / Historique on the plant page.
