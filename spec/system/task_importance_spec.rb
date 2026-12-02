@@ -25,7 +25,7 @@ RSpec.describe "Task importance", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Traitement » ajoutée.")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     within("section[aria-labelledby=due-today]") do
       expect(page.all("li").first).to have_text("Traitement")
       expect(page).to have_css(".text-alert", text: "aujourd'hui")
@@ -37,8 +37,7 @@ RSpec.describe "Task importance", type: :system do
     Tasks::MarkMissed.new.call
     visit root_path
     expect(page).to have_no_content("Traitement")
-    click_on "1 en retard"
-    expect(page).to have_content("Arrosage · prévu il y a 3 j")
+    within("section[aria-labelledby=late]") { expect(page).to have_content("Arrosage · prévu il y a 3 j") }
 
     visit agenda_day_path("2026-11-16")
     expect(page).to have_content("Citronnier · Non fait, prévu le lun 16 nov.") # the treatment
@@ -81,7 +80,7 @@ RSpec.describe "Task importance", type: :system do
     expect(page).to have_content("Arrosage : échéance reportée")
 
     travel_to(Time.zone.parse("2026-11-17 09:00"))
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Aujourd'hui · 1")
     expect(page).to have_button("J'ai arrosé : Citronnier")
   end

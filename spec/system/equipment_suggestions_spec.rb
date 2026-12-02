@@ -2,7 +2,8 @@ require "rails_helper"
 
 # Critical journey: the upkeep suggested for a new equipment (see docs/tests.md and
 # docs/conception/equipements-et-taches.md, "Ajouter un équipement"). A dishwasher added, its suggested tasks offered
-# unchecked with their first date, two of them checked and added with how to do them, nothing due on Aujourd'hui.
+# unchecked with their first date, two of them checked and added with how to do them, nothing due on
+# Aujourd'hui (the salt under "Quand il le faut").
 RSpec.describe "Equipment suggestions", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -39,8 +40,8 @@ RSpec.describe "Equipment suggestions", type: :system do
     click_link "Remettre du sel"
     expect(page).to have_content("Quand le voyant sel s'allume")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Tout est à jour")
-    expect(page).to have_no_content("Remettre du sel")
+    within("section[aria-labelledby=on-demand]") { expect(page).to have_content("Remettre du sel") }
   end
 end

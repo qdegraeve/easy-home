@@ -58,7 +58,7 @@ RSpec.describe "Guests", type: :system do
     expect(page).to have_no_link("Ajouter une tâche")
 
     travel_to(Time.zone.parse("2027-01-06 09:00"))
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Ton accès à Maison s'est terminé le")
     expect(page).to have_no_content("Ficus")
   end

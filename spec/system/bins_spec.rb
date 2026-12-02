@@ -30,7 +30,7 @@ RSpec.describe "Bins", type: :system do
     expect(page).to have_content("Toutes les 2 semaines, le mardi · aujourd'hui")
 
     # Done on its evening: the next one two weeks later, the suggestion no longer offered.
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("ce soir 19 h · aujourd'hui")
     click_on "Marquer comme fait : Sortir la poubelle jaune"
     expect(page).to have_content("Sortir la poubelle jaune noté.")
@@ -70,8 +70,7 @@ RSpec.describe "Bins", type: :system do
     # Forgotten past its 3 days of tolerance: missed once, still to do; done, back on December 3rd.
     travel_to(Time.zone.parse("2026-12-08 02:00"))
     Tasks::MarkMissed.new.call
-    go_to_tab("Aujourd'hui")
-    click_on "1 en retard"
+    go_to_tab("Tâches")
     click_on "Marquer comme fait : Préparer la saison cyclonique"
     expect(page).to have_content("Préparer la saison cyclonique noté.")
     go_to_tab("Maison")

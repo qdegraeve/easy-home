@@ -58,7 +58,8 @@ RSpec.describe "History", type: :request do
       "Engrais du citronnier Jamais fait"
     ])
     expect(page.at_css("ul#history a")["href"]).to eq(task_path(sheets))
-    expect(page.at_css("nav[aria-label=Sections] a[aria-current=page]").text.squish).to eq("Historique")
+    expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Tâches")
+    expect(page.at_css("nav[aria-label='Vues des tâches'] a[aria-current=page]").text).to eq("Historique")
   end
 
   it "says when a task is often late: 3 passages late or missed in 2 months, never for one done when needed" do

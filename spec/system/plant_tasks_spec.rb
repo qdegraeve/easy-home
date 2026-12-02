@@ -41,7 +41,7 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Une fois · dans 4 j")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     expect(page).to have_content("Aujourd'hui · 1")
     click_on "Marquer comme fait : Engrais (Citronnier)"
     expect(page).to have_content("Engrais noté pour « Citronnier ».")

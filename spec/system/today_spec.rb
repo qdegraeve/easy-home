@@ -32,9 +32,8 @@ RSpec.describe "Today", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    # Nothing today; the three waterings late behind the red badge, on one line, where they are.
+    # Nothing today; the three waterings late, first on the page, on one line, where they are.
     expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
-    click_on "3 en retard"
     expect(page).to have_content("En retard · 3")
     expect(page).to have_content("Terrasse 2 · sans emplacement 1")
     expect(page).to have_no_button("J'ai arrosé : Basilic")
@@ -42,7 +41,7 @@ RSpec.describe "Today", type: :system do
     # Done in one tap, back where it was done.
     click_on "Tout arroser : 3 plantes"
     expect(page).to have_content("3 arrosages notés.")
-    expect(page).to have_css("#late-nothing", text: "Plus rien en retard.")
+    expect(page).to have_no_css("section[aria-labelledby=late]")
 
     # A wrong tap is repaired on the spot.
     within("[data-controller=toast]") { click_on "Annuler" }
@@ -60,17 +59,16 @@ RSpec.describe "Today", type: :system do
 
     # A single completion can be undone from its toast too.
     click_on "J'ai arrosé : Menthe"
-    expect(page).to have_css("#late-nothing", text: "Plus rien en retard.")
+    expect(page).to have_no_css("section[aria-labelledby=late]")
     within("[data-controller=toast]") { click_on "Annuler" }
     expect(page).to have_content("Annulé, prochaine échéance recalculée.")
     expect(page).to have_button("J'ai arrosé : Menthe")
 
     # What was done stays in view on today's page, with who did it, and is undone from there too.
-    click_on "← Aujourd'hui"
     within("section[aria-labelledby=done-today]") { expect(page).to have_content("Arrosé · par toi", count: 2) }
     within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Aloe » du lun 16 nov." }
     within("dialog", text: "de l'historique ?") { click_on "Retirer" }
     expect(page).to have_css("section[aria-labelledby=done-today]", text: "Fait aujourd'hui · 1")
-    expect(page).to have_css("#late-badge", text: "2 en retard")
+    expect(page).to have_content("En retard · 2")
   end
 end

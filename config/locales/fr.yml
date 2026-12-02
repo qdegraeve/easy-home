@@ -205,7 +205,6 @@ fr:
   agenda_late:
     show:
       back: "← Agenda"
-      back_today: "← Aujourd'hui"
       title: "En retard"
       list: "En retard · %{count}"
       nothing: "Plus rien en retard."
@@ -224,7 +223,8 @@ fr:
       guest_over: "Ton accès à %{household} s'est terminé le %{date}."
       guest_nothing: "Rien ne t'est encore confié dans %{household}."
       title: "Aujourd'hui"
-      agenda: "Agenda"
+      late: "En retard · %{count}"
+      on_demand: "Quand il le faut"
       hello: "Bonjour %{name}."
       left_today:
         zero: "Rien à faire aujourd'hui."
@@ -596,10 +596,9 @@ fr:
     exposed: "exposé au vent"
   tab_bar:
     label: "Sections"
-    today: "Aujourd'hui"
+    tasks: "Tâches"
     agenda: "Agenda"
     house: "Maison"
-    history: "Historique"
   today:
     waterings:
       show:
@@ -1113,6 +1112,10 @@ fr:
       shade: "Ombre"
   shared:
     back_to: "← %{name}"
+    tasks_views:
+      label: "Vues des tâches"
+      today: "Aujourd'hui"
+      history: "Historique"
     agenda_views:
       label: "Vues de l'agenda"
       week: "Semaine"

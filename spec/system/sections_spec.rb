@@ -22,24 +22,22 @@ RSpec.describe "Sections", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Aujourd'hui")
-    click_on "1 en retard"
+    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Tâches")
     click_on "J'ai arrosé : Basilic"
-    expect(page).to have_content("Plus rien en retard.")
+    expect(page).to have_no_css("section[aria-labelledby=late]")
 
     open_plant("Basilic")
     expect(page).to have_css("h1", text: "Basilic")
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=true]", text: "Maison")
 
-    go_to_tab("Historique")
-    expect(page).to have_css("h1", text: "Historique")
+    open_history
     # In a browser the page shows its title (the Android app shows it in its top bar instead).
     expect(page.evaluate_script("document.querySelector('h1').getBoundingClientRect().width")).to be > 1
-    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Historique")
+    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=true]", text: "Tâches")
     expect(page).to have_content("Arrosage · 1 plante")
     expect(page).to have_content("Fait aujourd'hui par toi")
 
-    go_to_tab("Aujourd'hui")
+    go_to_tab("Tâches")
     within("section[aria-labelledby=done-today]") { click_on "Annuler « Arrosage · Basilic » du lun 16 nov." }
     within("dialog", text: "de l'historique ? La prochaine échéance sera recalculée.") do
       expect(page).to have_button("Garder")
@@ -48,9 +46,8 @@ RSpec.describe "Sections", type: :system do
     expect(page).to have_content("Arrosage annulé, prochaine échéance recalculée.")
     expect(page).to have_no_css("section[aria-labelledby=done-today]")
 
-    go_to_tab("Aujourd'hui")
-    click_on "1 en retard"
-    expect(page).to have_button("J'ai arrosé : Basilic")
+    go_to_tab("Tâches")
+    within("section[aria-labelledby=late]") { expect(page).to have_button("J'ai arrosé : Basilic") }
   end
 
   it "deletes a plant in place of its page: going back never shows it again" do

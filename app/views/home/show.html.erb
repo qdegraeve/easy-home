@@ -3,8 +3,7 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 
-<%# The turmeric band (Lagon identity): which day, a hello, how much is left today, what is late. The Android app has
-    no web tabs (MainTabs.kt has no agenda yet): a link to the agenda instead. %>
+<%# The turmeric band (Lagon identity): which day, a hello, how much is left today. %>
 <div class="rounded-3xl bg-sun-soft px-4 py-4 lg:max-w-2xl">
   <div class="flex items-baseline justify-between gap-3">
     <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
@@ -17,15 +16,9 @@
       <%= t(".hello", name: Current.user.display_name) %>
       <%= t(".left_today", count: @due_today.size) %>
     </p>
-    <div class="flex items-center gap-2">
-      <%= render "shared/late_badge", count: @late.size, from: :today %>
-      <% if hotwire_native_app? %>
-        <%= link_to t(".agenda"), agenda_path, id: "agenda-link",
-              class: "inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-sm font-semibold" %>
-      <% end %>
-    </div>
   </div>
 </div>
+<div class="mt-3"><%= render "shared/tasks_views", current: :today %></div>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <% if @guest && (state = @guest.access_period_state) %>
@@ -54,7 +47,10 @@
     </p>
   <% end %>
   <% if @has_content %>
-    <%# Today first: the morning gesture needs no other tap. What is late is behind the red badge. %>
+    <%# What is late first, then today: the morning gesture needs no other tap. %>
+    <% if @late.any? %>
+      <%= render TaskListComponent.new(occurrences: @late, title: t(".late", count: @late.size), id: "late") %>
+    <% end %>
     <% if @due_today.any? %>
       <%= render TaskListComponent.new(
         occurrences: @due_today,
@@ -83,6 +79,15 @@
       <%= render ListGroupComponent.new(title: done_title, id: "done-today") do |group| %>
         <% @done_today.each do |entry| %>
           <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# Done when needed: no date, so neither late nor due; "Fait" records it, the last time says when. %>
+    <% if @on_demand_tasks.any? %>
+      <%= render ListGroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
+        <% @on_demand_tasks.each do |task| %>
+          <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
         <% end %>
       <% end %>
     <% end %>

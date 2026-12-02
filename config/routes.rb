@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   end
   resources :locations, only: [ :index, :edit, :update, :destroy ]
   resources :address_suggestions, only: :index
-  # The sections of the app (UX review): Aujourd'hui (root), the agenda (below), Maison, Historique; and the settings.
+  # The sections of the app (UX review): Tâches (root, then the history), the agenda (below), Maison; the settings.
   get "house", to: "house#show", as: :house
   # The agenda's week view (?week=2026-12-07): today's list is the root, apart from the agenda.
   get "agenda", to: "agenda_weeks#show", as: :agenda

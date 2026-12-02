@@ -17,12 +17,13 @@ RSpec.describe "Task completions", type: :request do
     post session_path, params: { email: user.email, password: "passwordpassword" }
   end
 
-  it "is never in Aujourd'hui, is done from the page of its equipment, which then says so" do
+  it "is under « Quand il le faut » on today's page, is done from the page of its equipment, which then says so" do
     salt
     sign_in(user)
 
     get root_path
-    expect(response.body).not_to include("Remettre du sel")
+    expect(response.parsed_body.at_css("section[aria-labelledby=on-demand]").text.squish)
+      .to include("Remettre du sel")
     get equipment_path(equipment)
     expect(response.parsed_body.text.squish).to include("Remettre du sel Quand il le faut · jamais fait")
 
