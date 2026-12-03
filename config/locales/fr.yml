@@ -575,7 +575,7 @@ fr:
         not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
     guest_access:
       title: "Ce que cette personne peut voir et faire"
-      help: "Toutes ses tâches, sans pouvoir modifier ni ajouter."
+      help: "Cocher une plante ou un équipement ouvre toutes ses tâches, sans pouvoir modifier ni ajouter."
       full_access: "Tout ouvrir"
       house_tasks: "Tâches de la maison"
       groups:
@@ -1145,7 +1145,7 @@ fr:
       submit: "Enregistrer"
     fields:
       placeholder: "Ex. bord de piscine"
-      rain_hint: "À cocher pour un emplacement à ciel ouvert : la pluie y compte comme un arrosage."
+      rain_hint: "À cocher pour un emplacement à ciel ouvert : une forte pluie y compte comme un arrosage."
     exposures:
       full_sun: "Plein soleil"
       partial_shade: "Mi-ombre"
