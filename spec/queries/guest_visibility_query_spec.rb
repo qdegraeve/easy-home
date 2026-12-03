@@ -31,6 +31,20 @@ RSpec.describe GuestVisibilityQuery do
     expect(described_class.new(guest.user).subjects(Equipment)).to eq([ pool ])
   end
 
+  it "sees all the plants with the whole type, those added later included, not another household's (ADR 0024)" do
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Plant:all" ] })
+    later = create(:plant, household:, name: "Monstera")
+    later_task = create(:task, household:, subject: later)
+    other_plant = create(:plant, name: "Ailleurs")
+    other_task = create(:task, household: other_plant.household, subject: other_plant)
+
+    query = described_class.new(guest.user)
+    expect(query.tasks).to contain_exactly(ficus_task, later_task)
+    expect(query.tasks).not_to include(other_task)
+    expect(query.subjects(Plant)).to contain_exactly(ficus, later)
+    expect(query.subjects(Equipment)).to be_empty
+  end
+
   it "sees nothing outside the period, everything of it on its first and last day" do
     open(ficus, starts_on: "2026-12-20", ends_on: "2027-01-05")
 

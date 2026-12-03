@@ -98,4 +98,31 @@ RSpec.describe "Guests", type: :system do
     expect(page).to have_content("Arrosage")
     expect(page).to have_no_button("J'ai arrosé")
   end
+
+  # Critical journey (ADR 0024): the neighbour who waters, given all the plants, sees one added afterwards.
+  it "opens all the plants to a guest, who sees a plant added afterwards" do
+    create(:plant, :watered, household:, name: "Ficus")
+    create(:equipment, household:, name: "Piscine")
+    neighbour = create(:household_member, household:, role: :guest, user: create(:user, name: "Marc"))
+
+    sign_in_as(manager)
+    click_on "Réglages"
+    click_on "Membres du foyer"
+    click_on "Gérer Marc"
+    check "Toutes les plantes"
+    click_on "Enregistrer les accès"
+    expect(page).to have_content("Accès de Marc enregistrés.")
+    click_on "Réglages"
+    click_on "Se déconnecter"
+    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+    create(:plant, :watered, household:, name: "Monstera")
+
+    sign_in_as(neighbour.user)
+    go_to_tab("Maison")
+    click_on "Plantes"
+    expect(page).to have_link("Ficus")
+    expect(page).to have_link("Monstera")
+    go_to_tab("Maison")
+    expect(page).to have_no_content("Piscine")
+  end
 end
