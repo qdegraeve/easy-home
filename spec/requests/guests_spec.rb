@@ -61,6 +61,40 @@ RSpec.describe "Guests", type: :request do
     expect(response.body).not_to include("Orchidée")
   end
 
+  context "read only (ADR 0024)" do
+    before { guest.update!(guest_read_only: true) }
+
+    it "sees the opened plant and its task sheet, without Fait nor Reporter" do
+      task = ficus.tasks.sole
+      get task_path(task)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(
+        task_occurrence_completion_path(task.pending_occurrence),
+        task_occurrence_postponement_path(task.pending_occurrence)
+      )
+
+      get plant_path(ficus)
+      expect(response.body).not_to include(task_occurrence_completion_path(task.pending_occurrence))
+    end
+
+    it "may neither do, postpone nor undo a task" do
+      occurrence = ficus.tasks.sole.pending_occurrence
+
+      post task_occurrence_completion_path(occurrence)
+      expect(response).to have_http_status(:forbidden)
+      post task_occurrence_postponement_path(occurrence)
+      expect(response).to have_http_status(:forbidden)
+      post task_occurrences_batch_completion_path, params: { occurrence_ids: [ occurrence.id ] }
+      expect(response).to have_http_status(:forbidden)
+      expect(occurrence.reload).to be_pending
+
+      done = Tasks::Complete.new.call(occurrence:, user: manager.user).value!
+      delete task_occurrence_completion_path(done)
+      expect(response).to have_http_status(:forbidden)
+      expect(done.reload).to be_done
+    end
+  end
+
   it "may not manage the members of the household" do
     get members_path
     expect(response).to have_http_status(:forbidden)

@@ -7,7 +7,7 @@
       <span><%= meta %></span>
     </span>
   </span>
-  <% if entry.done? %>
+  <% if cancel? %>
     <%= button_to t(".cancel"), task_occurrence_completion_path(entry), method: :delete,
           aria: { label: t(".cancel_label", what:, date: date_label) },
           form: { data: helpers.confirm_data(confirm_message,

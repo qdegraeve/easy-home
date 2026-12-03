@@ -21,7 +21,7 @@ module Notifications
     end
 
     # The phones of the members who follow the household, and of its guests to whom the task is opened today
-    # (ADR 0019). member_devices: those of the members, already looked up for the household.
+    # (ADR 0019), but not read only (ADR 0024). member_devices: those of the members, already looked up for the household.
     def self.recipients(task, member_devices: nil)
       (member_devices || self.member_devices(task.household_id)) + guest_devices(task)
     end
@@ -32,7 +32,7 @@ module Notifications
     end
 
     def self.guest_devices(task)
-      guests = HouseholdMember.guests_on(Time.zone.today).joined.where(household_id: task.household_id, digest: true)
+      guests = HouseholdMember.guests_on(Time.zone.today).joined.notified.where(household_id: task.household_id)
       user_ids = guests.includes(:user)
         .select { |guest| GuestVisibilityQuery.new(guest.user).tasks.exists?(task.id) }.map(&:user_id)
       return [] if user_ids.empty?

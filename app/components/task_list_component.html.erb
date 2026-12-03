@@ -14,13 +14,15 @@
           </span>
           <span class="text-sm text-muted"><%= watering_places %></span>
         <% end %>
-        <%= button_to(
-          task_occurrences_batch_completion_path,
-          params: { occurrence_ids: waterings.map(&:id), return_to: },
-          aria: { label: t(".water_all", count: waterings.size) },
-          class: helpers.done_button_class
-        ) do %>
-          <%= helpers.icon(:check, size: 22) %>
+        <% if can_water_all? %>
+          <%= button_to(
+            task_occurrences_batch_completion_path,
+            params: { occurrence_ids: waterings.map(&:id), return_to: },
+            aria: { label: t(".water_all", count: waterings.size) },
+            class: helpers.done_button_class
+          ) do %>
+            <%= helpers.icon(:check, size: 22) %>
+          <% end %>
         <% end %>
       </div>
     <% end %>

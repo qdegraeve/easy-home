@@ -32,6 +32,23 @@ RSpec.describe TaskPolicy do
     it { is_expected.to forbid_actions(%i[show create update destroy]) }
   end
 
+  context "for a guest to whom the plant is opened" do
+    let(:guest) { create(:household_member, household: plant.household, role: :guest) }
+    let(:user) { guest.user }
+
+    before { Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Plant:#{plant.id}" ] }) }
+
+    it { is_expected.to permit_actions(%i[show record_done]) }
+    it { is_expected.to forbid_actions(%i[create update destroy]) }
+
+    context "read only (ADR 0024)" do
+      before { guest.update!(guest_read_only: true) }
+
+      it { is_expected.to permit_action(:show) }
+      it { is_expected.to forbid_actions(%i[record_done create update destroy]) }
+    end
+  end
+
   context "for a user of another household" do
     let(:user) { create(:user, :with_household) }
 

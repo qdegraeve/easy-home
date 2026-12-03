@@ -54,6 +54,15 @@ RSpec.describe Notifications::SendDigest do
     expect(described_class.new.call(user: guest.user, today:).failure.first).to eq(:nothing_due)
   end
 
+  it "sends nothing to a read-only guest (ADR 0024)" do
+    guest = create(:household_member, household:, role: :guest)
+    create(:push_device, owner: create(:session, user: guest.user))
+    due_plant("Citronnier")
+    Members::SetGuestAccess.new.call(member: guest, params: { full_access: "1", read_only: "1" })
+
+    expect(described_class.new.call(user: guest.user, today:).failure.first).to eq(:nothing_due)
+  end
+
   it "puts the tasks that must not be missed first, and names a single watering" do
     lemon = due_plant("Citronnier")
     create(:task, household:, subject: lemon, title: "Traitement", template_key: nil, importance: :critical,

@@ -10,6 +10,12 @@ class HouseholdPolicy < ApplicationPolicy
     member.present? && !member.guest?
   end
 
+  # "Fait", "Reporter", "Annuler" on the tasks the user sees: everyone in the household but a read-only guest
+  # (ADR 0024).
+  def do_tasks?
+    member.present? && !member.read_only?
+  end
+
   # "Ma maison": its places are managed by every member; its address is shown to them, changed by a manager.
   def edit?
     manage?

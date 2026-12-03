@@ -5,7 +5,7 @@
     <%= t(
       ".intro",
       inviter: @invitation.created_by&.display_name || t(".someone"),
-      role: t("households.index.roles.#{@invitation.household_member.role}").downcase
+      role: member_role_label(@invitation.household_member).downcase
     ) %>
   </p>
 

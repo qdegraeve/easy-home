@@ -1,6 +1,8 @@
 <%# The task sheet (a modal in the Android app): what to do, for what, when, and how ("Comment faire"), with "Fait"
     and "Reporter" at hand. The instructions are user text: escaped, line breaks kept. %>
 <% editable = policy(@task).edit? %>
+<%# A read-only guest sees when, not "Fait" nor "Reporter" (ADR 0024). %>
+<% can_do = policy(@task).record_done? %>
 <% done_today = @last_done_at && @last_done_at.to_date == Time.zone.today %>
 <div class="mx-auto max-w-md">
   <%= task_back_link(@task.subject) %>
@@ -19,7 +21,7 @@
     <% if done_today %>
       <p class="inline-flex items-center gap-1 text-muted"><%= icon(:check, size: 16) %><%= t(".done_today") %></p>
     <% end %>
-    <% if @occurrence && !done_today %>
+    <% if @occurrence && !done_today && can_do %>
       <p>
         <%= t(".next") %>
         <%= render DueLabelComponent.new(due_at: @occurrence.due_at, critical: @task.critical?) %>
@@ -40,7 +42,7 @@
           <% end %>
         <% end %>
       </div>
-    <% elsif @task.on_demand? && @task.active? && !done_today %>
+    <% elsif @task.on_demand? && @task.active? && !done_today && can_do %>
       <%# Done when needed: no due date, "Fait" records it. %>
       <%= button_to task_completion_path(@task), params: { from: "sheet" },
             aria: { label: t(".done_label", title: @task.title) }, class: button_class(:primary) do %>

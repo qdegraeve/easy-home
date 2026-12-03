@@ -596,6 +596,13 @@ fr:
       starts_on: "Du"
       ends_on: "Au"
       period_help: "Facultatif : en dehors de ces dates, rien n'est ouvert."
+      can_do: "Ce qu'il peut faire"
+      do_tasks:
+        label: "Faire les tâches ouvertes"
+        help: "Fait, Reporter ; les rappels et le résumé du matin."
+      read_only:
+        label: "Lecture seule"
+        help: "Il regarde, sans rien faire ni recevoir."
     accesses:
       update:
         success: "Accès de %{name} enregistrés."
@@ -1123,6 +1130,7 @@ fr:
         manager: "Gestionnaire"
         member: "Membre"
         guest: "Invité"
+        guest_read_only: "Invité en lecture seule"
       title: "Mes foyers"
       current: "Foyer actif"
       select: "Choisir"

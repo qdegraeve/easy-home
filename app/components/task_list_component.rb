@@ -32,6 +32,11 @@ class TaskListComponent < ViewComponent::Base
 
   # The plant or equipment; for a task of the house due today, the time of its reminder ("ce soir 19 h"), if any (a
   # late one is no longer reminded).
+  # "Arroser tout": not for a read-only guest (ADR 0024).
+  def can_water_all?
+    helpers.can_do_tasks?(waterings.first.task.household_id)
+  end
+
   def row_detail(occurrence)
     task = occurrence.task
     return t(".watering") if task.watering?
