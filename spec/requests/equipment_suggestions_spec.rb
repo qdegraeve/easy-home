@@ -33,7 +33,7 @@ RSpec.describe "Equipment suggestions", type: :request do
 
     get root_path
     expect(response.parsed_body.text.squish) # nothing due the day it is added
-      .to include("Tout est à jour", "Prochaine tâche : Nettoyer le filtre, dans 30 j")
+      .to include("Rien à faire aujourd'hui.", "Prochaine tâche : Nettoyer le filtre, dans 30 j")
   end
 
   it "says when nothing is checked, goes straight to an equipment of its own, and skips the screen once all added" do

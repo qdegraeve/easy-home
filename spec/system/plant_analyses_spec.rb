@@ -162,7 +162,7 @@ RSpec.describe "Plant analyses", type: :system do
 
     find("summary", text: "Poser une question").click
     fill_in "Une question sur cette analyse ?", with: "Quel paillis utiliser ?"
-    attach_file "Joindre une photo (facultatif, elle rejoint le suivi photo)", picture("plant.png")
+    attach_file "Joindre une photo (facultatif)", picture("plant.png")
     click_on "Envoyer la question"
     expect(page).to have_content("Question envoyée")
     expect(page).to have_content("Réponse en cours")

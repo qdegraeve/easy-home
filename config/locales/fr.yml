@@ -134,7 +134,7 @@ fr:
       intro: "Un résumé chaque matin, seulement les jours où il y a quelque chose à faire."
       digest_enabled: "Recevoir le résumé du matin"
       critical_only: "Seulement ce qui ne doit pas être raté"
-      critical_only_help: "Le résumé ne cite que les tâches « à ne pas rater » ; rien n'est envoyé les autres jours."
+      critical_only_help: "Le résumé ne parle que des tâches à ne pas rater."
       households: "Foyers suivis : résumé du matin et rappels"
       submit: "Enregistrer"
     devices:
@@ -232,12 +232,8 @@ fr:
       late: "En retard · %{count}"
       on_demand: "Quand il le faut"
       hello: "Bonjour %{name}."
-      left_today:
-        zero: "Rien à faire aujourd'hui."
-        one: "%{count} chose à faire aujourd'hui."
-        other: "%{count} choses à faire aujourd'hui."
       empty_title: "Rien de prévu pour l'instant"
-      empty_body: "Ajoute une tâche : sortir les poubelles, nettoyer la piscine, détartrer la bouilloire…"
+      empty_body: "Ajoute ta première tâche."
       due_today: "Aujourd'hui · %{count}"
       rain:
         watered: "Pluie %{when} : elle compte comme un arrosage pour %{names}."
@@ -247,7 +243,6 @@ fr:
         see_day: "Voir ce jour"
       nothing_due: "Rien à faire aujourd'hui."
       done_today_list: "Fait aujourd'hui · %{count}"
-      all_good: "Tout est à jour dans la maison."
       next_task: "Prochaine tâche : %{what},"
       water_plant: "Arroser %{name}"
       add: "Ajouter"
@@ -273,7 +268,7 @@ fr:
         other: "%{count} tâches"
       add: "Ajouter"
       add_label: "Ajouter une plante, un équipement, une tâche ou une info"
-      empty: "Rien pour l'instant : ajoute un équipement ou une tâche de la maison."
+      empty: "Rien pour l'instant."
       infos: "Infos pratiques"
       infos_count:
         one: "%{count} info"
@@ -283,21 +278,20 @@ fr:
       title: "Ajouter"
       choose: "Que veux-tu ajouter ?"
       plant: "Une plante"
-      plant_hint: "Son arrosage, ses photos, son analyse"
+      plant_hint: "Arrosage, photos, analyse"
       equipment: "Un équipement"
-      equipment_hint: "Piscine, lave-vaisselle, chauffe-eau… et son entretien"
+      equipment_hint: "Piscine, clim, voiture"
       task: "Une tâche de la maison"
-      task_hint: "Les poubelles, aérer la cave…"
+      task_hint: "Poubelles, ménage"
       info: "Une info pratique"
-      info_hint: "Wi-Fi, code d'entrée, compteurs, un contact…"
+      info_hint: "Wi-Fi, codes, contacts"
   household_infos:
     back: "← Infos pratiques"
     index:
       back: "← Maison"
       title: "Infos pratiques"
       empty_title: "Aucune info pour l'instant"
-      empty_body: >-
-        Le Wi-Fi, le code du portail, où est le compteur d'eau : ce que tout le foyer doit pouvoir retrouver.
+      empty_body: "Le Wi-Fi, le code du portail, le compteur d'eau."
       add: "Ajouter une info"
       add_label: "Info"
     info:
@@ -313,8 +307,6 @@ fr:
     new:
       title: "Ajouter une info"
       choose: "Quelle info ?"
-      sensitive_note: >-
-        Coche « Sensible » pour un code ou un mot de passe : masqué jusqu'à « Afficher », jamais dans une notification.
       submit: "Ajouter l'info"
     edit:
       title: "Modifier « %{title} »"
@@ -322,7 +314,7 @@ fr:
       destroy: "Supprimer l'info"
       destroy_confirm: "Supprimer « %{title} » ? Personne ne pourra plus la retrouver."
     form:
-      sensitive_help: "Masquée tant qu'on ne touche pas « Afficher », jamais dans une notification ni un e-mail."
+      sensitive_help: "Pour un code ou un mot de passe. Masquée jusqu'à « Afficher »."
     create:
       success: "Info « %{title} » ajoutée."
     update:
@@ -335,11 +327,11 @@ fr:
       name_placeholder: "Ex. Clim de la chambre"
       name_help: "Facultatif : le nom du type si vide."
       more: "Ajouter ce qui est bon à savoir"
-      notes_placeholder: "Ex. référence du filtre, garantie jusqu'en 2028, réarmer la pompe après une coupure…"
+      notes_placeholder: "Ex. référence du filtre, fin de garantie"
     index:
       back: "← Maison"
       title: "Équipements"
-      empty: "Aucun équipement pour l'instant : piscine, lave-vaisselle, chauffe-eau…"
+      empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
       add_label: "Équipement"
     show:
@@ -349,7 +341,7 @@ fr:
         photos: "Photos"
         history: "Historique"
       photos: "Photos"
-      no_photos: "Pas encore de photo : la plaque signalétique, le filtre…"
+      no_photos: "Pas encore de photo."
       face_alt: "Photo de %{name}"
       tasks: "Entretien"
       no_tasks: "Aucune tâche d'entretien pour l'instant."
@@ -396,7 +388,7 @@ fr:
     suggestions:
       new:
         title: "Ajouter des tâches d'entretien ?"
-        intro: "Coche celles qui servent pour « %{name} ». Tout se modifie ensuite."
+        intro: "Coche celles qui servent pour « %{name} »."
         first_time: "1re fois le %{date}"
         submit: "Ajouter les tâches cochées"
         later: "Plus tard"
@@ -410,7 +402,6 @@ fr:
     index:
       back: "← Maison"
       title: "Tâches de la maison"
-      intro: "Ce qui ne dépend ni d'une plante ni d'un équipement."
       tasks:
         zero: "À venir"
         one: "À venir · %{count}"
@@ -470,12 +461,10 @@ fr:
     edit:
       back: "← Réglages"
       title: "Mon compte"
-      name_help: "Affiché aux autres membres du foyer, et dans le journal."
+      name_help: "Visible par les autres membres."
       ai: "Analyse des plantes par IA"
       ai_enabled: "Activée pour ce compte."
-      ai_disabled: >-
-        Pas activée pour ce compte : tu vois les analyses des autres membres, sans en lancer. Elle s'active sur
-        demande au propriétaire de l'app.
+      ai_disabled: "Pas activée pour ce compte. Demande-la au propriétaire de l'app."
       save: "Enregistrer"
       delete_title: "Supprimer mon compte"
       delete_help: >-
@@ -567,9 +556,9 @@ fr:
     new:
       back: "← Membres"
       title: "Inviter quelqu'un"
-      intro: "Un e-mail part à cette adresse, avec un lien qui sert une seule fois, pendant 7 jours."
+      intro: "Un lien d'invitation valable 7 jours part à cette adresse."
       invitee_name_placeholder: "Ex. Léa"
-      invitee_name_help: "Facultatif, pour t'y retrouver. La personne donnera son prénom."
+      invitee_name_help: "Facultatif."
       email_help: "Seule cette adresse pourra rejoindre le foyer."
       role_help:
         member: "Voit et fait tout : plantes, équipements, tâches."
@@ -586,7 +575,7 @@ fr:
         not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
     guest_access:
       title: "Ce que cette personne peut voir et faire"
-      help: "Ouvrir une plante ou un équipement ouvre toutes ses tâches. Rien d'autre : ni modifier, ni ajouter."
+      help: "Cocher une plante ou un équipement ouvre toutes ses tâches, sans pouvoir modifier ni ajouter."
       full_access: "Tout ouvrir"
       house_tasks: "Tâches de la maison"
       groups:
@@ -595,14 +584,14 @@ fr:
         equipment: "équipement"
       starts_on: "Du"
       ends_on: "Au"
-      period_help: "Facultatif : en dehors de ces dates, rien n'est ouvert."
+      period_help: "Facultatif."
     accesses:
       update:
         success: "Accès de %{name} enregistrés."
     edit:
       back: "← Membres"
       pending: "Invitation en attente"
-      guest_role_help: "Membre ou gestionnaire : la personne voit alors tout, ses accès d'invité disparaissent."
+      guest_role_help: "Un membre ou un gestionnaire voit tout."
       save_role: "Enregistrer le rôle"
       save_access: "Enregistrer les accès"
       remove: "Retirer du foyer"
@@ -743,15 +732,12 @@ fr:
       species_placeholder: "Facultatif, ex. Hibiscus rosa-sinensis"
       no_location: "Aucun emplacement"
       new_location_placeholder: "Facultatif, ex. Terrasse, Salon"
-      new_location_hint: "L'emplacement sera créé avec la plante ; les suivantes pourront le choisir."
       every: "Tous les"
       days: "jours"
-      last_watered_help: "Point de départ du calcul du prochain arrosage."
-      photo_help: >-
-        Facultative : avec elle, l'analyse propose l'espèce et l'arrosage. JPEG, PNG ou WebP, 15 Mo maximum.
+      photo_help: "Facultative : l'analyse en déduit l'espèce et l'arrosage."
       choose_photo: "Prendre ou choisir une photo"
       photo_again: "Choisis la photo à nouveau : elle n'a pas pu être gardée."
-      watering_help: "Une valeur courante pour commencer : l'analyse de la photo proposera la bonne."
+      watering_help: "L'analyse de la photo pourra l'ajuster."
       more: "Plus de détails (espèce, dernier arrosage)"
     new:
       title: "Ajouter une plante"
@@ -792,11 +778,11 @@ fr:
       no_analysis: "Pas encore d'analyse : ajoute une photo, puis lance une analyse."
       new_analysis: "Nouvelle analyse"
       new_analysis_label: "Analyse"
-      no_photos: "Aucune photo pour l'instant : une photo de temps en temps permet de voir son évolution."
+      no_photos: "Aucune photo pour l'instant."
       photos_count:
         one: "1 photo"
         other: "%{count} photos"
-      no_tasks: "Aucune autre tâche : engrais, taille, rempotage…"
+      no_tasks: "Aucune autre tâche."
       add_task: "Ajouter une tâche"
       add_task_label: "Tâche"
       done_entry: "%{title}"
@@ -827,9 +813,7 @@ fr:
           other: "%{count} propositions à valider"
       new:
         title: "Nouvelle analyse"
-        intro: >-
-          Choisis jusqu'à %{max} photos (la plus récente par défaut). Comparer plusieurs dates aide à suivre
-          l'évolution.
+        intro: "Choisis jusqu'à %{max} photos."
         photos: "Photos à analyser"
         photo_label: "Analyser la photo du %{date}"
         note_placeholder: "Ex. les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
@@ -900,7 +884,7 @@ fr:
       form:
         body: "Une question sur cette analyse ?"
         placeholder: "Ex. faut-il couper les feuilles jaunes ? Quel paillis utiliser ?"
-        photo: "Joindre une photo (facultatif, elle rejoint le suivi photo)"
+        photo: "Joindre une photo (facultatif)"
         submit: "Envoyer la question"
       thread:
         ask: "Poser une question"
@@ -987,12 +971,9 @@ fr:
       title_placeholder_house: "Ex. Sortir la poubelle jaune, aérer la cave"
       repeat: "Quand ?"
       critical: "À ne pas rater"
-      critical_help: "En tête de liste et en rouge le jour venu, sans délai : manquée dès le lendemain."
-      instructions_help: "Facultatif : les étapes, relues au moment de faire la tâche."
-      no_reminder: "Aucun : le résumé du matin suffit"
-      reminder_help: >-
-        Une notification ce jour-là à cette heure. Pour une tâche à ne pas rater, jusqu'à 2 relances à une heure
-        d'écart, jamais après 22 h.
+      critical_help: "En rouge en tête de liste. Notée manquée dès le lendemain."
+      no_reminder: "Aucun"
+      reminder_help: "Si la tâche est à ne pas rater : 2 relances au plus, jamais après 22 h."
       instructions_placeholder: "Ex. Sortir le bac jaune devant le portail, couvercle fermé."
       suggestions: "Suggestions"
       every_n: "Tous les"
@@ -1007,9 +988,8 @@ fr:
         fixed: "Certains jours"
         on_demand: "Quand il le faut"
       kinds_help:
-        once: "Un seul jour, puis c'est fini."
-        sliding: "Tous les N jours, semaines, mois ou ans après la dernière fois que c'est fait."
-        fixed: "Des jours fixes, quoi qu'il arrive : certains jours de la semaine, chaque mois ou chaque année."
+        sliding: "Compté à partir de la dernière fois où c'est fait."
+        fixed: "À dates fixes, même si c'est fait en retard."
         on_demand: "Pas de date : tu notes quand tu le fais."
       weekdays: "Le"
       weekdays_help: "Aucun jour coché : le jour de la date."
@@ -1105,14 +1085,12 @@ fr:
       back: "← Réglages"
       title: "Adresse de la maison"
       situation: "Situation"
-      situation_help: >-
-        Le climat change beaucoup d'un quartier à l'autre : l'adresse sert à adapter les conseils d'arrosage et les
-        analyses. Elle n'est jamais transmise à l'IA.
+      situation_help: "Elle sert à adapter l'arrosage à ton climat. Elle n'est jamais transmise à l'IA."
       address_placeholder: "Commence à taper ton adresse"
       no_address: "Pas encore d'adresse."
       address_by_managers: "Seul un gestionnaire du foyer peut changer l'adresse."
       meters: "mètres"
-      altitude_help: "Calculée automatiquement à partir de l'adresse choisie. Tu peux la corriger."
+      altitude_help: "Calculée à partir de l'adresse. Tu peux la corriger."
       altitude_unknown: >-
         Altitude indisponible pour le moment : tu peux la saisir, ou rechoisir l'adresse plus tard.
       save: "Enregistrer"
@@ -1131,15 +1109,15 @@ fr:
       new: "+ Nouveau foyer"
     new:
       title: "Créer un foyer"
-      intro: "Un foyer regroupe une maison, ses plantes et ses tâches. Tu pourras en créer d'autres plus tard."
+      intro: "Un foyer regroupe une maison, ses plantes et ses tâches."
       name_placeholder: "Ex. Maison de la plage"
       submit: "Créer le foyer"
   locations:
     index:
       back: "← Plantes"
       title: "Emplacements"
-      intro: "L'exposition, l'abri et la pluie de chaque emplacement adaptent l'arrosage de ses plantes."
-      no_locations: "Aucun emplacement pour l'instant : ajoute la terrasse, le jardin devant…"
+      intro: "Ils servent à adapter l'arrosage."
+      no_locations: "Aucun emplacement pour l'instant."
       sheltered: "abrité du vent"
       exposed: "exposé au vent"
       rain_exposed: "reçoit la pluie"
@@ -1167,9 +1145,7 @@ fr:
       submit: "Enregistrer"
     fields:
       placeholder: "Ex. bord de piscine"
-      rain_hint: >-
-        À cocher seulement pour un emplacement à ciel ouvert : une forte pluie (10 mm ou plus) compte alors comme un
-        arrosage de ses plantes, une averse (de 3 à 10 mm) le décale d'un jour.
+      rain_hint: "À cocher pour un emplacement à ciel ouvert : une forte pluie y compte comme un arrosage."
     exposures:
       full_sun: "Plein soleil"
       partial_shade: "Mi-ombre"

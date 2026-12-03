@@ -11,10 +11,11 @@
           <%= domain_tile(equipment.kind_info.icon, equipment_domain(equipment)) %>
           <span class="min-w-0 flex-1">
             <span class="block font-medium"><%= equipment.name %></span>
+            <% kind_name = equipment.distinct_kind_name %>
             <span class="text-sm text-muted">
-              <%= equipment.kind_info.name %>
+              <%= kind_name %>
               <% if next_due_at %>
-                · <%= render DueLabelComponent.new(due_at: next_due_at) %>
+                <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
               <% end %>
             </span>
           </span>
