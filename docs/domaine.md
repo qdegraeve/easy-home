@@ -17,8 +17,8 @@
 | Comment faire | `Task#instructions` | Le mode opératoire d'une tâche, lu au moment de la faire, dans sa feuille. |
 | À savoir | `Equipment#notes` | Ce qu'on sait d'un équipement hors tâche (référence du filtre, garantie…). |
 | Échéance | `TaskOccurrence` | Une instance datée d'une tâche. L'ensemble des échéances forme le **journal**. |
-| Accès invité | `GuestAccess` | Ouvre un sujet (plante, équipement, ou le foyer pour les tâches de la maison) et toutes ses tâches à un `guest`, pendant sa période (ADR 0019). |
-| Invitation | `Invitation` | Lien à usage unique, envoyé par e-mail, qui donne à cette adresse seule la place réservée pour elle dans le foyer (ADR 0019, 0020). |
+| Accès invité | `GuestAccess` | Ouvre un sujet (plante, équipement, ou le foyer pour les tâches de la maison), ou tout un type (toutes les plantes), et toutes ses tâches à un `guest`, pendant sa période (ADR 0019, 0024). |
+| Invitation | `Invitation` | Lien à usage unique, envoyé par e-mail, qui donne à cette adresse seule la place réservée pour elle dans le foyer (ADR 0019, 0020), ou, sans place, la création d'un compte (parrainage, ADR 0024). |
 | Appareil | `ApplicationPushDevice` | Téléphone qui reçoit les notifications : jeton Firebase, rattaché à une session (ADR 0012). |
 | Plante | `Plant` | Un élément du foyer : nom, espèce, emplacement. Archivable (`archived_at`). |
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |
@@ -30,6 +30,7 @@
 ```
 User
   email, name (prénom affiché aux autres membres ; à défaut, le début de l'e-mail : « sam.dupont@… » donne « Sam »)
+  admin                          # peut parrainer quelqu'un (console : accounts:admin), ADR 0024
   has_many :household_members
   has_many :devices
 
@@ -56,6 +57,7 @@ HouseholdMember
   has_one :invitation
   guest_full_access              # « Tout ouvrir » : tout le foyer, y compris ce qui sera ajouté
   access_starts_on, access_ends_on   # période de l'invité, facultatives ; hors période, rien
+  guest_read_only                # invité en lecture seule : ne fait rien, ne reçoit rien (ADR 0024)
   has_many :guest_accesses
 
 Plant                            # un modèle par type d'élément (ADR 0010)
@@ -130,9 +132,11 @@ TaskOccurrence                   # = une ligne du journal
 
 GuestAccess                      # ADR 0019 ; lu par GuestVisibilityQuery, elle-même lue par les policies
   household_member (guest), subject (Plant, Equipment, ou Household pour les tâches de la maison)
+  subject_id nul : tout le type dans le foyer de l'invité (toutes les plantes, ADR 0024)
 
 Invitation                       # ADR 0019 : lien à usage unique, 7 jours ; expirée, sa place est supprimée la nuit
-  household_member (la place réservée), created_by (User), email (seule adresse qui peut la prendre, ADR 0020)
+  household_member (la place réservée ; nul pour un parrainage, ADR 0024), created_by (User)
+  email (seule adresse qui peut la prendre, ADR 0020)
   token_digest (SHA-256), expires_at, accepted_at
 
 ApplicationPushDevice            # gem action_push_native (ADR 0012)

@@ -23,7 +23,7 @@ Lire le document concerné avant toute tâche qui touche son sujet.
 | `docs/hotwire-native.md` | App Android, notifications push, authentification native, déploiement |
 | `docs/android-coque.md` | Explication pas à pas de la coque Android et de Hotwire Native |
 | `docs/roadmap.md` | Étapes de construction et setup restant |
-| `docs/conception/` | Conceptions validées avant une série de PR (équipements, tâches de la maison, rappels) |
+| `docs/conception/` | Conceptions validées avant une série de PR (équipements et tâches, membres et invités, partage) |
 | `docs/decisions/` | ADR : décisions structurantes et leur justification |
 
 ## Stack
@@ -91,9 +91,9 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 
 Les **plantes** sont faites (inventaire, arrosage, pluie, photos, analyse par IA, ADR 0008), avec l'app Android et la
 refonte UX, puis les **autres domaines** (tâches de la maison et poubelles, rappels, équipements, ADR 0016, 0017), les
-notifications Android et la mise en production. En cours : les **membres et invités**, en 6 PR suivant
-`docs/conception/membres-et-invites.md` (ADR 0019). Voir `docs/roadmap.md`. **Vérifier le `Gemfile`
-avant de supposer qu'une gem citée ici est installée.**
+notifications Android, la mise en production et les **membres et invités** (ADR 0019). En cours : le **partage**
+(invité en lecture seule, accès à tout un type, parrainage), suivant `docs/conception/partage-et-parrainage.md`
+(ADR 0024). Voir `docs/roadmap.md`. **Vérifier le `Gemfile` avant de supposer qu'une gem citée ici est installée.**
 
 ## Façon de travailler
 
