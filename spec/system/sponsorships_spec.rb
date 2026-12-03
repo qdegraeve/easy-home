@@ -1,0 +1,40 @@
+require "rails_helper"
+
+# Critical journey (docs/tests.md, ADR 0024): the admin sponsors a friend, who creates their account from the link,
+# then their own household.
+RSpec.describe "Sponsorships", type: :system do
+  let!(:admin) { create(:user, :with_household, name: "Léa", email: "lea@example.com", admin: true) }
+
+  it "sponsors someone who creates their account, then their own household" do
+    visit new_session_path
+    fill_in "Ton adresse e-mail", with: "lea@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    click_on "Réglages"
+    find("a[href=\"#{edit_account_path}\"]").click
+    click_on "Parrainer quelqu'un"
+    fill_in "E-mail", with: "marc@example.com"
+    click_on "Envoyer le lien"
+    expect(page).to have_content("Lien envoyé à marc@example.com.")
+    link = URI(ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{http\S+/invitations/\S+}]).path
+    click_on "Réglages"
+    click_on "Se déconnecter"
+    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+
+    visit link
+    expect(page).to have_content("Léa t'invite à utiliser Easy Home pour ta maison.")
+    fill_in "Prénom", with: "Marc"
+    fill_in "Mot de passe", with: "passwordpassword"
+    fill_in "Confirmation du mot de passe", with: "passwordpassword"
+    click_on "Créer mon compte"
+
+    expect(page).to have_content("Bienvenue ! Crée ton foyer pour commencer.")
+    fill_in "Nom du foyer", with: "Chez Marc"
+    click_on "Créer le foyer"
+    expect(page).to have_css("h1", text: "Aujourd'hui")
+    click_on "Réglages"
+    click_on "Mes foyers"
+    expect(page).to have_content("Chez Marc")
+    expect(page).to have_no_content(admin.household_members.sole.household.name)
+  end
+end

@@ -8,6 +8,10 @@ Rails.application.routes.draw do
     resource :resend, only: :create, module: :members
     resource :access, only: :update, module: :members
   end
+  # Admins sponsor someone for their own household (ADR 0024).
+  resources :sponsorships, only: [ :index, :create, :destroy ] do
+    resource :resend, only: :create, module: :sponsorships
+  end
   resources :invitations, only: :show, param: :token do
     resource :acceptance, only: :create, module: :invitations
   end

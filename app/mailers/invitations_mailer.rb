@@ -8,4 +8,12 @@ class InvitationsMailer < ApplicationMailer
     @inviter = invitation.created_by&.display_name
     mail subject: t(".subject", household: @household.name), to: invitation.email
   end
+
+  # A sponsorship (ADR 0024): an account to create, for one's own household.
+  def sponsor(invitation, token)
+    @invitation = invitation
+    @url = invitation_url(token)
+    @inviter = invitation.created_by&.display_name
+    mail subject: t(".subject"), to: invitation.email
+  end
 end

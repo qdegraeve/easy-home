@@ -45,8 +45,8 @@ Le propriétaire du logement aura plutôt « Tout ouvrir » ; « Toutes les plan
 ## 3. Le parrainage
 
 Réservé aux **administrateurs** de l'app : le propriétaire, nommé en console (`bin/rails accounts:admin
-EMAIL=… ENABLED=1`). Depuis **Réglages → Mon compte → Parrainer quelqu'un** : l'e-mail de la personne, un
-prénom facultatif.
+EMAIL=… ENABLED=1`). Depuis **Réglages → Mon compte → Parrainer quelqu'un** : l'e-mail de la personne (son
+prénom, elle le donne en créant son compte).
 
 - Le même lien que les invitations (ADR 0020) : e-mail, jeton à usage unique, 7 jours, seule cette adresse peut
   créer son compte. Il dit « Léa t’invite à utiliser Easy Home », sans foyer.
