@@ -93,6 +93,25 @@ RSpec.describe "Guests", type: :request do
       expect(response).to have_http_status(:forbidden)
       expect(done.reload).to be_done
     end
+
+    it "may neither do a task done when needed nor undo a postponement" do
+      Members::SetGuestAccess.new.call(member: guest, params: { full_access: "1", read_only: "1" })
+      salt = create(
+        :task,
+        household:,
+        subject: nil,
+        template_key: nil,
+        recurrence_type: "on_demand",
+        recurrence_config: {}
+      )
+      post task_completion_path(salt)
+      expect(response).to have_http_status(:forbidden)
+
+      occurrence = ficus.tasks.sole.pending_occurrence
+      Tasks::Postpone.new.call(occurrence:, user: manager.user)
+      delete task_occurrence_postponement_path(occurrence)
+      expect(response).to have_http_status(:forbidden)
+    end
   end
 
   it "may not manage the members of the household" do
