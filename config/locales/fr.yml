@@ -67,6 +67,11 @@ fr:
           attributes:
             email:
               already_member: "fait déjà partie du foyer"
+        invitation:
+          attributes:
+            email:
+              already_registered: "a déjà un compte"
+              already_sponsored: "a déjà un lien en attente : renvoie-le plutôt"
         user:
           attributes:
             password:
@@ -91,6 +96,8 @@ fr:
         email: "E-mail"
         password: "Mot de passe"
         password_confirmation: "Confirmation du mot de passe"
+      invitation:
+        email: "E-mail"
       household_member:
         invitee_name: "Prénom"
         email: "E-mail"
@@ -477,6 +484,8 @@ fr:
         Pas activée pour ce compte : tu vois les analyses des autres membres, sans en lancer. Elle s'active sur
         demande au propriétaire de l'app.
       save: "Enregistrer"
+      sponsor: "Parrainer quelqu'un"
+      sponsor_help: "Un lien pour créer son compte et son propre foyer."
       delete_title: "Supprimer mon compte"
       delete_help: >-
         Ton compte, tes sessions et tes téléphones sont supprimés, et tu quittes tes foyers. Ce que tu as fait
@@ -645,12 +654,41 @@ fr:
     unusable:
       title: "Lien expiré"
       body: "Ce lien n'est plus valable. Demandes-en un nouveau à la personne qui te l'a envoyé."
+    sponsorship:
+      title: "Bienvenue sur Easy Home"
+      intro: "%{inviter} t'invite à utiliser Easy Home pour ta maison."
+      signed_in: "Tu as déjà un compte."
+      submit: "Créer mon compte"
     acceptances:
       create:
+        welcome: "Bienvenue ! Crée ton foyer pour commencer."
         success: "Bienvenue dans %{name}."
         already_member: "Tu fais déjà partie de %{name}."
         other_account: "Cette invitation est pour %{email}, pas pour ce compte."
         rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
+  sponsorships:
+    index:
+      back: "← Mon compte"
+      title: "Parrainer quelqu'un"
+      intro: >-
+        La personne reçoit par e-mail un lien pour créer son compte, puis son propre foyer. Seule cette adresse peut
+        s'en servir, une fois, pendant 7 jours.
+      submit: "Envoyer le lien"
+      pending: "En attente"
+      valid_until: "Lien valable jusqu'au %{date}"
+      resend: "Renvoyer"
+      cancel: "Annuler"
+      cancel_confirm: "Annuler le lien envoyé à %{email} ?"
+    create:
+      success: "Lien envoyé à %{email}."
+      not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
+    destroy:
+      success: "Lien envoyé à %{email} annulé."
+    resends:
+      create:
+        success: "Lien renvoyé à %{email}."
+        accepted: "Ce lien a déjà servi."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
   settings:
     show:
       title: "Réglages"
@@ -1236,6 +1274,13 @@ fr:
       notice: "Ton mot de passe a été réinitialisé."
       alert: "Les mots de passe ne correspondent pas."
   invitations_mailer:
+    sponsor:
+      subject: "Invitation à utiliser Easy Home"
+      intro: "%{inviter} t'invite à utiliser Easy Home, pour ne plus rien oublier de ta maison."
+      someone: "Quelqu'un"
+      link: "Créer mon compte"
+      validity: "Ce lien sert une seule fois, jusqu'au %{date}."
+      ignore: "Tu ne t'attendais pas à cette invitation ? Ignore cet e-mail."
     invite:
       subject: "Invitation à rejoindre %{household} sur Easy Home"
       intro: "%{inviter} t'invite à rejoindre %{household} sur Easy Home."

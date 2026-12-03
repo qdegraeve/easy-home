@@ -13,7 +13,7 @@ module Invitations
         member = invitation.household_member
         # The household too: a deletion of the account of its last person (Accounts::Destroy) waits, or goes first.
         member.household.lock!
-        user ||= yield create_account(invitation, account)
+        user ||= yield Accounts::CreateFromInvitation.new.call(invitation:, account:)
         yield ensure_addressee(invitation, user)
         yield ensure_newcomer(member.household, user)
 
@@ -25,19 +25,10 @@ module Invitations
 
     private
 
+    # Not a sponsorship (Invitations::AcceptSponsorship): it has no place to take.
     def find(token)
-      invitation = Invitation.lock.find_usable(token)
+      invitation = Invitation.where.not(household_member_id: nil).lock.find_usable(token)
       invitation ? Success(invitation) : Failure[:unusable]
-    end
-
-    # The e-mail is the invitation's, never one from the form.
-    def create_account(invitation, account)
-      attributes = account.to_h.slice(:name, :password).merge(email: invitation.email)
-      # The confirmation is required: missing, it does not match.
-      user = User.new(attributes.merge(password_confirmation: account.to_h[:password_confirmation].to_s))
-      user.errors.add(:password, :blank) if user.password.blank?
-      user.save if user.errors.none?
-      user.persisted? ? Success(user) : Failure[:invalid_account, user]
     end
 
     def ensure_addressee(invitation, user)

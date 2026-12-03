@@ -28,4 +28,15 @@ namespace :accounts do
     user.update!(ai_enabled: enabled)
     puts "AI #{enabled ? "allowed" : "forbidden"} for #{user.email}"
   end
+
+  desc "Makes an account admin or not (an admin sponsors people for their own household, ADR 0024): " \
+       "bin/rails accounts:admin EMAIL=me@example.com ENABLED=1"
+  task admin: :environment do
+    email = ENV.fetch("EMAIL") { abort "EMAIL is missing" }
+    enabled = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLED") { abort "ENABLED is missing (1 or 0)" })
+    user = User.find_by(email: email.strip.downcase) || abort("No account for #{email}")
+
+    user.update!(admin: enabled)
+    puts "#{user.email} is #{enabled ? "now" : "no longer"} admin"
+  end
 end

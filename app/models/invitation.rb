@@ -1,10 +1,11 @@
 # The link that gives a reserved place of a household to a person (ADR 0019): single use, valid 7 days, sent to an
 # e-mail address that only can take it (ADR 0020). The token goes in the e-mail; only its SHA-256 digest is stored, so a
-# copy of the database opens nothing.
+# copy of the database opens nothing. Without a place, a sponsorship: the link creates an account only, whose person
+# then creates their own household (ADR 0024).
 class Invitation < ApplicationRecord
   VALIDITY = 7.days
 
-  belongs_to :household_member
+  belongs_to :household_member, optional: true
   belongs_to :created_by, class_name: "User", optional: true
   has_one :household, through: :household_member
 
@@ -16,6 +17,7 @@ class Invitation < ApplicationRecord
   attr_reader :token
 
   scope :usable, -> { where(accepted_at: nil).where(expires_at: Time.current..) }
+  scope :sponsorships, -> { where(household_member_id: nil) }
 
   def self.digest(token)
     OpenSSL::Digest::SHA256.hexdigest(token.to_s)
@@ -36,5 +38,9 @@ class Invitation < ApplicationRecord
 
   def usable?
     accepted_at.nil? && expires_at.future?
+  end
+
+  def sponsorship?
+    household_member_id.nil?
   end
 end

@@ -1,0 +1,17 @@
+<%# A sponsorship link (ADR 0024): create one's account, then one's household. Signed in, the account exists already:
+    the link is not used. %>
+<div class="mx-auto max-w-sm pt-10">
+  <p class="text-xs font-semibold uppercase tracking-wide text-action"><%= t("layouts.application.app_name") %></p>
+  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <p class="mt-2 text-muted">
+    <%= t(".intro", inviter: @invitation.created_by&.display_name || t("invitations.show.someone")) %>
+  </p>
+
+  <% if authenticated? %>
+    <p class="mt-6"><%= t(".signed_in") %></p>
+    <%= link_to t("invitations.show.open"), root_path, class: "mt-4 #{button_class(:primary, block: true)}" %>
+  <% else %>
+    <h2 class="mt-8 font-semibold"><%= t("invitations.show.create_account") %></h2>
+    <%= render "invitations/account_form", user: @user, invitation: @invitation, submit: t(".submit") %>
+  <% end %>
+</div>
