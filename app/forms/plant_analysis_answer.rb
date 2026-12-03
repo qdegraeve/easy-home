@@ -34,7 +34,7 @@ class PlantAnalysisAnswer
       (:health unless HEALTHS.include?(raw["health"])),
       (:species unless species_valid?(raw["species"])),
       (:watering_interval_days unless integer_in?(raw["watering_interval_days"], 1..60)),
-      (:observations unless text?(raw["observations"], 2000)),
+      (:observations unless text?(raw["observations"], PlantAnalyzer::MAX_OBSERVATIONS_LENGTH)),
       (:actions unless actions_valid?(raw["actions"]))
     ].compact
     problems.each { |attribute| errors.add(attribute, :invalid) }
@@ -46,8 +46,8 @@ class PlantAnalysisAnswer
   end
 
   def actions_valid?(actions)
-    actions.is_a?(Array) && actions.size <= 5 && actions.all? do |action|
-      action.is_a?(Hash) && text?(action["title"], 100, required: true) && text?(action["details"], 500) &&
+    actions.is_a?(Array) && actions.size <= PlantAnalyzer::MAX_ACTIONS && actions.all? do |action|
+      action.is_a?(Hash) && text?(action["title"], 100, required: true) && text?(action["details"], PlantAnalyzer::MAX_ACTION_DETAILS_LENGTH) &&
         integer_in?(action["due_in_days"], 0..60)
     end
   end
