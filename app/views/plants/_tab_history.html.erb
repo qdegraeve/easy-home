@@ -42,11 +42,13 @@
         </span>
         <span class="flex items-center gap-1">
           <span class="shrink-0 text-muted"><%= date %></span>
-          <%= button_to t("plants.show.cancel"), task_occurrence_completion_path(entry), method: :delete,
-                aria: { label: cancel_label },
-                form: { data: confirm_data(cancel_confirm, button: t("plants.show.cancel_confirm_button"),
-                                                           cancel: t("plants.show.keep")) },
-                class: small_action_class %>
+          <% if can_do_tasks?(entry.task.household_id) %>
+            <%= button_to t("plants.show.cancel"), task_occurrence_completion_path(entry), method: :delete,
+                  aria: { label: cancel_label },
+                  form: { data: confirm_data(cancel_confirm, button: t("plants.show.cancel_confirm_button"),
+                                                             cancel: t("plants.show.keep")) },
+                  class: small_action_class %>
+          <% end %>
         </span>
       </div>
     <% end %>

@@ -123,6 +123,7 @@ Liste maintenue à jour : une PR qui crée ou modifie un parcours critique l'ajo
 | Membres : un gestionnaire invite par e-mail (en attente dans la liste), la personne crée son compte depuis le lien reçu, avec l'adresse invitée, et voit le foyer ; le lien ne sert plus ; rejoindre avec un compte existant après connexion ; autre compte refusé ; mot de passe de 15 caractères | `spec/system/invitations_spec.rb`, `spec/requests/invitations_spec.rb`, `spec/domain/password_policy_spec.rb` | Fait |
 | Gérer les membres : un second gestionnaire nommé, un membre retiré (il perd le foyer, son nom reste au journal) ; quitter un foyer, jamais le dernier gestionnaire | `spec/system/members_spec.rb`, `spec/requests/members_spec.rb`, `spec/services/members/` | Fait |
 | Invité (le voisin pendant les vacances) : invité avec une plante et les tâches de la maison ouvertes et une période, il voit et fait ces tâches seulement, la fiche en lecture ; plus rien après la période | `spec/system/guests_spec.rb`, `spec/requests/guests_spec.rb`, `spec/queries/guest_visibility_query_spec.rb` | Fait |
+| Invité en lecture seule (le propriétaire du logement, ADR 0024) : réglé sur sa fiche, il voit ses tâches sans Fait, Reporter ni Annuler (refusés par le serveur), et ne reçoit ni rappel ni résumé | `spec/system/guests_spec.rb`, `spec/requests/guests_spec.rb`, `spec/policies/task_policy_spec.rb`, `spec/services/notifications/` | Fait |
 
 Les specs système tournent dans un viewport mobile (390 × 844) : l'app est utilisée dans une webview Android.
 

@@ -17,7 +17,13 @@ module Members
 
         # A guest who becomes a member sees everything: their accesses go.
         member.guest_accesses.delete_all if member.guest?
-        member.update!(role:, guest_full_access: false, access_starts_on: nil, access_ends_on: nil)
+        member.update!(
+          role:,
+          guest_full_access: false,
+          guest_read_only: false,
+          access_starts_on: nil,
+          access_ends_on: nil
+        )
       end
       Success(member)
     end

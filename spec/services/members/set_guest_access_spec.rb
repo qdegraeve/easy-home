@@ -30,11 +30,15 @@ RSpec.describe Members::SetGuestAccess do
 
   it "loses the accesses when the guest becomes a member" do
     create(:household_member, household:, role: :manager)
-    described_class.new.call(member: guest, params: { full_access: "1", subjects: [ "Plant:#{ficus.id}" ] })
+    described_class.new.call(
+      member: guest,
+      params: { full_access: "1", read_only: "1", subjects: [ "Plant:#{ficus.id}" ] }
+    )
+    expect(guest.reload).to have_attributes(guest_full_access: true, guest_read_only: true)
 
     Members::ChangeRole.new.call(member: guest, role: "member")
 
-    expect(guest.reload).to have_attributes(role: "member", guest_full_access: false)
+    expect(guest.reload).to have_attributes(role: "member", guest_full_access: false, guest_read_only: false)
     expect(guest.guest_accesses).to be_empty
   end
 end

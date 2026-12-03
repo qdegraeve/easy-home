@@ -80,6 +80,14 @@ RSpec.describe Notifications::SendReminder do
     expect(described_class.recipients(bins.task)).to eq([ device ])
   end
 
+  it "never reaches a read-only guest, even with the task opened (ADR 0024)" do
+    guest = create(:household_member, household:, role: :guest)
+    create(:push_device, owner: create(:session, user: guest.user))
+    Members::SetGuestAccess.new.call(member: guest, params: { full_access: "1", read_only: "1" })
+
+    expect(described_class.recipients(bins.task)).to eq([ device ])
+  end
+
   it "claims each send once: a second run with the same count, or a closed occurrence, sends nothing" do
     stale = TaskOccurrence.find(bins.id)
     described_class.new.call(occurrence: bins)

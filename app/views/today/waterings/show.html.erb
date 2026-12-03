@@ -1,7 +1,9 @@
+<%# A read-only guest sees the list, without the boxes nor the button (ADR 0024). %>
+<% can_do = can_do_tasks?(@household.id) %>
 <div class="mx-auto max-w-2xl">
   <%= back_link_to t(".back"), safe_return_path(params[:return_to]) || root_path %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", count: @occurrences.size) %></h1>
-  <p class="mt-1 text-sm text-muted"><%= t(".hint") %></p>
+  <% if can_do %><p class="mt-1 text-sm text-muted"><%= t(".hint") %></p><% end %>
 
   <%= form_with url: task_occurrences_batch_completion_path, method: :post, class: "mt-4 space-y-4" do %>
     <% @by_location.each do |location, occurrences| %>
@@ -18,8 +20,10 @@
                   <%= render DueLabelComponent.new(due_at: occurrence.due_at) %>
                 </span>
               </span>
-              <%= check_box_tag "occurrence_ids[]", occurrence.id, true, id: "occurrence_#{occurrence.id}",
-                    class: "size-6 shrink-0 accent-action" %>
+              <% if can_do %>
+                <%= check_box_tag "occurrence_ids[]", occurrence.id, true, id: "occurrence_#{occurrence.id}",
+                      class: "size-6 shrink-0 accent-action" %>
+              <% end %>
             </label>
           <% end %>
         <% end %>
@@ -27,8 +31,10 @@
     <% end %>
 
     <%= hidden_field_tag :return_to, safe_return_path(params[:return_to]) %>
-    <%= button_tag type: :submit, class: button_class(:primary, block: true) do %>
-      <%= icon(:check) %><%= t(".submit") %>
+    <% if can_do %>
+      <%= button_tag type: :submit, class: button_class(:primary, block: true) do %>
+        <%= icon(:check) %><%= t(".submit") %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

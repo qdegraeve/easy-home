@@ -1,9 +1,7 @@
 class HouseholdsController < ApplicationController
   def index
     @households = policy_scope(Household).order(:name, :id)
-    memberships = Current.user.household_members.to_a
-    @roles = memberships.to_h { [ _1.household_id, _1.role ] }
-    @memberships = memberships.index_by(&:household_id)
+    @memberships = Current.user.household_members.index_by(&:household_id)
     @current_household = current_household
   end
 

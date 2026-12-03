@@ -18,6 +18,11 @@ class JournalEntryComponent < ViewComponent::Base
   attr_reader :entry, :task, :user
 
   # The person who did it, a member still there.
+  # "Annuler" a completion: not for a read-only guest (ADR 0024).
+  def cancel?
+    entry.done? && helpers.can_do_tasks?(task.household_id)
+  end
+
   def avatar_of
     entry.completed_by if @avatar && entry.done? && !entry.by_rain?
   end

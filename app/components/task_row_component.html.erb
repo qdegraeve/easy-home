@@ -38,7 +38,7 @@
     <span class="inline-flex shrink-0 items-center gap-1 text-sm text-muted">
       <%= helpers.icon(:check, size: 16) %><%= done_today_label %>
     </span>
-  <% else %>
+  <% elsif can_do? %>
     <%= button_to task_occurrence_completion_path(occurrence), aria: { label: done_label },
           class: helpers.done_button_class do %>
       <%= helpers.icon(:check, size: 22) %>
