@@ -4,10 +4,8 @@
   <div>
     <%= f.label :new_location_name, class: "block text-sm font-semibold" %>
     <%= f.text_field :new_location_name, maxlength: 100, placeholder: t("plants.form.new_location_placeholder"),
-          aria: { describedby: "new-location-hint" },
           data: { required_with_target: "source", action: "required-with#update" },
           class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
-    <p id="new-location-hint" class="mt-1 text-sm text-muted"><%= t("plants.form.new_location_hint") %></p>
   </div>
 
   <fieldset>

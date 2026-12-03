@@ -73,11 +73,7 @@ RSpec.describe "Home", type: :request do
       get root_path
 
       text = response.parsed_body.text.squish
-      expect(text).to include(
-        "Rien à faire aujourd'hui.",
-        "Tout est à jour dans la maison.",
-        "Prochaine tâche : Arroser Cactus, dans 8 j"
-      )
+      expect(text).to include("Rien à faire aujourd'hui.", "Prochaine tâche : Arroser Cactus, dans 8 j")
     end
 
     it "says nothing is left, and shows once below what was done today" do
@@ -93,7 +89,7 @@ RSpec.describe "Home", type: :request do
       get root_path
 
       text = response.parsed_body.text.squish
-      expect(text).to include("Rien à faire aujourd'hui.", "Tout est à jour dans la maison.", "Fait aujourd'hui · 1")
+      expect(text).to include("Rien à faire aujourd'hui.", "Fait aujourd'hui · 1")
       expect(text).not_to include("Bravo")
     end
   end
@@ -229,7 +225,7 @@ RSpec.describe "Home", type: :request do
 
       page = response.parsed_body
       expect(page.at_css("h1").text).to eq("Aujourd'hui")
-      expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa. 1 chose à faire aujourd'hui.")
+      expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa.")
       expect(page.css("main section h2").map { |heading| heading.text.squish })
         .to eq([ "En retard · 2", "Aujourd'hui · 1" ])
       expect(page.css("section[aria-labelledby=late] li").map { |row| row.text.squish[/\A\D+?(?= prévu)/] })

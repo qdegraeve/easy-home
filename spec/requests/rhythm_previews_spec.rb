@@ -34,6 +34,14 @@ RSpec.describe "Rhythm previews", type: :request do
     expect(response.parsed_body.at_css("turbo-frame#rhythm_preview").text.squish).to be_empty
   end
 
+  it "shows an empty frame for a one-off task: its date field says it all" do
+    sign_in(user)
+
+    get rhythm_preview_path, params: { task: { recurrence_type: "once", due_on: "2026-11-16" } }
+
+    expect(response.parsed_body.at_css("turbo-frame#rhythm_preview").text.squish).to be_empty
+  end
+
   it "shows an empty frame for odd params, never an error" do
     sign_in(user)
 
