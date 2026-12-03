@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_191936) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_192707) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,10 +67,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_191936) do
   create_table "guest_accesses", force: :cascade do |t|
     t.bigint "household_member_id", null: false
     t.string "subject_type", null: false
-    t.bigint "subject_id", null: false
+    t.bigint "subject_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true
+    t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true, nulls_not_distinct: true
     t.index ["household_member_id"], name: "index_guest_accesses_on_household_member_id"
     t.index ["subject_type", "subject_id"], name: "index_guest_accesses_on_subject"
   end

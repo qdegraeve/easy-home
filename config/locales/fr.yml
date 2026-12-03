@@ -589,7 +589,12 @@ fr:
       help: "Ouvrir une plante ou un équipement ouvre toutes ses tâches. Rien d'autre : ni modifier, ni ajouter."
       full_access: "Tout ouvrir"
       house_tasks: "Tâches de la maison"
+      all:
+        plants: "Toutes les plantes"
+        equipment: "Tous les équipements"
       groups:
+        all_plants: "même celles ajoutées ensuite"
+        all_equipment: "même ceux ajoutés ensuite"
         house: "poubelles…"
         plants: "plante"
         equipment: "équipement"

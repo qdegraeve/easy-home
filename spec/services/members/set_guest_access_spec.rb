@@ -14,6 +14,14 @@ RSpec.describe Members::SetGuestAccess do
     expect(guest.guest_accesses.map(&:subject)).to eq([ ficus ])
   end
 
+  it "opens a whole type, once, and closes it (ADR 0024); never the house tasks as a type" do
+    described_class.new.call(member: guest, params: { subjects: [ "Plant:all", "Plant:all", "Household:all" ] })
+    expect(guest.guest_accesses.pluck(:subject_type, :subject_id)).to eq([ [ "Plant", nil ] ])
+
+    described_class.new.call(member: guest, params: { subjects: [ "Equipment:all" ] })
+    expect(guest.guest_accesses.reload.pluck(:subject_type, :subject_id)).to eq([ [ "Equipment", nil ] ])
+  end
+
   it "refuses a period that ends before it starts" do
     result = described_class.new.call(member: guest, params: { starts_on: "2026-12-20", ends_on: "2026-12-19" })
 
