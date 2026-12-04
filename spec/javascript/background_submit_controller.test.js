@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Turbo } from "@hotwired/turbo-rails"
 import BackgroundSubmitController from "../../app/javascript/controllers/background_submit_controller"
 
-vi.mock("@hotwired/turbo-rails", () => ({ Turbo: { visit: vi.fn() } }))
+vi.mock("@hotwired/turbo-rails", () => ({ Turbo: { session: { refresh: vi.fn() } } }))
 
 describe("forms of the shopping list, sent in the background", () => {
   let application, answers
@@ -22,7 +22,7 @@ describe("forms of the shopping list, sent in the background", () => {
     // Each request waits until the test answers it, to send several in a row.
     answers = []
     window.fetch = vi.fn(() => new Promise((resolve, reject) => answers.push({ resolve, reject })))
-    Turbo.visit.mockClear()
+    Turbo.session.refresh.mockClear()
     application = Application.start()
     application.register("background-submit", BackgroundSubmitController)
     await Promise.resolve()
@@ -65,11 +65,26 @@ describe("forms of the shopping list, sent in the background", () => {
     answers[0].resolve({ ok: true })
     answers[1].reject(new TypeError("offline"))
     await settle()
-    expect(Turbo.visit).not.toHaveBeenCalled()
+    expect(Turbo.session.refresh).not.toHaveBeenCalled()
 
     answers[2].resolve({ ok: true })
     await settle()
-    expect(Turbo.visit).toHaveBeenCalledTimes(1)
-    expect(Turbo.visit).toHaveBeenCalledWith(window.location.href, { action: "replace" })
+    expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)
+    expect(Turbo.session.refresh).toHaveBeenCalledWith(window.location.href)
+  })
+
+  it("never starts a refresh while one runs: the next one waits for the page to be loaded", async () => {
+    add("lait")
+    answers[0].resolve({ ok: true })
+    await settle()
+    add("café")
+    answers[1].resolve({ ok: true })
+    await settle()
+    expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)
+
+    document.dispatchEvent(new Event("turbo:load"))
+    expect(Turbo.session.refresh).toHaveBeenCalledTimes(2)
+    document.dispatchEvent(new Event("turbo:load"))
+    expect(Turbo.session.refresh).toHaveBeenCalledTimes(2)
   })
 })
