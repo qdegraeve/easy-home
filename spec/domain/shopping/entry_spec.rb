@@ -19,6 +19,9 @@ RSpec.describe Shopping::Entry do
     expect(parse("Box")).to eq([ "Box", nil ])
     expect(parse("Duplex2")).to eq([ "Duplex2", nil ])
     expect(parse("1000 bornes")).to eq([ "1000 bornes", nil ])
+    expect(parse("500 g farine")).to eq([ "500 g farine", nil ])
+    expect(parse("2 L lait")).to eq([ "2 L lait", nil ])
+    expect(parse("3 lardons")).to eq([ "Lardons", "3" ])
     expect(parse("")).to eq([ "", nil ])
   end
 

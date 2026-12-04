@@ -7,6 +7,11 @@
   [ :shopping, :shopping_cart, shopping_items_path ],
   [ :house, :house, house_path ]
 ] %>
+<%# The shopping list is the members' (a guest does not see it, docs/conception/liste-de-courses.md, § 4). %>
+<% household = current_household %>
+<% unless household && policy(ShoppingItem.new(household:)).index? %>
+  <% tabs.reject! { |tab, *| tab == :shopping } %>
+<% end %>
 <div
   class="<%= class_names(
     "fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 backdrop-blur",
@@ -27,7 +32,7 @@
     <% end %>
   </nav>
   <div class="mt-auto hidden border-t border-line pt-3 md:block">
-    <% if (household = current_household) %>
+    <% if household %>
       <%= link_to household.name, households_path,
             class: "block truncate px-3 pb-2 text-xs text-muted underline-offset-2 hover:underline" %>
     <% end %>

@@ -34,7 +34,12 @@
         <% list.with_row { render "item", item: } %>
       <% end %>
     <% end %>
-    <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
-          form: { class: "-mt-2" } %>
   <% end %>
 </div>
+
+<% if @in_basket.any? %>
+  <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
+      never overwritten by another answer. %>
+  <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+        form: { class: "mt-4 lg:max-w-2xl" } %>
+<% end %>

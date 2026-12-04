@@ -32,11 +32,25 @@ RSpec.describe Shopping::AddItem do
     expect(item.reload).to have_attributes(checked_at: nil, checked_by: nil)
   end
 
-  it "brings a cleared article back as new, without its old quantity" do
+  it "brings a cleared article back as new, at the end of the list, without its old quantity" do
     item = create(:shopping_item, :cleared, household:, name: "Café", quantity: "3", added_by: other)
+    milk = create(:shopping_item, household:, name: "Lait")
 
     expect(add("café").value!).to eq(item)
     expect(item.reload).to have_attributes(cleared_at: nil, checked_at: nil, quantity: nil, added_by: user)
+    expect(household.shopping_items.listed.order(:created_at)).to eq([ milk, item ])
+  end
+
+  it "finds the line another member has just added, instead of refusing the article" do
+    theirs = create(:shopping_item, household:, name: "Lait", added_by: other)
+    # The first look happens before the other member's line is saved.
+    looks = 0
+    allow(ShoppingItem).to receive(:find_or_initialize_by).and_wrap_original do |original, **attributes|
+      (looks += 1) == 1 ? ShoppingItem.new(household:, name: "Lait") : original.call(**attributes)
+    end
+
+    expect(add("lait x2").value!).to eq(theirs)
+    expect(theirs.reload.quantity).to eq("2")
   end
 
   it "refuses an empty name" do

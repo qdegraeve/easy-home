@@ -19,7 +19,7 @@ describe("forms of the shopping list, sent in the background", () => {
           <button>Décocher « Lait »</button>
         </form>
       </div>`
-    // Each request waits until the test answers it, to send several in a row.
+    // Each request waits until the test answers it.
     answers = []
     window.fetch = vi.fn(() => new Promise((resolve, reject) => answers.push({ resolve, reject })))
     Turbo.session.refresh.mockClear()
@@ -28,7 +28,13 @@ describe("forms of the shopping list, sent in the background", () => {
     await Promise.resolve()
   })
 
-  afterEach(() => application.stop())
+  // Stopping the application does not disconnect its controllers: the elements are removed first, so that a
+  // controller of a test never listens to the turbo:load of the next one.
+  afterEach(async () => {
+    document.body.innerHTML = ""
+    await settle()
+    application.stop()
+  })
 
   const field = () => document.querySelector("input[name='shopping_item[name]']")
   const add = (name) => {
@@ -36,48 +42,72 @@ describe("forms of the shopping list, sent in the background", () => {
     document.querySelector("#add").requestSubmit()
   }
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+  const sent = () => window.fetch.mock.calls.map(([url, options]) => [
+    new URL(url).pathname, options.body.get("shopping_item[name]") ?? options.body.get("_method")
+  ])
 
-  it("empties the field at once, keeps its focus, and sends what was typed with the header of the server", () => {
+  it("empties the field at once, keeps its focus, and sends what was typed with the header of the server", async () => {
     add("3 avocats")
+    await settle()
 
     expect(field().value).toBe("")
     expect(document.activeElement).toBe(field())
-    const [url, options] = window.fetch.mock.calls[0]
-    expect(url).toMatch(/\/courses$/)
+    const [, options] = window.fetch.mock.calls[0]
     expect(options.method).toBe("POST")
     expect(options.headers).toEqual({ "X-Background-Submit": "1" })
-    expect(options.body.get("shopping_item[name]")).toBe("3 avocats")
+    expect(sent()).toEqual([["/courses", "3 avocats"]])
   })
 
-  it("sends nothing for an empty field", () => {
+  it("sends nothing for an empty field", async () => {
     add("   ")
+    await settle()
 
     expect(window.fetch).not.toHaveBeenCalled()
   })
 
-  it("refreshes the page once, after the last answer, even when one fails", async () => {
+  it("sends one after the other, in the order of the gestures, then refreshes the list once", async () => {
     add("lait")
     add("café")
     document.querySelector("#check button").click()
-    expect(window.fetch).toHaveBeenCalledTimes(3)
-    expect(window.fetch.mock.calls[2][1].body.get("_method")).toBe("delete")
+    await settle()
+    expect(sent()).toEqual([["/courses", "lait"]])
 
     answers[0].resolve({ ok: true })
-    answers[1].reject(new TypeError("offline"))
     await settle()
+    expect(sent()).toEqual([["/courses", "lait"], ["/courses", "café"]])
+    answers[1].resolve({ ok: true })
+    await settle()
+    expect(sent().at(-1)).toEqual(["/courses/1/check", "delete"])
     expect(Turbo.session.refresh).not.toHaveBeenCalled()
 
     answers[2].resolve({ ok: true })
     await settle()
     expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)
-    expect(Turbo.session.refresh).toHaveBeenCalledWith(window.location.href)
+    expect(Turbo.session.refresh).toHaveBeenCalledWith(document.baseURI)
+  })
+
+  it("gives the text back to an empty field when its sending fails, never over what is being typed", async () => {
+    add("lait")
+    await settle()
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+    expect(field().value).toBe("lait")
+
+    add("café")
+    await settle()
+    field().value = "beu"
+    answers[1].resolve({ ok: false, status: 422 })
+    await settle()
+    expect(field().value).toBe("beu")
   })
 
   it("never starts a refresh while one runs: the next one waits for the page to be loaded", async () => {
     add("lait")
+    await settle()
     answers[0].resolve({ ok: true })
     await settle()
     add("café")
+    await settle()
     answers[1].resolve({ ok: true })
     await settle()
     expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)

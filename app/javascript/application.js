@@ -10,3 +10,9 @@ Turbo.config.forms.confirm = (message, form) => confirmWithDialog(message, confi
 document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (event.target.tagName === "DETAILS" && event.detail.attributeName === "open") event.preventDefault()
 })
+
+// A refresh (shopping list after an article sent in the background, a page updated by another member) must not wipe
+// what is being typed in the field that has the focus.
+document.addEventListener("turbo:before-morph-attribute", (event) => {
+  if (event.target === document.activeElement && event.detail.attributeName === "value") event.preventDefault()
+})

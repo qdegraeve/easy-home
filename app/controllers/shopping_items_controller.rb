@@ -1,6 +1,7 @@
 # "Courses" (docs/conception/liste-de-courses.md): the shopping list of the current household, a tab of its own.
 # Adding must be immediate: a name and Enter, nothing else asked; the page comes back refreshed by morphing, the field
-# keeps the focus. edit is the sheet of an article (a modal in the Android app).
+# keeps the focus. edit is the sheet of an article (a modal in the Android app). A guest reaches the tab in the
+# Android app (its tabs are the same for everyone): a page says the list is the members'.
 class ShoppingItemsController < ApplicationController
   include ShoppingListResponse
 
@@ -8,7 +9,8 @@ class ShoppingItemsController < ApplicationController
     @household = current_household
     return redirect_to(new_household_path) unless @household
 
-    authorize ShoppingItem.new(household: @household)
+    return render(:closed, status: :forbidden) unless policy(ShoppingItem.new(household: @household)).index?
+
     items = policy_scope(ShoppingItem).where(household: @household).listed.includes(:added_by).order(:created_at, :id)
     @in_basket, @to_buy = items.partition(&:checked?)
   end

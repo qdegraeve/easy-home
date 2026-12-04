@@ -22,7 +22,7 @@ class ShoppingClearancesController < ApplicationController
     return redirect_to(new_household_path) unless household
 
     authorize ShoppingItem.new(household:), :clear?
-    result = Shopping::RestoreCleared.new.call(household:, ids: Array(params[:item_ids]))
+    result = Shopping::RestoreCleared.new.call(household:, ids: params.permit(item_ids: [])[:item_ids].to_a)
 
     back_to_list(notice: (t(".success", count: result.value!) if result.success?))
   end

@@ -18,6 +18,15 @@ RSpec.describe Shopping::ClearChecked do
     expect(other_household.reload.cleared_at).to be_nil
   end
 
+  it "clears once on a double tap: the second one keeps what the first cleared, for Annuler" do
+    bread = create(:shopping_item, :checked, household:)
+
+    described_class.new.call(household:)
+
+    expect(described_class.new.call(household:)).to be_failure
+    expect(bread.reload.cleared_at).to be_present
+  end
+
   it "fails when nothing is checked, and keeps what was cleared before" do
     earlier = create(:shopping_item, :cleared, household:)
     create(:shopping_item, household:)

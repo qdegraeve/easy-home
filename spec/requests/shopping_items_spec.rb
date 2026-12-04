@@ -105,23 +105,44 @@ RSpec.describe "Shopping items", type: :request do
     expect(bread.reload.cleared_at).to be_nil
   end
 
-  it "is closed to a guest, even given everything, and to another household" do
+  it "is closed to a guest, even given everything: a page in the Android tab, no tab in the browser" do
     guest = create(:household_member, household:, role: :guest, guest_full_access: true).user
     milk = item("Lait")
     sign_in(guest)
 
     get shopping_items_path
     expect(response).to have_http_status(:forbidden)
+    expect(response.parsed_body.at_css("main").text.squish).to include("Réservée au foyer")
+    expect(response.parsed_body.at_css("main").text).not_to include("Lait")
+    expect(response.parsed_body.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish })
+      .to eq(%w[Tâches Agenda Maison])
     post shopping_items_path, params: { shopping_item: { name: "Bière" } }
     expect(response).to have_http_status(:forbidden)
     post shopping_item_check_path(milk)
     expect(response).to have_http_status(:not_found)
     post shopping_clearance_path
     expect(response).to have_http_status(:forbidden)
+    expect(household.shopping_items.pluck(:name)).to eq([ "Lait" ])
+  end
 
+  it "never touches the list of another household" do
+    milk = item("Lait", checked_at: Time.current)
+    bread = item("Pain", checked_at: 1.hour.ago, cleared_at: Time.current)
     sign_in(create(:user, :with_household))
+
     get edit_shopping_item_path(milk)
     expect(response).to have_http_status(:not_found)
-    expect(household.shopping_items.pluck(:name)).to eq([ "Lait" ])
+    patch shopping_item_path(milk), params: { shopping_item: { name: "Bière" } }
+    expect(response).to have_http_status(:not_found)
+    delete shopping_item_path(milk)
+    expect(response).to have_http_status(:not_found)
+    delete shopping_item_check_path(milk)
+    expect(response).to have_http_status(:not_found)
+    delete shopping_clearance_path, params: { item_ids: [ bread.id ] }
+    delete shopping_clearance_path, params: { item_ids: { "0" => bread.id } }
+    expect(response).to redirect_to(shopping_items_path)
+
+    expect(milk.reload).to have_attributes(name: "Lait", checked_at: be_present)
+    expect(bread.reload.cleared_at).to be_present
   end
 end

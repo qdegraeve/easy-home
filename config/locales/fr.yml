@@ -321,6 +321,9 @@ fr:
       quantity_placeholder: "2, 500 g, un gros…"
       submit: "Enregistrer"
       destroy: "Retirer de la liste"
+    closed:
+      title: "Réservée au foyer"
+      body: "La liste de courses est celle des membres du foyer."
     update:
       success: "« %{name} » enregistré."
     destroy:
