@@ -222,6 +222,20 @@ module ApplicationHelper
     @show_tabs = !hotwire_native_app? && authenticated? && Current.user.present? && policy_scope(Household).exists?
   end
 
+  # A row of a form (desktop mockups): the label above its field on a phone; on a computer, the label in a column of
+  # its own on the left and the rest (field, help) in one element on the right, rows separated by a hairline. A
+  # fieldset works too: its legend floats (form_label_class), which makes it a row's first cell.
+  def form_row_class(first: false)
+    class_names(
+      "md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:items-start md:gap-x-4 md:py-3.5",
+      "md:border-t md:border-line": !first
+    )
+  end
+
+  def form_label_class
+    "block text-sm font-semibold md:float-left md:pt-2.5"
+  end
+
   # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
   def tab_link_class(current)
     class_names(

@@ -2,7 +2,7 @@
     and "Reporter" at hand. The instructions are user text: escaped, line breaks kept. %>
 <% editable = policy(@task).edit? %>
 <% done_today = @last_done_at && @last_done_at.to_date == Time.zone.today %>
-<div class="mx-auto max-w-md">
+<div class="mx-auto max-w-md md:mx-0">
   <%= task_back_link(@task.subject) %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title @task.title %></h1>
   <p class="text-sm text-muted">

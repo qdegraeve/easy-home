@@ -2,7 +2,7 @@ require "rails_helper"
 
 # Critical journey: on a computer, the sections are in a sidebar that also names the app and the household and opens
 # the settings, with no header at the top; "Ajouter une tâche" is a button in the header of the page instead of the
-# floating "+" of a phone.
+# floating "+" of a phone, and its form has its labels on the left and "Annuler".
 RSpec.describe "The app on a computer", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -28,6 +28,18 @@ RSpec.describe "The app on a computer", type: :system do
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Tâches")
 
     click_on "Ajouter une tâche"
+    expect(page).to have_css("h1", text: "Ajouter une tâche")
+    # The form on one readable column, its labels on the left of their fields; "Annuler" back where it was opened.
+    label, field = [ "label[for=task_title]", "#task_title" ].map do |selector|
+      page.evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()")
+    end
+    expect(field["left"]).to be > label["right"]
+    expect(field["top"]).to be < label["bottom"]
+    click_on "Annuler"
+    expect(page).to have_css("h1", text: "Aujourd'hui")
+    click_on "Ajouter une tâche"
+    # Opened again: Turbo shows its cached copy first, typing in it would be lost.
+    expect(page).to have_no_css("html[data-turbo-preview]")
     expect(page).to have_css("h1", text: "Ajouter une tâche")
     fill_in "Tâche", with: "Changer les draps"
     choose "Une fois", allow_label_click: true
