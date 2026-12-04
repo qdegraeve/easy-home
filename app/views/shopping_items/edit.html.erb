@@ -1,0 +1,23 @@
+<%# The sheet of an article: its name and its quantity ("500 g"), or out of the list. %>
+<div class="mx-auto max-w-md md:mx-0">
+  <%= back_link_to t("shopping_items.back"), shopping_items_path %>
+  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", name: @item.name_in_database) %></h1>
+
+  <%= form_with model: @item, url: shopping_item_path(@item), method: :patch, class: "mt-6 space-y-4" do |f| %>
+    <%= render "shared/errors", record: @item %>
+    <div>
+      <%= f.label :name, class: "block text-sm font-semibold" %>
+      <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX, autocomplete: "off",
+            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+    </div>
+    <div>
+      <%= f.label :quantity, class: "block text-sm font-semibold" %>
+      <%= f.text_field :quantity, maxlength: ShoppingItem::QUANTITY_MAX, autocomplete: "off",
+            placeholder: t(".quantity_placeholder"),
+            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+    </div>
+    <%= f.submit t(".submit"), class: button_class(:primary, block: true) %>
+  <% end %>
+  <%= button_to t(".destroy"), shopping_item_path(@item), method: :delete,
+        form: { class: "mt-6 flex justify-center" }, class: small_action_class(:danger) %>
+</div>

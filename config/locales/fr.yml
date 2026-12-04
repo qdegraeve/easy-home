@@ -76,12 +76,20 @@ fr:
           attributes:
             taken_at:
               in_future: "ne peut pas être dans le futur"
+        shopping_item:
+          attributes:
+            key:
+              taken: "est déjà dans la liste"
     models:
       household: "Foyer"
       location: "Emplacement"
       plant: "Plante"
       equipment: "Équipement"
     attributes:
+      shopping_item:
+        name: "Article"
+        key: "Cet article"
+        quantity: "Quantité"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -290,6 +298,45 @@ fr:
       task_hint: "Poubelles, ménage"
       info: "Une info pratique"
       info_hint: "Wi-Fi, codes, contacts"
+  shopping_items:
+    back: "← Courses"
+    index:
+      title: "Courses"
+      placeholder: "Ajouter un article…"
+      add: "Ajouter"
+      empty_title: "Rien à acheter"
+      empty_body: "Tape un article ci-dessus, puis Entrée : il est dans la liste de tout le foyer."
+      basket:
+        one: "Dans le panier · %{count}"
+        other: "Dans le panier · %{count}"
+      clear: "Vider les cochés"
+    item:
+      check: "Cocher « %{name} »"
+      uncheck: "Décocher « %{name} »"
+      added_by: "ajouté par %{name}"
+      edit: "Modifier"
+      edit_label: "Modifier « %{name} »"
+    edit:
+      title: "« %{name} »"
+      quantity_placeholder: "2, 500 g, un gros…"
+      submit: "Enregistrer"
+      destroy: "Retirer de la liste"
+    closed:
+      title: "Réservée au foyer"
+      body: "La liste de courses est celle des membres du foyer."
+    update:
+      success: "« %{name} » enregistré."
+    destroy:
+      success: "« %{name} » retiré de la liste."
+  shopping_clearances:
+    create:
+      success:
+        one: "%{count} article retiré de la liste."
+        other: "%{count} articles retirés de la liste."
+    destroy:
+      success:
+        one: "%{count} article remis dans le panier."
+        other: "%{count} articles remis dans le panier."
   household_infos:
     back: "← Infos pratiques"
     index:
@@ -650,6 +697,7 @@ fr:
     label: "Sections"
     tasks: "Tâches"
     agenda: "Agenda"
+    shopping: "Courses"
     house: "Maison"
   today:
     waterings:

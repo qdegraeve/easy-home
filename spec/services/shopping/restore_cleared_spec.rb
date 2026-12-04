@@ -1,0 +1,21 @@
+require "rails_helper"
+
+RSpec.describe Shopping::RestoreCleared do
+  let(:household) { create(:household) }
+
+  it "puts the cleared articles back in the basket, only those of the household still cleared" do
+    bread = create(:shopping_item, :cleared, household:)
+    typed_again = create(:shopping_item, household:)
+    elsewhere = create(:shopping_item, :cleared)
+
+    result = described_class.new.call(household:, ids: [ bread.id, typed_again.id, elsewhere.id ])
+
+    expect(result.value!).to eq(1)
+    expect(bread.reload).to have_attributes(cleared_at: nil, checked_at: be_present)
+    expect(elsewhere.reload.cleared_at).to be_present
+  end
+
+  it "fails when nothing comes back" do
+    expect(described_class.new.call(household:, ids: [])).to be_failure
+  end
+end

@@ -1,0 +1,45 @@
+<% content_for :head do %>
+  <%# Each gesture (add, check) comes back to this page: morphed, the field keeps its focus and the keyboard stays. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+
+<%# Adding must be immediate: a name, Enter, and the next one at once; checks too, one after the other in the shop.
+    The forms are sent in the background (background_submit_controller.js), the field emptied at once. %>
+<div class="mt-4 space-y-6 lg:max-w-2xl"
+     data-controller="background-submit" data-action="submit->background-submit#submit">
+  <%= form_with model: ShoppingItem.new, url: shopping_items_path, class: "flex gap-2" do |f| %>
+    <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",
+          autocapitalize: "sentences", enterkeyhint: "enter", placeholder: t(".placeholder"),
+          aria: { label: t(".placeholder") }, data: { background_submit_target: "field" },
+          class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-4" %>
+    <button type="submit" class="<%= button_class(:primary) %> px-4" aria-label="<%= t(".add") %>">
+      <%= icon(:plus, size: 22) %>
+    </button>
+  <% end %>
+
+  <% if @to_buy.empty? %>
+    <%= render EmptyStateComponent.new(icon: :shopping_cart, title: t(".empty_title"), text: t(".empty_body")) %>
+  <% else %>
+    <%= render ListGroupComponent.new do |list| %>
+      <% @to_buy.each do |item| %>
+        <% list.with_row { render "item", item: } %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if @in_basket.any? %>
+    <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>
+      <% @in_basket.each do |item| %>
+        <% list.with_row { render "item", item: } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @in_basket.any? %>
+  <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
+      never overwritten by another answer. %>
+  <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+        form: { class: "mt-4 lg:max-w-2xl" } %>
+<% end %>

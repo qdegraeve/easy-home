@@ -236,7 +236,7 @@ RSpec.describe "Home", type: :request do
         .not_to include("Nettoyer le skimmer")
       # The week and the views of the agenda are in the agenda, a tab of its own.
       expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
-      expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Maison])
+      expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Courses Maison])
       expect(page.at_css("nav[aria-label=Sections] a[aria-current=page]").text.squish).to eq("Tâches")
       views = page.css("nav[aria-label='Vues des tâches'] a")
       expect(views.map { |view| [ view.text, view["href"], view["aria-current"], view["data-turbo-action"] ] })
