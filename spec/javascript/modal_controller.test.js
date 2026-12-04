@@ -9,6 +9,8 @@ describe("modal dialog over the agenda", () => {
   beforeEach(async () => {
     document.body.innerHTML = `
       <a href="/agenda/days/2026-12-12" id="day" data-controller="modal-link" data-action="modal-link#route">12</a>
+      <a href="/agenda/days/2026-12-09" id="week-day" data-controller="modal-link" data-action="modal-link#route"
+         data-modal-link-inline-url-value="/agenda?day=2026-12-09&week=2026-12-09">9</a>
       <dialog id="modal-dialog" data-controller="modal"
               data-action="turbo:frame-missing->modal#missing click->modal#clickOutside close->modal#clear">
         <div id="inside"><turbo-frame id="modal" data-modal-target="frame" src="/agenda/days/2026-12-12">
@@ -45,6 +47,23 @@ describe("modal dialog over the agenda", () => {
 
     wide(false)
     link.click()
+    expect(link.dataset.turboFrame).toBeUndefined()
+  })
+
+  it("leads a day of the week below it on a computer, to its page on a phone, decided at each click", () => {
+    const link = document.getElementById("week-day")
+    link.addEventListener("click", (event) => event.preventDefault())
+
+    wide(true)
+    link.click()
+    expect(link.getAttribute("href")).toBe("/agenda?day=2026-12-09&week=2026-12-09")
+    expect(link.dataset.turboAction).toBe("replace")
+    expect(link.dataset.turboFrame).toBeUndefined()
+
+    wide(false)
+    link.click()
+    expect(link.getAttribute("href")).toBe("/agenda/days/2026-12-09")
+    expect(link.dataset.turboAction).toBeUndefined()
     expect(link.dataset.turboFrame).toBeUndefined()
   })
 

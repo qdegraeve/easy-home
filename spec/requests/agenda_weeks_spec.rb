@@ -23,9 +23,12 @@ RSpec.describe "Agenda, week view", type: :request do
     page.css("ol[aria-labelledby=week-title] a")
   end
 
-  # The chips of a day: [label, classes].
-  def chips(page, date)
-    page.at_css("a#day-#{date}").css("span.truncate").map { |chip| [ chip.text.squish, chip["class"] ] }
+  # The chips of a day, [label, classes]: on a phone (hidden on a computer), or on a computer (shown by
+  # md:line-clamp-2).
+  def chips(page, date, computer: false)
+    page.at_css("a#day-#{date}").css("span.truncate")
+      .select { |chip| chip["class"].include?("md:line-clamp-2") == computer }
+      .map { |chip| [ chip.text.squish, chip["class"] ] }
   end
 
   it "redirects a visitor to the sign in form" do
@@ -84,12 +87,50 @@ RSpec.describe "Agenda, week view", type: :request do
 
     get agenda_path
 
-    day = response.parsed_body.at_css("a#day-2026-11-19")
-    labels = day.css("span.truncate")
-    expect(labels.size).to eq(6)
-    expect(labels.map { |chip| chip["class"].split.include?("hidden") }).to eq([ false ] * 4 + [ true ] * 2)
-    expect(labels.map { |chip| chip["class"] }).to all(include("md:line-clamp-2"))
-    expect(day.css("span:not(.truncate)").map { |more| more.text.squish }.last(2)).to eq(%w[+4 +2])
+    page = response.parsed_body
+    expect(chips(page, "2026-11-19").map(&:last)).to match([ include("md:hidden") ] * 4)
+    expect(chips(page, "2026-11-19", computer: true).map(&:last)).to match([ include("hidden") ] * 6)
+    expect(page.at_css("a#day-2026-11-19").css("span:not(.truncate)").map { |more| more.text.squish }.last(2))
+      .to eq(%w[+4 +2])
+  end
+
+  it "names on a computer each plant to water, grouped on a phone" do
+    %w[Ficus Basilic].each do |name|
+      create(:plant, :watered, household:, name:, interval_days: 3, last_watered_at: Time.zone.parse("2026-11-16"))
+    end
+    sign_in
+
+    get agenda_path
+
+    page = response.parsed_body
+    expect(chips(page, "2026-11-19").map(&:first)).to eq([ "Arroser 2" ])
+    expect(chips(page, "2026-11-19", computer: true).map(&:first)).to eq(%w[Ficus Basilic])
+  end
+
+  it "shows on a computer the chosen day below the week, today by default, never in the Android app" do
+    task("Changer les draps", "2026-11-20")
+    sign_in
+
+    get agenda_path
+
+    page = response.parsed_body
+    expect(page.at_css("section#selected-day h2").text.squish).to eq("Mercredi 18 novembre")
+    expect(page.at_css("a#day-2026-11-18")["class"]).to include("md:ring-action")
+    expect(page.at_css("a#day-2026-11-20")["data-modal-link-inline-url-value"])
+      .to eq(agenda_path(week: "2026-11-20", day: "2026-11-20"))
+
+    get agenda_path(week: "2026-11-20", day: "2026-11-20")
+
+    day = response.parsed_body.at_css("section#selected-day")
+    expect(day.at_css("h2").text.squish).to eq("Vendredi 20 novembre")
+    expect(day.at_css("section[aria-labelledby=day-planned]").text).to include("Changer les draps")
+
+    # A day out of the week: its Monday; next week has no today.
+    get agenda_path(week: "2026-11-25", day: "2026-11-20")
+    expect(response.parsed_body.at_css("section#selected-day h2").text.squish).to eq("Lundi 23 novembre")
+
+    get agenda_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+    expect(response.parsed_body.at_css("section#selected-day")).to be_nil
   end
 
   it "goes from week to week, and keeps the current week for a date it cannot read" do
