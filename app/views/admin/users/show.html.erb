@@ -1,0 +1,18 @@
+<%# An account in the admin panel (ADR 0025): Administrate's page, with "Désactiver" or "Réactiver" in its header. %>
+<% user = page.resource %>
+<% content_for(:header_last) do %>
+  <div>
+    <% if user.disabled? %>
+      <%= button_to t("admin.users.show.enable"), enable_admin_user_path(user), method: :patch, class: "button" %>
+    <% elsif user != Current.user %>
+      <%= button_to(
+        t("admin.users.show.disable"),
+        disable_admin_user_path(user),
+        method: :patch,
+        class: "button button--danger",
+        data: { turbo_confirm: t("admin.users.show.disable_confirm", email: user.email) }
+      ) %>
+    <% end %>
+  </div>
+<% end %>
+<%= render template: "administrate/application/show", locals: { page: } %>
