@@ -182,9 +182,11 @@ rafraîchissement (§ 6). La normalisation des noms vit dans le domaine pur (`ap
   autre). Le champ, le texte en cours de saisie et la position dans la liste sont conservés. Celui diffusé par un
   autre membre attend que les gestes en cours soient envoyés (il défairait des coches pas encore parties), puis un
   seul rafraîchissement a lieu.
-- **Échec** (pas de réseau, erreur du serveur) : ce qui avait été affiché d'avance est défait (la case revient, le
-  texte retourne dans le champ s'il est vide), un message le dit, nommant les articles non ajoutés, jusqu'au
-  prochain envoi réussi. La page n'est jamais rechargée.
+- **Échec** (pas de réseau, ou refus du serveur, session expirée comprise) : ce qui avait été affiché d'avance est
+  défait (la case revient, le texte retourne dans le champ s'il est vide), un message dit lequel des deux, et nomme
+  les articles non ajoutés jusqu'à ce qu'ils le soient. La page n'est jamais rechargée.
+- « Vider les cochés » attend que les coches faites avant lui soient envoyées. De retour à l'écran (téléphone en
+  veille), la liste est redemandée : les changements diffusés pendant la veille ne sont pas rejoués.
 - Pas de mode hors ligne complet (voir § 9).
 - L'app Android rafraîchit la liste en revenant sur l'onglet, comme les autres pages.
 

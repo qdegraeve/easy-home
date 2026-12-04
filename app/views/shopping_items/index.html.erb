@@ -11,7 +11,8 @@
     is what it refreshes. %>
 <div class="mt-4 space-y-6 lg:max-w-2xl"
      data-controller="background-submit" data-action="submit->background-submit#submit"
-     data-background-submit-failed-message-value="<%= t(".failed") %>"
+     data-background-submit-offline-message-value="<%= t(".offline") %>"
+     data-background-submit-refused-message-value="<%= t(".refused") %>"
      data-background-submit-not-added-message-value="<%= t(".not_added") %>">
   <%= form_with model: ShoppingItem.new, url: shopping_items_path, class: "flex gap-2" do |f| %>
     <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",

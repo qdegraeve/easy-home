@@ -3,8 +3,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 
 // Sends forms in the background, so that several can follow each other without waiting: Turbo Drive cancels a
 // submission as soon as the next one starts, which would lose articles typed in a row or boxes checked quickly in
-// the shop. On the element around the forms (a form marked data-background-submit-ignore is left to Turbo). Marked
-// by the X-Background-Submit header, the server answers 204 and keeps its message for the refresh.
+// the shop. On the element around the forms. Marked by the X-Background-Submit header, the server answers 204 and
+// keeps its message for the refresh.
 //
 // What the gesture changes shows at once, before the answer (the network of a shop is often slow):
 // - the `field` target is emptied and keeps the focus, and its text appears faded at the end of the list (a copy of
@@ -13,51 +13,68 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   its _method, so that a second tap undoes the first.
 //
 // The sendings leave one after the other, in the order of the gestures: the list keeps that order, and each answer
-// finds the previous one done. Each waits 15 s at most. One that fails (no network, a server error) is undone on the
-// page: a check turns back, the text goes back to the field if it is empty, and the `status` target (an alert) names
-// what was not sent.
+// finds the previous one done. Each waits 15 s at most. A form marked data-background-submit-ignore ("Vider les
+// cochés") is left to Turbo, but only once the gestures before it are sent: it would otherwise clear the basket
+// before the last checks reach it.
+//
+// One that fails is undone on the page: a check turns back, the text goes back to the field if it is empty. The
+// `status` target (an alert) says it: no network, or a refusal of the server (an expired session redirects); and it
+// names the articles that could not go back to the field, until they are added again.
 //
 // The list is refreshed by this controller, not by a Turbo visit: it fetches the page and morphs its own element and
-// the toasts (the field keeps its focus, and what is being typed stays, see application.js). A visit would reload the
-// whole page when offline, cancel a visit of the user, or be dropped while another runs. So the refresh the server
-// broadcasts to every member (Shopping::RefreshList) comes here too, and waits like the page's own: never while
-// sendings wait (it would turn back checks not sent yet), once after the last one, one at a time, and again if asked
-// meanwhile. One that fails leaves the page as it is.
+// the toasts. A visit would reload the whole page when offline, cancel a visit of the user, or be dropped while
+// another runs. So the refresh the server broadcasts to every member (Shopping::RefreshList) comes here too, and
+// waits like the page's own: never while gestures wait to be sent (it would turn back checks not sent yet, or drop
+// faded articles), once after the last one, one at a time, and again if asked meanwhile; a page received while new
+// gestures were made is dropped and asked again. One that fails leaves the page as it is. The field keeps its text,
+// focused or not. Back on screen (the phone was asleep, the stream missed what others did), the list is refreshed.
 export default class extends Controller {
   static targets = ["field", "pendingTemplate", "pendingList", "status"]
-  static values = { failedMessage: String, notAddedMessage: String }
+  static values = { offlineMessage: String, refusedMessage: String, notAddedMessage: String }
 
   initialize() {
     this.queue = Promise.resolve()
     this.pending = 0
     this.anySent = false
+    this.failure = null
     this.notAdded = []
+    this.heldForm = null
     this.refreshing = false
     this.refreshAgain = false
     this.interceptRefresh = (event) => {
       if (event.target.getAttribute("action") === "refresh") event.detail.render = () => this.requestRefresh()
     }
-    // A failure stays said until a sending goes through again.
-    this.keepStatus = (event) => {
-      if (this.notAdded.length > 0 || this.failing) {
-        if (this.hasStatusTarget && event.target === this.statusTarget) event.preventDefault()
+    this.keepState = (event) => {
+      if (this.hasStatusTarget && event.target === this.statusTarget && !this.statusTarget.hidden) {
+        event.preventDefault()
       }
+    }
+    this.keepText = (event) => {
+      if (event.detail.attributeName === "value" && this.fieldTargets.includes(event.target)) event.preventDefault()
+    }
+    this.backOnScreen = () => {
+      if (document.visibilityState === "visible") this.requestRefresh()
     }
   }
 
   connect() {
     document.addEventListener("turbo:before-stream-render", this.interceptRefresh)
-    document.addEventListener("turbo:before-morph-element", this.keepStatus)
+    document.addEventListener("turbo:before-morph-element", this.keepState)
+    document.addEventListener("turbo:before-morph-attribute", this.keepText)
+    document.addEventListener("visibilitychange", this.backOnScreen)
   }
 
   disconnect() {
     document.removeEventListener("turbo:before-stream-render", this.interceptRefresh)
-    document.removeEventListener("turbo:before-morph-element", this.keepStatus)
+    document.removeEventListener("turbo:before-morph-element", this.keepState)
+    document.removeEventListener("turbo:before-morph-attribute", this.keepText)
+    document.removeEventListener("visibilitychange", this.backOnScreen)
   }
 
   submit(event) {
     const form = event.target
-    if (!(form instanceof HTMLFormElement) || "backgroundSubmitIgnore" in form.dataset) return
+    if (!(form instanceof HTMLFormElement)) return
+    if ("backgroundSubmitIgnore" in form.dataset) return this.hold(event, form)
 
     event.preventDefault()
     const field = this.fieldTargets.find((target) => form.contains(target))
@@ -69,6 +86,13 @@ export default class extends Controller {
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
     this.pending += 1
     this.queue = this.queue.then(() => this.send(form, body, { field, text, row }))
+  }
+
+  // A form left to Turbo waits for the gestures before it.
+  hold(event, form) {
+    if (this.pending === 0) return
+    event.preventDefault()
+    this.heldForm = form
   }
 
   showPending(field, text) {
@@ -92,7 +116,7 @@ export default class extends Controller {
   }
 
   async send(form, body, added) {
-    let sent = false
+    let failure = null
     try {
       const response = await fetch(form.action, {
         method: "POST",
@@ -101,43 +125,57 @@ export default class extends Controller {
         headers: { "X-Background-Submit": "1" },
         signal: AbortSignal.timeout(15000)
       })
-      sent = response.ok
+      if (!response.ok || response.redirected) failure = "refused"
     } catch {
-      // Offline, or no answer in time.
+      failure = "offline"
     }
-    if (sent) {
-      this.anySent = true
-      this.failing = false
-      this.notAdded = []
+    if (failure) {
+      this.undo(form, added, failure)
     } else {
-      this.undo(form, added)
+      this.anySent = true
+      this.failure = null
+      if (added.field) this.notAdded = this.notAdded.filter((text) => text !== added.text)
+      this.showStatus()
     }
     this.pending -= 1
     if (this.pending === 0) this.settle()
   }
 
   // What the page showed in advance is taken back, and the failure said.
-  undo(form, { field, text, row }) {
+  undo(form, { field, text, row }, failure) {
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
     if (field) {
       row?.remove()
       if (field.value === "") field.value = text
       else this.notAdded.push(text)
     }
-    this.failing = true
-    if (!this.hasStatusTarget) return
-
-    const notAdded = this.notAdded.length > 0 ? ` ${this.notAddedMessageValue} ${this.notAdded.join(", ")}.` : ""
-    this.statusTarget.textContent = this.failedMessageValue + notAdded
-    this.statusTarget.hidden = false
+    this.failure = failure
+    this.showStatus()
   }
 
-  // The last sending is answered: the list is refreshed if one of them reached the server, or if a refresh came from
-  // another member meanwhile.
+  showStatus() {
+    if (!this.hasStatusTarget) return
+
+    const failure = { offline: this.offlineMessageValue, refused: this.refusedMessageValue }[this.failure]
+    const notAdded = this.notAdded.length > 0 ? `${this.notAddedMessageValue} ${this.notAdded.join(", ")}.` : ""
+    const message = [failure, notAdded].filter(Boolean).join(" ")
+    this.statusTarget.textContent = message
+    this.statusTarget.hidden = message === ""
+  }
+
+  // The last gesture is answered: a held form goes (Turbo refreshes the page after it); otherwise the list is
+  // refreshed if one of them reached the server, or if a refresh came from another member meanwhile.
   settle() {
     const refresh = this.anySent || this.refreshAgain
     this.anySent = false
-    if (refresh) this.requestRefresh()
+    if (this.heldForm) {
+      const form = this.heldForm
+      this.heldForm = null
+      this.refreshAgain = false
+      form.requestSubmit()
+    } else if (refresh) {
+      this.requestRefresh()
+    }
   }
 
   requestRefresh() {
@@ -158,7 +196,10 @@ export default class extends Controller {
         headers: { Accept: "text/html" },
         signal: AbortSignal.timeout(15000)
       })
-      if (response.ok) this.render(await response.text())
+      const html = response.ok ? await response.text() : null
+      // Gestures made meanwhile are not in this page: it would take them back.
+      if (this.pending > 0) this.refreshAgain = true
+      else if (html) this.render(html)
     } catch {
       // Offline: the page stays as it is, with what failed taken back.
     } finally {

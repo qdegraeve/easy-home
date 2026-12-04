@@ -7,7 +7,8 @@ vi.mock("@hotwired/turbo-rails", () => ({ Turbo: { morphChildren: vi.fn() } }))
 
 const LIST = `
   <div data-controller="background-submit" data-action="submit->background-submit#submit"
-       data-background-submit-failed-message-value="Pas envoyé."
+       data-background-submit-offline-message-value="Pas envoyé."
+       data-background-submit-refused-message-value="Refusé."
        data-background-submit-not-added-message-value="Pas ajouté :">
     <form id="add" action="/courses" method="post">
       <input name="shopping_item[name]" data-background-submit-target="field">
@@ -65,6 +66,11 @@ describe("forms of the shopping list, sent in the background", () => {
     answers[index].resolve(response)
     await settle()
   }
+  const clearSubmit = () => {
+    const event = new Event("submit", { bubbles: true, cancelable: true })
+    document.querySelector("#clear").dispatchEvent(event)
+    return event.defaultPrevented
+  }
   const broadcastRefresh = () => {
     const event = new CustomEvent("turbo:before-stream-render", { bubbles: true, detail: { render: vi.fn() } })
     const stream = document.createElement("turbo-stream")
@@ -91,12 +97,22 @@ describe("forms of the shopping list, sent in the background", () => {
 
   it("sends nothing for an empty field, and leaves to Turbo a form marked to be ignored", async () => {
     add("   ")
-    const clear = new Event("submit", { bubbles: true, cancelable: true })
-    document.querySelector("#clear").dispatchEvent(clear)
     await settle()
 
     expect(window.fetch).not.toHaveBeenCalled()
-    expect(clear.defaultPrevented).toBe(false)
+    expect(clearSubmit()).toBe(false)
+  })
+
+  it("holds the clearing until the checks before it are sent, then lets Turbo send it", async () => {
+    const submitted = vi.spyOn(document.querySelector("#clear"), "requestSubmit").mockImplementation(() => {})
+    button().click()
+    expect(clearSubmit()).toBe(true)
+    await settle()
+    expect(submitted).not.toHaveBeenCalled()
+
+    await answer(0)
+    expect(submitted).toHaveBeenCalledTimes(1)
+    expect(refreshes()).toHaveLength(0)
   })
 
   it("checks or unchecks at once, and a second tap undoes the first", async () => {
@@ -199,5 +215,61 @@ describe("forms of the shopping list, sent in the background", () => {
     await settle()
     expect(Turbo.morphChildren).not.toHaveBeenCalled()
     expect(document.querySelector("#check")).not.toBeNull()
+  })
+  it("drops a page that comes back after new gestures, and asks for it again", async () => {
+    add("lait")
+    await settle()
+    await answer(0)
+    expect(refreshes()).toHaveLength(1)
+    button().click()
+    await answer(1, { ok: true, text: async () => `<main>${LIST}</main>` })
+
+    expect(Turbo.morphChildren).not.toHaveBeenCalled()
+    expect(button().getAttribute("aria-pressed")).toBe("false")
+    await answer(2)
+    expect(refreshes()).toHaveLength(2)
+  })
+
+  it("keeps naming an article not added through later sendings, until it is added again", async () => {
+    add("lait")
+    await settle()
+    field().value = "beu"
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+    field().value = ""
+    add("café")
+    await settle()
+    await answer(1)
+    expect(status().textContent).toBe("Pas ajouté : lait.")
+
+    add("lait")
+    await settle()
+    await answer(3)
+    expect(status().hidden).toBe(true)
+  })
+
+  it("says a refusal of the server, a redirect included, apart from a lost network", async () => {
+    add("lait")
+    await settle()
+    await answer(0, { ok: true, redirected: true })
+
+    expect(field().value).toBe("lait")
+    expect(status().textContent).toBe("Refusé.")
+  })
+
+  it("keeps the text of the field through a refresh, with or without the focus", () => {
+    const event = new CustomEvent("turbo:before-morph-attribute", {
+      bubbles: true, cancelable: true, detail: { attributeName: "value" }
+    })
+    field().dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it("refreshes the list when the page comes back on screen", () => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true })
+    document.dispatchEvent(new Event("visibilitychange"))
+
+    expect(refreshes()).toHaveLength(1)
   })
 })
