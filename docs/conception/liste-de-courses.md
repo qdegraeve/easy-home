@@ -1,9 +1,10 @@
 # Liste de courses
 
-> **Statut : proposée, à valider par le propriétaire.** Ses choix (3 décembre 2026) : une seule liste par foyer, pas
-> d'accès des invités par défaut (option dans leur accès), tout ne s'achète pas au même endroit, pas de notification.
-> Le 4 décembre : remplir la liste doit être immédiat, avec ou sans magasin choisi, et l'autocomplétion ne doit pas
-> interroger la base à chaque lettre. Onglet « Courses » proposé, à confirmer.
+> **Statut : validée par le propriétaire le 4 décembre 2026**, sur la maquette `docs/maquettes/v3/courses.html`. Ses
+> choix : une seule liste par foyer, pas d'accès des invités par défaut (option dans leur accès), tout ne s'achète pas
+> au même endroit, pas de notification ; remplir la liste doit être immédiat, avec ou sans magasin choisi, et
+> l'autocomplétion ne doit pas interroger la base à chaque lettre ; un onglet « Courses » entre Agenda et Maison ; la
+> puce de magasin choisie l'emporte sur le magasin retenu pour l'article.
 
 Objectif : une liste partagée par le foyer, où chacun ajoute ce qui manque au moment où il y pense, et que celui qui
 fait les courses coche au fil du magasin, les autres voyant la liste bouger **en direct**. Elle prolonge la promesse
@@ -14,7 +15,8 @@ l'utilisateur va le relire.**
 
 ## 1. Ce que voit l'utilisateur
 
-Un 4e onglet **« Courses »**, à côté de Tâches, Agenda et Maison : on ouvre la liste souvent, vite, d'une main, il ne
+Un 4e onglet **« Courses »**, entre Agenda et Maison (Tâches · Agenda · Courses · Maison) : on ouvre la liste
+souvent, vite, d'une main, il ne
 faut pas qu'elle soit cachée dans Maison.
 
 **Exigence principale : remplir la liste doit être immédiat.** Aucune question posée à l'ajout, aucun écran
