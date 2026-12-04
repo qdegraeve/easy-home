@@ -61,4 +61,14 @@ RSpec.describe Shopping::AddItem do
     expect(result.failure).to match([ :invalid, an_instance_of(ShoppingItem) ])
     expect(household.shopping_items).to be_empty
   end
+  it "puts the article in the store chosen, even one already in the list elsewhere, and keeps its own otherwise" do
+    leclerc, pharmacy = create(:store, household:, name: "Leclerc"), create(:store, household:, name: "Pharmacie")
+    toothpaste = create(:shopping_item, household:, name: "Dentifrice", store: pharmacy)
+
+    expect(described_class.new.call(household:, user:, text: "Lait", store: leclerc).value!.store).to eq(leclerc)
+    expect(described_class.new.call(household:, user:, text: "dentifrice", store: leclerc).value!).to eq(toothpaste)
+    expect(toothpaste.reload.store).to eq(leclerc)
+    expect(add("dentifrice").value!.reload.store).to eq(leclerc)
+    expect(add("Piles").value!.store).to be_nil
+  end
 end

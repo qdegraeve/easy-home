@@ -62,7 +62,7 @@ describe("forms of the shopping list, sent in the background", () => {
   const sent = () => posts().map(({ url, options }) => [
     new URL(url, document.baseURI).pathname, options.body.get("shopping_item[name]") ?? options.body.get("_method")
   ])
-  const answer = async (index, response = { ok: true }) => {
+  const answer = async (index, response = { ok: true, headers: new Headers() }) => {
     answers[index].resolve(response)
     await settle()
   }
@@ -145,7 +145,7 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(1)
     expect(refreshes()[0].url).toBe(document.baseURI)
 
-    await answer(2, { ok: true, text: async () => `<main>${LIST}</main><div id="toasts"><p>OK</p></div>` })
+    await answer(2, { ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main><div id="toasts"><p>OK</p></div>` })
     expect(Turbo.morphChildren).toHaveBeenCalledTimes(2)
     expect(Turbo.morphChildren.mock.calls[0][0]).toBe(document.querySelector("[data-controller]"))
     expect(Turbo.morphChildren.mock.calls[1][0]).toBe(document.getElementById("toasts"))
@@ -202,7 +202,7 @@ describe("forms of the shopping list, sent in the background", () => {
     broadcastRefresh()
     expect(refreshes()).toHaveLength(1)
 
-    await answer(1, { ok: true, text: async () => `<main>${LIST}</main>` })
+    await answer(1, { ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main>` })
     expect(refreshes()).toHaveLength(2)
     expect(Turbo.morphChildren).toHaveBeenCalledTimes(1)
   })
@@ -222,7 +222,7 @@ describe("forms of the shopping list, sent in the background", () => {
     await answer(0)
     expect(refreshes()).toHaveLength(1)
     button().click()
-    await answer(1, { ok: true, text: async () => `<main>${LIST}</main>` })
+    await answer(1, { ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main>` })
 
     expect(Turbo.morphChildren).not.toHaveBeenCalled()
     expect(button().getAttribute("aria-pressed")).toBe("false")
@@ -251,7 +251,7 @@ describe("forms of the shopping list, sent in the background", () => {
   it("says a refusal of the server, a redirect included, apart from a lost network", async () => {
     add("lait")
     await settle()
-    await answer(0, { ok: true, redirected: true })
+    await answer(0, { ok: true, headers: new Headers(), redirected: true })
 
     expect(field().value).toBe("lait")
     expect(status().textContent).toBe("Refusé.")
@@ -271,5 +271,31 @@ describe("forms of the shopping list, sent in the background", () => {
     document.dispatchEvent(new Event("visibilitychange"))
 
     expect(refreshes()).toHaveLength(1)
+  })
+
+  it("shows for a few seconds what an answer names, through refreshes, until a new article", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+    const place = () => document.getElementById("place-7")
+    document.querySelector("#add").insertAdjacentHTML("afterend", "<div id=\"place-7\" hidden></div>")
+    add("ampoule")
+    await vi.advanceTimersByTimeAsync(0)
+    answers[0].resolve({ ok: true, headers: new Headers({ "X-Background-Reveal": "place-7" }) })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(place().hidden).toBe(false)
+
+    answers[1].resolve({ ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main>` })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(place().hidden).toBe(false)
+    await vi.advanceTimersByTimeAsync(8000)
+    expect(place().hidden).toBe(true)
+
+    answers.length = 0
+    add("pain")
+    await vi.advanceTimersByTimeAsync(0)
+    answers[0].resolve({ ok: true, headers: new Headers({ "X-Background-Reveal": "place-7" }) })
+    await vi.advanceTimersByTimeAsync(0)
+    add("lait")
+    expect(place().hidden).toBe(true)
+    vi.useRealTimers()
   })
 })

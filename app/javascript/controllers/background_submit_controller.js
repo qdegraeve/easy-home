@@ -28,6 +28,9 @@ import { Turbo } from "@hotwired/turbo-rails"
 // faded articles), once after the last one, one at a time, and again if asked meanwhile; a page received while new
 // gestures were made is dropped and asked again. One that fails leaves the page as it is. The field keeps its text,
 // focused or not. Back on screen (the phone was asleep, the stream missed what others did), the list is refreshed.
+//
+// An answer can name an element to show for a few seconds (X-Background-Reveal: its id), kept through refreshes: the
+// stores offered for an article added without one ("Ranger chez …"). A new article, or a tap inside it, hides it.
 export default class extends Controller {
   static targets = ["field", "pendingTemplate", "pendingList", "status"]
   static values = { offlineMessage: String, refusedMessage: String, notAddedMessage: String }
@@ -39,6 +42,7 @@ export default class extends Controller {
     this.failure = null
     this.notAdded = []
     this.heldForm = null
+    this.revealed = null
     this.refreshing = false
     this.refreshAgain = false
     this.interceptRefresh = (event) => {
@@ -65,6 +69,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.revealTimer)
     document.removeEventListener("turbo:before-stream-render", this.interceptRefresh)
     document.removeEventListener("turbo:before-morph-element", this.keepState)
     document.removeEventListener("turbo:before-morph-attribute", this.keepText)
@@ -78,6 +83,7 @@ export default class extends Controller {
 
     event.preventDefault()
     const field = this.fieldTargets.find((target) => form.contains(target))
+    if (field || this.revealedElement()?.contains(form)) this.hide()
     const text = field?.value.trim()
     if (field && text === "") return
 
@@ -126,6 +132,7 @@ export default class extends Controller {
         signal: AbortSignal.timeout(15000)
       })
       if (!response.ok || response.redirected) failure = "refused"
+      else this.reveal(response.headers.get("X-Background-Reveal"))
     } catch {
       failure = "offline"
     }
@@ -208,12 +215,37 @@ export default class extends Controller {
     }
   }
 
+reveal(id) {
+  if (!id) return
+  this.hide()
+  this.revealed = id
+  this.revealTimer = setTimeout(() => this.hide(), 8000)
+  this.showRevealed()
+}
+
+hide() {
+  clearTimeout(this.revealTimer)
+  const element = this.revealedElement()
+  if (element) element.hidden = true
+  this.revealed = null
+}
+
+revealedElement() {
+  return this.revealed ? document.getElementById(this.revealed) : null
+}
+
+showRevealed() {
+  const element = this.revealedElement()
+  if (element) element.hidden = false
+}
+
   render(html) {
     const page = new DOMParser().parseFromString(html, "text/html")
     const list = page.querySelector(`[data-controller~="${this.identifier}"]`)
     if (!list || !this.element.isConnected) return
 
     Turbo.morphChildren(this.element, list)
+    this.showRevealed()
     const toasts = document.getElementById("toasts")
     const newToasts = page.getElementById("toasts")
     // A message of this refresh replaces those shown; none leaves them (the "Annuler" of a clearing).

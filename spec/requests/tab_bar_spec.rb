@@ -8,7 +8,9 @@ RSpec.describe "Tab bar", type: :request do
   before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
   def lit_links
-    response.parsed_body.css("a[aria-current]").map { |link| [ link.text.squish, link["aria-current"] ] }
+    # The sections only: the store chips of the shopping list light their own.
+    response.parsed_body.css("a[aria-current]").reject { |link| link.ancestors("nav[aria-label=Magasins]").any? }
+      .map { |link| [ link.text.squish, link["aria-current"] ] }
   end
 
   it "lights Maison on the practical information of the house" do

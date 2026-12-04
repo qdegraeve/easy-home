@@ -4,16 +4,22 @@
 class ShoppingItem < ApplicationRecord
   NAME_MAX = 100
   QUANTITY_MAX = 30
+  AISLE_MAX = 30
 
   belongs_to :household
   belongs_to :added_by, class_name: "User", optional: true
   belongs_to :checked_by, class_name: "User", optional: true
+  # None: "N'importe où".
+  belongs_to :store, optional: true
 
   normalizes :name, with: ->(name) { name.squish }
   normalizes :quantity, with: ->(quantity) { quantity.squish.presence }
+  normalizes :aisle, with: ->(aisle) { aisle.squish.presence }
 
   validates :name, presence: true, length: { maximum: NAME_MAX }
   validates :quantity, length: { maximum: QUANTITY_MAX }
+  validates :aisle, length: { maximum: AISLE_MAX }
+  validate :store_of_the_household
   validates :key, uniqueness: { scope: :household_id }
 
   scope :listed, -> { where(cleared_at: nil) }
@@ -29,5 +35,11 @@ class ShoppingItem < ApplicationRecord
 
   def checked?
     checked_at.present?
+  end
+
+  private
+
+  def store_of_the_household
+    errors.add(:store, :invalid) if store && store.household_id != household_id
   end
 end
