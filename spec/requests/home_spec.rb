@@ -225,13 +225,15 @@ RSpec.describe "Home", type: :request do
 
       page = response.parsed_body
       expect(page.at_css("h1").text).to eq("Aujourd'hui")
-      expect(page.text.squish).to include("18 novembre 2026 Bonjour Léa.")
+      expect(page.text.squish).to include("18 novembre 2026 · Bonjour Léa.")
       expect(page.css("main section h2").map { |heading| heading.text.squish })
-        .to eq([ "En retard · 2", "Aujourd'hui · 1" ])
+        .to eq([ "En retard · 2", "Aujourd'hui · 1", "Les prochains jours" ])
       expect(page.css("section[aria-labelledby=late] li").map { |row| row.text.squish[/\A\D+?(?= prévu)/] })
         .to eq([ "Purger les radiateurs", "Mesurer le pH" ])
       expect(page.at_css("#late-badge")).to be_nil
-      expect(page.text).not_to include("Nettoyer le skimmer")
+      # A task to come is only among the next days (a computer), never in the lists of today.
+      expect(page.css("section[aria-labelledby=late], section[aria-labelledby=due-today]").text)
+        .not_to include("Nettoyer le skimmer")
       # The week and the views of the agenda are in the agenda, a tab of its own.
       expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
       expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Maison])
@@ -239,6 +241,28 @@ RSpec.describe "Home", type: :request do
       views = page.css("nav[aria-label='Vues des tâches'] a")
       expect(views.map { |view| [ view.text, view["href"], view["aria-current"], view["data-turbo-action"] ] })
         .to eq([ [ "Aujourd'hui", root_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
+    end
+
+    it "shows the next 5 days beside the list, each with its tasks and opening itself, never in the Android app" do
+      task("Nettoyer le skimmer", "2026-11-21")
+      task("Changer les draps", "2026-11-24")
+      task("Purger les radiateurs", "2026-11-25")
+      sign_in
+
+      get root_path
+
+      days = response.parsed_body.css("section[aria-labelledby=next-days] li a")
+      expect(days.map { |day| day.text.squish }).to eq(
+        [ "jeu 19 Rien de prévu", "ven 20 Rien de prévu", "sam 21 Nettoyer le skimmer", "dim 22 Rien de prévu",
+          "lun 23 Rien de prévu" ]
+      )
+      expect(days[2]["href"]).to eq(agenda_day_path("2026-11-21"))
+      expect(days[2]["data-controller"]).to eq("modal-link")
+      expect(days[2]["aria-label"]).to eq("samedi 21 novembre, 1 chose prévue")
+
+      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+      expect(response.parsed_body.at_css("section[aria-labelledby=next-days]")).to be_nil
     end
 
     it "pushes the history above today in the Android app, so that today stays the start page of the tab" do

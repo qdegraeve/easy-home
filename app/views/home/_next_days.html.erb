@@ -1,0 +1,28 @@
+<%# "Les prochains jours", beside the list on a computer (desktop mockups): the days after today, one a row, their tasks
+    as the chips of the agenda; a day opens itself as in the agenda (a dialog). Locals: days, entries. %>
+<% chip_class = "max-w-full truncate rounded px-2 text-sm font-semibold leading-6" %>
+<%# On white with a border, not on the cream of the other lists: the pastel chips would not stand out of it. %>
+<section aria-labelledby="next-days">
+  <h2 id="next-days" class="mb-2 font-semibold"><%= t(".title") %></h2>
+  <ol class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
+    <% days.each do |day| %>
+      <% chips = day_chips(day, entries[day]) %>
+      <li>
+        <%= link_to agenda_day_path(day.iso8601), id: "next-day-#{day.iso8601}", data: modal_link_data,
+              aria: { label: day_label(day, entries[day], nil) },
+              class: "flex items-baseline gap-3 px-4 py-3 hover:bg-subtle active:bg-subtle" do %>
+          <span class="w-16 shrink-0 text-sm font-semibold text-muted"><%= l(day, format: "%a %-d") %></span>
+          <% if chips.any? %>
+            <span class="flex min-w-0 flex-wrap gap-1.5">
+              <% chips.each do |chip| %>
+                <span class="<%= class_names(chip_class, chip.tone) %>"><%= chip.label %></span>
+              <% end %>
+            </span>
+          <% else %>
+            <span class="text-sm text-muted"><%= t(".nothing") %></span>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

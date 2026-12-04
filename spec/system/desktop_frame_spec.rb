@@ -4,6 +4,10 @@ require "rails_helper"
 # the settings, with no header at the top; "Ajouter une tâche" is a button in the header of the page instead of the
 # floating "+" of a phone.
 RSpec.describe "The app on a computer", type: :system do
+  include ActiveSupport::Testing::TimeHelpers
+
+  after { travel_back }
+
   # A computer: the window is resized once the browser is up, back to the phone of the other specs afterwards.
   after { page.current_window.resize_to(390, 844) }
 
@@ -37,5 +41,41 @@ RSpec.describe "The app on a computer", type: :system do
 
     click_on "Maison du lagon"
     expect(page).to have_css("h1", text: "Mes foyers")
+  end
+
+  # Critical journey: Aujourd'hui on two columns, what is to do on the left, the next days on the right; a day opens
+  # in a dialog, the history is a button of the header.
+  it "shows today beside the next days, opens one of them, then the history" do
+    travel_to(Time.zone.parse("2026-11-18 10:00"))
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    { "Purger les radiateurs" => "2026-11-18", "Nettoyer le skimmer" => "2026-11-21" }.each do |title, due_on|
+      task = create(:task, household: user.households.sole, title:, template_key: nil, recurrence_type: "once",
+                           recurrence_config: { "due_on" => due_on })
+      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone)
+    end
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    expect(page).to have_css("h1", text: "Aujourd'hui")
+    page.current_window.resize_to(1280, 900)
+
+    expect(find("section[aria-labelledby=due-today]")).to have_content("Purger les radiateurs")
+    next_days = find("section[aria-labelledby=next-days]")
+    # Side by side: the next days start level with the list, on its right.
+    box = ->(selector) { page.evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
+    left, right = box.("section[aria-labelledby=due-today]"), box.("section[aria-labelledby=next-days]")
+    expect(right["left"]).to be > left["right"]
+    expect(right["top"]).to be_within(40).of(left["top"])
+    expect(page).to have_no_css("nav[aria-label='Vues des tâches']")
+
+    within(next_days) { find("a#next-day-2026-11-21", text: "Nettoyer le skimmer").click }
+    within("dialog#modal-dialog[open]") { expect(page).to have_css("h1", text: "Samedi 21 novembre") }
+    find("dialog#modal-dialog[open]").send_keys(:escape)
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+
+    click_on "Historique"
+    expect(page).to have_css("h1", text: "Historique")
   end
 end

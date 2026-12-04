@@ -5,7 +5,8 @@ fr:
       month_year: "%B %Y"
   time:
     formats:
-      hour: "%-H h %M"
+      # Non-breaking spaces: "8 h 10" is never cut over two lines.
+      hour: "%-H\u00A0h\u00A0%M"
   activemodel:
     errors:
       models:
@@ -246,6 +247,10 @@ fr:
       next_task: "Prochaine tâche : %{what},"
       water_plant: "Arroser %{name}"
       add: "Ajouter"
+      history: "Historique"
+    next_days:
+      title: "Les prochains jours"
+      nothing: "Rien de prévu"
   house:
     show:
       title: "Maison"
