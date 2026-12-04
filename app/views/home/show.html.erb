@@ -7,8 +7,10 @@
 <div class="rounded-3xl bg-sun-soft px-4 py-4 lg:max-w-2xl">
   <div class="flex items-baseline justify-between gap-3">
     <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
+    <%# On a computer the household is at the foot of the sidebar, and this place holds "Ajouter une tâche". %>
     <%= link_to @household.name, households_path,
-          class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
+          class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline md:hidden" %>
+    <%= render "shared/add_task_button", return_to: root_path %>
   </div>
   <p class="mt-1 font-semibold"><%= l(@today, format: :long).upcase_first %></p>
   <p class="text-sm"><%= t(".hello", name: Current.user.display_name) %></p>

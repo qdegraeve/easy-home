@@ -26,7 +26,13 @@
   <body class="<%= content_for(:body_class) || "bg-paper text-ink" %> antialiased">
     <%# In the Android app, the native top bar replaces this header (settings: button of the "Aujourd'hui" page). %>
     <% if authenticated? && !hotwire_native_app? %>
-      <header class="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
+      <%# On a computer, the sidebar carries the name and the settings instead (shared/tab_bar). %>
+      <header
+        class="<%= class_names(
+          "sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur",
+          "md:hidden": show_tabs?
+        ) %>"
+      >
         <div class="mx-auto flex max-w-md items-center justify-between px-4 py-2 md:max-w-none">
           <%= link_to root_path, class: "flex min-h-11 items-center gap-2 font-semibold text-ink" do %>
             <%= image_tag "/icon.svg", alt: "", class: "size-7" %><%= t(".app_name") %>
