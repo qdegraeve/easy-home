@@ -9,7 +9,8 @@ RSpec.describe Shopping::ClearChecked do
     milk = create(:shopping_item, household:)
     other_household = create(:shopping_item, :checked)
 
-    result = described_class.new.call(household:)
+    result = nil
+    expect { result = described_class.new.call(household:) }.to refresh_the_list_of(household)
 
     expect(result.value!).to eq([ bread.id ])
     expect(household.shopping_items.listed).to eq([ milk ])

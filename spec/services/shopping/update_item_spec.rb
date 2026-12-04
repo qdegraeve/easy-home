@@ -5,7 +5,9 @@ RSpec.describe Shopping::UpdateItem do
   let(:item) { create(:shopping_item, household:, name: "Lait") }
 
   it "changes the name and the quantity" do
-    result = described_class.new.call(item:, params: { name: "Lait d'avoine", quantity: "500 g" })
+    result = nil
+    expect { result = described_class.new.call(item:, params: { name: "Lait d'avoine", quantity: "500 g" }) }
+      .to refresh_the_list_of(household)
 
     expect(result.value!.reload).to have_attributes(name: "Lait d'avoine", key: "lait d'avoine", quantity: "500 g")
   end

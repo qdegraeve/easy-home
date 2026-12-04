@@ -1,20 +1,31 @@
 <%# An article of the list: a tap on the circle checks it (it goes to the basket) or unchecks it; "Modifier" opens its
-    sheet. Who added it is shown when it is someone else. Locals: item. %>
-<div class="flex min-h-14 items-center gap-3 px-3 py-1" id="<%= dom_id(item) %>">
-  <%= button_to shopping_item_check_path(item), method: item.checked? ? :delete : :post,
-        aria: { label: t(item.checked? ? ".uncheck" : ".check", name: item.name), pressed: item.checked? },
-        class: class_names(
-          "grid size-11 shrink-0 place-items-center rounded-full",
-          "text-transparent": !item.checked?, "text-white": item.checked?
-        ) do %>
-    <span class="<%= class_names(
-      "grid size-8 place-items-center rounded-full border-2",
-      "border-field bg-paper": !item.checked?, "border-action bg-action": item.checked?
-    ) %>"><%= icon(:check, size: 18) %></span>
+    sheet. Who added it is shown when it is someone else. The look follows aria-pressed, which the page turns at once
+    on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
+    follows too, so that a second tap undoes the first. Locals: item. %>
+<div class="group/row flex min-h-14 items-center gap-3 px-3 py-1" id="<%= dom_id(item) %>">
+  <%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
+    <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
+    <button
+      type="submit"
+      aria-pressed="<%= item.checked? %>"
+      aria-label="<%= t(item.checked? ? ".uncheck" : ".check", name: item.name) %>"
+      data-label-pressed="<%= t(".uncheck", name: item.name) %>"
+      data-label-unpressed="<%= t(".check", name: item.name) %>"
+      class="group grid size-11 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-white"
+    >
+      <span
+        class="grid size-8 place-items-center rounded-full border-2 border-field bg-paper
+               group-aria-pressed:border-action group-aria-pressed:bg-action"
+      ><%= icon(:check, size: 18) %></span>
+    </button>
   <% end %>
   <div class="min-w-0 flex-1">
-    <p class="<%= class_names("font-medium", "text-muted line-through": item.checked?) %>">
-      <%= item.name %><% if item.quantity %> <span class="font-normal text-muted">· <%= item.quantity %></span><% end %>
+    <p
+      class="font-medium group-has-[[aria-pressed=true]]/row:text-muted
+             group-has-[[aria-pressed=true]]/row:line-through"
+    >
+      <%= item.name %>
+      <% if item.quantity %><span class="font-normal text-muted">· <%= item.quantity %></span><% end %>
     </p>
     <% if item.added_by && item.added_by != Current.user %>
       <p class="text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>

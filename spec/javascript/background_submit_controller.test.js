@@ -14,9 +14,12 @@ describe("forms of the shopping list, sent in the background", () => {
         <form id="add" action="/courses" method="post">
           <input name="shopping_item[name]" data-background-submit-target="field">
         </form>
-        <form id="check" action="/courses/1/check" method="post">
+        <ul data-background-submit-target="pendingList"></ul>
+        <template data-background-submit-target="pendingTemplate"><li><span data-name></span></li></template>
+        <form id="check" action="/courses/1/check" method="post" data-background-submit-toggle>
           <input type="hidden" name="_method" value="delete">
-          <button>Décocher « Lait »</button>
+          <button aria-pressed="true" aria-label="Décocher « Lait »"
+                  data-label-pressed="Décocher « Lait »" data-label-unpressed="Cocher « Lait »"></button>
         </form>
       </div>`
     // Each request waits until the test answers it.
@@ -37,6 +40,7 @@ describe("forms of the shopping list, sent in the background", () => {
   })
 
   const field = () => document.querySelector("input[name='shopping_item[name]']")
+  const button = () => document.querySelector("#check button")
   const add = (name) => {
     field().value = name
     document.querySelector("#add").requestSubmit()
@@ -58,17 +62,62 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(sent()).toEqual([["/courses", "3 avocats"]])
   })
 
+  it("shows the articles sent at once, at the end of the list, until the list is refreshed", async () => {
+    add("  3 avocats ")
+    add("lait")
+    await settle()
+
+    expect([...document.querySelectorAll("ul li")].map((row) => row.textContent)).toEqual(["3 avocats", "lait"])
+  })
+
+  it("keeps the faded articles through a refresh that comes while sendings wait, not after", async () => {
+    add("lait")
+    await settle()
+    const morph = () => {
+      const event = new CustomEvent("turbo:before-morph-element", { bubbles: true, cancelable: true })
+      document.querySelector("ul").dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(morph()).toBe(true)
+
+    answers[0].resolve({ ok: true })
+    await settle()
+    expect(morph()).toBe(false)
+  })
+
   it("sends nothing for an empty field", async () => {
     add("   ")
     await settle()
 
     expect(window.fetch).not.toHaveBeenCalled()
+    expect(document.querySelectorAll("ul li")).toHaveLength(0)
+  })
+
+  it("checks or unchecks at once, and a second tap undoes the first", async () => {
+    const method = document.querySelector("#check input[name=_method]")
+
+    button().click()
+    expect(button().getAttribute("aria-pressed")).toBe("false")
+    expect(button().getAttribute("aria-label")).toBe("Cocher « Lait »")
+    expect(method.value).toBe("post")
+
+    button().click()
+    expect(button().getAttribute("aria-pressed")).toBe("true")
+    expect(button().getAttribute("aria-label")).toBe("Décocher « Lait »")
+    expect(method.value).toBe("delete")
+
+    await settle()
+    answers[0].resolve({ ok: true })
+    await settle()
+    answers[1].resolve({ ok: true })
+    await settle()
+    expect(sent()).toEqual([["/courses/1/check", "delete"], ["/courses/1/check", "post"]])
   })
 
   it("sends one after the other, in the order of the gestures, then refreshes the list once", async () => {
     add("lait")
     add("café")
-    document.querySelector("#check button").click()
+    button().click()
     await settle()
     expect(sent()).toEqual([["/courses", "lait"]])
 

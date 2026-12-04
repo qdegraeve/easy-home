@@ -8,6 +8,7 @@ module Shopping
     def call(household:, user:, text:)
       entry = Shopping::Entry.parse(text)
       item = yield save(household, entry, user)
+      yield Shopping::RefreshList.new.call(household:)
 
       Success(item)
     end

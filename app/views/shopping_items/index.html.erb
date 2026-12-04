@@ -2,6 +2,8 @@
   <%# Each gesture (add, check) comes back to this page: morphed, the field keeps its focus and the keyboard stays. %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
+<%# What another member does appears here too (Shopping::RefreshList). %>
+<%= turbo_stream_from @household, :shopping %>
 <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
 <%# Adding must be immediate: a name, Enter, and the next one at once; checks too, one after the other in the shop.
@@ -27,6 +29,19 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <%# An article sent appears at once, faded, at the end of the list, until the list comes back from the server
+      with it. %>
+  <template data-background-submit-target="pendingTemplate">
+    <li class="flex min-h-14 items-center gap-3 px-3 py-1 text-muted" aria-busy="true">
+      <span class="grid size-11 shrink-0 place-items-center">
+        <span class="size-8 rounded-full border-2 border-dashed border-field"></span>
+      </span>
+      <span class="font-medium" data-name></span>
+    </li>
+  </template>
+  <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface empty:hidden"
+      data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
 
   <% if @in_basket.any? %>
     <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>

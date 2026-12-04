@@ -14,7 +14,7 @@ RSpec.describe "Shopping items", type: :request do
   end
 
   def rows
-    response.parsed_body.css("main li").map { |row| row.text.squish }
+    response.parsed_body.css("main ul > li").map { |row| row.text.squish }
   end
 
   it "redirects a visitor to the sign in form" do

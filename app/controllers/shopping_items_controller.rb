@@ -47,7 +47,7 @@ class ShoppingItemsController < ApplicationController
 
   def destroy
     item = find_item
-    item.destroy!
+    Shopping::RemoveItem.new.call(item:)
     back_to_list(notice: t(".success", name: item.name))
   end
 

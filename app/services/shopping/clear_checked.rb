@@ -12,6 +12,7 @@ module Shopping
         household.shopping_items.where(id: ids).update_all(cleared_at: Time.current)
         ids
       end
+      yield Shopping::RefreshList.new.call(household:)
 
       Success(ids)
     end

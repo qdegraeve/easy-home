@@ -8,6 +8,15 @@ RSpec.describe "Shopping list", type: :system do
     find_field("Ajouter un article…")
   end
 
+  def sign_in(email)
+    visit root_path
+    fill_in "Ton adresse e-mail", with: email
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    go_to_tab("Courses")
+    expect(page).to have_css("h1", text: "Courses")
+  end
+
   def rows
     page.all("main li").map { |row| row.text.split("\n").first }
   end
@@ -61,5 +70,29 @@ RSpec.describe "Shopping list", type: :system do
     click_on "Retirer de la liste"
     expect(page).to have_content("« Café » retiré de la liste.")
     expect(page).to have_no_css("li", text: "Café")
+  end
+
+  it "shows on the phone of another member, without reloading, what one adds, checks and clears" do
+    quentin = create(:user, :with_household, email: "quentin@example.com", name: "Quentin")
+    create(:household_member, household: quentin.households.sole, role: :member,
+                              user: create(:user, email: "lea@example.com", name: "Léa"))
+    using_session(:lea) { sign_in("lea@example.com") }
+    sign_in("quentin@example.com")
+
+    field.send_keys("lait", :enter)
+    expect(page).to have_css("li", text: "Lait")
+    using_session(:lea) do
+      expect(page).to have_css("li", text: "ajouté par Quentin")
+      click_on "Cocher « Lait »"
+      expect(page).to have_content("Dans le panier · 1")
+    end
+
+    expect(page).to have_content("Dans le panier · 1")
+    click_on "Vider les cochés"
+    expect(page).to have_content("1 article retiré de la liste.")
+    using_session(:lea) do
+      expect(page).to have_no_content("Dans le panier")
+      expect(page).to have_content("Rien à acheter")
+    end
   end
 end

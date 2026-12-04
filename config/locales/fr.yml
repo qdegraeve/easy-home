@@ -304,6 +304,7 @@ fr:
       title: "Courses"
       placeholder: "Ajouter un article…"
       add: "Ajouter"
+      pending: "En cours d'envoi"
       empty_title: "Rien à acheter"
       empty_body: "Tape un article ci-dessus, puis Entrée : il est dans la liste de tout le foyer."
       basket:
