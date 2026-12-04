@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Courses</title>
-  <meta name="description" content="Onglet Courses : ajout rapide, magasins, autocomplétion locale (maquette cliquable).">
+  <meta name="description" content="Onglet Courses : ajout rapide, magasins, autocomplétion locale.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -343,7 +343,11 @@ function showToast(text) {
 $("field").addEventListener("input", suggest)
 $("field").addEventListener("keydown", (e) => {
   const open = !$("suggest").hidden
-  if (e.key === "ArrowDown" && open) { active = Math.min(active + 1, suggestions.length - 1); highlight(); e.preventDefault() }
+  if (e.key === "ArrowDown" && open) {
+    active = Math.min(active + 1, suggestions.length - 1)
+    highlight()
+    e.preventDefault()
+  }
   if (e.key === "ArrowUp" && open) { active = Math.max(active - 1, 0); highlight(); e.preventDefault() }
   if (e.key === "Escape") $("suggest").hidden = true
   if (e.key === "Enter") {
