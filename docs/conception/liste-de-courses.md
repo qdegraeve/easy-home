@@ -16,8 +16,7 @@ l'utilisateur va le relire.**
 ## 1. Ce que voit l'utilisateur
 
 Un 4e onglet **« Courses »**, entre Agenda et Maison (Tâches · Agenda · Courses · Maison) : on ouvre la liste
-souvent, vite, d'une main, il ne
-faut pas qu'elle soit cachée dans Maison.
+souvent, vite, d'une main, il ne faut pas qu'elle soit cachée dans Maison.
 
 **Exigence principale : remplir la liste doit être immédiat.** Aucune question posée à l'ajout, aucun écran
 intermédiaire, le clavier ne se ferme jamais entre deux articles. Taper un nom puis Entrée suffit toujours ; tout le
