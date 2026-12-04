@@ -37,5 +37,15 @@ RSpec.describe "Sessions", type: :request do
       expect(response).to redirect_to(new_session_path)
       expect(user.sessions.count).to eq(0)
     end
+
+    it "goes back to a page of the site only" do
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      delete session_path, params: { return_to: "//evil.example.com" }
+      expect(response).to redirect_to(new_session_path)
+
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      delete session_path, params: { return_to: "/invitations/abc" }
+      expect(response).to redirect_to("/invitations/abc")
+    end
   end
 end

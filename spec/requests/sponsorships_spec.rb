@@ -85,15 +85,30 @@ RSpec.describe "Sponsorships", type: :request do
       expect(Invitation.find_usable(invitation.token)).to eq(invitation)
     end
 
-    it "tells someone signed in they have an account, without using the link" do
+    it "asks someone signed in with another account to sign out, then comes back to the link, unused" do
       sign_in(create(:user))
 
       get invitation_path(invitation.token)
-      expect(response.body).to include("Tu as déjà un compte.")
+      expect(response.parsed_body.text).to include("Ce lien est pour marc@example.com, pas pour ce compte.")
+      expect(response.body).not_to include("Tu as déjà un compte.")
       post invitation_acceptance_path(invitation.token)
-
       expect(response).to redirect_to(invitation_path(invitation.token))
+
+      delete session_path, params: { return_to: invitation_path(invitation.token) }
+      expect(response).to redirect_to(invitation_path(invitation.token))
+      follow_redirect!
+      expect(response.parsed_body.text).to include("Créer ton compte")
       expect(Invitation.find_usable(invitation.token)).to eq(invitation)
+    end
+
+    it "tells someone signed in with this address they have an account" do
+      user = create(:user, email: "marc@example.com")
+      invitation
+      sign_in(user)
+
+      get invitation_path(invitation.token)
+
+      expect(response.body).to include("Tu as déjà un compte.")
     end
   end
 end
