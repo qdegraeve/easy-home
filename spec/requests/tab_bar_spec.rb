@@ -1,0 +1,27 @@
+require "rails_helper"
+
+# The section lit in the tab bar (a sidebar on a computer): the one a page belongs to, Réglages for the settings and
+# the pages opened from them.
+RSpec.describe "Tab bar", type: :request do
+  let(:user) { create(:user, :with_household) }
+
+  before { post session_path, params: { email: user.email, password: "passwordpassword" } }
+
+  def lit_links
+    response.parsed_body.css("a[aria-current]").map { |link| [ link.text.squish, link["aria-current"] ] }
+  end
+
+  it "lights Maison on the practical information of the house" do
+    get household_infos_path
+
+    expect(lit_links).to eq([ [ "Maison", "true" ] ])
+  end
+
+  it "lights Réglages on the settings, and on a page opened from them" do
+    get settings_path
+    expect(lit_links).to eq([ [ "Réglages", "page" ] ])
+
+    get edit_notification_settings_path
+    expect(lit_links).to eq([ [ "Réglages", "true" ] ])
+  end
+end

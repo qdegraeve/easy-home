@@ -209,8 +209,8 @@ module ApplicationHelper
     tasks: %w[home today/waterings history],
     agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
     house: %w[
-      house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
-      locations
+      house house_tasks tasks equipment equipments/suggestions plants plants/photos plants/analyses
+      plants/analysis_questions households locations household_infos subject_photos
     ]
   }.freeze
 
@@ -232,7 +232,7 @@ module ApplicationHelper
     )
   end
 
-  # Section of the tab bar the current page belongs to (nil for the settings).
+  # Section of the tab bar the current page belongs to (nil for the settings, lit in the sidebar on a computer).
   def current_tab
     return if controller_path == "households" && action_name.in?(%w[index new create])
 

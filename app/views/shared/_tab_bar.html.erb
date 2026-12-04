@@ -30,7 +30,9 @@
       <%= link_to household.name, households_path,
             class: "block truncate px-3 pb-2 text-xs text-muted underline-offset-2 hover:underline" %>
     <% end %>
-    <%= link_to settings_path, aria: { current: ("page" if current_page?(settings_path)) },
+    <%# Lit on the settings and the pages opened from them (an account, the members), outside every section. %>
+    <%= link_to settings_path,
+          aria: { current: (current_page?(settings_path) ? "page" : ("true" if current_tab.nil?)) },
           class: tab_link_class(current_tab.nil?) do %>
       <%= icon(:sliders_horizontal, size: 22) %><%= t("layouts.application.settings") %>
     <% end %>
