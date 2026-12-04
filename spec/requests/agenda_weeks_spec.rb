@@ -23,7 +23,8 @@ RSpec.describe "Agenda, week view", type: :request do
     page.css("ol[aria-labelledby=week-title] a")
   end
 
-  # The chips of a day, [label, classes]: on a phone (hidden on a computer), or on a computer (shown by md:line-clamp-2).
+  # The chips of a day, [label, classes]: on a phone (hidden on a computer), or on a computer (shown by
+  # md:line-clamp-2).
   def chips(page, date, computer: false)
     page.at_css("a#day-#{date}").css("span.truncate")
       .select { |chip| chip["class"].include?("md:line-clamp-2") == computer }
