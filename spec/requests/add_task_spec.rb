@@ -50,7 +50,8 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     get agenda_day_path("2026-12-12")
     link = response.parsed_body.at_css("a#add-on-day")
     expect(link.text.squish).to eq("Ajouter le sam 12 déc.")
-    expect(link["href"]).to eq(new_task_path(on: "2026-12-12", return_to: agenda_path(week: "2026-12-12")))
+    expect(link["href"])
+      .to eq(new_task_path(on: "2026-12-12", return_to: agenda_path(week: "2026-12-12", day: "2026-12-12")))
 
     get agenda_day_path("2026-12-10")
     expect(response.parsed_body.at_css("a#add-on-day")).to be_present

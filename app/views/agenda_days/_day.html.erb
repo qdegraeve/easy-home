@@ -48,9 +48,11 @@
     <p class="rounded-2xl bg-surface px-3 py-4 text-sm text-muted" id="day-nothing"><%= nothing %></p>
   <% end %>
 
-  <%# Added on this day (today or later): the form opens with it as its first date, then back to its week. %>
+  <%# Added on this day (today or later): the form opens with it as its first date, then back to its week, the day
+      chosen in it (below the week on a computer). %>
   <% if date >= Time.zone.today && policy(Task.new(household: @household)).create? %>
-    <%= link_to new_task_path(on: date.iso8601, return_to: agenda_path(week: date.iso8601)), id: "add-on-day",
+    <% back = agenda_path(week: date.iso8601, day: date.iso8601) %>
+    <%= link_to new_task_path(on: date.iso8601, return_to: back), id: "add-on-day",
           class: button_class(:secondary, block: true) do %>
       <%= icon(:plus) %><%= t("agenda_days.show.add", day: l(date, format: "%a %-d %b")) %>
     <% end %>
