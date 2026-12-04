@@ -9,7 +9,8 @@ RSpec.describe Shopping::ClearChecked do
     milk = create(:shopping_item, household:)
     other_household = create(:shopping_item, :checked)
 
-    result = described_class.new.call(household:)
+    result = nil
+    expect { result = described_class.new.call(household:) }.to refresh_the_list_of(household)
 
     expect(result.value!).to eq([ bread.id ])
     expect(household.shopping_items.listed).to eq([ milk ])
@@ -31,7 +32,9 @@ RSpec.describe Shopping::ClearChecked do
     earlier = create(:shopping_item, :cleared, household:)
     create(:shopping_item, household:)
 
-    expect(described_class.new.call(household:).failure).to eq([ :nothing_checked ])
+    result = nil
+    expect { result = described_class.new.call(household:) }.not_to refresh_the_list_of(household)
+    expect(result.failure).to eq([ :nothing_checked ])
     expect(earlier.reload.cleared_at).to be_present
   end
 end

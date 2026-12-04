@@ -4,12 +4,12 @@ module ShoppingItems
     include ShoppingListResponse
 
     def create
-      find_item.update!(checked_at: Time.current, checked_by: Current.user)
+      Shopping::CheckItem.new.call(item: find_item, user: Current.user)
       back_to_list
     end
 
     def destroy
-      find_item.update!(checked_at: nil, checked_by: nil)
+      Shopping::UncheckItem.new.call(item: find_item)
       back_to_list
     end
 

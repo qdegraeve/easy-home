@@ -11,6 +11,7 @@ module Shopping
         yield drop_cleared_namesake(item)
         yield save(item)
       end
+      yield Shopping::RefreshList.new.call(household: item.household)
 
       Success(item)
     end

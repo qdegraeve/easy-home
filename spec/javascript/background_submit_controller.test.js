@@ -3,118 +3,273 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Turbo } from "@hotwired/turbo-rails"
 import BackgroundSubmitController from "../../app/javascript/controllers/background_submit_controller"
 
-vi.mock("@hotwired/turbo-rails", () => ({ Turbo: { session: { refresh: vi.fn() } } }))
+vi.mock("@hotwired/turbo-rails", () => ({ Turbo: { morphChildren: vi.fn() } }))
+
+const LIST = `
+  <div data-controller="background-submit" data-action="submit->background-submit#submit"
+       data-background-submit-offline-message-value="Pas envoyé."
+       data-background-submit-refused-message-value="Refusé."
+       data-background-submit-not-added-message-value="Pas ajouté :">
+    <form id="add" action="/courses" method="post">
+      <input name="shopping_item[name]" data-background-submit-target="field">
+    </form>
+    <p role="alert" hidden data-background-submit-target="status"></p>
+    <ul data-background-submit-target="pendingList"></ul>
+    <template data-background-submit-target="pendingTemplate"><li><span data-name></span></li></template>
+    <form id="check" action="/courses/1/check" method="post" data-background-submit-toggle>
+      <input type="hidden" name="_method" value="delete">
+      <button aria-pressed="true" aria-label="Décocher « Lait »"
+              data-label-pressed="Décocher « Lait »" data-label-unpressed="Cocher « Lait »"></button>
+    </form>
+    <form id="clear" action="/courses/clearance" method="post" data-background-submit-ignore></form>
+  </div>`
 
 describe("forms of the shopping list, sent in the background", () => {
   let application, answers
 
   beforeEach(async () => {
-    document.body.innerHTML = `
-      <div data-controller="background-submit" data-action="submit->background-submit#submit">
-        <form id="add" action="/courses" method="post">
-          <input name="shopping_item[name]" data-background-submit-target="field">
-        </form>
-        <form id="check" action="/courses/1/check" method="post">
-          <input type="hidden" name="_method" value="delete">
-          <button>Décocher « Lait »</button>
-        </form>
-      </div>`
-    // Each request waits until the test answers it.
+    document.body.innerHTML = LIST
+    // Each request waits until the test answers it: the sendings (POST) and the refreshes of the list (GET).
     answers = []
-    window.fetch = vi.fn(() => new Promise((resolve, reject) => answers.push({ resolve, reject })))
-    Turbo.session.refresh.mockClear()
+    window.fetch = vi.fn((url, options) => new Promise((resolve, reject) => {
+      answers.push({ url, options, resolve, reject })
+    }))
+    Turbo.morphChildren.mockClear()
     application = Application.start()
     application.register("background-submit", BackgroundSubmitController)
     await Promise.resolve()
   })
 
   // Stopping the application does not disconnect its controllers: the elements are removed first, so that a
-  // controller of a test never listens to the turbo:load of the next one.
+  // controller of a test never listens to the events of the next one.
   afterEach(async () => {
     document.body.innerHTML = ""
     await settle()
     application.stop()
   })
 
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
   const field = () => document.querySelector("input[name='shopping_item[name]']")
+  const button = () => document.querySelector("#check button")
+  const status = () => document.querySelector("[role=alert]")
+  const pendingRows = () => [...document.querySelectorAll("ul li")].map((row) => row.textContent)
   const add = (name) => {
     field().value = name
     document.querySelector("#add").requestSubmit()
   }
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
-  const sent = () => window.fetch.mock.calls.map(([url, options]) => [
-    new URL(url).pathname, options.body.get("shopping_item[name]") ?? options.body.get("_method")
+  const posts = () => answers.filter(({ options }) => options.method === "POST")
+  const refreshes = () => answers.filter(({ options }) => !options.method)
+  const sent = () => posts().map(({ url, options }) => [
+    new URL(url, document.baseURI).pathname, options.body.get("shopping_item[name]") ?? options.body.get("_method")
   ])
-
-  it("empties the field at once, keeps its focus, and sends what was typed with the header of the server", async () => {
-    add("3 avocats")
+  const answer = async (index, response = { ok: true }) => {
+    answers[index].resolve(response)
     await settle()
+  }
+  const clearSubmit = () => {
+    const event = new Event("submit", { bubbles: true, cancelable: true })
+    document.querySelector("#clear").dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  const broadcastRefresh = () => {
+    const event = new CustomEvent("turbo:before-stream-render", { bubbles: true, detail: { render: vi.fn() } })
+    const stream = document.createElement("turbo-stream")
+    stream.setAttribute("action", "refresh")
+    document.body.append(stream)
+    stream.dispatchEvent(event)
+    stream.remove()
+    event.detail.render()
+  }
 
-    expect(field().value).toBe("")
-    expect(document.activeElement).toBe(field())
-    const [, options] = window.fetch.mock.calls[0]
-    expect(options.method).toBe("POST")
-    expect(options.headers).toEqual({ "X-Background-Submit": "1" })
-    expect(sent()).toEqual([["/courses", "3 avocats"]])
-  })
+  it("empties the field at once, keeps its focus, shows the article faded, and sends it marked for the server",
+    async () => {
+      add("  3 avocats ")
+      add("lait")
+      await settle()
 
-  it("sends nothing for an empty field", async () => {
+      expect(field().value).toBe("")
+      expect(document.activeElement).toBe(field())
+      expect(pendingRows()).toEqual(["3 avocats", "lait"])
+      expect(answers[0].options.headers).toEqual({ "X-Background-Submit": "1" })
+      expect(answers[0].options.signal).toBeInstanceOf(AbortSignal)
+      expect(sent()).toEqual([["/courses", "  3 avocats "]])
+    })
+
+  it("sends nothing for an empty field, and leaves to Turbo a form marked to be ignored", async () => {
     add("   ")
     await settle()
 
     expect(window.fetch).not.toHaveBeenCalled()
+    expect(clearSubmit()).toBe(false)
   })
 
-  it("sends one after the other, in the order of the gestures, then refreshes the list once", async () => {
+  it("holds the clearing until the checks before it are sent, then lets Turbo send it", async () => {
+    const submitted = vi.spyOn(document.querySelector("#clear"), "requestSubmit").mockImplementation(() => {})
+    button().click()
+    expect(clearSubmit()).toBe(true)
+    await settle()
+    expect(submitted).not.toHaveBeenCalled()
+
+    await answer(0)
+    expect(submitted).toHaveBeenCalledTimes(1)
+    expect(refreshes()).toHaveLength(0)
+  })
+
+  it("checks or unchecks at once, and a second tap undoes the first", async () => {
+    const method = document.querySelector("#check input[name=_method]")
+
+    button().click()
+    expect(button().getAttribute("aria-pressed")).toBe("false")
+    expect(button().getAttribute("aria-label")).toBe("Cocher « Lait »")
+    expect(method.value).toBe("post")
+    button().click()
+    expect(button().getAttribute("aria-pressed")).toBe("true")
+    expect(method.value).toBe("delete")
+
+    await settle()
+    await answer(0)
+    expect(sent()).toEqual([["/courses/1/check", "delete"], ["/courses/1/check", "post"]])
+  })
+
+  it("sends one after the other, then fetches the list once and morphs it with the toasts", async () => {
+    document.body.insertAdjacentHTML("beforeend", "<div id=\"toasts\"></div>")
     add("lait")
     add("café")
-    document.querySelector("#check button").click()
     await settle()
     expect(sent()).toEqual([["/courses", "lait"]])
 
-    answers[0].resolve({ ok: true })
-    await settle()
+    await answer(0)
     expect(sent()).toEqual([["/courses", "lait"], ["/courses", "café"]])
-    answers[1].resolve({ ok: true })
-    await settle()
-    expect(sent().at(-1)).toEqual(["/courses/1/check", "delete"])
-    expect(Turbo.session.refresh).not.toHaveBeenCalled()
+    expect(refreshes()).toHaveLength(0)
+    await answer(1)
+    expect(refreshes()).toHaveLength(1)
+    expect(refreshes()[0].url).toBe(document.baseURI)
 
-    answers[2].resolve({ ok: true })
-    await settle()
-    expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)
-    expect(Turbo.session.refresh).toHaveBeenCalledWith(document.baseURI)
+    await answer(2, { ok: true, text: async () => `<main>${LIST}</main><div id="toasts"><p>OK</p></div>` })
+    expect(Turbo.morphChildren).toHaveBeenCalledTimes(2)
+    expect(Turbo.morphChildren.mock.calls[0][0]).toBe(document.querySelector("[data-controller]"))
+    expect(Turbo.morphChildren.mock.calls[1][0]).toBe(document.getElementById("toasts"))
   })
 
-  it("gives the text back to an empty field when its sending fails, never over what is being typed", async () => {
+  it("takes back what failed, says it, and never refreshes the page when nothing was sent", async () => {
     add("lait")
+    add("café")
     await settle()
     answers[0].reject(new TypeError("offline"))
     await settle()
-    expect(field().value).toBe("lait")
-
-    add("café")
-    await settle()
     field().value = "beu"
-    answers[1].resolve({ ok: false, status: 422 })
+    answers[1].resolve({ ok: false, status: 500 })
     await settle()
+    button().click()
+    await settle()
+    answers[2].reject(new TypeError("offline"))
+    await settle()
+
     expect(field().value).toBe("beu")
+    expect(pendingRows()).toEqual([])
+    expect(button().getAttribute("aria-pressed")).toBe("true")
+    expect(status().hidden).toBe(false)
+    expect(status().textContent).toBe("Pas envoyé. Pas ajouté : café.")
+    expect(refreshes()).toHaveLength(0)
+
+    field().value = ""
+    add("thé")
+    await settle()
+    answers[3].reject(new TypeError("offline"))
+    await settle()
+    expect(field().value).toBe("thé")
   })
 
-  it("never starts a refresh while one runs: the next one waits for the page to be loaded", async () => {
+  it("names the articles it could not give back to the field", async () => {
     add("lait")
     await settle()
-    answers[0].resolve({ ok: true })
+    field().value = "beu"
+    answers[0].reject(new TypeError("offline"))
     await settle()
+
+    expect(status().textContent).toBe("Pas envoyé. Pas ajouté : lait.")
+  })
+
+  it("lets a refresh broadcast by another member wait for the sendings, then refreshes once", async () => {
+    add("lait")
+    await settle()
+    broadcastRefresh()
+    expect(refreshes()).toHaveLength(0)
+
+    await answer(0)
+    expect(refreshes()).toHaveLength(1)
+    broadcastRefresh()
+    broadcastRefresh()
+    expect(refreshes()).toHaveLength(1)
+
+    await answer(1, { ok: true, text: async () => `<main>${LIST}</main>` })
+    expect(refreshes()).toHaveLength(2)
+    expect(Turbo.morphChildren).toHaveBeenCalledTimes(1)
+  })
+
+  it("refreshes at once on a broadcast when nothing waits, and keeps the page as it is when offline", async () => {
+    broadcastRefresh()
+    expect(refreshes()).toHaveLength(1)
+
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+    expect(Turbo.morphChildren).not.toHaveBeenCalled()
+    expect(document.querySelector("#check")).not.toBeNull()
+  })
+  it("drops a page that comes back after new gestures, and asks for it again", async () => {
+    add("lait")
+    await settle()
+    await answer(0)
+    expect(refreshes()).toHaveLength(1)
+    button().click()
+    await answer(1, { ok: true, text: async () => `<main>${LIST}</main>` })
+
+    expect(Turbo.morphChildren).not.toHaveBeenCalled()
+    expect(button().getAttribute("aria-pressed")).toBe("false")
+    await answer(2)
+    expect(refreshes()).toHaveLength(2)
+  })
+
+  it("keeps naming an article not added through later sendings, until it is added again", async () => {
+    add("lait")
+    await settle()
+    field().value = "beu"
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+    field().value = ""
     add("café")
     await settle()
-    answers[1].resolve({ ok: true })
-    await settle()
-    expect(Turbo.session.refresh).toHaveBeenCalledTimes(1)
+    await answer(1)
+    expect(status().textContent).toBe("Pas ajouté : lait.")
 
-    document.dispatchEvent(new Event("turbo:load"))
-    expect(Turbo.session.refresh).toHaveBeenCalledTimes(2)
-    document.dispatchEvent(new Event("turbo:load"))
-    expect(Turbo.session.refresh).toHaveBeenCalledTimes(2)
+    add("lait")
+    await settle()
+    await answer(3)
+    expect(status().hidden).toBe(true)
+  })
+
+  it("says a refusal of the server, a redirect included, apart from a lost network", async () => {
+    add("lait")
+    await settle()
+    await answer(0, { ok: true, redirected: true })
+
+    expect(field().value).toBe("lait")
+    expect(status().textContent).toBe("Refusé.")
+  })
+
+  it("keeps the text of the field through a refresh, with or without the focus", () => {
+    const event = new CustomEvent("turbo:before-morph-attribute", {
+      bubbles: true, cancelable: true, detail: { attributeName: "value" }
+    })
+    field().dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it("refreshes the list when the page comes back on screen", () => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true })
+    document.dispatchEvent(new Event("visibilitychange"))
+
+    expect(refreshes()).toHaveLength(1)
   })
 })

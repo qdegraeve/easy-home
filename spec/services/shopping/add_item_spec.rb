@@ -9,8 +9,9 @@ RSpec.describe Shopping::AddItem do
     described_class.new.call(household:, user: by, text:)
   end
 
-  it "adds the article typed, its count as the quantity, by its author" do
-    item = add("3 avocats").value!
+  it "adds the article typed, its count as the quantity, by its author, and refreshes the list" do
+    item = nil
+    expect { item = add("3 avocats").value! }.to refresh_the_list_of(household)
 
     expect(item).to have_attributes(name: "Avocats", quantity: "3", added_by: user, checked_at: nil)
   end
@@ -54,7 +55,8 @@ RSpec.describe Shopping::AddItem do
   end
 
   it "refuses an empty name" do
-    result = add("   ")
+    result = nil
+    expect { result = add("   ") }.not_to refresh_the_list_of(household)
 
     expect(result.failure).to match([ :invalid, an_instance_of(ShoppingItem) ])
     expect(household.shopping_items).to be_empty

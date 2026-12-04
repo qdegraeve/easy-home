@@ -304,6 +304,10 @@ fr:
       title: "Courses"
       placeholder: "Ajouter un article…"
       add: "Ajouter"
+      pending: "En cours d'envoi"
+      offline: "Pas envoyé : vérifie le réseau, puis réessaie."
+      refused: "Pas envoyé : recharge la page, puis réessaie."
+      not_added: "Pas ajouté :"
       empty_title: "Rien à acheter"
       empty_body: "Tape un article ci-dessus, puis Entrée : il est dans la liste de tout le foyer."
       basket:

@@ -8,7 +8,9 @@ RSpec.describe Shopping::RestoreCleared do
     typed_again = create(:shopping_item, household:)
     elsewhere = create(:shopping_item, :cleared)
 
-    result = described_class.new.call(household:, ids: [ bread.id, typed_again.id, elsewhere.id ])
+    result = nil
+    expect { result = described_class.new.call(household:, ids: [ bread.id, typed_again.id, elsewhere.id ]) }
+      .to refresh_the_list_of(household)
 
     expect(result.value!).to eq(1)
     expect(bread.reload).to have_attributes(cleared_at: nil, checked_at: be_present)
@@ -16,6 +18,8 @@ RSpec.describe Shopping::RestoreCleared do
   end
 
   it "fails when nothing comes back" do
-    expect(described_class.new.call(household:, ids: [])).to be_failure
+    result = nil
+    expect { result = described_class.new.call(household:, ids: []) }.not_to refresh_the_list_of(household)
+    expect(result).to be_failure
   end
 end
