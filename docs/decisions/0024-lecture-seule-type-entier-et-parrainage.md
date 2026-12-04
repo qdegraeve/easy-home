@@ -41,4 +41,5 @@ proche pour son propre foyer. Conception : `docs/conception/partage-et-parrainag
 - Limite assumée : un compte créé peut créer son foyer et inviter des proches ; le parrainage contrôle le premier
   cercle seulement.
 - `bin/rails accounts:admin EMAIL=… ENABLED=1` nomme un administrateur, à lancer en production pour le propriétaire.
+- Le parrainage s'envoie depuis le panel admin (ADR 0025), qui remplace l'écran « Parrainer quelqu'un » de Mon compte.
 - L'unicité des accès d'un invité devient `NULLS NOT DISTINCT` (PostgreSQL 15 et plus).

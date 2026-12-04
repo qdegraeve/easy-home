@@ -38,4 +38,27 @@ RSpec.describe "Sponsorships", type: :system do
     expect(page).to have_content("Chez Marc")
     expect(page).to have_no_content(admin.household_members.sole.household.name)
   end
+
+  it "disables an account from the admin panel, which can no longer sign in" do
+    marc = create(:user, :with_household, name: "Marc", email: "marc@example.com")
+
+    visit new_session_path
+    fill_in "Ton adresse e-mail", with: "lea@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    click_on "Réglages"
+    click_on "Administration"
+    click_on marc.email
+    accept_confirm { click_on "Désactiver" }
+    expect(page).to have_content("Compte désactivé : il ne peut plus se connecter.")
+    click_on "Retour à l'application"
+    click_on "Réglages"
+    click_on "Se déconnecter"
+    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+
+    fill_in "Ton adresse e-mail", with: "marc@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    expect(page).to have_content("Ce compte est désactivé.")
+  end
 end
