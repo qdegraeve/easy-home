@@ -4,7 +4,7 @@ RSpec.describe ShoppingItemPolicy do
   subject { described_class.new(user, item) }
 
   let(:item) { create(:shopping_item) }
-  let(:actions) { %i[index show create new update edit destroy check clear] }
+  let(:actions) { %i[index show create new update edit destroy check place clear] }
 
   context "for a member of the household" do
     let(:user) { create(:household_member, household: item.household, role: :member).user }

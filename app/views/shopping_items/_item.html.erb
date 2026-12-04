@@ -1,8 +1,10 @@
 <%# An article of the list: a tap on the circle checks it (it goes to the basket) or unchecks it; "Modifier" opens its
     sheet. Who added it is shown when it is someone else. The look follows aria-pressed, which the page turns at once
     on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
-    follows too, so that a second tap undoes the first. Locals: item. %>
-<div class="group/row flex min-h-14 items-center gap-3 px-3 py-1" id="<%= dom_id(item) %>">
+    follows too, so that a second tap undoes the first. An article without a store has the stores ready, hidden:
+    just added, the page shows them for a few seconds (background_submit_controller.js, X-Background-Reveal); one tap
+    puts it there, nothing leaves it "N'importe où". Locals: item, stores. %>
+<div id="<%= dom_id(item) %>" class="group/row flex min-h-14 flex-wrap items-center gap-x-3 px-3 py-1">
   <%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
     <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
     <button
@@ -33,4 +35,16 @@
   </div>
   <%= link_to t(".edit"), edit_shopping_item_path(item), class: small_action_class,
         aria: { label: t(".edit_label", name: item.name) } %>
+  <% if item.store_id.nil? && stores.any? %>
+    <div id="place-<%= item.id %>" hidden role="group" aria-label="<%= t(".place_label", name: item.name) %>"
+         class="-mx-3 mb-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-sun-soft px-3 py-2 pl-17
+                text-sm text-muted">
+      <%= t(".place") %>
+      <% stores.each do |store| %>
+        <%= button_to store.name, shopping_item_placement_path(item), method: :patch, params: { store_id: store.id },
+              class: "inline-flex min-h-10 items-center rounded-full bg-paper px-3 font-semibold text-ink " \
+                     "ring-1 ring-line hover:bg-subtle" %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

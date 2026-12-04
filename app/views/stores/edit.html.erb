@@ -1,0 +1,15 @@
+<%# Rename a store, or delete it: its articles stay in the list, "N'importe où". %>
+<div class="mx-auto max-w-md md:mx-0">
+  <%= back_link_to t("stores.back"), stores_path %>
+  <h1 class="mt-2 text-2xl font-bold" data-screen-title>
+    <%= page_title t(".title", name: @store.name_in_database) %>
+  </h1>
+  <div class="mt-6">
+    <%= render "form", store: @store, url: store_path(@store), method: :patch, submit: t(".submit") %>
+  </div>
+  <%= button_to t(".destroy"), store_path(@store), method: :delete,
+        form: { class: "mt-6 flex justify-center",
+                data: confirm_data(t(".destroy_confirm", name: @store.name_in_database), button: t(".destroy"),
+                                   danger: true) },
+        class: small_action_class(:danger) %>
+</div>

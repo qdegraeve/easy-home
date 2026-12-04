@@ -72,7 +72,7 @@ RSpec.describe "Shopping items", type: :request do
     expect(milk.reload.checked_at).to be_nil
 
     get edit_shopping_item_path(milk)
-    expect(response.parsed_body.at_css("h1").text).to eq("« Lait »")
+    expect(response.parsed_body.at_css("h1").text.squish).to eq("« Lait »")
     patch shopping_item_path(milk), params: { shopping_item: { name: "Lait", quantity: "6" } }
     expect(flash[:notice]).to eq("« Lait » enregistré.")
     expect(milk.reload.quantity).to eq("6")
