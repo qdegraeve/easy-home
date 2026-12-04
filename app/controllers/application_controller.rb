@@ -7,6 +7,9 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
+  # The household named at the foot of the sidebar on a computer.
+  helper_method :current_household
+
   private
 
   def pundit_user

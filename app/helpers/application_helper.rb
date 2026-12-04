@@ -141,11 +141,12 @@ module ApplicationHelper
 
   # Classes of a button or a link styled as one (UX review, "Bouton"): 48 px high, one action color.
   # Destructive actions use :danger, always behind a confirmation.
+  # block: as wide as the column on a phone, its own size on a computer (where a whole-width button reads as a bar).
   def button_class(variant = :primary, block: false)
     class_names(
       "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm",
       BUTTON_VARIANTS.fetch(variant),
-      "w-full": block
+      "w-full md:w-auto md:self-start": block
     )
   end
 
@@ -208,8 +209,8 @@ module ApplicationHelper
     tasks: %w[home today/waterings history],
     agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
     house: %w[
-      house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
-      locations
+      house house_tasks tasks equipment equipments/suggestions plants plants/photos plants/analyses
+      plants/analysis_questions households locations household_infos subject_photos
     ]
   }.freeze
 
@@ -221,7 +222,17 @@ module ApplicationHelper
     @show_tabs = !hotwire_native_app? && authenticated? && Current.user.present? && policy_scope(Household).exists?
   end
 
-  # Section of the tab bar the current page belongs to (nil for the settings).
+  # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
+  def tab_link_class(current)
+    class_names(
+      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-11 md:flex-none md:flex-row",
+      "md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-sm",
+      "font-semibold text-action md:bg-action-soft md:text-action-strong": current,
+      "text-muted hover:text-ink md:hover:bg-subtle": !current
+    )
+  end
+
+  # Section of the tab bar the current page belongs to (nil for the settings, lit in the sidebar on a computer).
   def current_tab
     return if controller_path == "households" && action_name.in?(%w[index new create])
 
