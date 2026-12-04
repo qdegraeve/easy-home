@@ -10,6 +10,9 @@ application.register("address-autocomplete", AddressAutocompleteController)
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 
+import BackgroundSubmitController from "./background_submit_controller"
+application.register("background-submit", BackgroundSubmitController)
+
 import Bridge__ButtonController from "./bridge/button_controller"
 application.register("bridge--button", Bridge__ButtonController)
 

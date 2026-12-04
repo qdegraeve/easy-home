@@ -152,8 +152,9 @@ Gradle fusionne ces fichiers avec ceux de `main`, **seulement en debug**, comme 
 - `HotwireBottomNavigationController` (Hotwire Native) relie la barre d'onglets aux navigateurs : un appui change
   d'onglet, un second appui sur l'onglet actif revient à sa page de départ ; la barre se masque dans une modal et quand
   le clavier est ouvert. `lazyLoadTabs` : un onglet ne charge sa page qu'au premier appui.
-- `navigatorConfigurations()` : déclare **trois navigateurs**, un par onglet (`MainTabs.kt`) : `tasks` sur `/`
-  (Tâches : Aujourd'hui, puis Historique), `agenda` sur `/agenda`, `house` sur `/house`. Chacun a **sa propre pile** :
+- `navigatorConfigurations()` : déclare **quatre navigateurs**, un par onglet (`MainTabs.kt`) : `tasks` sur `/`
+  (Tâches : Aujourd'hui, puis Historique), `agenda` sur `/agenda`, `shopping` sur `/courses` (la liste de courses),
+  `house` sur `/house`. Chacun a **sa propre pile** :
   on peut ouvrir une plante dans Maison, passer dans l'Agenda, puis revenir dans Maison sur la même plante.
 
 Note sur `R.layout.activity_main` : `R` est une classe générée par le build qui donne un identifiant à chaque

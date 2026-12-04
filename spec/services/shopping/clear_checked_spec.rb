@@ -1,0 +1,28 @@
+require "rails_helper"
+
+RSpec.describe Shopping::ClearChecked do
+  let(:household) { create(:household) }
+
+  it "takes the basket out of the list, for good once the next one is cleared" do
+    earlier = create(:shopping_item, :cleared, household:)
+    bread = create(:shopping_item, :checked, household:)
+    milk = create(:shopping_item, household:)
+    other_household = create(:shopping_item, :checked)
+
+    result = described_class.new.call(household:)
+
+    expect(result.value!).to eq([ bread.id ])
+    expect(household.shopping_items.listed).to eq([ milk ])
+    expect(household.shopping_items.cleared).to eq([ bread ])
+    expect(ShoppingItem.exists?(earlier.id)).to be(false)
+    expect(other_household.reload.cleared_at).to be_nil
+  end
+
+  it "fails when nothing is checked, and keeps what was cleared before" do
+    earlier = create(:shopping_item, :cleared, household:)
+    create(:shopping_item, household:)
+
+    expect(described_class.new.call(household:).failure).to eq([ :nothing_checked ])
+    expect(earlier.reload.cleared_at).to be_present
+  end
+end

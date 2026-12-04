@@ -17,6 +17,14 @@ RSpec.describe "Tab bar", type: :request do
     expect(lit_links).to eq([ [ "Maison", "true" ] ])
   end
 
+  it "lights Courses on the shopping list and on the sheet of an article" do
+    get shopping_items_path
+    expect(lit_links).to eq([ [ "Courses", "page" ] ])
+
+    get edit_shopping_item_path(create(:shopping_item, household: user.households.sole))
+    expect(lit_links).to eq([ [ "Courses", "true" ] ])
+  end
+
   it "lights Réglages on the settings, and on a page opened from them" do
     get settings_path
     expect(lit_links).to eq([ [ "Réglages", "page" ] ])
