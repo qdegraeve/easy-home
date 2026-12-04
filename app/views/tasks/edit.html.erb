@@ -1,10 +1,11 @@
-<div class="mx-auto max-w-md">
+<%# A readable column aligned on the title on a computer, its labels on the left (desktop mockups). %>
+<div class="mx-auto max-w-md md:mx-0 md:max-w-[760px]">
   <%= task_back_link(@task.subject) %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", title: @task.title) %></h1>
 
-  <div class="mt-6">
+  <div class="mt-6 md:mt-2">
     <%= render "form", form: @form, url: task_path(@task), method: :patch, adding: false, house: @task.subject.nil?,
-          submit: t(".submit"), task: @task %>
+          submit: t(".submit"), task: @task, cancel_url: @task.subject || house_tasks_path %>
   </div>
 
   <%# Deleted from here or from its sheet, not from the rows of a list (design review: always behind a confirmation). %>

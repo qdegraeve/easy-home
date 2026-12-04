@@ -972,6 +972,7 @@ fr:
         other: "Tous les %{count} ans, le %{date}"
       first_day: "1er"
     form:
+      cancel: "Annuler"
       title_placeholder: "Ex. Engrais, tailler, rempoter"
       title_placeholder_house: "Ex. Sortir la poubelle jaune, aérer la cave"
       repeat: "Quand ?"
