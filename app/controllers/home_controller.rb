@@ -1,7 +1,10 @@
 # Today, the first view of the Tâches tab (UX review v3, "Organisation en trois onglets"): what is late, what is left
 # to do today, what was done today (undoable), then the tasks done when needed, with their "Fait". The days around are
-# in the agenda (AgendaWeeksController, AgendaMonthsController), the tasks one by one in the history.
+# in the agenda (AgendaWeeksController, AgendaMonthsController), the tasks one by one in the history; on a computer,
+# the next days are beside the list too.
 class HomeController < ApplicationController
+  NEXT_DAYS = 5
+
   def show
     @household = current_household
     return redirect_to(new_household_path) unless @household
@@ -21,6 +24,7 @@ class HomeController < ApplicationController
     load_on_demand
     @has_content ||= @done_today.any?
     load_nothing_due_details if @due_today.empty?
+    load_next_days if @has_content && !hotwire_native_app?
     load_rain
   end
 
@@ -54,6 +58,14 @@ class HomeController < ApplicationController
     @on_demand_tasks = policy_scope(Task).where(household: @household).active.on_demand.includes(:subject)
       .sort_by { |task| HistoryHelper.searchable(task.title) }
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
+  end
+
+  # "Les prochains jours", beside the list on a computer (desktop mockups): the days after today as in the agenda.
+  # Never in the Android app, whose screen is a phone's.
+  def load_next_days
+    @next_days = @today.tomorrow..(@today + NEXT_DAYS)
+    @next_entries = CalendarQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
+      .call(household_ids: @household.id, from: @next_days.first, to: @next_days.last, today: @today)
   end
 
   # For the "nothing to do today" state: the next task to come.
