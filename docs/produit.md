@@ -26,6 +26,8 @@ Les plantes cumulent tous ces problèmes : l'arrosage dépend de chaque espèce 
 4. **Partager le foyer** : plusieurs membres qui voient tous les mêmes tâches, avec leur « Comment faire » et leurs
    notes « À savoir », et des invités aux droits restreints (pet-sitter, voisin pendant les vacances).
 5. **Démarrer vite** : déclarer ses équipements génère les tâches d'entretien associées.
+6. **Faire les courses ensemble** : une liste de courses partagée par le foyer, remplie en un geste et cochée au
+   magasin, mise à jour en direct chez tous (`docs/conception/liste-de-courses.md`).
 
 ## Concepts clés
 
