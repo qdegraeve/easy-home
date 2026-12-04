@@ -95,4 +95,21 @@ RSpec.describe "Shopping list", type: :system do
       expect(page).to have_content("Rien à acheter")
     end
   end
+  it "takes back a check made without network, says it, and keeps the page" do
+    household = create(:user, :with_household, email: "quentin@example.com").households.sole
+    create(:shopping_item, household:, name: "Lait")
+    sign_in("quentin@example.com")
+
+    field.send_keys("beu")
+    page.driver.browser.network.emulate_network_conditions(offline: true)
+    click_on "Cocher « Lait »"
+    expect(page).to have_css("[role=alert]", text: "Pas envoyé : vérifie le réseau, puis réessaie.")
+    expect(page).to have_button("Cocher « Lait »")
+    expect(field.value).to eq("beu")
+
+    page.driver.browser.network.emulate_network_conditions(offline: false)
+    click_on "Cocher « Lait »"
+    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_no_css("[role=alert]")
+  end
 end

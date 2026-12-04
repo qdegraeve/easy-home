@@ -7,9 +7,12 @@
 <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
 <%# Adding must be immediate: a name, Enter, and the next one at once; checks too, one after the other in the shop.
-    The forms are sent in the background (background_submit_controller.js), the field emptied at once. %>
+    The forms are sent in the background (background_submit_controller.js), the field emptied at once; this element
+    is what it refreshes. %>
 <div class="mt-4 space-y-6 lg:max-w-2xl"
-     data-controller="background-submit" data-action="submit->background-submit#submit">
+     data-controller="background-submit" data-action="submit->background-submit#submit"
+     data-background-submit-failed-message-value="<%= t(".failed") %>"
+     data-background-submit-not-added-message-value="<%= t(".not_added") %>">
   <%= form_with model: ShoppingItem.new, url: shopping_items_path, class: "flex gap-2" do |f| %>
     <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",
           autocapitalize: "sentences", enterkeyhint: "enter", placeholder: t(".placeholder"),
@@ -19,6 +22,8 @@
       <%= icon(:plus, size: 22) %>
     </button>
   <% end %>
+  <p role="alert" hidden data-background-submit-target="status"
+     class="-mt-4 rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert-text"></p>
 
   <% if @to_buy.empty? %>
     <%= render EmptyStateComponent.new(icon: :shopping_cart, title: t(".empty_title"), text: t(".empty_body")) %>
@@ -49,12 +54,9 @@
         <% list.with_row { render "item", item: } %>
       <% end %>
     <% end %>
+    <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
+        never overwritten by another answer. %>
+    <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+          form: { class: "-mt-2", data: { background_submit_ignore: true } } %>
   <% end %>
 </div>
-
-<% if @in_basket.any? %>
-  <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
-      never overwritten by another answer. %>
-  <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
-        form: { class: "mt-4 lg:max-w-2xl" } %>
-<% end %>

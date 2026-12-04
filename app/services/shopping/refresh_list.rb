@@ -1,7 +1,8 @@
 module Shopping
-  # Tells every page showing the shopping list of the household to refresh itself (Turbo morph, through Solid Cable):
-  # an article added on one phone appears on the others. The page that made the change is not refreshed twice: its
-  # request carries a Turbo request id, which Turbo ignores when the refresh comes back to it.
+  # Tells every page showing the shopping list of the household to refresh itself (a Turbo "refresh" stream, through
+  # Solid Cable): an article added on one phone appears on the others. Sent once the change is saved, never when it
+  # fails. On the list, background_submit_controller.js takes the refresh and lets it wait for the gestures not sent
+  # yet. The stream only says "refresh": the page then asks for the list, with the rights of whoever looks at it.
   class RefreshList
     include Dry::Monads[:result]
 

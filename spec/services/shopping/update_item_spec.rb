@@ -15,7 +15,9 @@ RSpec.describe Shopping::UpdateItem do
   it "refuses the name of another article of the list" do
     create(:shopping_item, household:, name: "Beurre")
 
-    result = described_class.new.call(item:, params: { name: "beurre" })
+    result = nil
+    expect { result = described_class.new.call(item:, params: { name: "beurre" }) }
+      .not_to refresh_the_list_of(household)
 
     expect(result.failure).to match([ :invalid, item ])
     expect(item.errors.full_messages).to eq([ "Cet article est déjà dans la liste" ])

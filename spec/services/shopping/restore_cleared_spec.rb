@@ -18,6 +18,8 @@ RSpec.describe Shopping::RestoreCleared do
   end
 
   it "fails when nothing comes back" do
-    expect(described_class.new.call(household:, ids: [])).to be_failure
+    result = nil
+    expect { result = described_class.new.call(household:, ids: []) }.not_to refresh_the_list_of(household)
+    expect(result).to be_failure
   end
 end

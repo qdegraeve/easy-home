@@ -166,17 +166,25 @@ rafraîchissement (§ 6). La normalisation des noms vit dans le domaine pur (`ap
 
 ## 6. Temps réel
 
-- La page s'abonne au foyer : `turbo_stream_from household, :shopping`.
-- Chaque service appelle explicitement `broadcast_refresh_later_to(household, :shopping)` : pas de
-  `broadcasts_refreshes` dans le modèle (pas de callback à effet de bord, `docs/architecture.md`). Solid Cable est
-  déjà en place.
-- Rafraîchissement par **morphing** Turbo (`turbo_refreshes_with method: :morph, scroll: :preserve`) : le champ
-  d'ajout, le texte en cours de saisie et la position dans la liste sont conservés.
-- **Réactivité au magasin**, où le réseau est souvent faible : un contrôleur Stimulus coche la case tout de suite,
-  puis le serveur confirme. En cas d'échec, la case revient et un message le dit. Testé avec Vitest.
-- **Ajouts en rafale** : à Entrée, le contrôleur Stimulus vide le champ et garde le focus (le clavier reste ouvert)
-  avant même la réponse du serveur ; l'article apparaît en attente, puis confirmé. On tape le suivant sans attendre
-  la réponse (environ 1 s par le tunnel).
+- La page s'abonne au foyer : `turbo_stream_from household, :shopping`. Le flux dit seulement « rafraîchis » :
+  la page redemande ensuite la liste, avec les droits de celui qui la regarde.
+- Chaque service appelle explicitement `Shopping::RefreshList` (`broadcast_refresh_to(household, :shopping)`, en
+  direct, une fois le changement enregistré, jamais en cas d'échec) : pas de `broadcasts_refreshes` dans le modèle
+  (pas de callback à effet de bord, `docs/architecture.md`). Solid Cable est déjà en place.
+- **Envoi en arrière-plan** (`background_submit_controller.js`) : Turbo annule un envoi de formulaire dès que le
+  suivant part. Les gestes partent donc un par un, dans l'ordre, sans attendre la réponse pour le suivant (environ
+  1 s par le tunnel), et chacun attend 15 s au plus.
+- **Ajouts en rafale** : à Entrée, le champ se vide et garde le focus (le clavier reste ouvert) ; l'article apparaît
+  aussitôt, estompé, en fin de liste, puis confirmé.
+- **Case cochée aussitôt**, avant la réponse ; un second appui annule le premier.
+- **Rafraîchissement** : le contrôleur redemande la page et la morphe lui-même, sans visite Turbo (une visite
+  rechargerait toute la page hors réseau, couperait une navigation de l'utilisateur, ou serait ignorée pendant une
+  autre). Le champ, le texte en cours de saisie et la position dans la liste sont conservés. Celui diffusé par un
+  autre membre attend que les gestes en cours soient envoyés (il défairait des coches pas encore parties), puis un
+  seul rafraîchissement a lieu.
+- **Échec** (pas de réseau, erreur du serveur) : ce qui avait été affiché d'avance est défait (la case revient, le
+  texte retourne dans le champ s'il est vide), un message le dit, nommant les articles non ajoutés, jusqu'au
+  prochain envoi réussi. La page n'est jamais rechargée.
 - Pas de mode hors ligne complet (voir § 9).
 - L'app Android rafraîchit la liste en revenant sur l'onglet, comme les autres pages.
 

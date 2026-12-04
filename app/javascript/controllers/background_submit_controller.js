@@ -3,8 +3,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 
 // Sends forms in the background, so that several can follow each other without waiting: Turbo Drive cancels a
 // submission as soon as the next one starts, which would lose articles typed in a row or boxes checked quickly in
-// the shop. On the element around the forms. Marked by the X-Background-Submit header, the server answers 204 and
-// keeps its message for the refresh.
+// the shop. On the element around the forms (a form marked data-background-submit-ignore is left to Turbo). Marked
+// by the X-Background-Submit header, the server answers 204 and keeps its message for the refresh.
 //
 // What the gesture changes shows at once, before the answer (the network of a shop is often slow):
 // - the `field` target is emptied and keeps the focus, and its text appears faded at the end of the list (a copy of
@@ -13,69 +13,73 @@ import { Turbo } from "@hotwired/turbo-rails"
 //   its _method, so that a second tap undoes the first.
 //
 // The sendings leave one after the other, in the order of the gestures: the list keeps that order, and each answer
-// finds the previous one done. One that fails (no network in the shop, a server error) puts its text back in the
-// field if it is still empty, to be sent again.
+// finds the previous one done. Each waits 15 s at most. One that fails (no network, a server error) is undone on the
+// page: a check turns back, the text goes back to the field if it is empty, and the `status` target (an alert) names
+// what was not sent.
 //
-// The refresh the server broadcasts to every member (Shopping::RefreshList) comes here too: Turbo merges it with this
-// page's own (both are debounced). Arriving while sendings are still waiting, it leaves the faded articles in place.
-//
-// Once the last one is answered, the page is refreshed (morphed: the field keeps its focus, and what is being typed
-// stays, see application.js). One refresh at a time: starting a visit while another runs would cancel it (an
-// AbortError); a refresh asked meanwhile waits for the end of the current one. Turbo's own refresh never interrupts a
-// visit of the user (a tap on "Modifier").
+// The list is refreshed by this controller, not by a Turbo visit: it fetches the page and morphs its own element and
+// the toasts (the field keeps its focus, and what is being typed stays, see application.js). A visit would reload the
+// whole page when offline, cancel a visit of the user, or be dropped while another runs. So the refresh the server
+// broadcasts to every member (Shopping::RefreshList) comes here too, and waits like the page's own: never while
+// sendings wait (it would turn back checks not sent yet), once after the last one, one at a time, and again if asked
+// meanwhile. One that fails leaves the page as it is.
 export default class extends Controller {
-  static targets = ["field", "pendingTemplate", "pendingList"]
+  static targets = ["field", "pendingTemplate", "pendingList", "status"]
+  static values = { failedMessage: String, notAddedMessage: String }
 
   initialize() {
     this.queue = Promise.resolve()
     this.pending = 0
+    this.anySent = false
+    this.notAdded = []
     this.refreshing = false
     this.refreshAgain = false
-    this.refreshed = () => {
-      this.refreshing = false
-      if (this.refreshAgain) this.refresh()
+    this.interceptRefresh = (event) => {
+      if (event.target.getAttribute("action") === "refresh") event.detail.render = () => this.requestRefresh()
     }
-    this.keepPending = (event) => {
-      const waiting = this.pending > 0 && this.hasPendingListTarget
-      if (waiting && event.target === this.pendingListTarget) event.preventDefault()
+    // A failure stays said until a sending goes through again.
+    this.keepStatus = (event) => {
+      if (this.notAdded.length > 0 || this.failing) {
+        if (this.hasStatusTarget && event.target === this.statusTarget) event.preventDefault()
+      }
     }
   }
 
   connect() {
-    document.addEventListener("turbo:load", this.refreshed)
-    document.addEventListener("turbo:before-morph-element", this.keepPending)
+    document.addEventListener("turbo:before-stream-render", this.interceptRefresh)
+    document.addEventListener("turbo:before-morph-element", this.keepStatus)
   }
 
   disconnect() {
-    document.removeEventListener("turbo:load", this.refreshed)
-    document.removeEventListener("turbo:before-morph-element", this.keepPending)
-    this.refreshing = false
+    document.removeEventListener("turbo:before-stream-render", this.interceptRefresh)
+    document.removeEventListener("turbo:before-morph-element", this.keepStatus)
   }
 
   submit(event) {
     const form = event.target
-    if (!(form instanceof HTMLFormElement)) return
+    if (!(form instanceof HTMLFormElement) || "backgroundSubmitIgnore" in form.dataset) return
 
     event.preventDefault()
     const field = this.fieldTargets.find((target) => form.contains(target))
-    const text = field?.value
-    if (field && text.trim() === "") return
+    const text = field?.value.trim()
+    if (field && text === "") return
 
     const body = new FormData(form)
-    if (field) this.showPending(field, text)
+    const row = field ? this.showPending(field, text) : null
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
     this.pending += 1
-    this.queue = this.queue.then(() => this.send(form.action, body, field, text))
+    this.queue = this.queue.then(() => this.send(form, body, { field, text, row }))
   }
 
   showPending(field, text) {
     field.value = ""
     field.focus()
-    if (!this.hasPendingTemplateTarget || !this.hasPendingListTarget) return
+    if (!this.hasPendingTemplateTarget || !this.hasPendingListTarget) return null
 
     const row = this.pendingTemplateTarget.content.firstElementChild.cloneNode(true)
-    row.querySelector("[data-name]").textContent = text.trim()
+    row.querySelector("[data-name]").textContent = text
     this.pendingListTarget.append(row)
+    return row
   }
 
   toggle(form) {
@@ -87,36 +91,91 @@ export default class extends Controller {
     if (method) method.value = pressed ? "delete" : "post"
   }
 
-  async send(url, body, field, text) {
+  async send(form, body, added) {
+    let sent = false
     try {
-      const response = await fetch(url, {
+      const response = await fetch(form.action, {
         method: "POST",
         body,
         credentials: "same-origin",
-        headers: { "X-Background-Submit": "1" }
+        headers: { "X-Background-Submit": "1" },
+        signal: AbortSignal.timeout(15000)
       })
-      if (!response.ok) this.giveBack(field, text)
+      sent = response.ok
     } catch {
-      this.giveBack(field, text)
-    } finally {
-      this.pending -= 1
-      if (this.pending === 0) this.refresh()
+      // Offline, or no answer in time.
     }
+    if (sent) {
+      this.anySent = true
+      this.failing = false
+      this.notAdded = []
+    } else {
+      this.undo(form, added)
+    }
+    this.pending -= 1
+    if (this.pending === 0) this.settle()
   }
 
-  giveBack(field, text) {
-    if (field && field.value === "") field.value = text
+  // What the page showed in advance is taken back, and the failure said.
+  undo(form, { field, text, row }) {
+    if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
+    if (field) {
+      row?.remove()
+      if (field.value === "") field.value = text
+      else this.notAdded.push(text)
+    }
+    this.failing = true
+    if (!this.hasStatusTarget) return
+
+    const notAdded = this.notAdded.length > 0 ? ` ${this.notAddedMessageValue} ${this.notAdded.join(", ")}.` : ""
+    this.statusTarget.textContent = this.failedMessageValue + notAdded
+    this.statusTarget.hidden = false
   }
 
-  // Only while the list is shown: after a tap on "Modifier", its sheet must not be reloaded.
-  refresh() {
-    if (!this.element.isConnected) return
-    if (this.refreshing) {
+  // The last sending is answered: the list is refreshed if one of them reached the server, or if a refresh came from
+  // another member meanwhile.
+  settle() {
+    const refresh = this.anySent || this.refreshAgain
+    this.anySent = false
+    if (refresh) this.requestRefresh()
+  }
+
+  requestRefresh() {
+    if (this.pending > 0 || this.refreshing) {
       this.refreshAgain = true
       return
     }
+    this.refresh()
+  }
+
+  async refresh() {
+    if (!this.element.isConnected) return
     this.refreshing = true
     this.refreshAgain = false
-    Turbo.session.refresh(document.baseURI)
+    try {
+      const response = await fetch(document.baseURI, {
+        credentials: "same-origin",
+        headers: { Accept: "text/html" },
+        signal: AbortSignal.timeout(15000)
+      })
+      if (response.ok) this.render(await response.text())
+    } catch {
+      // Offline: the page stays as it is, with what failed taken back.
+    } finally {
+      this.refreshing = false
+      if (this.refreshAgain && this.pending === 0) this.refresh()
+    }
+  }
+
+  render(html) {
+    const page = new DOMParser().parseFromString(html, "text/html")
+    const list = page.querySelector(`[data-controller~="${this.identifier}"]`)
+    if (!list || !this.element.isConnected) return
+
+    Turbo.morphChildren(this.element, list)
+    const toasts = document.getElementById("toasts")
+    const newToasts = page.getElementById("toasts")
+    // A message of this refresh replaces those shown; none leaves them (the "Annuler" of a clearing).
+    if (toasts && newToasts?.children.length) Turbo.morphChildren(toasts, newToasts)
   }
 }
