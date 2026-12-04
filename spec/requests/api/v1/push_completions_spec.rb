@@ -56,6 +56,16 @@ RSpec.describe "Push completions", type: :request do
     expect(occurrence.reload).to be_pending
   end
 
+  it "refuses a disabled account (ADR 0025)" do
+    token = occurrence.completion_token(user_id: member.user_id)
+    lea.update!(disabled_at: Time.current)
+
+    complete(token)
+
+    expect(response).to have_http_status(:forbidden)
+    expect(occurrence.reload).to be_pending
+  end
+
   it "refuses a guest made read only after the reminder was sent (ADR 0024)" do
     guest = create(:household_member, household:, role: :guest)
     Members::SetGuestAccess.new.call(member: guest, params: { full_access: "1" })

@@ -30,7 +30,8 @@
 ```
 User
   email, name (prénom affiché aux autres membres ; à défaut, le début de l'e-mail : « sam.dupont@… » donne « Sam »)
-  admin                          # peut parrainer quelqu'un (console : accounts:admin), ADR 0024
+  admin                          # panel admin et parrainage (console : accounts:admin), ADR 0024, 0025
+  disabled_at                    # compte désactivé depuis le panel admin : ne se connecte plus (ADR 0025)
   has_many :household_members
   has_many :devices
 

@@ -34,14 +34,6 @@
     <%= form.submit t(".save"), class: button_class(:primary, block: true) %>
   <% end %>
 
-  <%# The admins sponsor someone for their own household (ADR 0024). %>
-  <% if policy(:sponsorship).index? %>
-    <%= link_to sponsorships_path, class: "mt-6 block rounded-2xl bg-surface p-4" do %>
-      <span class="block font-semibold"><%= t(".sponsor") %></span>
-      <span class="block text-sm text-muted"><%= t(".sponsor_help") %></span>
-    <% end %>
-  <% end %>
-
   <%# Required by the app stores (ADR 0019): said plainly before confirming, with the password. %>
   <section class="mt-8 space-y-3 rounded-2xl bg-surface p-4" aria-labelledby="delete-account">
     <h2 id="delete-account" class="font-semibold"><%= t(".delete_title") %></h2>

@@ -8,9 +8,18 @@ Rails.application.routes.draw do
     resource :resend, only: :create, module: :members
     resource :access, only: :update, module: :members
   end
-  # Admins sponsor someone for their own household (ADR 0024).
-  resources :sponsorships, only: [ :index, :create, :destroy ] do
-    resource :resend, only: :create, module: :sponsorships
+  # The admin panel (ADR 0025): the accounts, and the sponsorships not used yet (ADR 0024).
+  namespace :admin do
+    resources :users, only: [ :index, :show, :new, :create, :edit, :update ] do
+      member do
+        patch :disable
+        patch :enable
+      end
+    end
+    resources :invitations, only: [ :index, :show, :destroy ] do
+      post :resend, on: :member
+    end
+    root to: "users#index"
   end
   resources :invitations, only: :show, param: :token do
     resource :acceptance, only: :create, module: :invitations

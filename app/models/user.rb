@@ -7,6 +7,9 @@ class User < ApplicationRecord
 
   DIGEST_MINUTES = (5 * 60..22 * 60).step(15).to_a.freeze
 
+  # Not disabled from the admin panel (ADR 0025).
+  scope :active, -> { where(disabled_at: nil) }
+
   normalizes :email, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.squish.presence }
 
@@ -22,6 +25,10 @@ class User < ApplicationRecord
   # underscore ("sam.dupont@…" gives "Sam").
   def display_name
     name || email.split(/[@._]/).compact_blank.first.upcase_first
+  end
+
+  def disabled?
+    disabled_at.present?
   end
 
   private

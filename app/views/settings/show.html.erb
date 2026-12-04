@@ -20,7 +20,9 @@
         ([ :map_pin, t(".address"), edit_household_path(@household) ] if @address_visible),
         ([ :users, t(".members"), members_path ] if @members_visible),
         [ :bell, t(".notifications"), edit_notification_settings_path ],
-        [ :house, t(".households"), households_path ]
+        [ :house, t(".households"), households_path ],
+        # The admin panel, for the admins of the app (ADR 0025).
+        ([ :shield, t(".admin"), admin_root_path ] if Current.user.admin?)
       ].compact.each do |icon_name, label, path| %>
         <% group.with_row do %>
           <%= link_to path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>

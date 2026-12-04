@@ -1,0 +1,7 @@
+<%# Administrate's scripts (ADR 0025), without its test-only inline snippet: it calls jQuery before the deferred
+    script defining it has run, an error in the system specs. %>
+<% Administrate::Engine.javascripts.each do |js_path| %>
+  <%= javascript_include_tag js_path, "data-turbo-track": "reload", defer: true %>
+<% end %>
+
+<%= yield :javascript %>

@@ -1,0 +1,34 @@
+/* The admin panel on a phone (ADR 0025): Administrate's layout is made for a wide screen (a side menu, an 800 px wide
+   page). Below 800 px, the menu goes on top and the tables scroll sideways. */
+@media (max-width: 800px) {
+  .app-container {
+    flex-direction: column;
+    padding: 0.5rem;
+  }
+
+  .navigation {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+  }
+
+  .navigation__link:not(:last-of-type) {
+    margin-bottom: 0;
+  }
+
+  .main-content {
+    min-width: 0;
+  }
+
+  .main-content__body {
+    overflow-x: auto;
+  }
+
+  .main-content__header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

@@ -45,19 +45,20 @@ Le propriétaire du logement aura plutôt « Tout ouvrir » ; « Toutes les plan
 ## 3. Le parrainage
 
 Réservé aux **administrateurs** de l'app : le propriétaire, nommé en console (`bin/rails accounts:admin
-EMAIL=… ENABLED=1`). Depuis **Réglages → Mon compte → Parrainer quelqu'un** : l'e-mail de la personne (son
-prénom, elle le donne en créant son compte).
+EMAIL=… ENABLED=1`). Depuis le **panel admin** (Réglages → Administration → Inviter quelqu'un, ADR 0025) : l'e-mail
+de la personne (son prénom, elle le donne en créant son compte).
 
 - Le même lien que les invitations (ADR 0020) : e-mail, jeton à usage unique, 7 jours, seule cette adresse peut
   créer son compte. Il dit « Léa t’invite à utiliser Easy Home », sans foyer.
-- **Une adresse qui a déjà un compte** est refusée à l'envoi (« a déjà un compte »). Ouvert par quelqu'un de
-  connecté, le lien dit « Tu as déjà un compte » et n'est pas consommé.
+- **Une adresse qui a déjà un compte**, même désactivé, est refusée à l'envoi (« a déjà un compte »). Ouvert par
+  quelqu'un de connecté avec cette adresse, le lien dit « Tu as déjà un compte » ; avec une autre, « Se déconnecter »
+  ramène au lien. Il n'est pas consommé.
 - Le lien ouvre « Créer ton compte » (l'e-mail affiché, un prénom, un mot de passe), puis **« Créer un foyer »**, qui
   existe déjà pour un compte sans foyer.
-- Les parrainages en attente sont listés sous le formulaire, avec « Renvoyer » et « Annuler », comme les invitations.
+- Les parrainages en attente sont dans le panel admin (« Invitations en attente »), avec « Renvoyer » et « Annuler ».
   Expirés, ils sont supprimés la nuit.
 - Le compte parrainé est un compte comme un autre : il n'est pas administrateur, et l'analyse par IA n'y est pas
-  activée (`ai_enabled`, réglé en console).
+  activée (`ai_enabled`, réglée dans le panel admin).
 
 **Limite assumée** : un compte créé, par parrainage ou par invitation dans un foyer, peut créer son foyer et y
 inviter des proches. Le parrainage contrôle le premier cercle, pas les suivants. On ferme le jour où ça pose

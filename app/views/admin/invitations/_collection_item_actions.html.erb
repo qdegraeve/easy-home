@@ -1,0 +1,13 @@
+<%# A sponsorship not used yet (ADR 0024, 0025): sent again with a new link, or cancelled. %>
+<td class="cell-label--action-button">
+  <%= button_to t("admin.invitations.resend.button"), resend_admin_invitation_path(resource), class: "link" %>
+</td>
+<td class="cell-label--action-button">
+  <%= button_to(
+    t("admin.invitations.cancel"),
+    [namespace, resource],
+    class: "link link--danger",
+    method: :delete,
+    data: { turbo_confirm: t("admin.invitations.cancel_confirm", email: resource.email) }
+  ) %>
+</td>

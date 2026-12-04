@@ -81,6 +81,12 @@ fr:
             taken_at:
               in_future: "ne peut pas être dans le futur"
     models:
+      user:
+        one: "Utilisateur"
+        other: "Utilisateurs"
+      invitation:
+        one: "Invitation en attente"
+        other: "Invitations en attente"
       household: "Foyer"
       location: "Emplacement"
       plant: "Plante"
@@ -93,11 +99,19 @@ fr:
         sensitive: "Sensible"
       user:
         name: "Prénom"
+        admin: "Administrateur"
+        ai_enabled: "IA activée"
+        disabled_at: "Désactivé le"
+        households_count: "Foyers"
+        created_at: "Créé le"
         email: "E-mail"
         password: "Mot de passe"
         password_confirmation: "Confirmation du mot de passe"
       invitation:
         email: "E-mail"
+        created_by: "Envoyée par"
+        created_at: "Envoyée le"
+        expires_at: "Valable jusqu'au"
       household_member:
         invitee_name: "Prénom"
         email: "E-mail"
@@ -484,8 +498,6 @@ fr:
         Pas activée pour ce compte : tu vois les analyses des autres membres, sans en lancer. Elle s'active sur
         demande au propriétaire de l'app.
       save: "Enregistrer"
-      sponsor: "Parrainer quelqu'un"
-      sponsor_help: "Un lien pour créer son compte et son propre foyer."
       delete_title: "Supprimer mon compte"
       delete_help: >-
         Ton compte, tes sessions et tes téléphones sont supprimés, et tu quittes tes foyers. Ce que tu as fait
@@ -668,29 +680,6 @@ fr:
         already_member: "Tu fais déjà partie de %{name}."
         other_account: "Cette invitation est pour %{email}, pas pour ce compte."
         rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
-  sponsorships:
-    index:
-      back: "← Mon compte"
-      title: "Parrainer quelqu'un"
-      intro: >-
-        La personne reçoit par e-mail un lien pour créer son compte, puis son propre foyer. Seule cette adresse peut
-        s'en servir, une fois, pendant 7 jours.
-      submit: "Envoyer le lien"
-      pending: "En attente"
-      valid_until: "Lien valable jusqu'au %{date}"
-      resend: "Renvoyer"
-      cancel: "Annuler"
-      cancel_confirm: "Annuler le lien envoyé à %{email} ?"
-    create:
-      success: "Lien envoyé à %{email}."
-      not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
-    destroy:
-      success: "Lien envoyé à %{email} annulé."
-    resends:
-      create:
-        success: "Lien renvoyé à %{email}."
-        accepted: "Ce lien a déjà servi."
-        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
   settings:
     show:
       title: "Réglages"
@@ -698,6 +687,7 @@ fr:
       preferences: "Préférences"
       notifications: "Notifications"
       households: "Mes foyers"
+      admin: "Administration"
       members: "Membres du foyer"
       address: "Adresse de la maison"
   places:
@@ -1296,9 +1286,59 @@ fr:
       intro: "Tu peux réinitialiser ton mot de passe sur"
       link: "cette page"
       expiration: "Ce lien expire dans %{duration}."
+  admin:
+    boolean:
+      "true": "Oui"
+      "false": "Non"
+    users:
+      create:
+        success: "Lien pour créer son compte envoyé à %{email}."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
+      update:
+        self_admin: "Tu ne peux pas retirer ton propre rôle d'administrateur."
+      disable:
+        success: "Compte désactivé : il ne peut plus se connecter."
+        self: "Tu ne peux pas désactiver ton propre compte."
+      enable:
+        success: "Compte réactivé."
+      show:
+        disable: "Désactiver"
+        disable_confirm: "Désactiver %{email} ? Le compte sera déconnecté partout et ne pourra plus se connecter."
+        enable: "Réactiver"
+    invitations:
+      resend:
+        button: "Renvoyer"
+        success: "Lien renvoyé à %{email}."
+        accepted: "Ce lien a déjà servi."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
+      cancel: "Annuler"
+      cancel_confirm: "Annuler le lien envoyé à %{email} ?"
+  administrate:
+    actions:
+      new_resource: "Inviter quelqu'un"
+  helpers:
+    submit:
+      user:
+        create: "Envoyer le lien"
+        update: "Enregistrer"
+    label:
+      user:
+        email: "E-mail"
+        name: "Prénom"
+        admin: "Administrateur"
+        ai_enabled: "IA activée"
+        disabled_at: "Désactivé le"
+        households_count: "Foyers"
+        created_at: "Créé le"
+      invitation:
+        email: "E-mail"
+        created_by: "Envoyée par"
+        created_at: "Envoyée le"
+        expires_at: "Valable jusqu'au"
   sessions:
     create:
       alert: "Adresse e-mail ou mot de passe incorrect."
+      disabled: "Ce compte est désactivé."
       rate_limited: "Trop de tentatives, réessaie plus tard."
     new:
       title: "Connexion"
