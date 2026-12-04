@@ -12,6 +12,7 @@
   <% if @other_account %>
     <p class="mt-6"><%= t(".other_account", email: @invitation.email) %></p>
     <%= button_to t("layouts.application.sign_out"), session_path, method: :delete,
+          params: { return_to: invitation_path(params[:token] || params[:invitation_token]) },
           class: "mt-4 #{button_class(:secondary, block: true)}" %>
   <% elsif @already_member %>
     <p class="mt-6"><%= t(".already_member") %></p>

@@ -658,6 +658,8 @@ fr:
       title: "Bienvenue sur Easy Home"
       intro: "%{inviter} t'invite à utiliser Easy Home pour ta maison."
       signed_in: "Tu as déjà un compte."
+      other_account: >-
+        Ce lien est pour %{email}, pas pour ce compte. Déconnecte-toi pour créer le compte de cette adresse.
       submit: "Créer mon compte"
     acceptances:
       create:

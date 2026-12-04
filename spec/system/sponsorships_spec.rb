@@ -17,11 +17,11 @@ RSpec.describe "Sponsorships", type: :system do
     click_on "Envoyer le lien"
     expect(page).to have_content("Lien envoyé à marc@example.com.")
     link = URI(ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{http\S+/invitations/\S+}]).path
-    click_on "Réglages"
-    click_on "Se déconnecter"
-    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
+    # Opened by mistake while still signed in as Léa: signing out comes back to the link.
     visit link
+    expect(page).to have_content("Ce lien est pour marc@example.com, pas pour ce compte.")
+    click_on "Se déconnecter"
     expect(page).to have_content("Léa t'invite à utiliser Easy Home pour ta maison.")
     fill_in "Prénom", with: "Marc"
     fill_in "Mot de passe", with: "passwordpassword"
