@@ -1,10 +1,12 @@
 <%# A day of the agenda, Google Agenda style: its number, then its tasks as chips to read without opening it, then
     "+N". The week has room for more: its weekday written, 4 chips on a phone and 6 on a computer; the month 2 and 3.
-    It opens the day: a modal in the Android app, a dialog on a computer, a page on a phone browser.
-    Locals: day, entries, muted, week. %>
+    It opens the day: a modal in the Android app, a page on a phone browser; on a computer, a dialog over the month, and
+    below the week for a day of the week (white and bordered there, the chosen one outlined, today's date on honey, one
+    chip a plant). Locals: day, entries, muted, week, selected. %>
 <% today = Time.zone.today %>
 <% week = local_assigns[:week] %>
 <% chips = day_chips(day, entries) %>
+<% wide_chips = week ? day_chips(day, entries, split_waterings: true) : chips %>
 <% mark = past_day_mark(entries) if day < today %>
 <% small, large = week ? [ 4, 6 ] : [ 2, 3 ] %>
 <% chip_class = if week
@@ -17,37 +19,60 @@
 <% more_class = week ? "text-xs leading-5" : "text-[10px] leading-4 md:text-xs md:leading-5" %>
 <%= link_to agenda_day_path(day.iso8601),
       id: "day-#{day.iso8601}",
-      data: modal_link_data,
+      data: modal_link_data(inline_url: (agenda_path(week: day.iso8601, day: day.iso8601) if week)),
       aria: { current: ("date" if day == today), label: day_label(day, entries, mark) },
       class: class_names(
         "flex h-full flex-col gap-0.5 overflow-hidden text-left hover:bg-subtle active:bg-subtle",
-        "min-h-24 rounded-2xl bg-surface p-1.5 md:min-h-40": week,
+        "min-h-24 rounded-2xl bg-surface p-1.5 md:min-h-40 md:border md:border-line md:bg-paper": week,
+        "md:border-action md:ring-1 md:ring-action": week && local_assigns[:selected],
         "min-h-20 rounded-xl p-0.5 md:min-h-28 md:p-1": !week,
         "text-muted": local_assigns[:muted]
       ) do %>
   <% if week %>
     <span class="<%= class_names("mb-0.5 self-start rounded-full px-2 text-sm font-semibold leading-6",
-                                 "bg-action text-white": day == today) %>" aria-hidden="true">
+                                 "bg-action text-white md:bg-sun-soft md:text-ink": day == today) %>"
+          aria-hidden="true">
       <%= l(day, format: "%a %-d") %>
     </span>
   <% else %>
     <span class="<%= class_names("mx-auto grid size-6 place-items-center rounded-full font-title text-xs font-bold",
                                  "bg-action text-white": day == today) %>" aria-hidden="true"><%= day.day %></span>
   <% end %>
-  <% chips.first(large).each_with_index do |chip, index| %>
-    <span class="<%= class_names(chip_class, chip.tone, "hidden md:block": !week && index >= small,
-                                 "hidden": week && index >= small) %>" aria-hidden="true">
-      <%= chip.label %>
-    </span>
-  <% end %>
-  <% if chips.size > small %>
-    <span class="<%= class_names("font-semibold text-muted md:hidden", more_class) %>" aria-hidden="true">
-      +<%= chips.size - small %>
-    </span>
-  <% end %>
-  <% if chips.size > large %>
-    <span class="<%= class_names("hidden font-semibold text-muted md:block", more_class) %>" aria-hidden="true">
-      +<%= chips.size - large %>
-    </span>
+  <% if week %>
+    <%# Grouped waterings on a phone, one chip a plant on a computer: two lists, one shown at a time. %>
+    <%# Not chip_class: its md:line-clamp-2 would fight md:hidden for the display. %>
+    <% phone_chip_class = "block truncate rounded px-1 text-xs font-semibold leading-5 md:hidden" %>
+    <% chips.first(small).each do |chip| %>
+      <span class="<%= class_names(phone_chip_class, chip.tone) %>" aria-hidden="true"><%= chip.label %></span>
+    <% end %>
+    <% if chips.size > small %>
+      <span class="<%= class_names("font-semibold text-muted md:hidden", more_class) %>" aria-hidden="true">
+        +<%= chips.size - small %>
+      </span>
+    <% end %>
+    <% wide_chips.first(large).each do |chip| %>
+      <span class="<%= class_names(chip_class, chip.tone, "hidden") %>" aria-hidden="true"><%= chip.label %></span>
+    <% end %>
+    <% if wide_chips.size > large %>
+      <span class="<%= class_names("hidden font-semibold text-muted md:block", more_class) %>" aria-hidden="true">
+        +<%= wide_chips.size - large %>
+      </span>
+    <% end %>
+  <% else %>
+    <% chips.first(large).each_with_index do |chip, index| %>
+      <span class="<%= class_names(chip_class, chip.tone, "hidden md:block": index >= small) %>" aria-hidden="true">
+        <%= chip.label %>
+      </span>
+    <% end %>
+    <% if chips.size > small %>
+      <span class="<%= class_names("font-semibold text-muted md:hidden", more_class) %>" aria-hidden="true">
+        +<%= chips.size - small %>
+      </span>
+    <% end %>
+    <% if chips.size > large %>
+      <span class="<%= class_names("hidden font-semibold text-muted md:block", more_class) %>" aria-hidden="true">
+        +<%= chips.size - large %>
+      </span>
+    <% end %>
   <% end %>
 <% end %>

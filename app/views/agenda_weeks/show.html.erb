@@ -1,8 +1,13 @@
+<% content_for :head do %>
+  <%# "Fait" in the day below the week comes back here: morph the page and keep the scroll. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
 <%= render "shared/agenda_header", current: :week %>
 
 <%# Week to week replaces the page, with the week in its URL, without stacking a screen in the Android app (like the
     month). 2 days a row on a phone, so that the chips can be read whole; Sunday alone takes the row. %>
-<div class="mt-6 lg:max-w-4xl">
+<%# On the whole width on a computer, with the chosen day below it. %>
+<div class="mt-6">
   <div class="flex items-center justify-between">
     <%= link_to agenda_path(week: (@week.first - 7).iso8601), data: { turbo_action: "replace" },
           class: "-ml-2 grid size-11 place-items-center rounded-full active:bg-subtle",
@@ -21,9 +26,17 @@
   <ol class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-7" aria-labelledby="week-title">
     <% @week.each do |day| %>
       <li class="<%= class_names("col-span-2 md:col-span-1": day.sunday?) %>">
-        <%= render "shared/agenda_cell", day:, entries: @days[day], week: true %>
+        <%= render "shared/agenda_cell", day:, entries: @days[day], week: true, selected: day == @selected_day&.date %>
       </li>
     <% end %>
   </ol>
   <%= render "shared/agenda_key" %>
 </div>
+
+<%# The chosen day, below the week on a computer (desktop mockups): ticked off with the week still in view. On a phone
+    the day opens on its own page. %>
+<% if @selected_day %>
+  <section class="mt-8 hidden max-w-xl md:block" id="selected-day" aria-labelledby="selected-day-title">
+    <%= render "agenda_days/day", day: @selected_day, heading: :h2 %>
+  </section>
+<% end %>
