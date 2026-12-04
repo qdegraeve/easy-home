@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses</title>
+  <meta name="description" content="Onglet Courses : ajout rapide, magasins, autocomplétion locale (maquette cliquable).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --paper: #FFFFFF; --surface: #F5F3F0; --subtle: #ECE8E2; --line: #E6E1DA; --field: #8C857A;
+  --ink: #1F2430; --muted: #5B6170;
+  --action: #0E7C86; --action-strong: #0A626A; --action-soft: #DDF1F2;
+  --sun: #FFD54A; --sun-soft: #FFF4CC;
+  --lea: #0E7C86; --tom: #C2410C;
+  --title: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; color: var(--ink); background: #E7E3DC;
+  font-size: 16px; line-height: 1.375; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+.ic { flex-shrink: 0; display: block; }
+
+.stage { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px 16px 48px;
+  flex-wrap: wrap; }
+.notes { width: 340px; max-width: 100%; font-size: 14px; line-height: 1.5; }
+.notes h1 { font-family: var(--title); font-size: 24px; margin: 0 0 4px; }
+.notes h2 { font-family: var(--title); font-size: 16px; margin: 16px 0 4px; }
+.notes ol, .notes ul { padding-left: 20px; margin: 8px 0; }
+.notes li { margin-bottom: 6px; }
+.notes kbd { font-size: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px;
+  padding: 0 4px; }
+.notes .reset { margin-top: 12px; height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 700;
+  color: var(--action-strong); background: var(--action-soft); }
+
+.phone { width: 390px; max-width: 100%; height: 844px; background: var(--paper); border-radius: 36px;
+  box-shadow: 0 0 0 10px #1b1b1b; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+@media (max-width: 420px) { .phone { border-radius: 0; box-shadow: none; height: 100vh; }
+  .stage { padding: 0 0 32px; } .notes { padding: 0 16px; } }
+.statusbar { height: 28px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 20px; font-size: 13px; font-weight: 600; }
+.appbar { flex-shrink: 0; padding: 12px 16px 8px; }
+.appbar b { font-family: var(--title); font-size: 24px; font-weight: 800; }
+
+.stores { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; flex-shrink: 0; }
+.chip { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); display: inline-flex;
+  align-items: center; gap: 6px; font-weight: 600; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+.chip.on { background: var(--ink); color: #fff; }
+.chip.small { height: 32px; font-size: 13px; padding: 0 12px; background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--line); }
+
+.adder { flex-shrink: 0; padding: 0 16px 8px; position: relative; }
+.adder input { width: 100%; height: 52px; border-radius: 16px; border: 2px solid var(--line); padding: 0 16px;
+  background: var(--paper); outline: none; }
+.adder input:focus { border-color: var(--action); }
+.suggest { position: absolute; left: 16px; right: 16px; top: 56px; background: var(--paper); border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14); overflow: hidden; z-index: 20; }
+.suggest button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 12px 16px; text-align: left; }
+.suggest button + button { border-top: 1px solid var(--line); }
+.suggest button.active, .suggest button:hover { background: var(--action-soft); }
+.suggest small { color: var(--muted); font-size: 13px; }
+.suggest mark { background: none; font-weight: 800; }
+
+.content { flex: 1; overflow-y: auto; padding: 4px 16px 24px; scrollbar-width: none; }
+.store-title { font-family: var(--title); font-size: 15px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; margin: 18px 4px 6px; color: var(--muted); }
+.aisle { font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 4px 4px; }
+.list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 56px; position: relative;
+  transition: background .4s; }
+.row + .row::before { content: ""; position: absolute; top: 0; right: 12px; left: 60px;
+  border-top: 1px solid var(--line); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { font-weight: 600; }
+.row .q { color: var(--muted); font-weight: 500; }
+.row.fresh { background: var(--sun-soft); flex-wrap: wrap; }
+.row.pending .t { opacity: .55; }
+.row.done .t { color: var(--muted); text-decoration: line-through; }
+.row .place { width: 100%; padding-left: 48px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  font-size: 13px; color: var(--muted); }
+.check { width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--field); display: grid;
+  place-items: center; flex-shrink: 0; color: transparent; background: var(--paper); }
+.check.on { background: var(--action); border-color: var(--action); color: #fff; }
+.av { width: 22px; height: 22px; border-radius: 11px; color: #fff; font-size: 11px; font-weight: 800;
+  display: inline-grid; place-items: center; font-family: var(--title); }
+.av.lea { background: var(--lea); }
+.empty { color: var(--muted); text-align: center; padding: 32px 0; }
+.clear { display: flex; width: 100%; height: 48px; margin-top: 12px; align-items: center; justify-content: center;
+  border-radius: 999px; font-weight: 700; color: var(--action-strong); background: var(--action-soft); }
+
+.toast { position: absolute; left: 16px; right: 16px; bottom: 104px; background: var(--ink); color: #fff;
+  border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 14px; z-index: 30; }
+.toast button { color: var(--sun); font-weight: 700; }
+.tabbar { height: 80px; flex-shrink: 0; display: flex; background: var(--paper); border-top: 1px solid var(--line);
+  padding-bottom: 12px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--muted); }
+.tab .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.tab.on { color: var(--ink); font-weight: 800; }
+.tab.on .pill { background: var(--action-soft); color: var(--action-strong); }
+[hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="stage">
+  <div class="notes">
+    <h1>Courses</h1>
+    <p>Maquette cliquable de <code>docs/conception/liste-de-courses.md</code>. Les données sont fictives et rien
+      n'est enregistré.</p>
+
+    <h2>Préparer les courses d'un magasin</h2>
+    <ol>
+      <li>Appuie sur <b>Leclerc</b> : la liste se limite à Leclerc et à « N'importe où », et le champ indique
+        « Ajouter chez Leclerc… ».</li>
+      <li>Tape <kbd>lait</kbd> <kbd>Entrée</kbd>, <kbd>3 avocats</kbd> <kbd>Entrée</kbd>, <kbd>café</kbd>
+        <kbd>Entrée</kbd> : tout va chez Leclerc, et le clavier ne se ferme jamais.</li>
+    </ol>
+
+    <h2>Noter un article à la volée</h2>
+    <ol>
+      <li>Appuie sur <b>Tout</b>, tape <kbd>ampoule</kbd> <kbd>Entrée</kbd>.</li>
+      <li>L'article arrive dans « N'importe où », surligné, avec les magasins proposés : un appui le range. Si tu ne
+        fais rien, il reste où il est.</li>
+      <li>Tape <kbd>dentifrice</kbd> <kbd>Entrée</kbd> : il est déjà connu, il va seul à la Pharmacie.</li>
+    </ol>
+
+    <h2>Autocomplétion</h2>
+    <ul>
+      <li>Dès 2 lettres (<kbd>la</kbd>, <kbd>oe</kbd>, <kbd>pat</kbd>), elle propose les articles déjà achetés : les
+        plus achetés d'abord, accents ignorés.</li>
+      <li>Les flèches puis <kbd>Entrée</kbd>, ou un appui, ajoutent l'article à sa place.</li>
+      <li>Le catalogue est chargé avec la page et filtré dans le téléphone : aucune requête pendant la frappe.</li>
+    </ul>
+
+    <h2>Au magasin</h2>
+    <ul>
+      <li>Un appui sur le rond coche l'article, qui passe en bas, barré.</li>
+      <li>« Vider les cochés », puis « Annuler » si besoin.</li>
+    </ul>
+    <button class="reset" type="button" id="reset">Recommencer</button>
+  </div>
+
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+    <div class="appbar"><b>Courses</b></div>
+    <div class="stores" id="stores"></div>
+    <div class="adder">
+      <input id="field" type="text" autocomplete="off" enterkeyhint="done" aria-label="Ajouter un article">
+      <div class="suggest" id="suggest" hidden></div>
+    </div>
+    <div class="content" id="content"></div>
+    <div class="toast" id="toast" hidden><span id="toast-text"></span><button type="button" id="undo">Annuler</button>
+    </div>
+    <nav class="tabbar">
+      <a class="tab"><span class="pill">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/>
+          <path d="M13 12h8"/><path d="M13 18h8"/></svg></span>Tâches</a>
+      <a class="tab"><span class="pill">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/>
+          <path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>Agenda</a>
+      <a class="tab on"><span class="pill">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+          <path d="M2 2h2l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H5.1"/></svg></span>Courses</a>
+      <a class="tab"><span class="pill">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <path d="M9 21v-8h6v8"/></svg></span>Maison</a>
+    </nav>
+  </div>
+</div>
+
+<script>
+// Mock data. In the app, the catalogue is serialized into the page and filtered here, without any request.
+const STORES = ["Leclerc", "Pharmacie", "Jardinerie"]
+const AISLES = ["Fruits et légumes", "Boulangerie", "Frais", "Boucherie et poisson", "Épicerie", "Boissons",
+  "Surgelés", "Hygiène", "Entretien", "Bébé", "Animaux"]
+const CATALOGUE = [
+  { name: "Lait", store: "Leclerc", aisle: "Frais", purchases: 42 },
+  { name: "Lardons", store: "Leclerc", aisle: "Frais", purchases: 9 },
+  { name: "Pâtes au lard", store: null, aisle: null, purchases: 1 },
+  { name: "Œufs", store: "Leclerc", aisle: "Frais", purchases: 30 },
+  { name: "Pain de mie", store: "Leclerc", aisle: "Boulangerie", purchases: 12 },
+  { name: "Pâtes", store: "Leclerc", aisle: "Épicerie", purchases: 25 },
+  { name: "Pâté", store: "Leclerc", aisle: "Frais", purchases: 4 },
+  { name: "Dentifrice", store: "Pharmacie", aisle: "Hygiène", purchases: 6 },
+  { name: "Doliprane", store: "Pharmacie", aisle: null, purchases: 3 },
+  { name: "Terreau", store: "Jardinerie", aisle: null, purchases: 2 },
+  { name: "Sel lave-vaisselle", store: "Leclerc", aisle: "Entretien", purchases: 5 },
+  { name: "Café", store: "Leclerc", aisle: "Épicerie", purchases: 20 },
+  { name: "Avocats", store: "Leclerc", aisle: "Fruits et légumes", purchases: 8 }
+]
+const INITIAL = [
+  { name: "Beurre", store: "Leclerc", aisle: "Frais", by: "lea" },
+  { name: "Sel lave-vaisselle", store: "Leclerc", aisle: "Entretien" },
+  { name: "Terreau", store: "Jardinerie", aisle: null, qty: "2" },
+  { name: "Piles AA", store: null, aisle: null, by: "lea" },
+  { name: "Pain de mie", store: "Leclerc", aisle: "Boulangerie", done: true }
+]
+
+let items, current, freshKey, lastCleared, suggestions, active, toastTimer, freshTimer
+const $ = (id) => document.getElementById(id)
+const key = (name) => name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/gi, "oe").toLowerCase()
+  .replace(/\s+/g, " ").trim()
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c])
+
+function reset() {
+  items = INITIAL.map((i) => ({ ...i, key: key(i.name) }))
+  current = null
+  freshKey = null
+  render()
+}
+
+// "3 avocats" or "lait x2": the number becomes the quantity.
+function parse(text) {
+  let m = text.match(/^(\d+)\s+(.+)$/)
+  if (m) return { name: m[2], qty: m[1] }
+  m = text.match(/^(.+?)\s*[x×](\d+)$/i)
+  if (m) return { name: m[1], qty: m[2] }
+  return { name: text, qty: null }
+}
+
+function add(text) {
+  const { name, qty } = parse(text.trim())
+  if (!name) return
+  const k = key(name)
+  const known = CATALOGUE.find((p) => key(p.name) === k)
+  const existing = items.find((i) => i.key === k)
+  const store = current || known?.store || null
+  if (existing) {
+    existing.done = false
+    if (qty) existing.qty = qty
+    if (current) existing.store = current
+  } else {
+    items.push({ name: name.charAt(0).toUpperCase() + name.slice(1), key: k, qty, store,
+      aisle: known?.aisle || null, pending: true })
+  }
+  // Only an article without any store gets the one-tap store choice.
+  freshKey = !current && !store ? k : null
+  render()
+  flash(k)
+  // The server confirms about a second later; the field is already free for the next article.
+  setTimeout(() => { const i = items.find((x) => x.key === k); if (i) { i.pending = false; render() } }, 900)
+  clearTimeout(freshTimer)
+  freshTimer = setTimeout(() => { freshKey = null; render() }, 6000)
+}
+
+function flash(k) {
+  const row = document.querySelector(`[data-key="${CSS.escape(k)}"]`)
+  if (row) { row.scrollIntoView({ block: "nearest" }); row.style.background = "var(--sun-soft)" }
+  setTimeout(() => { if (row && freshKey !== k) row.style.background = "" }, 1200)
+}
+
+function renderStores() {
+  $("stores").innerHTML = [null, ...STORES].map((s) =>
+    `<button class="chip ${s === current ? "on" : ""}" data-store="${s || ""}">${s || "Tout"}</button>`
+  ).join("") + `<button class="chip" id="new-store" aria-label="Nouveau magasin">+</button>`
+  $("field").placeholder = current ? `Ajouter chez ${current}…` : "Ajouter un article…"
+}
+
+function rowHtml(i) {
+  const qty = i.qty ? ` <span class="q">· ${esc(i.qty)}</span>` : ""
+  const by = i.by ? `<span class="av ${i.by}" title="Ajouté par Léa">L</span>` : ""
+  const place = i.key === freshKey
+    ? `<div class="place">Ranger chez ${STORES.map((s) =>
+      `<button class="chip small" data-place="${s}">${s}</button>`).join("")}</div>`
+    : ""
+  return `<div class="row ${i.done ? "done" : ""} ${i.pending ? "pending" : ""} ${i.key === freshKey ? "fresh" : ""}"
+    data-key="${esc(i.key)}">
+    <button class="check ${i.done ? "on" : ""}" data-toggle="${esc(i.key)}" aria-label="Cocher">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <div class="main"><div class="t">${esc(i.name)}${qty}</div></div>${by}${place}</div>`
+}
+
+function groupHtml(list) {
+  const order = (a) => (a === null ? 999 : AISLES.indexOf(a) === -1 ? 500 : AISLES.indexOf(a))
+  const aisles = [...new Set(list.map((i) => i.aisle))].sort((a, b) => order(a) - order(b))
+  if (aisles.length === 1 && aisles[0] === null) return `<div class="list">${list.map(rowHtml).join("")}</div>`
+  return aisles.map((a) => `<div class="aisle">${a || "Sans rayon"}</div>
+    <div class="list">${list.filter((i) => i.aisle === a).map(rowHtml).join("")}</div>`).join("")
+}
+
+function render() {
+  renderStores()
+  const visible = items.filter((i) => !current || i.store === current || i.store === null)
+  const open = visible.filter((i) => !i.done)
+  const done = visible.filter((i) => i.done)
+  let html = ""
+  for (const s of [...STORES, null]) {
+    const list = open.filter((i) => i.store === s)
+    if (list.length) html += `<div class="store-title">${s || "N'importe où"}</div>${groupHtml(list)}`
+  }
+  if (!open.length) html += `<p class="empty">Rien à acheter${current ? ` chez ${current}` : ""}.</p>`
+  if (done.length) {
+    html += `<div class="store-title">Dans le panier</div><div class="list">${done.map(rowHtml).join("")}</div>
+      <button class="clear" id="clear">Vider les cochés</button>`
+  }
+  $("content").innerHTML = html
+}
+
+function suggest() {
+  const q = key($("field").value)
+  if (q.length < 2) { $("suggest").hidden = true; suggestions = []; return }
+  suggestions = CATALOGUE
+    .filter((p) => key(p.name).split(" ").some((w) => w.startsWith(q)))
+    .sort((a, b) => b.purchases - a.purchases || a.name.localeCompare(b.name))
+    .slice(0, 5)
+  active = -1
+  if (!suggestions.length) { $("suggest").hidden = true; return }
+  $("suggest").innerHTML = suggestions.map((p, n) => {
+    const inList = items.some((i) => i.key === key(p.name) && !i.done)
+    const where = inList ? "déjà dans la liste" : [current || p.store || "N'importe où", p.aisle].filter(Boolean)
+      .join(" · ")
+    return `<button type="button" data-pick="${n}">${esc(p.name)}<small>${esc(where)}</small></button>`
+  }).join("")
+  $("suggest").hidden = false
+}
+
+function highlight() {
+  document.querySelectorAll("#suggest button").forEach((b, n) => b.classList.toggle("active", n === active))
+}
+
+function showToast(text) {
+  $("toast-text").textContent = text
+  $("toast").hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { $("toast").hidden = true }, 5000)
+}
+
+$("field").addEventListener("input", suggest)
+$("field").addEventListener("keydown", (e) => {
+  const open = !$("suggest").hidden
+  if (e.key === "ArrowDown" && open) { active = Math.min(active + 1, suggestions.length - 1); highlight(); e.preventDefault() }
+  if (e.key === "ArrowUp" && open) { active = Math.max(active - 1, 0); highlight(); e.preventDefault() }
+  if (e.key === "Escape") $("suggest").hidden = true
+  if (e.key === "Enter") {
+    e.preventDefault()
+    const text = open && active >= 0 ? suggestions[active].name : $("field").value
+    $("field").value = ""
+    $("suggest").hidden = true
+    add(text)
+  }
+})
+$("suggest").addEventListener("mousedown", (e) => {
+  const b = e.target.closest("[data-pick]")
+  if (!b) return
+  e.preventDefault()
+  add(suggestions[Number(b.dataset.pick)].name)
+  $("field").value = ""
+  $("suggest").hidden = true
+})
+$("stores").addEventListener("click", (e) => {
+  if (e.target.id === "new-store") {
+    const name = prompt("Nouveau magasin")
+    if (name?.trim()) { STORES.push(name.trim()); current = name.trim() }
+  } else {
+    const b = e.target.closest("[data-store]")
+    if (!b) return
+    current = b.dataset.store || null
+  }
+  freshKey = null
+  render()
+  $("field").focus()
+})
+$("content").addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-toggle]")
+  if (toggle) {
+    const i = items.find((x) => x.key === toggle.dataset.toggle)
+    i.done = !i.done
+    render()
+  }
+  const place = e.target.closest("[data-place]")
+  if (place) {
+    const i = items.find((x) => x.key === freshKey)
+    i.store = place.dataset.place
+    freshKey = null
+    render()
+    flash(i.key)
+    $("field").focus()
+  }
+  if (e.target.id === "clear") {
+    lastCleared = items.filter((i) => i.done && (!current || i.store === current || i.store === null))
+    items = items.filter((i) => !lastCleared.includes(i))
+    render()
+    showToast(`${lastCleared.length} article${lastCleared.length > 1 ? "s" : ""} retiré${lastCleared.length > 1 ?
+      "s" : ""}`)
+  }
+})
+$("undo").addEventListener("click", () => {
+  items.push(...lastCleared)
+  $("toast").hidden = true
+  render()
+})
+$("reset").addEventListener("click", () => { reset(); $("field").focus() })
+reset()
+</script>
+</body>
+</html>
