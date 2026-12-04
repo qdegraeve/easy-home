@@ -1317,6 +1317,10 @@ fr:
     actions:
       new_resource: "Inviter quelqu'un"
   helpers:
+    submit:
+      user:
+        create: "Envoyer le lien"
+        update: "Enregistrer"
     label:
       user:
         email: "E-mail"
