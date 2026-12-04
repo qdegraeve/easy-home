@@ -64,8 +64,9 @@ RSpec.describe "The app on a computer", type: :system do
     expect(find("section[aria-labelledby=due-today]")).to have_content("Purger les radiateurs")
     next_days = find("section[aria-labelledby=next-days]")
     # Side by side: the next days start level with the list, on its right.
-    box = ->(selector) { page.evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
-    left, right = box.("section[aria-labelledby=due-today]"), box.("section[aria-labelledby=next-days]")
+    left, right = %w[due-today next-days].map do |id|
+      page.evaluate_script("document.querySelector('section[aria-labelledby=#{id}]').getBoundingClientRect().toJSON()")
+    end
     expect(right["left"]).to be > left["right"]
     expect(right["top"]).to be_within(40).of(left["top"])
     expect(page).to have_no_css("nav[aria-label='Vues des tâches']")
