@@ -7,6 +7,9 @@ import { application } from "./application"
 import AddressAutocompleteController from "./address_autocomplete_controller"
 application.register("address-autocomplete", AddressAutocompleteController)
 
+import AgendaPanelController from "./agenda_panel_controller"
+application.register("agenda-panel", AgendaPanelController)
+
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 

@@ -1,6 +1,6 @@
 <%# The content of a day (AgendaDayQuery::Day): its title, what is due, done, missed or postponed, then what is planned,
-    and "Ajouter le …" from today on. On its own page or modal (agenda_days/show), or below the week on a computer
-    (agenda_weeks/show) where the page has its own h1. Locals: day, heading (:h1, :h2). %>
+    and "Ajouter le …" from today on. On its own page or modal (agenda_days/show), or in a panel over the week on a
+    computer (agenda_weeks/show) where the page has its own h1. Locals: day, heading (:h1, :h2). %>
 <% date = day.date %>
 <% title = l(date, format: "%A %-d %B").upcase_first %>
 <% if heading == :h1 %>
@@ -49,7 +49,7 @@
   <% end %>
 
   <%# Added on this day (today or later): the form opens with it as its first date, then back to its week, the day
-      chosen in it (below the week on a computer). %>
+      chosen in it (in the panel over the week on a computer). %>
   <% if date >= Time.zone.today && policy(Task.new(household: @household)).create? %>
     <% back = agenda_path(week: date.iso8601, day: date.iso8601) %>
     <%= link_to new_task_path(on: date.iso8601, return_to: back), id: "add-on-day",

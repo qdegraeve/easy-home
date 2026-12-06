@@ -1,8 +1,8 @@
 <%# A day of the agenda, Google Agenda style: its number, then its tasks as chips to read without opening it, then
     "+N". The week has room for more: its weekday written, 4 chips on a phone and 6 on a computer; the month 2 and 3.
     It opens the day: a modal in the Android app, a page on a phone browser; on a computer, a dialog over the month, and
-    below the week for a day of the week (white and bordered there, the chosen one outlined, today's date on honey, one
-    chip a plant). Locals: day, entries, muted, week, selected. %>
+    a panel over the week for a day of the week (white and bordered there, the chosen one outlined, today's date on
+    honey, one chip a plant). Locals: day, entries, muted, week, selected. %>
 <% today = Time.zone.today %>
 <% week = local_assigns[:week] %>
 <% chips = day_chips(day, entries) %>

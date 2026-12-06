@@ -57,7 +57,7 @@ RSpec.describe "Agenda on a computer", type: :system do
     expect(page).to have_css("#month-title", text: "Novembre 2026")
   end
 
-  it "opens a day of the week below it, then does a task of that day with the week still in view" do
+  it "opens a day of the week in a panel over it, does a task there, switches days and closes it as a dialog" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                          recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-17" })
@@ -70,7 +70,8 @@ RSpec.describe "Agenda on a computer", type: :system do
     expect(page).to have_css("h1", text: "Aujourd'hui")
     page.current_window.resize_to(1280, 900)
     go_to_tab("Agenda")
-    expect(page).to have_css("#selected-day h2", text: "Mercredi 18 novembre")
+    expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
+    expect(page).to have_no_css("#selected-day")
 
     find("a#day-2026-11-17").click
     expect(page).to have_css("#selected-day h2", text: "Mardi 17 novembre")
@@ -85,6 +86,21 @@ RSpec.describe "Agenda on a computer", type: :system do
       expect(page).to have_no_css("#day-due")
     end
     within("a#day-2026-11-18") { expect(page).to have_content("Purger les radiateurs") }
-    expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
+
+    # A click on another day shows it instead; a click beside the panel closes it, as a dialog.
+    find("a#day-2026-11-18").click
+    expect(page).to have_css("#selected-day h2", text: "Mercredi 18 novembre")
+    find("#week-title").click
+    expect(page).to have_no_css("#selected-day")
+    expect(page).to have_current_path(agenda_path(week: "2026-11-16"))
+
+    # Escape and its X close it too.
+    find("a#day-2026-11-19").click
+    expect(page).to have_css("#selected-day h2", text: "Jeudi 19 novembre")
+    find("body").send_keys(:escape)
+    expect(page).to have_no_css("#selected-day")
+    find("a#day-2026-11-19").click
+    within("#selected-day") { click_on "Fermer" }
+    expect(page).to have_no_css("#selected-day")
   end
 end

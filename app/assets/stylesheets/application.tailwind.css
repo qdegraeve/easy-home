@@ -236,6 +236,32 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
 @keyframes house-out-to-right {
   to { transform: translateX(4rem); opacity: 0; }
 }
+/* The day panel of the agenda (agenda_weeks/show), with the same View Transitions: it slides in from the right over
+   the week, which does not move, and slides out the same way; another day replaces it in place, without blinking. */
+::view-transition-new(day-panel):only-child {
+  animation-name: day-panel-in;
+  animation-duration: var(--house-move);
+}
+::view-transition-old(day-panel):only-child {
+  animation-name: day-panel-out;
+  animation-duration: var(--house-move);
+}
+::view-transition-old(day-panel) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(day-panel) {
+  animation: none;
+}
+::view-transition-group(day-panel) {
+  z-index: 2;
+}
+@keyframes day-panel-in {
+  from { transform: translateX(100%); }
+}
+@keyframes day-panel-out {
+  to { transform: translateX(100%); }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
