@@ -121,6 +121,20 @@
     </section>
   <% end %>
 
+  <%# What the task needs, on the shopping list in one tap (the salt of the dishwasher); the name can be changed.
+      The list is the current household's: shown only for a task of that household. %>
+  <% if @task.household == current_household && policy(ShoppingItem.new(household: @task.household)).create? %>
+    <%= form_with url: shopping_items_path, class: "mt-6 flex gap-2", aria: { label: t(".shopping_label") } do %>
+      <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
+      <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
+            maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
+            class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-3" %>
+      <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
+        <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
+      </button>
+    <% end %>
+  <% end %>
+
   <% if editable %>
     <%= link_to t(".edit"), edit_task_path(@task), class: "mt-6 #{button_class(:secondary, block: true)}" %>
   <% end %>

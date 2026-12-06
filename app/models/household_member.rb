@@ -1,6 +1,7 @@
 # A place in a household (ADR 0019): a person with a role, or, until an invitation is accepted, a place reserved for
 # someone (no user yet). A reserved place gives no right and is counted nowhere. A guest sees the tasks of the subjects
-# opened to them (GuestAccess), or all of them (guest_full_access), during their optional period.
+# opened to them (GuestAccess), or all of them (guest_full_access), and the shopping list if given
+# (guest_shopping_access), during their optional period.
 class HouseholdMember < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :household

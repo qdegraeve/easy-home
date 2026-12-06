@@ -18,6 +18,18 @@ RSpec.describe StorePolicy do
     it { is_expected.to forbid_actions(actions) }
   end
 
+  context "for a guest given the shopping list: they use the stores, never manage them" do
+    let(:user) do
+      create(:household_member, household: store.household, role: :guest, guest_shopping_access: true).user
+    end
+
+    it { is_expected.to forbid_actions(actions) }
+
+    it "reads the stores of the household" do
+      expect(described_class::Scope.new(user, Store).resolve).to eq([ store ])
+    end
+  end
+
   context "for a user of another household" do
     let(:user) { create(:user, :with_household) }
 

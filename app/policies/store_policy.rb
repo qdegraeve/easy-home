@@ -1,5 +1,6 @@
 # The stores of a household's shopping list: its managers and members add, rename and delete them. A guest given
-# the shopping list (later) uses them without managing them (docs/conception/liste-de-courses.md, § 4).
+# the shopping list uses them (the chips, "Ranger chez") without managing them (docs/conception/liste-de-courses.md,
+# § 4): the scope lets them read the stores, every action stays the members'.
 class StorePolicy < HouseholdRecordPolicy
   def index?
     manage?
@@ -13,7 +14,7 @@ class StorePolicy < HouseholdRecordPolicy
     def resolve
       return scope.none unless user
 
-      scope.where(household_id: managed_household_ids)
+      ShoppingItemPolicy::Scope.new(user, scope).resolve
     end
   end
 end

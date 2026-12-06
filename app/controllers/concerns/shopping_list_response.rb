@@ -4,11 +4,12 @@
 module ShoppingListResponse
   private
 
-  def back_to_list(notice: nil, alert: nil)
+  # `to`: where a plain form came from (the sheet of a task, "Ajouter aux courses"), else the list.
+  def back_to_list(notice: nil, alert: nil, to: nil)
     flash[:notice] = notice if notice
     flash[:alert] = alert if alert
     return head(:no_content) if request.headers["X-Background-Submit"]
 
-    redirect_to shopping_items_path, status: :see_other
+    redirect_to to || shopping_items_path, status: :see_other
   end
 end
