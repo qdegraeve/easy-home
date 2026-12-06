@@ -274,6 +274,21 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(1)
   })
 
+  it("hides the row of an article taken out at once, and shows it again when the sending fails", async () => {
+    document.querySelector("[data-controller]").insertAdjacentHTML("beforeend", `
+      <ul><li id="row"><form id="remove" action="/courses/1" method="post" data-background-submit-remove>
+        <input type="hidden" name="_method" value="delete"><button>Retirer</button>
+      </form></li></ul>`)
+    document.querySelector("#remove button").click()
+    expect(document.getElementById("row").hidden).toBe(true)
+
+    await settle()
+    expect(posts()[0].options.body.get("_method")).toBe("delete")
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+    expect(document.getElementById("row").hidden).toBe(false)
+  })
+
   describe("the quantity of a row, saved when left or on Enter", () => {
     beforeEach(() => {
       document.querySelector("[data-controller]").insertAdjacentHTML("beforeend", `

@@ -10,7 +10,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 // - the `field` target is emptied and keeps the focus, and its text appears faded at the end of the list (a copy of
 //   the `pendingTemplate` target in the `pendingList` target) until the list comes back from the server;
 // - a form marked data-background-submit-toggle (check, uncheck) turns the aria-pressed of its button, its label, and
-//   its _method, so that a second tap undoes the first.
+//   its _method, so that a second tap undoes the first;
+// - a form marked data-background-submit-remove (the cross of a row) hides its row.
 //
 // The sendings leave one after the other, in the order of the gestures: the list keeps that order, and each answer
 // finds the previous one done. Each waits 15 s at most. A form marked data-background-submit-ignore ("Vider les
@@ -94,6 +95,7 @@ export default class extends Controller {
     const body = new FormData(form)
     const row = field ? this.showPending(field, text) : null
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
+    if ("backgroundSubmitRemove" in form.dataset) this.#rowOf(form).hidden = true
     this.pending += 1
     this.element.setAttribute("aria-busy", "true") // for assistive technologies: the list is being saved
     this.queue = this.queue.then(() => this.send(form, body, { field, text, row, value }))
@@ -163,6 +165,7 @@ export default class extends Controller {
   // What the page showed in advance is taken back, and the failure said.
   undo(form, { field, text, row, value }, failure) {
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
+    if ("backgroundSubmitRemove" in form.dataset) this.#rowOf(form).hidden = false
     if (value !== null) this.#restoreSaved(form, value)
     if (field) {
       row?.remove()
@@ -282,6 +285,10 @@ export default class extends Controller {
     const input = form.querySelector("input[type=text]")
     form.dataset.backgroundSubmitSent = saved
     if (input.value.trim() === value) input.value = saved
+  }
+
+  #rowOf(form) {
+    return form.closest("li") ?? form
   }
 
   #withdrawPlace() {

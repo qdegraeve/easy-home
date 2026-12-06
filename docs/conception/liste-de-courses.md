@@ -76,9 +76,11 @@ laisse où il est.
   performance.
 - **Cocher** : un appui sur l'article. Il passe en bas, barré, avec un appui pour le décocher. Les cochés restent
   jusqu'à **« Vider les cochés »**, avec « Annuler » quelques secondes dans le message qui suit.
-- **Modifier** un article (nom, quantité, magasin, rayon) : un bouton discret ouvre sa feuille, comme la feuille
-  d'une tâche ; magasins et rayons y sont des puces (un appui chacun, pas de liste déroulante). On y supprime aussi
-  l'article.
+- **Modifier** un article (nom, quantité, magasin, rayon) : un appui sur son nom ouvre sa feuille, comme la feuille
+  d'une tâche ; magasins et rayons y sont des puces (un appui chacun, pas de liste déroulante).
+- **Retirer** un article sans l'acheter : la croix de sa ligne (choix du propriétaire, 6 décembre 2026). La ligne
+  disparaît aussitôt, le message « « Lait » retiré de la liste. » propose « Annuler », qui le remet avec sa quantité,
+  son magasin et son rayon. Aussi depuis sa feuille.
 - Le nom de la personne qui a ajouté l'article s'affiche discrètement quand ce n'est pas soi.
 - **Liste vide** : un état vide (`EmptyStateComponent`) qui invite à ajouter le premier article.
 

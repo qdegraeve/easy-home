@@ -7,8 +7,10 @@ module Shopping
   class AddItem
     include Dry::Monads[:result, :do]
 
-    def call(household:, user:, text:, store: nil)
+    # quantity: given apart from the text (the "Annuler" of an article taken out of the list), it wins.
+    def call(household:, user:, text:, store: nil, quantity: nil)
       entry = Shopping::Entry.parse(text)
+      entry = Shopping::Entry.new(entry.name, quantity) if quantity.present?
       item = yield save(household, entry, user, store)
       yield Shopping::RememberProduct.new.call(item:, added: true)
       yield Shopping::RefreshList.new.call(household:)

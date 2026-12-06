@@ -19,7 +19,7 @@ RSpec.describe "Stores and the shopping list", type: :request do
 
   def groups
     page.css("main section[aria-labelledby^=store]").map do |section|
-      [ section.at_css("h2").text.squish, section.css("ul > li p.font-medium").map { |row| row.text.squish } ]
+      [ section.at_css("h2").text.squish, section.css("ul > li a[href$='/edit']").map { |row| row.text.squish } ]
     end
   end
 
