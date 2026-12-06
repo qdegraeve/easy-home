@@ -14,7 +14,7 @@ describe("agenda panel controller", () => {
            data-action="turbo:before-render@document->agenda-panel#prepare click@document->agenda-panel#closeOutside
                         keydown.esc@window->agenda-panel#close">
         <h2 id="title">Du 16 nov. au 22 nov.</h2>
-        <a id="day" href="/agenda?week=2026-11-16&day=2026-11-18">18</a>
+        <a id="day" href="#day-2026-11-18">18</a>
         ${closeUrl ? `<section id="panel" data-agenda-panel-target="panel"><p id="inside">Mardi</p>
           <input id="field"></section>` : ""}
       </div>
@@ -44,7 +44,6 @@ describe("agenda panel controller", () => {
 
   it("stays open on a click in it, on a link (another day) or with a dialog open", async () => {
     await start("/agenda?week=2026-11-16")
-    document.getElementById("day").addEventListener("click", (event) => event.preventDefault())
 
     click("inside")
     click("day")
