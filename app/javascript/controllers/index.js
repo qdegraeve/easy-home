@@ -28,6 +28,9 @@ application.register("hello", HelloController)
 import HistorySearchController from "./history_search_controller"
 application.register("history-search", HistorySearchController)
 
+import HouseColumnsController from "./house_columns_controller"
+application.register("house-columns", HouseColumnsController)
+
 import ModalController from "./modal_controller"
 application.register("modal", ModalController)
 

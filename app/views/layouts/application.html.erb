@@ -46,8 +46,11 @@
 
     <main
       class="<%= class_names(
-        "mx-auto max-w-md px-4 pb-40 pt-6 md:max-w-[70rem] lg:px-10",
-        "md:ml-56 md:mr-0": show_tabs?
+        "mx-auto max-w-md px-4 pb-40 pt-6 md:max-w-[70rem]",
+        "md:ml-56 md:mr-0": show_tabs?,
+        "lg:px-10": !content_for?(:columns),
+        # Maison in columns (HouseColumnsComponent): the whole width and height of the window.
+        "lg:max-w-none lg:p-0": content_for?(:columns)
       ) %>"
     >
       <%= render "layouts/flash" %>

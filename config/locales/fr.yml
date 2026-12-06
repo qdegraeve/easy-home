@@ -267,9 +267,15 @@ fr:
     next_days:
       title: "Les prochains jours"
       nothing: "Rien de prévu"
+  house_columns:
+    breadcrumb: "Fil d'Ariane"
+    up: "Remonter d'un niveau"
+    escape_key: "Échap"
+    escape_hint: "pour remonter"
   house:
     show:
       title: "Maison"
+    inventory:
       inventory: "Inventaire"
       plants: "Plantes"
       plants_count:
@@ -442,6 +448,10 @@ fr:
       empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
       add_label: "Équipement"
+    table:
+      equipment: "Équipement"
+      kind: "Type"
+      next: "Prochain entretien"
     show:
       tabs_label: "Parties de l'équipement"
       tabs:
@@ -836,6 +846,11 @@ fr:
       archived: "Plantes archivées · %{count}"
       locations: "Gérer les emplacements"
       to_review: "Analyse à revoir : le lieu a changé"
+    table:
+      plant: "Plante"
+      location: "Emplacement"
+      watering: "Arrosage"
+      next: "Prochain arrosage"
     water: "J'ai arrosé"
     watering_task_title: "Arrosage"
     form:

@@ -238,6 +238,14 @@ module ApplicationHelper
   end
 
   # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
+  # A row of the Maison inventory (house/inventory): on a computer, the one whose list is open beside it is marked.
+  def inventory_row_class(current)
+    class_names(
+      "flex min-h-14 items-center gap-3 px-3 py-2",
+      "bg-action-soft shadow-[inset_3px_0_0_var(--color-action)]": current
+    )
+  end
+
   def tab_link_class(current)
     class_names(
       "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-11 md:flex-none md:flex-row",
@@ -264,7 +272,8 @@ module ApplicationHelper
   end
 
   def back_link_to(text, url)
-    link_to(text, url, class: "text-sm text-muted underline") unless hotwire_native_app?
+    # data-back-link: hidden in Maison in columns, where the breadcrumb leads back (application.tailwind.css).
+    link_to(text, url, class: "text-sm text-muted underline", data: { "back-link": true }) unless hotwire_native_app?
   end
 
   # Form data for a confirmed action: the message, the label of the confirm button (the action itself, not
