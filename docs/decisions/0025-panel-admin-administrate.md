@@ -12,8 +12,10 @@ supprimer.
 
 ## Décision
 
-- **Administrate** (`administrate ~> 1.0`, thoughtbot) sous `/admin`, réservé aux administrateurs (`users.admin`) :
-  tout autre compte reçoit une 404. Lien « Administration » dans Réglages, pour eux seulement.
+- **Administrate** (`administrate ~> 1.0`, thoughtbot), réservé aux administrateurs (`users.admin`) : tout autre
+  compte reçoit une 404. Lien « Administration » dans Réglages, pour eux seulement. Le préfixe du chemin vient de
+  `ADMIN_NAMESPACE` (`nimda` par défaut), réglé en production dans `config/application.yml`, hors du dépôt : le
+  chemin réel n'est pas public.
 - **Utilisateurs** : liste et fiche (e-mail, prénom, administrateur, IA, désactivé, nombre de foyers) ; « Inviter
   quelqu'un » demande une adresse et envoie un lien de parrainage (`Invitations::Sponsor`) ; la modification se limite
   à « Administrateur » et « IA activée ». Un administrateur ne retire pas son propre rôle.

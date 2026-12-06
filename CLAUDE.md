@@ -50,7 +50,7 @@ yarn test                # tests JS Vitest
 bin/check-specs          # garde-fous des specs : pas de sleep, de focus, de retry, de Time.now
 cd android && ./gradlew assembleDebug  # app Android (voir docs/hotwire-native.md pour le téléphone)
 bin/rails accounts:create EMAIL=moi@example.com  # crée un compte (pas d'inscription publique) ; le foyer se crée dans l'app
-bin/rails accounts:admin EMAIL=moi@example.com ENABLED=1  # nomme un administrateur : panel /admin (ADR 0025)
+bin/rails accounts:admin EMAIL=moi@example.com ENABLED=1  # nomme un administrateur : panel admin, Réglages → Administration (ADR 0025)
 ```
 
 ## Architecture : règles essentielles
