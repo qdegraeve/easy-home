@@ -274,6 +274,55 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(1)
   })
 
+  describe("the quantity of a row, saved when left or on Enter", () => {
+    beforeEach(() => {
+      document.querySelector("[data-controller]").insertAdjacentHTML("beforeend", `
+        <form id="quantity" action="/courses/1/quantity" method="post" data-background-submit-sent="2">
+          <input type="text" name="quantity" value="2" data-action="change->background-submit#submitChanged">
+        </form>`)
+    })
+
+    const quantity = () => document.querySelector("input[name=quantity]")
+    const change = (value) => {
+      quantity().value = value
+      quantity().dispatchEvent(new Event("change", { bubbles: true }))
+    }
+
+    it("sends a changed value once, whether Enter then leaving the field, and says the list is busy meanwhile",
+      async () => {
+        await Promise.resolve() // the action of the field is bound once Stimulus sees it
+        change(" 500 g ")
+        document.querySelector("#quantity").requestSubmit()
+        change("500 g")
+        await settle()
+
+        expect(posts().map(({ options }) => options.body.get("quantity"))).toEqual([" 500 g "])
+        expect(document.querySelector("[data-controller]").getAttribute("aria-busy")).toBe("true")
+        await answer(0)
+        expect(document.querySelector("[data-controller]").hasAttribute("aria-busy")).toBe(false)
+      })
+
+    it("sends nothing when the value did not change", async () => {
+      await Promise.resolve()
+      change("2")
+      await settle()
+
+      expect(posts()).toHaveLength(0)
+    })
+
+    it("puts the value saved back when the sending fails, to be sent again", async () => {
+      await Promise.resolve()
+      change("6")
+      await settle()
+      answers[0].reject(new TypeError("offline"))
+      await settle()
+
+      expect(quantity().value).toBe("2")
+      expect(document.querySelector("#quantity").dataset.backgroundSubmitSent).toBe("2")
+      expect(status().textContent).toBe("Pas envoyé.")
+    })
+  })
+
   describe("Ranger chez, for an article added without a store", () => {
     const PLACE = `
       <div id="shopping_item_7" data-name="Ampoule"></div>

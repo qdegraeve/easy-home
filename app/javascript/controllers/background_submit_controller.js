@@ -88,12 +88,20 @@ export default class extends Controller {
     if (field || this.#placeGroup()?.contains(form)) this.#withdrawPlace()
     const text = field?.value.trim()
     if (field && text === "") return
+    const previous = this.#sentValue(form)
+    if (previous === undefined) return
 
     const body = new FormData(form)
     const row = field ? this.showPending(field, text) : null
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
     this.pending += 1
-    this.queue = this.queue.then(() => this.send(form, body, { field, text, row }))
+    this.element.setAttribute("aria-busy", "true") // for assistive technologies: the list is being saved
+    this.queue = this.queue.then(() => this.send(form, body, { field, text, row, previous }))
+  }
+
+  // A field saved when left (the quantity of a row): Enter submits it too, and only a changed value is sent.
+  submitChanged(event) {
+    event.target.form.requestSubmit()
   }
 
   // A form left to Turbo waits for the gestures before it.
@@ -147,12 +155,17 @@ export default class extends Controller {
       this.showStatus()
     }
     this.pending -= 1
+    if (this.pending === 0) this.element.removeAttribute("aria-busy")
     if (this.pending === 0) this.settle()
   }
 
   // What the page showed in advance is taken back, and the failure said.
-  undo(form, { field, text, row }, failure) {
+  undo(form, { field, text, row, previous }, failure) {
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
+    if (previous !== null) {
+      form.dataset.backgroundSubmitSent = previous
+      form.querySelector("input[type=text]").value = previous
+    }
     if (field) {
       row?.remove()
       if (field.value === "") field.value = text
@@ -250,6 +263,19 @@ export default class extends Controller {
   #startPlaceTimer() {
     clearTimeout(this.placeTimer)
     this.placeTimer = setTimeout(() => this.#withdrawPlace(), 8000)
+  }
+
+  // A form marked data-background-submit-sent (the value saved): undefined when its value did not change, so that
+  // nothing is sent; otherwise the value saved until now, the new one taken as sent. Null for the other forms.
+  #sentValue(form) {
+    if (!("backgroundSubmitSent" in form.dataset)) return null
+
+    const input = form.querySelector("input[type=text]")
+    const previous = form.dataset.backgroundSubmitSent
+    if (input.value.trim() === previous) return undefined
+
+    form.dataset.backgroundSubmitSent = input.value.trim()
+    return previous
   }
 
   #withdrawPlace() {

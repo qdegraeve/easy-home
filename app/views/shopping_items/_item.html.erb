@@ -2,7 +2,10 @@
     sheet. Who added it is shown when it is someone else. The look follows aria-pressed, which the page turns at once
     on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
     follows too, so that a second tap undoes the first. Just added without a store, the page offers the stores in
-    the row for a few seconds ("Ranger chez …", the placeTemplate of the list). Locals: item. %>
+    the row for a few seconds ("Ranger chez …", the placeTemplate of the list). Its quantity is a field of the row,
+    free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent holds
+    the value saved).
+    Locals: item. %>
 <div
   id="<%= dom_id(item) %>"
   data-name="<%= item.name %>"
@@ -30,12 +33,20 @@
              group-has-[[aria-pressed=true]]/row:line-through"
     >
       <%= item.name %>
-      <% if item.quantity %><span class="font-normal text-muted">· <%= item.quantity %></span><% end %>
     </p>
     <% if item.added_by && item.added_by != Current.user %>
       <p class="text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
     <% end %>
   </div>
+  <%= form_with url: shopping_item_quantity_path(item), method: :patch, class: "shrink-0",
+        data: { background_submit_sent: item.quantity.to_s } do %>
+    <%= text_field_tag :quantity, item.quantity, id: nil, maxlength: ShoppingItem::QUANTITY_MAX, autocomplete: "off",
+          enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
+          aria: { label: t(".quantity_label", name: item.name) },
+          data: { action: "change->background-submit#submitChanged" },
+          class: "h-10 w-20 rounded-lg border border-line bg-paper px-2 text-center text-sm
+                  group-has-[[aria-pressed=true]]/row:text-muted" %>
+  <% end %>
   <%= link_to t(".edit"), edit_shopping_item_path(item), class: small_action_class,
         aria: { label: t(".edit_label", name: item.name) } %>
 </div>

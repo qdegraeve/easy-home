@@ -68,9 +68,9 @@ laisse où il est.
 
 ### Le reste
 
-- **Quantité** : pas de champ à l'ajout. Un nombre au début ou « x2 » à la fin est compris comme une quantité
-  (« 3 avocats », « lait x2 » → avocats · 3, lait · 2) ; le reste du texte est le nom. Une autre quantité (« 500 g »)
-  se met dans la feuille de l'article.
+- **Quantité** : une case « Qté » dans chaque ligne, en texte libre (« 2 », « 500 g », « 1 pack »), remplie à la
+  volée et enregistrée en quittant la case ou sur Entrée (choix du propriétaire, 6 décembre 2026). Pas de champ de
+  plus à l'ajout : un nombre au début ou « x2 » à la fin la remplit tout seul (« 3 avocats », « lait x2 »).
 - **Autocomplétion** depuis les articles que le foyer a déjà achetés : dès la 2e lettre, les plus achetés d'abord,
   avec leur magasin et leur rayon. Un appui ajoute l'article directement, avec son rangement. Voir § 7 pour la
   performance.
