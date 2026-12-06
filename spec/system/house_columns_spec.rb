@@ -1,7 +1,8 @@
 require "rails_helper"
 
 # Critical journey: on a computer, Maison opens its lists in columns, like the column view of the Finder: Maison
-# narrows to a column beside the list, its row marked; the breadcrumb and Escape lead back. A phone is unchanged.
+# narrows to a column beside the list, its row marked, and a sheet opens beside its list; the breadcrumb and
+# Escape lead back. A phone is unchanged.
 RSpec.describe "Maison in columns on a computer", type: :system do
   after { page.current_window.resize_to(390, 844) }
 
@@ -9,7 +10,7 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     user = create(:user, email: "quentin@example.com", password: "passwordpassword")
     household = create(:household, name: "Maison du lagon")
     create(:household_member, user:, household:)
-    create(:plant, household:, name: "Monstera")
+    create(:plant, :watered, household:, name: "Monstera")
     create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
 
     visit root_path
@@ -28,7 +29,16 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     # Maison beside the list, as a column: its row of the list marked.
     expect(page).to have_css("h2", text: "Maison")
     expect(page).to have_css("a[aria-current=true]", text: "Plantes")
-    expect(page).to have_link("Monstera")
+    expect(page).to have_css("table th[scope=row]", text: "Monstera")
+
+    # A sheet: the list narrows to a column beside it, the plant marked; Maison steps out.
+    click_on "Monstera"
+    expect(page).to have_css("h1", text: "Monstera")
+    expect(page).to have_css("#{crumbs} [aria-current=page]", text: "Monstera")
+    expect(page).to have_css("a[aria-current=page]", text: "Monstera")
+    expect(page).to have_no_css("h2", text: "Maison")
+    find("body").send_keys(:escape)
+    expect(page).to have_css("h1", text: "Plantes")
 
     find("body").send_keys(:escape)
     expect(page).to have_no_css(crumbs)

@@ -3,7 +3,7 @@
   <% columns.with_aside do %>
     <%= render "house/hub", inventory: @inventory, household: @household, current: :plants %>
   <% end %>
-  <div class="max-w-2xl">
+  <div class="max-w-2xl lg:max-w-4xl">
     <%= back_link_to t(".back"), house_path %>
     <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
     <p class="text-sm text-muted"><%= t(".count", count: @plants.size) %></p>
@@ -11,7 +11,11 @@
     <% if @plants.empty? %>
       <div class="mt-6"><%= render EmptyStateComponent.new(icon: :sprout, text: t(".empty")) %></div>
     <% else %>
-      <div class="mt-2">
+      <%# On a computer, a table instead of the groups by location. %>
+      <div class="mt-4 hidden lg:block">
+        <%= render "plants/table", plants: @plants %>
+      </div>
+      <div class="mt-2 lg:hidden">
         <% @plants.group_by(&:location).sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
             .each do |location, plants| %>
           <% place = safe_join([ location.name, exposure_label(location.exposure) ], " · ") if location %>
