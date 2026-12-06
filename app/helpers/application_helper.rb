@@ -236,7 +236,6 @@ module ApplicationHelper
     "block text-sm font-semibold md:float-left md:pt-2.5"
   end
 
-  # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
   # A row of the Maison inventory (house/inventory): on a computer, the one whose list is open beside it is marked.
   def inventory_row_class(current)
     class_names(
@@ -245,6 +244,19 @@ module ApplicationHelper
     )
   end
 
+  # A part of a sheet (plant, equipment): on a phone, only that of the current tab; on a computer, which has no
+  # tabs, all of them.
+  def sheet_part_class(current)
+    class_names("space-y-6", "hidden lg:block": !current)
+  end
+
+  # The parts of a sheet to render: in the Android app, only that of the current tab, as a hidden part would still
+  # send its native buttons (bridge--button); in a browser, all of them, a computer showing them together.
+  def sheet_parts(parts, current)
+    hotwire_native_app? ? [ current ] : parts
+  end
+
+  # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
   def tab_link_class(current)
     class_names(
       "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-11 md:flex-none md:flex-row",

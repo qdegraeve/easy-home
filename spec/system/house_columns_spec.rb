@@ -37,6 +37,10 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     expect(page).to have_css("#{crumbs} [aria-current=page]", text: "Monstera")
     expect(page).to have_css("a[aria-current=page]", text: "Monstera")
     expect(page).to have_no_css("h2", text: "Maison")
+    # No tabs on a computer: all the parts of the sheet at once.
+    expect(page).to have_css("h2", text: "Journal")
+    expect(page).to have_css("h2", text: "Suivi photo")
+    expect(page).to have_no_css("nav[aria-label='Parties de la fiche']", visible: :visible)
     find("body").send_keys(:escape)
     expect(page).to have_css("h1", text: "Plantes")
 
@@ -61,5 +65,11 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     expect(page).to have_no_css(crumbs, visible: :visible)
     expect(page).to have_no_css("h2", text: "Maison", visible: :visible)
     expect(page).to have_link("← Maison")
+    # A sheet keeps its tabs: one part at a time.
+    click_on "Monstera"
+    expect(page).to have_css("nav[aria-label='Parties de la fiche']")
+    expect(page).to have_no_css("h2", text: "Journal", visible: :visible)
+    click_on "Historique"
+    expect(page).to have_css("h2", text: "Journal")
   end
 end
