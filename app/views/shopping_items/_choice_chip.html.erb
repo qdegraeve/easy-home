@@ -1,0 +1,8 @@
+<%# One choice of the sheet of an article, as a chip: a radio button, lit when chosen.
+    Locals: f, field, value, label, checked. %>
+<label class="cursor-pointer">
+  <%= f.radio_button field, value, checked:, class: "peer sr-only" %>
+  <span class="inline-flex min-h-10 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink
+               peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2
+               peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action"><%= label %></span>
+</label>

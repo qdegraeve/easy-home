@@ -13,6 +13,9 @@ application.register("agenda-panel", AgendaPanelController)
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 
+import BackgroundSubmitController from "./background_submit_controller"
+application.register("background-submit", BackgroundSubmitController)
+
 import Bridge__ButtonController from "./bridge/button_controller"
 application.register("bridge--button", Bridge__ButtonController)
 
@@ -54,6 +57,9 @@ application.register("rhythm-preview", RhythmPreviewController)
 
 import SecretController from "./secret_controller"
 application.register("secret", SecretController)
+
+import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
+application.register("shopping-autocomplete", ShoppingAutocompleteController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)

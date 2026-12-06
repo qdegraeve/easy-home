@@ -76,12 +76,28 @@ fr:
           attributes:
             taken_at:
               in_future: "ne peut pas être dans le futur"
+        shopping_item:
+          attributes:
+            key:
+              taken: "est déjà dans la liste"
+        store:
+          attributes:
+            name:
+              taken: "est déjà celui d'un autre magasin"
     models:
       household: "Foyer"
       location: "Emplacement"
       plant: "Plante"
       equipment: "Équipement"
     attributes:
+      shopping_item:
+        name: "Article"
+        key: "Cet article"
+        quantity: "Quantité"
+        store: "Où l'acheter"
+        aisle: "Rayon"
+      store:
+        name: "Nom du magasin"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -296,6 +312,95 @@ fr:
       task_hint: "Poubelles, ménage"
       info: "Une info pratique"
       info_hint: "Wi-Fi, codes, contacts"
+  shopping_items:
+    back: "← Courses"
+    index:
+      title: "Courses"
+      placeholder: "Ajouter un article…"
+      placeholder_store: "Ajouter chez %{store}…"
+      stores: "Magasins"
+      all: "Tout"
+      new_store: "Nouveau magasin"
+      anywhere: "N'importe où"
+      no_aisle: "Sans rayon"
+      place: "Ranger chez"
+      place_label: "Ranger « %{name} » chez un magasin"
+      empty_store_title: "Rien à acheter chez %{store}"
+      manage_stores: "Gérer les magasins"
+      add: "Ajouter"
+      pending: "En cours d'envoi"
+      proposals: "Articles déjà achetés"
+      in_list: "déjà dans la liste"
+      offline: "Pas envoyé : vérifie le réseau, puis réessaie."
+      refused: "Pas envoyé : recharge la page, puis réessaie."
+      not_added: "Pas ajouté :"
+      empty_title: "Rien à acheter"
+      empty_body: "Tape un article ci-dessus, puis Entrée : il est dans la liste de tout le foyer."
+      basket:
+        one: "Dans le panier · %{count}"
+        other: "Dans le panier · %{count}"
+      clear: "Vider les cochés"
+    item:
+      check: "Cocher « %{name} »"
+      uncheck: "Décocher « %{name} »"
+      added_by: "ajouté par %{name}"
+      edit_label: "Modifier « %{name} »"
+      quantity_placeholder: "Qté"
+      quantity_label: "Quantité de « %{name} »"
+      remove_label: "Retirer « %{name} » de la liste"
+    edit:
+      title: "« %{name} »"
+      other_aisle: "Ou un autre rayon"
+      quantity_placeholder: "2, 500 g, un gros…"
+      submit: "Enregistrer"
+      destroy: "Retirer de la liste"
+    closed:
+      title: "Réservée au foyer"
+      body: "La liste de courses est celle des membres du foyer."
+    create:
+      added: "« %{name} » ajouté aux courses."
+    update:
+      success: "« %{name} » enregistré."
+    destroy:
+      success: "« %{name} » retiré de la liste."
+  stores:
+    back: "← Magasins"
+    index:
+      title: "Magasins"
+      empty_title: "Aucun magasin"
+      empty_body: "Crée-les au fil de l'eau avec le + de la liste : Leclerc, Pharmacie, Jardinerie…"
+      count:
+        zero: "Aucun article à acheter"
+        one: "%{count} article à acheter"
+        other: "%{count} articles à acheter"
+      edit: "Modifier"
+      edit_label: "Modifier « %{name} »"
+      add: "Ajouter un magasin"
+    form:
+      placeholder: "Leclerc, Pharmacie…"
+    new:
+      title: "Nouveau magasin"
+      submit: "Ajouter le magasin"
+    create:
+      success: "Magasin « %{name} » ajouté."
+    edit:
+      title: "« %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer le magasin"
+      destroy_confirm: "Supprimer « %{name} » ? Ses articles restent dans la liste, « N'importe où »."
+    update:
+      success: "Magasin « %{name} » enregistré."
+    destroy:
+      success: "Magasin « %{name} » supprimé."
+  shopping_clearances:
+    create:
+      success:
+        one: "%{count} article retiré de la liste."
+        other: "%{count} articles retirés de la liste."
+    destroy:
+      success:
+        one: "%{count} article remis dans le panier."
+        other: "%{count} articles remis dans le panier."
   household_infos:
     back: "← Infos pratiques"
     index:
@@ -592,6 +697,8 @@ fr:
       title: "Ce que cette personne peut voir et faire"
       help: "Cocher une plante ou un équipement ouvre toutes ses tâches, sans pouvoir modifier ni ajouter."
       full_access: "Tout ouvrir"
+      shopping_access: "Liste de courses"
+      shopping_access_help: "Voir, ajouter et cocher les articles, pendant la période ; pas gérer les magasins."
       house_tasks: "Tâches de la maison"
       groups:
         house: "poubelles…"
@@ -660,6 +767,7 @@ fr:
     label: "Sections"
     tasks: "Tâches"
     agenda: "Agenda"
+    shopping: "Courses"
     house: "Maison"
   today:
     waterings:
@@ -1052,6 +1160,9 @@ fr:
       none: "Plus d'échéance."
       instructions: "Comment faire"
       no_instructions: "Pas encore de « Comment faire »."
+      shopping_label: "Ajouter aux courses"
+      shopping_name: "Article à ajouter aux courses"
+      shopping_add: "Aux courses"
       add_instructions: "Ajouter le comment faire"
       last_done: "Dernière fois : %{date}"
       reminder: "Rappel le jour même à %{time}"

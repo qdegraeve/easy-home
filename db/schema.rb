@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.boolean "guest_full_access", default: false, null: false
     t.date "access_starts_on"
     t.date "access_ends_on"
+    t.boolean "guest_shopping_access", default: false, null: false
     t.index ["household_id"], name: "index_household_members_on_household_id"
     t.index ["user_id", "household_id"], name: "index_household_members_on_user_id_and_household_id", unique: true
   end
@@ -233,6 +234,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "shopping_items", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "key", null: false
+    t.string "quantity"
+    t.bigint "added_by_id"
+    t.datetime "checked_at"
+    t.bigint "checked_by_id"
+    t.datetime "cleared_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "store_id"
+    t.string "aisle"
+    t.index ["added_by_id"], name: "index_shopping_items_on_added_by_id"
+    t.index ["checked_by_id"], name: "index_shopping_items_on_checked_by_id"
+    t.index ["household_id", "key"], name: "index_shopping_items_on_household_id_and_key", unique: true
+    t.index ["store_id"], name: "index_shopping_items_on_store_id"
+  end
+
+  create_table "shopping_products", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.bigint "store_id"
+    t.string "aisle"
+    t.integer "purchases_count", default: 0, null: false
+    t.datetime "last_added_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "key"], name: "index_shopping_products_on_household_id_and_key", unique: true
+    t.index ["household_id", "last_added_at"], name: "index_shopping_products_on_household_id_and_last_added_at"
+    t.index ["store_id"], name: "index_shopping_products_on_store_id"
+  end
+
+  create_table "stores", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "household_id, lower((name)::text)", name: "index_stores_on_household_and_name", unique: true
+  end
+
   create_table "task_occurrences", force: :cascade do |t|
     t.bigint "task_id", null: false
     t.datetime "due_at", null: false
@@ -308,6 +351,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "rainfalls", "households"
   add_foreign_key "sessions", "users"
+  add_foreign_key "shopping_items", "households"
+  add_foreign_key "shopping_items", "stores", on_delete: :nullify
+  add_foreign_key "shopping_items", "users", column: "added_by_id", on_delete: :nullify
+  add_foreign_key "shopping_items", "users", column: "checked_by_id", on_delete: :nullify
+  add_foreign_key "shopping_products", "households"
+  add_foreign_key "shopping_products", "stores", on_delete: :nullify
+  add_foreign_key "stores", "households"
   add_foreign_key "task_occurrences", "tasks"
   add_foreign_key "task_occurrences", "users", column: "completed_by_id", on_delete: :nullify
   add_foreign_key "tasks", "households"

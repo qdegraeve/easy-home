@@ -68,17 +68,20 @@ laisse où il est.
 
 ### Le reste
 
-- **Quantité** : pas de champ à l'ajout. Un nombre au début ou « x2 » à la fin est compris comme une quantité
-  (« 3 avocats », « lait x2 » → avocats · 3, lait · 2) ; le reste du texte est le nom. Une autre quantité (« 500 g »)
-  se met dans la feuille de l'article.
+- **Quantité** : une case « Qté » dans chaque ligne, en texte libre (« 2 », « 500 g », « 1 pack »), remplie à la
+  volée et enregistrée en quittant la case ou sur Entrée (choix du propriétaire, 6 décembre 2026). Pas de champ de
+  plus à l'ajout : un nombre ou une quantité avec son unité, au début ou à la fin, la remplit tout seul (« 3 avocats »,
+  « lait x2 », « 500g de riz », « 1 l d'eau », « 2 paquets de pâtes », « riz 500 g »).
 - **Autocomplétion** depuis les articles que le foyer a déjà achetés : dès la 2e lettre, les plus achetés d'abord,
   avec leur magasin et leur rayon. Un appui ajoute l'article directement, avec son rangement. Voir § 7 pour la
   performance.
 - **Cocher** : un appui sur l'article. Il passe en bas, barré, avec un appui pour le décocher. Les cochés restent
   jusqu'à **« Vider les cochés »**, avec « Annuler » quelques secondes dans le message qui suit.
-- **Modifier** un article (nom, quantité, magasin, rayon) : un bouton discret ouvre sa feuille, comme la feuille
-  d'une tâche ; magasins et rayons y sont des puces (un appui chacun, pas de liste déroulante). On y supprime aussi
-  l'article.
+- **Modifier** un article (nom, quantité, magasin, rayon) : un appui sur son nom ouvre sa feuille, comme la feuille
+  d'une tâche ; magasins et rayons y sont des puces (un appui chacun, pas de liste déroulante).
+- **Retirer** un article sans l'acheter : la croix de sa ligne (choix du propriétaire, 6 décembre 2026). La ligne
+  disparaît aussitôt, le message « « Lait » retiré de la liste. » propose « Annuler », qui le remet avec sa quantité,
+  son magasin et son rayon. Aussi depuis sa feuille.
 - Le nom de la personne qui a ajouté l'article s'affiche discrètement quand ce n'est pas soi.
 - **Liste vide** : un état vide (`EmptyStateComponent`) qui invite à ajouter le premier article.
 
@@ -120,11 +123,32 @@ Affichage :
 - **Pas de doublon** : ajouter un article déjà présent et non coché ne crée pas de deuxième ligne. La ligne existante
   est mise en évidence et, si une quantité a été saisie, elle remplace l'ancienne. Ajouter un article coché le
   décoche. Pas de message d'erreur : le résultat est celui qu'on voulait, l'article est dans la liste.
-- **Comparaison des noms** : sans tenir compte des majuscules, des accents ni des espaces en trop
-  (« Œufs » = « oeufs »). Le nom affiché est le dernier saisi.
+- **Comparaison des noms** : sans tenir compte des majuscules, des accents, des espaces en trop ni du pluriel
+  (« Œufs » = « oeuf », « Choux » = « chou », « Gâteaux » = « gâteau »), par une règle d'orthographe simple, sans
+  dictionnaire ni IA (6 décembre 2026). Le nom affiché est le dernier saisi.
+- **Mots proches** (une lettre de trop, en moins, changée ou inversée, dans un mot de 4 lettres ou plus) : seulement
+  *proposés* par l'autocomplétion, après les correspondances exactes (« yahourt » propose « Yaourt »), jamais
+  fusionnés d'office : « pain » et « bain » restent deux articles.
 - **Ordre** : à l'intérieur d'un rayon, par ordre d'ajout. Pas de glisser-déposer pour l'instant.
 - **Vider les cochés** supprime les articles cochés et compte un achat de plus pour chacun dans le catalogue du foyer,
   ce qui classe l'autocomplétion. Pas d'historique des courses : personne ne le relira.
+
+### Langue
+
+L'app n'existe qu'en français, et trois règles de la liste sont propres au français (remarque du propriétaire,
+6 décembre 2026) :
+
+- les **unités** reconnues dans une quantité (« g », « paquets », « bouteilles »…) : `Shopping::Entry::UNITS`, la
+  seule liste, envoyée avec la page à l'autocomplétion ;
+- le petit mot entre la quantité et le nom (« 500 g **de** riz », « 1 l **d'**eau ») : `Shopping::Entry` et
+  `shopping_search.js` ;
+- la **règle du pluriel** (« avocats » = « avocat ») : `Shopping::NameKey` et sa copie JavaScript
+  (`shopping_name_key.js`, vérifiées sur les mêmes exemples).
+
+Le jour où l'app parle une autre langue, ces règles devront dépendre de la langue du foyer (une règle par langue,
+choisie par une colonne `locale` du foyer) : sinon « 2 bottles of milk » reste un nom, et « glasses » et « glass »
+deux articles. Les clés déjà en base seraient alors à recalculer, comme l'a fait la migration `MergeShoppingPlurals`.
+Les mots proches (une lettre d'écart) ne dépendent d'aucune langue.
 
 ## 4. Qui voit la liste
 
@@ -166,17 +190,27 @@ rafraîchissement (§ 6). La normalisation des noms vit dans le domaine pur (`ap
 
 ## 6. Temps réel
 
-- La page s'abonne au foyer : `turbo_stream_from household, :shopping`.
-- Chaque service appelle explicitement `broadcast_refresh_later_to(household, :shopping)` : pas de
-  `broadcasts_refreshes` dans le modèle (pas de callback à effet de bord, `docs/architecture.md`). Solid Cable est
-  déjà en place.
-- Rafraîchissement par **morphing** Turbo (`turbo_refreshes_with method: :morph, scroll: :preserve`) : le champ
-  d'ajout, le texte en cours de saisie et la position dans la liste sont conservés.
-- **Réactivité au magasin**, où le réseau est souvent faible : un contrôleur Stimulus coche la case tout de suite,
-  puis le serveur confirme. En cas d'échec, la case revient et un message le dit. Testé avec Vitest.
-- **Ajouts en rafale** : à Entrée, le contrôleur Stimulus vide le champ et garde le focus (le clavier reste ouvert)
-  avant même la réponse du serveur ; l'article apparaît en attente, puis confirmé. On tape le suivant sans attendre
-  la réponse (environ 1 s par le tunnel).
+- La page s'abonne au foyer : `turbo_stream_from household, :shopping`. Le flux dit seulement « rafraîchis » :
+  la page redemande ensuite la liste, avec les droits de celui qui la regarde.
+- Chaque service appelle explicitement `Shopping::RefreshList` (`broadcast_refresh_to(household, :shopping)`, en
+  direct, une fois le changement enregistré, jamais en cas d'échec) : pas de `broadcasts_refreshes` dans le modèle
+  (pas de callback à effet de bord, `docs/architecture.md`). Solid Cable est déjà en place.
+- **Envoi en arrière-plan** (`background_submit_controller.js`) : Turbo annule un envoi de formulaire dès que le
+  suivant part. Les gestes partent donc un par un, dans l'ordre, sans attendre la réponse pour le suivant (environ
+  1 s par le tunnel), et chacun attend 15 s au plus.
+- **Ajouts en rafale** : à Entrée, le champ se vide et garde le focus (le clavier reste ouvert) ; l'article apparaît
+  aussitôt, estompé, en fin de liste, puis confirmé.
+- **Case cochée aussitôt**, avant la réponse ; un second appui annule le premier.
+- **Rafraîchissement** : le contrôleur redemande la page et la morphe lui-même, sans visite Turbo (une visite
+  rechargerait toute la page hors réseau, couperait une navigation de l'utilisateur, ou serait ignorée pendant une
+  autre). Le champ, le texte en cours de saisie et la position dans la liste sont conservés. Celui diffusé par un
+  autre membre attend que les gestes en cours soient envoyés (il défairait des coches pas encore parties), puis un
+  seul rafraîchissement a lieu.
+- **Échec** (pas de réseau, ou refus du serveur, session expirée comprise) : ce qui avait été affiché d'avance est
+  défait (la case revient, le texte retourne dans le champ s'il est vide), un message dit lequel des deux, et nomme
+  les articles non ajoutés jusqu'à ce qu'ils le soient. La page n'est jamais rechargée.
+- « Vider les cochés » attend que les coches faites avant lui soient envoyées. De retour à l'écran (téléphone en
+  veille), la liste est redemandée : les changements diffusés pendant la veille ne sont pas rejoués.
 - Pas de mode hors ligne complet (voir § 9).
 - L'app Android rafraîchit la liste en revenant sur l'onglet, comme les autres pages.
 

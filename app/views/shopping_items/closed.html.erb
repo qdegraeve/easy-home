@@ -1,0 +1,5 @@
+<%# A guest in the Courses tab of the Android app: the list belongs to the members of the household. %>
+<h1 class="text-2xl font-bold" data-screen-title><%= page_title t("shopping_items.index.title") %></h1>
+<div class="mt-4 lg:max-w-2xl">
+  <%= render EmptyStateComponent.new(icon: :shopping_cart, title: t(".title"), text: t(".body")) %>
+</div>
