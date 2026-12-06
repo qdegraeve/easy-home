@@ -11,7 +11,7 @@ RSpec.describe "Maison in columns", type: :request do
   end
 
   it "shows Maison beside a list, its row marked, and a breadcrumb back to it" do
-    create(:plant, household:, name: "Monstera")
+    create(:plant, :watered, household:, name: "Monstera")
     create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
     sign_in
 
@@ -27,6 +27,28 @@ RSpec.describe "Maison in columns", type: :request do
       expect(page.at_css("section[aria-labelledby=inventory] a[href='#{equipment_index_path}']")["aria-current"]).to be_nil
       expect(page.at_css("[data-controller=house-columns]")["data-house-columns-up-url-value"]).to eq(house_path)
       expect(page.at_css("meta[name=view-transition]")["content"]).to eq("same-origin")
+    end
+  end
+
+  it "shows the plants as a table on a computer, and their list beside a sheet, the plant marked" do
+    monstera = create(:plant, :watered, household:, name: "Monstera")
+    create(:plant, household:, name: "Aloe")
+    create(:plant, household:, name: "Cactus", archived_at: 1.day.ago)
+    sign_in
+
+    get plants_path
+    rows = Nokogiri::HTML(response.body).css("table th[scope=row]").map { |cell| cell.text.squish }
+    expect(rows).to eq([ "Aloe", "Monstera" ])
+
+    get plant_path(monstera)
+    page = Nokogiri::HTML(response.body)
+    aggregate_failures do
+      crumbs = page.at_css("nav[aria-label=\"Fil d'Ariane\"]")
+      expect(crumbs.css("a").map { |link| link["href"] }).to eq([ plants_path, house_path, plants_path ])
+      expect(crumbs.at_css("[aria-current=page]").text).to eq("Monstera")
+      column = page.css("aside a[aria-current=page]").map { |link| link["href"] }
+      expect(column).to eq([ plant_path(monstera) ])
+      expect(page.at_css("[data-house-columns-depth-value='2']")).to be_present
     end
   end
 
