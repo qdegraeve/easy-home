@@ -277,7 +277,8 @@ describe("forms of the shopping list, sent in the background", () => {
   describe("the quantity of a row, saved when left or on Enter", () => {
     beforeEach(() => {
       document.querySelector("[data-controller]").insertAdjacentHTML("beforeend", `
-        <form id="quantity" action="/courses/1/quantity" method="post" data-background-submit-sent="2">
+        <form id="quantity" action="/courses/1/quantity" method="post"
+              data-background-submit-sent="2" data-background-submit-saved="2">
           <input type="text" name="quantity" value="2" data-action="change->background-submit#submitChanged">
         </form>`)
     })
@@ -320,6 +321,37 @@ describe("forms of the shopping list, sent in the background", () => {
       expect(quantity().value).toBe("2")
       expect(document.querySelector("#quantity").dataset.backgroundSubmitSent).toBe("2")
       expect(status().textContent).toBe("Pas envoyé.")
+    })
+
+    it("puts back the server's value after two failures in a row, and sends the same value again", async () => {
+      await Promise.resolve()
+      change("6")
+      change("7")
+      await settle()
+      answers[0].reject(new TypeError("offline"))
+      await settle()
+      answers[1].reject(new TypeError("offline"))
+      await settle()
+      expect(quantity().value).toBe("2")
+
+      change("6")
+      await settle()
+      expect(posts().map(({ options }) => options.body.get("quantity"))).toEqual(["6", "7", "6"])
+      await answer(2)
+      change("2")
+      await settle()
+      expect(posts()).toHaveLength(4) // the server has 6 now: 2 is a change
+    })
+
+    it("keeps what was typed after a value that failed", async () => {
+      await Promise.resolve()
+      change("6")
+      await settle()
+      quantity().value = "8"
+      answers[0].reject(new TypeError("offline"))
+      await settle()
+
+      expect(quantity().value).toBe("8")
     })
   })
 

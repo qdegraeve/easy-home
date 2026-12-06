@@ -7,7 +7,7 @@ module ShoppingItems
       item = policy_scope(ShoppingItem).where(household: current_household).listed.find(params[:shopping_item_id])
       authorize item, :update?
 
-      result = Shopping::UpdateItem.new.call(item:, params: { quantity: params[:quantity] })
+      result = Shopping::UpdateItem.new.call(item:, params: { quantity: params.permit(:quantity)[:quantity] })
       return back_to_list if result.success?
 
       _code, invalid = result.failure

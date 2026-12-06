@@ -88,15 +88,15 @@ export default class extends Controller {
     if (field || this.#placeGroup()?.contains(form)) this.#withdrawPlace()
     const text = field?.value.trim()
     if (field && text === "") return
-    const previous = this.#sentValue(form)
-    if (previous === undefined) return
+    const value = this.#changedValue(form)
+    if (value === undefined) return
 
     const body = new FormData(form)
     const row = field ? this.showPending(field, text) : null
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
     this.pending += 1
     this.element.setAttribute("aria-busy", "true") // for assistive technologies: the list is being saved
-    this.queue = this.queue.then(() => this.send(form, body, { field, text, row, previous }))
+    this.queue = this.queue.then(() => this.send(form, body, { field, text, row, value }))
   }
 
   // A field saved when left (the quantity of a row): Enter submits it too, and only a changed value is sent.
@@ -152,6 +152,7 @@ export default class extends Controller {
       this.anySent = true
       this.failure = null
       if (added.field) this.notAdded = this.notAdded.filter((text) => text !== added.text)
+      if (added.value !== null) form.dataset.backgroundSubmitSaved = added.value
       this.showStatus()
     }
     this.pending -= 1
@@ -160,12 +161,9 @@ export default class extends Controller {
   }
 
   // What the page showed in advance is taken back, and the failure said.
-  undo(form, { field, text, row, previous }, failure) {
+  undo(form, { field, text, row, value }, failure) {
     if ("backgroundSubmitToggle" in form.dataset) this.toggle(form)
-    if (previous !== null) {
-      form.dataset.backgroundSubmitSent = previous
-      form.querySelector("input[type=text]").value = previous
-    }
+    if (value !== null) this.#restoreSaved(form, value)
     if (field) {
       row?.remove()
       if (field.value === "") field.value = text
@@ -265,17 +263,25 @@ export default class extends Controller {
     this.placeTimer = setTimeout(() => this.#withdrawPlace(), 8000)
   }
 
-  // A form marked data-background-submit-sent (the value saved): undefined when its value did not change, so that
-  // nothing is sent; otherwise the value saved until now, the new one taken as sent. Null for the other forms.
-  #sentValue(form) {
+  // A form marked data-background-submit-sent and -saved (a quantity): -saved is the value the server has, -sent the
+  // last one sent. Returns undefined when the value did not change, so that nothing is sent (Enter, then leaving the
+  // field); otherwise the value, taken as sent. Null for the other forms.
+  #changedValue(form) {
     if (!("backgroundSubmitSent" in form.dataset)) return null
 
-    const input = form.querySelector("input[type=text]")
-    const previous = form.dataset.backgroundSubmitSent
-    if (input.value.trim() === previous) return undefined
+    const value = form.querySelector("input[type=text]").value.trim()
+    if (value === form.dataset.backgroundSubmitSent) return undefined
 
-    form.dataset.backgroundSubmitSent = input.value.trim()
-    return previous
+    form.dataset.backgroundSubmitSent = value
+    return value
+  }
+
+  // A value that could not be saved: the field shows the server's again, unless something newer was typed since.
+  #restoreSaved(form, value) {
+    const saved = form.dataset.backgroundSubmitSaved
+    const input = form.querySelector("input[type=text]")
+    form.dataset.backgroundSubmitSent = saved
+    if (input.value.trim() === value) input.value = saved
   }
 
   #withdrawPlace() {

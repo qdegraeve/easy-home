@@ -3,8 +3,8 @@
     on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
     follows too, so that a second tap undoes the first. Just added without a store, the page offers the stores in
     the row for a few seconds ("Ranger chez …", the placeTemplate of the list). Its quantity is a field of the row,
-    free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent holds
-    the value saved).
+    free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent: the
+    last value sent; -saved: the server's, put back if a sending fails).
     Locals: item. %>
 <div
   id="<%= dom_id(item) %>"
@@ -39,7 +39,7 @@
     <% end %>
   </div>
   <%= form_with url: shopping_item_quantity_path(item), method: :patch, class: "shrink-0",
-        data: { background_submit_sent: item.quantity.to_s } do %>
+        data: { background_submit_sent: item.quantity.to_s, background_submit_saved: item.quantity.to_s } do %>
     <%= text_field_tag :quantity, item.quantity, id: nil, maxlength: ShoppingItem::QUANTITY_MAX, autocomplete: "off",
           enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
           aria: { label: t(".quantity_label", name: item.name) },

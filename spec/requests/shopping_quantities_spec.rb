@@ -27,6 +27,10 @@ RSpec.describe "Shopping item quantities", type: :request do
     save("x" * 40)
     expect(milk.reload.quantity).to be_nil
     expect(flash[:alert]).to eq("Quantité est trop long (pas plus de 30 caractères)")
+
+    patch shopping_item_quantity_path(milk), params: { quantity: { nested: "1" } }
+    expect(response).to redirect_to(shopping_items_path)
+    expect(milk.reload.quantity).to be_nil
   end
 
   it "is open to a guest given the list, never to another household" do
