@@ -11,7 +11,8 @@ const CATALOGUE = {
     product("Pâtes au lard", 1),
     product("Lait", 42, "Leclerc", "Frais"),
     product("Œufs", 30, "Leclerc", "Frais"),
-    product("Dentifrice", 6, "Pharmacie", "Hygiène")
+    product("Dentifrice", 6, "Pharmacie", "Hygiène"),
+    product("Yaourts nature", 3, "Leclerc", "Frais")
   ],
   inList: [nameKey("Lait")]
 }
@@ -87,6 +88,17 @@ describe("the autocomplete of the shopping list", () => {
     press("ArrowDown")
     press("Enter")
     expect(submitted).toEqual(["3 Lardons"])
+  })
+
+  it("proposes after the exact matches an article a letter off, and keeps an amount typed first", () => {
+    type("yahourt")
+    expect(options()).toEqual(["Yaourts natureLeclerc · Frais"])
+
+    type("500g de lar")
+    expect(options()).toEqual(["LardonsLeclerc · Frais", "Pâtes au lardN'importe où"])
+    press("ArrowDown")
+    press("Enter")
+    expect(submitted).toEqual(["500 g Lardons"])
   })
 
   it("says the store chosen with its chip, where the article will go", () => {

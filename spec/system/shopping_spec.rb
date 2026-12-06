@@ -43,6 +43,15 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_css("li", text: "Beurre")
     expect(field.value).to eq("")
 
+    # An amount with its unit, and the singular of an article already there (never a second line).
+    field.send_keys("500g de riz", :enter)
+    expect(page).to have_field("Quantité de « Riz »", with: "500 g")
+    field.send_keys("avocat x5", :enter)
+    expect(page).to have_field("Quantité de « Avocat »", with: "5")
+    expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre", "Riz" ])
+    click_on "Retirer « Riz » de la liste"
+    expect(page).to have_no_css("li", text: "Riz")
+
     click_on "Cocher « Lait »"
     expect(page).to have_content("Dans le panier · 1")
     click_on "Cocher « Café »"
@@ -51,17 +60,17 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_content("Dans le panier · 1")
     field.send_keys("Lait", :enter)
     expect(page).to have_no_content("Dans le panier")
-    expect(rows).to eq([ "Lait", "Avocats", "Café", "Beurre" ])
+    expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre" ])
 
     # The quantity, typed in the row: saved on Enter, or when the field is left.
-    find_field("Quantité de « Avocats »").fill_in(with: "4").send_keys(:enter)
+    find_field("Quantité de « Avocat »").fill_in(with: "4").send_keys(:enter)
     find_field("Quantité de « Café »").fill_in(with: "500 g")
     field.click
     expect(page).to have_field("Quantité de « Café »", with: "500 g")
     expect(page).to have_css("[data-background-submit-sent='500 g']") # sent when the field was left
     expect(page).to have_no_css("[data-controller~=background-submit][aria-busy]") # and saved
     expect(ShoppingItem.order(:created_at).pluck(:name, :quantity).first(3))
-      .to eq([ [ "Lait", nil ], [ "Avocats", "4" ], [ "Café", "500 g" ] ])
+      .to eq([ [ "Lait", nil ], [ "Avocat", "4" ], [ "Café", "500 g" ] ])
 
     click_on "Cocher « Lait »"
     click_on "Vider les cochés"

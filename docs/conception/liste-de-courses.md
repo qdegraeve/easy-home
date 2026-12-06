@@ -70,7 +70,8 @@ laisse où il est.
 
 - **Quantité** : une case « Qté » dans chaque ligne, en texte libre (« 2 », « 500 g », « 1 pack »), remplie à la
   volée et enregistrée en quittant la case ou sur Entrée (choix du propriétaire, 6 décembre 2026). Pas de champ de
-  plus à l'ajout : un nombre au début ou « x2 » à la fin la remplit tout seul (« 3 avocats », « lait x2 »).
+  plus à l'ajout : un nombre ou une quantité avec son unité, au début ou à la fin, la remplit tout seul (« 3 avocats »,
+  « lait x2 », « 500g de riz », « 1 l d'eau », « 2 paquets de pâtes », « riz 500 g »).
 - **Autocomplétion** depuis les articles que le foyer a déjà achetés : dès la 2e lettre, les plus achetés d'abord,
   avec leur magasin et leur rayon. Un appui ajoute l'article directement, avec son rangement. Voir § 7 pour la
   performance.
@@ -122,8 +123,12 @@ Affichage :
 - **Pas de doublon** : ajouter un article déjà présent et non coché ne crée pas de deuxième ligne. La ligne existante
   est mise en évidence et, si une quantité a été saisie, elle remplace l'ancienne. Ajouter un article coché le
   décoche. Pas de message d'erreur : le résultat est celui qu'on voulait, l'article est dans la liste.
-- **Comparaison des noms** : sans tenir compte des majuscules, des accents ni des espaces en trop
-  (« Œufs » = « oeufs »). Le nom affiché est le dernier saisi.
+- **Comparaison des noms** : sans tenir compte des majuscules, des accents, des espaces en trop ni du pluriel
+  (« Œufs » = « oeuf », « Choux » = « chou », « Gâteaux » = « gâteau »), par une règle d'orthographe simple, sans
+  dictionnaire ni IA (6 décembre 2026). Le nom affiché est le dernier saisi.
+- **Mots proches** (une lettre de trop, en moins, changée ou inversée, dans un mot de 4 lettres ou plus) : seulement
+  *proposés* par l'autocomplétion, après les correspondances exactes (« yahourt » propose « Yaourt »), jamais
+  fusionnés d'office : « pain » et « bain » restent deux articles.
 - **Ordre** : à l'intérieur d'un rayon, par ordre d'ajout. Pas de glisser-déposer pour l'instant.
 - **Vider les cochés** supprime les articles cochés et compte un achat de plus pour chacun dans le catalogue du foyer,
   ce qui classe l'autocomplétion. Pas d'historique des courses : personne ne le relira.
