@@ -1,6 +1,6 @@
 # A day of the agenda (UX review v3): what is due (Fait, Reporter), what was done, missed or postponed, then what is
 # planned or probable, from the entries of CalendarQuery. Shown on a page or a modal of its own (AgendaDaysController)
-# and, on a computer, below the week (AgendaWeeksController).
+# and, on a computer, in a panel over the week (AgendaWeeksController).
 #
 #   AgendaDayQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
 #     .call(household_ids: household.id, day: Date.new(2026, 12, 3))

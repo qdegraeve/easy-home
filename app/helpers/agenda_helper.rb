@@ -68,7 +68,7 @@ module AgendaHelper
   # The data of a link to a day or to what is late: in a dialog over the agenda on a computer
   # (modal_link_controller.js), a native modal in the Android app (path configuration). Never prefetched on hover: the
   # prefetch would load the whole page, then reused by the dialog.
-  # inline_url: where the link leads on a computer instead of the dialog (a day of the week, shown below it).
+  # inline_url: where the link leads on a computer instead of the dialog (a day of the week, in a panel over it).
   def modal_link_data(inline_url: nil)
     return {} if hotwire_native_app?
 
