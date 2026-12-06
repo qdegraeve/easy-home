@@ -7,7 +7,7 @@
   [ :shopping, :shopping_cart, shopping_items_path ],
   [ :house, :house, house_path ]
 ] %>
-<%# The shopping list is the members' (a guest does not see it, docs/conception/liste-de-courses.md, § 4). %>
+<%# The shopping list: its members', and a guest's given it (docs/conception/liste-de-courses.md, § 4). %>
 <% household = current_household %>
 <% unless household && policy(ShoppingItem.new(household:)).index? %>
   <% tabs.reject! { |tab, *| tab == :shopping } %>

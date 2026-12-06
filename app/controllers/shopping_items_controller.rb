@@ -1,7 +1,7 @@
 # "Courses" (docs/conception/liste-de-courses.md): the shopping list of the current household, a tab of its own.
 # Adding must be immediate: a name and Enter, nothing else asked; the page comes back refreshed by morphing, the field
-# keeps the focus. edit is the sheet of an article (a modal in the Android app). A guest reaches the tab in the
-# Android app (its tabs are the same for everyone): a page says the list is the members'.
+# keeps the focus. edit is the sheet of an article (a modal in the Android app). A guest without the list reaches
+# the tab in the Android app (its tabs are the same for everyone): a page says the list is the household's.
 #
 # A store chip (?store=3, ?store=all for every store) shows that store and "N'importe où", and is where the articles
 # typed go. It is kept on the phone (a cookie), not in the database: each member chooses their own.

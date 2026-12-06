@@ -32,9 +32,13 @@ RSpec.describe "Shopping list for a guest", type: :request do
 
     post shopping_items_path, params: { shopping_item: { name: "Bière" } }
     post shopping_item_check_path(milk)
-    patch shopping_item_placement_path(household.shopping_items.find_by(name: "Bière")), params: { store_id: leclerc.id }
-    expect(household.shopping_items.find_by(name: "Bière")).to have_attributes(added_by: guest.user, store: leclerc)
+    beer = household.shopping_items.find_by(name: "Bière")
+    patch shopping_item_placement_path(beer), params: { store_id: leclerc.id }
+    expect(beer.reload).to have_attributes(added_by: guest.user, store: leclerc)
     expect(milk.reload.checked_by).to eq(guest.user)
+
+    post shopping_clearance_path
+    expect(milk.reload.cleared_at).to be_present
   end
 
   it "never lets a guest manage the stores, even given the list" do
@@ -56,6 +60,10 @@ RSpec.describe "Shopping list for a guest", type: :request do
     expect(response).to have_http_status(:forbidden)
 
     give(shopping_access: "1", ends_on: "2026-12-10")
+    travel_to(Time.zone.parse("2026-12-10 10:00")) do
+      get shopping_items_path
+      expect(response).to have_http_status(:ok)
+    end
     travel_to(Time.zone.parse("2026-12-11 10:00")) do
       get shopping_items_path
       expect(response).to have_http_status(:forbidden)
