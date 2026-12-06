@@ -30,7 +30,13 @@ class ShoppingItemsController < ApplicationController
 
     authorize ShoppingItem.new(household:)
     store = stores.find_by(id: params.dig(:shopping_item, :store_id).presence)
-    result = Shopping::AddItem.new.call(household:, user: Current.user, text: params.dig(:shopping_item, :name), store:)
+    result = Shopping::AddItem.new.call(
+      household:,
+      user: Current.user,
+      text: params.dig(:shopping_item, :name),
+      store:,
+      quantity: params.dig(:shopping_item, :quantity)
+    )
 
     if result.success?
       # Without a store, the page offers the stores for a few seconds: "Ranger chez …" (background_submit).
@@ -64,6 +70,8 @@ class ShoppingItemsController < ApplicationController
   def destroy
     item = find_item
     Shopping::RemoveItem.new.call(item:)
+    # "Annuler" in the toast adds it back, with its quantity and its store (its aisle comes from the catalogue).
+    flash[:undo_shopping_removal] = { name: item.name, quantity: item.quantity, store_id: item.store_id }
     back_to_list(notice: t(".success", name: item.name))
   end
 

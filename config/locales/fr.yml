@@ -344,10 +344,10 @@ fr:
       check: "Cocher « %{name} »"
       uncheck: "Décocher « %{name} »"
       added_by: "ajouté par %{name}"
-      edit: "Modifier"
       edit_label: "Modifier « %{name} »"
       quantity_placeholder: "Qté"
       quantity_label: "Quantité de « %{name} »"
+      remove_label: "Retirer « %{name} » de la liste"
     edit:
       title: "« %{name} »"
       other_aisle: "Ou un autre rayon"

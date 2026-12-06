@@ -71,6 +71,13 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_content("1 article remis dans le panier.")
     expect(page).to have_button("Décocher « Lait »")
 
+    # The cross takes it out at once, without buying it; Annuler brings it back with its quantity.
+    click_on "Retirer « Café » de la liste"
+    expect(page).to have_no_css("li", text: "Café")
+    expect(page).to have_content("« Café » retiré de la liste.")
+    within("#toasts") { click_on "Annuler" }
+    expect(page).to have_field("Quantité de « Café »", with: "500 g")
+
     click_on "Modifier « Café »"
     click_on "Retirer de la liste"
     expect(page).to have_content("« Café » retiré de la liste.")

@@ -33,11 +33,16 @@ RSpec.describe "Shopping items", type: :request do
 
     get shopping_items_path
 
-    expect(rows).to eq([ "Lait Modifier", "Beurre ajouté par Léa Modifier", "Pain Modifier" ])
+    expect(rows).to eq([ "Lait", "Beurre ajouté par Léa", "Pain" ])
     quantities = response.parsed_body.css("main li input[name=quantity]")
     expect(quantities.map { |field| [ field["aria-label"], field["value"] ] })
-      .to eq([ [ "Quantité de « Lait »", "2" ], [ "Quantité de « Beurre »", nil ], [ "Quantité de « Pain »", nil ] ])
-    expect(response.parsed_body.css("main li button").map { |button| button["aria-label"] })
+      .to eq([
+        [ "Quantité de « Lait »", "2" ],
+        [ "Quantité de « Beurre »", nil ],
+        [ "Quantité de « Pain »", nil ]
+      ])
+    checks = response.parsed_body.css("main li button[aria-pressed]")
+    expect(checks.map { |button| button["aria-label"] })
       .to eq([ "Cocher « Lait »", "Cocher « Beurre »", "Décocher « Pain »" ])
     expect(response.parsed_body.at_css("#basket").text.squish).to eq("Dans le panier · 1")
     expect(response.parsed_body.css("form button").map { |button| button.text.squish }).to include("Vider les cochés")
@@ -88,6 +93,28 @@ RSpec.describe "Shopping items", type: :request do
     delete shopping_item_path(milk)
     expect(flash[:notice]).to eq("« Lait » retiré de la liste.")
     expect(ShoppingItem.exists?(milk.id)).to be(false)
+  end
+
+  it "takes an article out of the list from its cross, with Annuler in the toast to add it back where it was" do
+    leclerc = create(:store, household:, name: "Leclerc")
+    milk = item("Lait", quantity: "2 L", store: leclerc, aisle: "Frais")
+    sign_in
+    get shopping_items_path
+    expect(response.parsed_body.at_css("button[aria-label='Retirer « Lait » de la liste']")).to be_present
+
+    delete shopping_item_path(milk), headers: { "X-Background-Submit" => "1" }
+    expect(response).to have_http_status(:no_content)
+    expect(ShoppingItem.exists?(milk.id)).to be(false)
+
+    get shopping_items_path
+    undo = response.parsed_body.at_css("#toasts form")
+    expect(response.parsed_body.at_css("#toasts").text.squish).to include("« Lait » retiré de la liste.")
+    fields = undo.css("input[name^=shopping_item]").to_h { |field| [ field["name"][/\[(.+)\]/, 1], field["value"] ] }
+    expect(fields).to eq("name" => "Lait", "quantity" => "2 L", "store_id" => leclerc.id.to_s)
+
+    post undo["action"], params: { shopping_item: fields }
+    expect(household.shopping_items.sole)
+      .to have_attributes(name: "Lait", quantity: "2 L", store: leclerc, aisle: "Frais")
   end
 
   it "clears the basket, with Annuler in the toast to bring it back" do
