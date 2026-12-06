@@ -8,19 +8,23 @@ Rails.application.routes.draw do
     resource :resend, only: :create, module: :members
     resource :access, only: :update, module: :members
   end
+
   # The admin panel (ADR 0025): the accounts, and the sponsorships not used yet (ADR 0024).
-  namespace :admin do
-    resources :users, only: [ :index, :show, :new, :create, :edit, :update ] do
-      member do
-        patch :disable
-        patch :enable
+  scope ENV.fetch("ADMIN_NAMESPACE", "nimda") do
+    namespace :admin do
+      resources :users, only: [ :index, :show, :new, :create, :edit, :update ] do
+        member do
+          patch :disable
+          patch :enable
+        end
       end
+      resources :invitations, only: [ :index, :show, :destroy ] do
+        post :resend, on: :member
+      end
+      root to: "users#index"
     end
-    resources :invitations, only: [ :index, :show, :destroy ] do
-      post :resend, on: :member
-    end
-    root to: "users#index"
   end
+
   resources :invitations, only: :show, param: :token do
     resource :acceptance, only: :create, module: :invitations
   end
