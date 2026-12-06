@@ -23,8 +23,9 @@ class EquipmentController < ApplicationController
     @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id)
     @on_demand_tasks = @equipment.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
-    @history = SubjectHistoryQuery.new.call(subject: @equipment) if @tab == "history"
-    @photos = @equipment.photos.with_attached_image.to_a if @tab == "photos"
+    # On a computer, which has no tabs, all the parts of the sheet.
+    @history = SubjectHistoryQuery.new.call(subject: @equipment)
+    @photos = @equipment.photos.with_attached_image.to_a
     @photos_count = @equipment.photos.count
     @face = @equipment.face
   end

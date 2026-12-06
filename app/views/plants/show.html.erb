@@ -77,10 +77,19 @@
       <% end %>
     </section>
 
-    <%= render "plants/tabs", plant: @plant, current: @tab %>
+    <%# On a computer, no tabs: all the parts, in two columns when the sheet is wide enough. %>
+    <div class="lg:hidden"><%= render "plants/tabs", plant: @plant, current: @tab %></div>
 
-    <div class="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-      <%= render "plants/tab_#{@tab}" %>
+    <div class="@container">
+      <div class="lg:grid lg:items-start lg:gap-8 @min-[45rem]:grid-cols-[3fr_2fr]">
+        <%# The photos last, across the two columns. %>
+        <% sheet_parts(PlantsController::TABS, @tab).each do |part| %>
+          <%= tag.div(
+                render("plants/tab_#{part}"),
+                class: [ sheet_part_class(part == @tab), { "lg:order-last lg:col-span-full": part == "photos" } ]
+              ) %>
+        <% end %>
+      </div>
     </div>
   </div>
 

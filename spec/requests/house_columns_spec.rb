@@ -96,6 +96,30 @@ RSpec.describe "Maison in columns", type: :request do
     expect(Nokogiri::HTML(response.body).at_css("[data-house-columns]")).to be_nil
   end
 
+  it "has all the parts of a sheet for a computer, the other tabs hidden on a phone; only the tab in the Android app" do
+    dishwasher = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
+    sign_in
+
+    get equipment_path(dishwasher, tab: "history")
+    page = Nokogiri::HTML(response.body)
+    aggregate_failures do
+      parts = [ "#tasks", "#history", "#photos" ].to_h do |id|
+        [ id, page.at_css(id).ancestors("div").find { |div| div["class"].to_s.include?("space-y-6") }["class"] ]
+      end
+      expect(parts).to eq(
+        "#tasks" => "space-y-6 hidden lg:block",
+        "#history" => "space-y-6",
+        "#photos" => "space-y-6 hidden lg:block lg:col-span-full"
+      )
+      expect(page.at_css("nav[aria-label='Parties de l\\'équipement']").parent["class"]).to eq("lg:hidden")
+    end
+
+    get equipment_path(dishwasher, tab: "history"),
+        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+    page = Nokogiri::HTML(response.body)
+    expect([ "#tasks", "#history", "#photos" ].select { |id| page.at_css(id) }).to eq([ "#history" ])
+  end
+
   it "has each list of Maison in columns" do
     sign_in
 
