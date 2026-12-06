@@ -1,6 +1,7 @@
 class Household < ApplicationRecord
   has_many :infos, class_name: "HouseholdInfo", dependent: :destroy
   has_many :shopping_items, dependent: :delete_all
+  has_many :stores, dependent: :delete_all
   has_many :members, class_name: "HouseholdMember", dependent: :destroy
   has_many :invitations, through: :members
   # The tasks of the house opened to guests (ADR 0019).

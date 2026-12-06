@@ -14,6 +14,11 @@ class ShoppingItemPolicy < HouseholdRecordPolicy
     manage?
   end
 
+  # "Ranger chez …": the store of an article, in one tap.
+  def place?
+    manage?
+  end
+
   def clear?
     manage?
   end

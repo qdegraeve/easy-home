@@ -208,7 +208,7 @@ module ApplicationHelper
   SECTIONS = {
     tasks: %w[home today/waterings history],
     agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
-    shopping: %w[shopping_items shopping_items/checks shopping_clearances],
+    shopping: %w[shopping_items shopping_items/checks shopping_items/placements shopping_clearances stores],
     house: %w[
       house house_tasks tasks equipment equipments/suggestions plants plants/photos plants/analyses
       plants/analysis_questions households locations household_infos subject_photos

@@ -14,10 +14,23 @@
      data-background-submit-offline-message-value="<%= t(".offline") %>"
      data-background-submit-refused-message-value="<%= t(".refused") %>"
      data-background-submit-not-added-message-value="<%= t(".not_added") %>">
+  <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store). %>
+  <nav aria-label="<%= t(".stores") %>" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <%= render "store_chip", label: t(".all"), url: shopping_items_path(store: "all"), current: @selected_store.nil? %>
+    <% @stores.each do |store| %>
+      <%= render "store_chip", label: store.name, url: shopping_items_path(store: store.id),
+            current: store == @selected_store %>
+    <% end %>
+    <%= link_to icon(:plus, size: 18), new_store_path, aria: { label: t(".new_store") },
+          class: "grid min-h-10 shrink-0 place-items-center rounded-full bg-surface px-3 text-ink hover:bg-subtle" %>
+  </nav>
+
+  <% placeholder = @selected_store ? t(".placeholder_store", store: @selected_store.name) : t(".placeholder") %>
   <%= form_with model: ShoppingItem.new, url: shopping_items_path, class: "flex gap-2" do |f| %>
+    <%= f.hidden_field :store_id, value: @selected_store&.id %>
     <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",
-          autocapitalize: "sentences", enterkeyhint: "enter", placeholder: t(".placeholder"),
-          aria: { label: t(".placeholder") }, data: { background_submit_target: "field" },
+          autocapitalize: "sentences", enterkeyhint: "enter", placeholder:,
+          aria: { label: placeholder }, data: { background_submit_target: "field" },
           class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-4" %>
     <button type="submit" class="<%= button_class(:primary) %> px-4" aria-label="<%= t(".add") %>">
       <%= icon(:plus, size: 22) %>
@@ -26,14 +39,27 @@
   <p role="alert" hidden data-background-submit-target="status"
      class="-mt-4 rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert-text"></p>
 
-  <% if @to_buy.empty? %>
-    <%= render EmptyStateComponent.new(icon: :shopping_cart, title: t(".empty_title"), text: t(".empty_body")) %>
-  <% else %>
-    <%= render ListGroupComponent.new do |list| %>
-      <% @to_buy.each do |item| %>
-        <% list.with_row { render "item", item: } %>
-      <% end %>
-    <% end %>
+  <% if @groups.empty? %>
+    <% empty_title = @selected_store ? t(".empty_store_title", store: @selected_store.name) : t(".empty_title") %>
+    <%= render EmptyStateComponent.new(icon: :shopping_cart, title: empty_title, text: t(".empty_body")) %>
+  <% end %>
+  <% @groups.each do |group| %>
+    <% group_id = group.store ? "store-#{group.store.id}" : "store-anywhere" %>
+    <section aria-labelledby="<%= group_id %>">
+      <h2 id="<%= group_id %>" class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+        <%= group.store&.name || t(".anywhere") %>
+      </h2>
+      <div class="space-y-3">
+        <% group.aisles.each do |aisle, items| %>
+          <%= render ListGroupComponent.new(title: (aisle || t(".no_aisle") if group.aisles.size > 1 || aisle),
+                                            heading: :h3) do |list| %>
+            <% items.each do |item| %>
+              <% list.with_row { render "item", item: } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 
   <%# An article sent appears at once, faded, at the end of the list, until the list comes back from the server
@@ -49,6 +75,31 @@
   <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface empty:hidden"
       data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
 
+  <% if @stores.any? %>
+    <%# "Ranger chez …": copied into the row of an article just added without a store (X-Background-Place), one
+        template for the whole list. Its forms send the page's CSRF token in a header (background_submit). %>
+    <template
+      data-background-submit-target="placeTemplate"
+      data-url="<%= shopping_item_placement_path("ITEM_ID") %>"
+      data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
+    >
+      <div role="group" data-place
+           class="-mx-3 mb-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-sun-soft px-3 py-2 pl-17
+                  text-sm text-muted">
+        <%= t(".place") %>
+        <% @stores.each do |store| %>
+          <form method="post">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="store_id" value="<%= store.id %>">
+            <button type="submit" class="inline-flex min-h-10 items-center rounded-full bg-paper px-3 font-semibold
+                                         text-ink ring-1 ring-line hover:bg-subtle"><%= store.name %></button>
+          </form>
+        <% end %>
+      </div>
+    </template>
+  <% end %>
+  <p class="sr-only" aria-live="polite" data-background-submit-target="announcer"></p>
+
   <% if @in_basket.any? %>
     <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>
       <% @in_basket.each do |item| %>
@@ -60,4 +111,7 @@
     <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
           form: { class: "-mt-2", data: { background_submit_ignore: true } } %>
   <% end %>
+  <p class="text-center">
+    <%= link_to t(".manage_stores"), stores_path, class: small_action_class %>
+  </p>
 </div>

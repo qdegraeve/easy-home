@@ -80,6 +80,10 @@ fr:
           attributes:
             key:
               taken: "est déjà dans la liste"
+        store:
+          attributes:
+            name:
+              taken: "est déjà celui d'un autre magasin"
     models:
       household: "Foyer"
       location: "Emplacement"
@@ -90,6 +94,10 @@ fr:
         name: "Article"
         key: "Cet article"
         quantity: "Quantité"
+        store: "Où l'acheter"
+        aisle: "Rayon"
+      store:
+        name: "Nom du magasin"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -303,6 +311,16 @@ fr:
     index:
       title: "Courses"
       placeholder: "Ajouter un article…"
+      placeholder_store: "Ajouter chez %{store}…"
+      stores: "Magasins"
+      all: "Tout"
+      new_store: "Nouveau magasin"
+      anywhere: "N'importe où"
+      no_aisle: "Sans rayon"
+      place: "Ranger chez"
+      place_label: "Ranger « %{name} » chez un magasin"
+      empty_store_title: "Rien à acheter chez %{store}"
+      manage_stores: "Gérer les magasins"
       add: "Ajouter"
       pending: "En cours d'envoi"
       offline: "Pas envoyé : vérifie le réseau, puis réessaie."
@@ -322,6 +340,7 @@ fr:
       edit_label: "Modifier « %{name} »"
     edit:
       title: "« %{name} »"
+      other_aisle: "Ou un autre rayon"
       quantity_placeholder: "2, 500 g, un gros…"
       submit: "Enregistrer"
       destroy: "Retirer de la liste"
@@ -332,6 +351,35 @@ fr:
       success: "« %{name} » enregistré."
     destroy:
       success: "« %{name} » retiré de la liste."
+  stores:
+    back: "← Magasins"
+    index:
+      title: "Magasins"
+      empty_title: "Aucun magasin"
+      empty_body: "Crée-les au fil de l'eau avec le + de la liste : Leclerc, Pharmacie, Jardinerie…"
+      count:
+        zero: "Aucun article à acheter"
+        one: "%{count} article à acheter"
+        other: "%{count} articles à acheter"
+      edit: "Modifier"
+      edit_label: "Modifier « %{name} »"
+      add: "Ajouter un magasin"
+    form:
+      placeholder: "Leclerc, Pharmacie…"
+    new:
+      title: "Nouveau magasin"
+      submit: "Ajouter le magasin"
+    create:
+      success: "Magasin « %{name} » ajouté."
+    edit:
+      title: "« %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer le magasin"
+      destroy_confirm: "Supprimer « %{name} » ? Ses articles restent dans la liste, « N'importe où »."
+    update:
+      success: "Magasin « %{name} » enregistré."
+    destroy:
+      success: "Magasin « %{name} » supprimé."
   shopping_clearances:
     create:
       success:
