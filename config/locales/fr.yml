@@ -317,6 +317,8 @@ fr:
       new_store: "Nouveau magasin"
       anywhere: "N'importe où"
       no_aisle: "Sans rayon"
+      place: "Ranger chez"
+      place_label: "Ranger « %{name} » chez un magasin"
       empty_store_title: "Rien à acheter chez %{store}"
       manage_stores: "Gérer les magasins"
       add: "Ajouter"
@@ -336,8 +338,6 @@ fr:
       added_by: "ajouté par %{name}"
       edit: "Modifier"
       edit_label: "Modifier « %{name} »"
-      place: "Ranger chez"
-      place_label: "Ranger « %{name} » chez un magasin"
     edit:
       title: "« %{name} »"
       other_aisle: "Ou un autre rayon"

@@ -54,7 +54,7 @@
           <%= render ListGroupComponent.new(title: (aisle || t(".no_aisle") if group.aisles.size > 1 || aisle),
                                             heading: :h3) do |list| %>
             <% items.each do |item| %>
-              <% list.with_row { render "item", item:, stores: @stores } %>
+              <% list.with_row { render "item", item: } %>
             <% end %>
           <% end %>
         <% end %>
@@ -75,10 +75,35 @@
   <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface empty:hidden"
       data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
 
+  <% if @stores.any? %>
+    <%# "Ranger chez …": copied into the row of an article just added without a store (X-Background-Place), one
+        template for the whole list. Its forms send the page's CSRF token in a header (background_submit). %>
+    <template
+      data-background-submit-target="placeTemplate"
+      data-url="<%= shopping_item_placement_path("ITEM_ID") %>"
+      data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
+    >
+      <div role="group" data-place
+           class="-mx-3 mb-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-sun-soft px-3 py-2 pl-17
+                  text-sm text-muted">
+        <%= t(".place") %>
+        <% @stores.each do |store| %>
+          <form method="post">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="store_id" value="<%= store.id %>">
+            <button type="submit" class="inline-flex min-h-10 items-center rounded-full bg-paper px-3 font-semibold
+                                         text-ink ring-1 ring-line hover:bg-subtle"><%= store.name %></button>
+          </form>
+        <% end %>
+      </div>
+    </template>
+  <% end %>
+  <p class="sr-only" aria-live="polite" data-background-submit-target="announcer"></p>
+
   <% if @in_basket.any? %>
     <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>
       <% @in_basket.each do |item| %>
-        <% list.with_row { render "item", item:, stores: [] } %>
+        <% list.with_row { render "item", item: } %>
       <% end %>
     <% end %>
     <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is

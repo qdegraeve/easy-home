@@ -29,10 +29,12 @@ import { Turbo } from "@hotwired/turbo-rails"
 // gestures were made is dropped and asked again. One that fails leaves the page as it is. The field keeps its text,
 // focused or not. Back on screen (the phone was asleep, the stream missed what others did), the list is refreshed.
 //
-// An answer can name an element to show for a few seconds (X-Background-Reveal: its id), kept through refreshes: the
-// stores offered for an article added without one ("Ranger chez …"). A new article, or a tap inside it, hides it.
+// An article added without a store gets the stores in its row for a few seconds, "Ranger chez …" (the answer names
+// it: X-Background-Place). One copy of the `placeTemplate` target, put back after each refresh, said by the
+// `announcer` target; its time stops while the focus is inside. A new article, or a tap in it, takes it away.
+// Copied forms carry no CSRF token of their own: every sending carries the page's in a header.
 export default class extends Controller {
-  static targets = ["field", "pendingTemplate", "pendingList", "status"]
+  static targets = ["field", "pendingTemplate", "pendingList", "status", "placeTemplate", "announcer"]
   static values = { offlineMessage: String, refusedMessage: String, notAddedMessage: String }
 
   initialize() {
@@ -42,7 +44,7 @@ export default class extends Controller {
     this.failure = null
     this.notAdded = []
     this.heldForm = null
-    this.revealed = null
+    this.placeId = null
     this.refreshing = false
     this.refreshAgain = false
     this.interceptRefresh = (event) => {
@@ -69,7 +71,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    clearTimeout(this.revealTimer)
+    clearTimeout(this.placeTimer)
     document.removeEventListener("turbo:before-stream-render", this.interceptRefresh)
     document.removeEventListener("turbo:before-morph-element", this.keepState)
     document.removeEventListener("turbo:before-morph-attribute", this.keepText)
@@ -83,7 +85,7 @@ export default class extends Controller {
 
     event.preventDefault()
     const field = this.fieldTargets.find((target) => form.contains(target))
-    if (field || this.revealedElement()?.contains(form)) this.hide()
+    if (field || this.#placeGroup()?.contains(form)) this.#withdrawPlace()
     const text = field?.value.trim()
     if (field && text === "") return
 
@@ -128,11 +130,11 @@ export default class extends Controller {
         method: "POST",
         body,
         credentials: "same-origin",
-        headers: { "X-Background-Submit": "1" },
+        headers: { "X-Background-Submit": "1", "X-CSRF-Token": this.#csrfToken() },
         signal: AbortSignal.timeout(15000)
       })
       if (!response.ok || response.redirected) failure = "refused"
-      else this.reveal(response.headers.get("X-Background-Reveal"))
+      else this.#offerPlace(response.headers.get("X-Background-Place"))
     } catch {
       failure = "offline"
     }
@@ -215,29 +217,55 @@ export default class extends Controller {
     }
   }
 
-reveal(id) {
-  if (!id) return
-  this.hide()
-  this.revealed = id
-  this.revealTimer = setTimeout(() => this.hide(), 8000)
-  this.showRevealed()
-}
+  #offerPlace(id) {
+    if (!id || !this.hasPlaceTemplateTarget) return
 
-hide() {
-  clearTimeout(this.revealTimer)
-  const element = this.revealedElement()
-  if (element) element.hidden = true
-  this.revealed = null
-}
+    this.#withdrawPlace()
+    this.placeId = id
+    this.#showPlace()
+  }
 
-revealedElement() {
-  return this.revealed ? document.getElementById(this.revealed) : null
-}
+  // Into the row of the article, once it is there (after the refresh that brings it), and again after each refresh.
+  #showPlace() {
+    const row = this.placeId && document.getElementById(`shopping_item_${this.placeId}`)
+    if (!row || row.querySelector("[data-place]")) return
 
-showRevealed() {
-  const element = this.revealedElement()
-  if (element) element.hidden = false
-}
+    const group = this.placeTemplateTarget.content.firstElementChild.cloneNode(true)
+    const label = this.placeTemplateTarget.dataset.label.replace("ITEM_NAME", row.dataset.name)
+    const url = this.placeTemplateTarget.dataset.url.replace("ITEM_ID", this.placeId)
+    group.setAttribute("aria-label", label)
+    group.querySelectorAll("form").forEach((form) => form.setAttribute("action", url))
+    group.addEventListener("focusin", () => clearTimeout(this.placeTimer))
+    group.addEventListener("focusout", (event) => {
+      if (!group.contains(event.relatedTarget)) this.#startPlaceTimer()
+    })
+    row.append(group)
+    if (!this.placeShown) {
+      this.placeShown = true
+      if (this.hasAnnouncerTarget) this.announcerTarget.textContent = label
+      this.#startPlaceTimer()
+    }
+  }
+
+  #startPlaceTimer() {
+    clearTimeout(this.placeTimer)
+    this.placeTimer = setTimeout(() => this.#withdrawPlace(), 8000)
+  }
+
+  #withdrawPlace() {
+    clearTimeout(this.placeTimer)
+    this.#placeGroup()?.remove()
+    this.placeId = null
+    this.placeShown = false
+  }
+
+  #placeGroup() {
+    return this.element.querySelector("[data-place]")
+  }
+
+  #csrfToken() {
+    return document.querySelector("meta[name=csrf-token]")?.content ?? ""
+  }
 
   render(html) {
     const page = new DOMParser().parseFromString(html, "text/html")
@@ -245,7 +273,7 @@ showRevealed() {
     if (!list || !this.element.isConnected) return
 
     Turbo.morphChildren(this.element, list)
-    this.showRevealed()
+    this.#showPlace()
     const toasts = document.getElementById("toasts")
     const newToasts = page.getElementById("toasts")
     // A message of this refresh replaces those shown; none leaves them (the "Annuler" of a clearing).

@@ -12,9 +12,13 @@ module Shopping
 
     private
 
+    # A store deleted by another member meanwhile: refused, not an error page.
     def save(item, store)
       item.store = store
       item.save ? Success(item) : Failure[:invalid, item]
+    rescue ActiveRecord::InvalidForeignKey
+      item.errors.add(:store, :invalid)
+      Failure[:invalid, item]
     end
   end
 end

@@ -33,7 +33,7 @@ class ShoppingItemsController < ApplicationController
 
     if result.success?
       # Without a store, the page offers the stores for a few seconds: "Ranger chez …" (background_submit).
-      response.set_header("X-Background-Reveal", "place-#{result.value!.id}") unless result.value!.store_id
+      response.set_header("X-Background-Place", result.value!.id.to_s) unless result.value!.store_id
       back_to_list
     else
       _code, item = result.failure
@@ -88,15 +88,10 @@ class ShoppingItemsController < ApplicationController
   end
 
   def find_item
-    policy_scope(ShoppingItem).listed.find(params[:id]).tap { |item| authorize item }
+    household_items.listed.find(params[:id]).tap { |item| authorize item }
   end
 
-  # The aisle is one of the chips of the sheet, or another typed in "Autre rayon".
   def item_params
-    permitted = params.expect(shopping_item: [ :name, :quantity, :store_id, :aisle, :other_aisle ])
-    other = permitted.delete(:other_aisle)
-    permitted[:aisle] = other if other.present?
-    permitted[:store] = stores.find_by(id: permitted.delete(:store_id).presence) if permitted.key?(:store_id)
-    permitted
+    params.expect(shopping_item: [ :name, :quantity, :store_id, :aisle, :other_aisle ])
   end
 end

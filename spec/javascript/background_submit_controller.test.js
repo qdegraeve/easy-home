@@ -90,7 +90,7 @@ describe("forms of the shopping list, sent in the background", () => {
       expect(field().value).toBe("")
       expect(document.activeElement).toBe(field())
       expect(pendingRows()).toEqual(["3 avocats", "lait"])
-      expect(answers[0].options.headers).toEqual({ "X-Background-Submit": "1" })
+      expect(answers[0].options.headers).toEqual({ "X-Background-Submit": "1", "X-CSRF-Token": "" })
       expect(answers[0].options.signal).toBeInstanceOf(AbortSignal)
       expect(sent()).toEqual([["/courses", "  3 avocats "]])
     })
@@ -145,7 +145,8 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(1)
     expect(refreshes()[0].url).toBe(document.baseURI)
 
-    await answer(2, { ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main><div id="toasts"><p>OK</p></div>` })
+    const page = `<main>${LIST}</main><div id="toasts"><p>OK</p></div>`
+    await answer(2, { ok: true, headers: new Headers(), text: async () => page })
     expect(Turbo.morphChildren).toHaveBeenCalledTimes(2)
     expect(Turbo.morphChildren.mock.calls[0][0]).toBe(document.querySelector("[data-controller]"))
     expect(Turbo.morphChildren.mock.calls[1][0]).toBe(document.getElementById("toasts"))
@@ -273,29 +274,62 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(1)
   })
 
-  it("shows for a few seconds what an answer names, through refreshes, until a new article", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
-    const place = () => document.getElementById("place-7")
-    document.querySelector("#add").insertAdjacentHTML("afterend", "<div id=\"place-7\" hidden></div>")
-    add("ampoule")
-    await vi.advanceTimersByTimeAsync(0)
-    answers[0].resolve({ ok: true, headers: new Headers({ "X-Background-Reveal": "place-7" }) })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(place().hidden).toBe(false)
+  describe("Ranger chez, for an article added without a store", () => {
+    const PLACE = `
+      <div id="shopping_item_7" data-name="Ampoule"></div>
+      <template data-background-submit-target="placeTemplate" data-url="/courses/ITEM_ID/placement"
+                data-label="Ranger « ITEM_NAME » chez un magasin">
+        <div role="group" data-place>
+          <form method="post"><input type="hidden" name="store_id" value="1"><button>Leclerc</button></form>
+        </div>
+      </template>
+      <p data-background-submit-target="announcer"></p>`
+    const group = () => document.querySelector("#shopping_item_7 [data-place]")
+    const offer = async () => {
+      add("ampoule")
+      await vi.advanceTimersByTimeAsync(0)
+      answers.at(-1).resolve({ ok: true, headers: new Headers({ "X-Background-Place": "7" }) })
+      await vi.advanceTimersByTimeAsync(0)
+    }
 
-    answers[1].resolve({ ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main>` })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(place().hidden).toBe(false)
-    await vi.advanceTimersByTimeAsync(8000)
-    expect(place().hidden).toBe(true)
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+      document.head.insertAdjacentHTML("beforeend", "<meta name=\"csrf-token\" content=\"page-token\">")
+      document.querySelector("[data-controller]").insertAdjacentHTML("beforeend", PLACE)
+    })
 
-    answers.length = 0
-    add("pain")
-    await vi.advanceTimersByTimeAsync(0)
-    answers[0].resolve({ ok: true, headers: new Headers({ "X-Background-Reveal": "place-7" }) })
-    await vi.advanceTimersByTimeAsync(0)
-    add("lait")
-    expect(place().hidden).toBe(true)
-    vi.useRealTimers()
+    afterEach(() => {
+      document.querySelector("meta[name=csrf-token]").remove()
+      vi.useRealTimers()
+    })
+
+    it("puts a copy of the stores in its row, with its name and address, says it, and sends the page's token",
+      async () => {
+        await offer()
+
+        expect(answers[0].options.headers["X-CSRF-Token"]).toBe("page-token")
+        expect(group().getAttribute("aria-label")).toBe("Ranger « Ampoule » chez un magasin")
+        expect(group().querySelector("form").getAttribute("action")).toBe("/courses/7/placement")
+        expect(document.querySelector("[data-background-submit-target=announcer]").textContent)
+          .toBe("Ranger « Ampoule » chez un magasin")
+      })
+
+    it("takes it away after 8 s, never while the focus is inside", async () => {
+      await offer()
+      group().dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+      await vi.advanceTimersByTimeAsync(10000)
+      expect(group()).not.toBeNull()
+
+      group().dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }))
+      await vi.advanceTimersByTimeAsync(8000)
+      expect(group()).toBeNull()
+    })
+
+    it("takes it away at once for a new article", async () => {
+      await offer()
+      add("pain")
+
+      expect(group()).toBeNull()
+    })
   })
 })

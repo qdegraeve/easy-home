@@ -59,15 +59,20 @@ RSpec.describe "Stores and the shopping list", type: :request do
     post shopping_items_path, params: { shopping_item: { name: "Ampoule", store_id: "" } },
                               headers: { "X-Background-Submit" => "1" }
     ampoule = household.shopping_items.find_by(name: "Ampoule")
-    expect(response.headers["X-Background-Reveal"]).to eq("place-#{ampoule.id}")
+    expect(response.headers["X-Background-Place"]).to eq(ampoule.id.to_s)
     get shopping_items_path
-    place = page.at_css("#place-#{ampoule.id}")
-    expect(place.key?("hidden")).to be(true)
-    expect(place.text.squish).to eq("Ranger chez Leclerc Pharmacie")
-    expect(page.css("[role=group]").size).to eq(1) # the articles in a store need none
+    # One template for the whole list, copied into the row by the page.
+    place = page.at_css("template[data-background-submit-target=placeTemplate]")
+    expect(place["data-url"]).to eq("/courses/ITEM_ID/placement")
+    expect(place.children.to_html).to include("Leclerc", "Pharmacie")
+    expect(page.css("main li [role=group]")).to be_empty # none rendered in the rows
 
     patch shopping_item_placement_path(ampoule), params: { store_id: pharmacy.id }
     expect(ampoule.reload.store).to eq(pharmacy)
+    patch shopping_item_placement_path(ampoule), params: { store_id: pharmacy.id + 1000 }
+    expect(response).to have_http_status(:not_found)
+    patch shopping_item_placement_path(ampoule), params: { store_id: "" }
+    expect(ampoule.reload.store).to be_nil
   end
 
   it "changes the store and the aisle from the sheet of an article, another aisle typed included" do
@@ -87,6 +92,8 @@ RSpec.describe "Stores and the shopping list", type: :request do
     expect(milk.reload).to have_attributes(store: leclerc, aisle: "Frais")
     patch shopping_item_path(milk), params: { shopping_item: { aisle: "Frais", other_aisle: "Vrac" } }
     expect(milk.reload.aisle).to eq("Vrac")
+    patch shopping_item_path(milk), params: { shopping_item: { aisle: "", other_aisle: " frais " } }
+    expect(milk.reload.aisle).to eq("Frais")
     patch shopping_item_path(milk), params: { shopping_item: { store_id: "", aisle: "" } }
     expect(milk.reload).to have_attributes(store: nil, aisle: nil)
   end
@@ -119,9 +126,14 @@ RSpec.describe "Stores and the shopping list", type: :request do
     post shopping_items_path, params: { shopping_item: { name: "Pain", store_id: elsewhere.id } }
     expect(household.shopping_items.find_by(name: "Pain").store).to be_nil
     patch shopping_item_placement_path(milk), params: { store_id: elsewhere.id }
+    expect(response).to have_http_status(:not_found)
     patch shopping_item_path(milk), params: { shopping_item: { store_id: elsewhere.id } }
+    expect(response).to have_http_status(:unprocessable_content)
     expect(milk.reload.store).to be_nil
     get shopping_items_path(store: elsewhere.id)
+    expect(page.at_css("nav[aria-label=Magasins] a[aria-current]").text).to eq("Tout")
+    cookies[:shopping_store] = elsewhere.id.to_s
+    get shopping_items_path
     expect(page.at_css("nav[aria-label=Magasins] a[aria-current]").text).to eq("Tout")
 
     get edit_store_path(elsewhere)
