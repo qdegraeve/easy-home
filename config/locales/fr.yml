@@ -251,9 +251,15 @@ fr:
     next_days:
       title: "Les prochains jours"
       nothing: "Rien de prévu"
+  house_columns:
+    breadcrumb: "Fil d'Ariane"
+    up: "Remonter d'un niveau"
+    escape_key: "Échap"
+    escape_hint: "pour remonter"
   house:
     show:
       title: "Maison"
+    inventory:
       inventory: "Inventaire"
       plants: "Plantes"
       plants_count:

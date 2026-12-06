@@ -1,0 +1,50 @@
+require "rails_helper"
+
+# Maison in columns on a computer (HouseColumnsComponent): a list has Maison beside it, its row marked, and a
+# breadcrumb; the pages ask Turbo for View Transitions, except in the Android app.
+RSpec.describe "Maison in columns", type: :request do
+  let(:user) { create(:user, :with_household) }
+  let(:household) { user.households.sole }
+
+  def sign_in
+    post session_path, params: { email: user.email, password: "passwordpassword" }
+  end
+
+  it "shows Maison beside a list, its row marked, and a breadcrumb back to it" do
+    create(:plant, household:, name: "Monstera")
+    create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
+    sign_in
+
+    get plants_path
+
+    page = Nokogiri::HTML(response.body)
+    aggregate_failures do
+      crumbs = page.at_css("nav[aria-label=\"Fil d'Ariane\"]")
+      expect(crumbs.css("a").map { |link| [ link.text.strip, link["href"] ] })
+        .to eq([ [ "", house_path ], [ "Maison", house_path ] ])
+      expect(crumbs.at_css("[aria-current=page]").text).to eq("Plantes")
+      expect(page.css("section[aria-labelledby=inventory] a[aria-current=true]").map { |row| row["href"] }).to eq([ plants_path ])
+      expect(page.at_css("section[aria-labelledby=inventory] a[href='#{equipment_index_path}']")["aria-current"]).to be_nil
+      expect(page.at_css("[data-controller=house-columns]")["data-house-columns-up-url-value"]).to eq(house_path)
+      expect(page.at_css("meta[name=view-transition]")["content"]).to eq("same-origin")
+    end
+  end
+
+  it "has each list of Maison in columns" do
+    sign_in
+
+    [ equipment_index_path, house_tasks_path, household_infos_path ].each do |path|
+      get path
+
+      expect(Nokogiri::HTML(response.body).at_css("[data-house-columns-depth-value='1']")).to be_present, path
+    end
+  end
+
+  it "asks no transition in the Android app, which moves between its screens natively" do
+    sign_in
+
+    get house_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+    expect(Nokogiri::HTML(response.body).at_css("meta[name=view-transition]")).to be_nil
+  end
+end

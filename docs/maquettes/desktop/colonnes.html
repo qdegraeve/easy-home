@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquettes desktop : colonnes et panneau</title>
+  <meta name="description" content="Maison en colonnes à la Finder, jour de l'agenda dans un panneau à droite.">
+  <style>
+/* Tokens of the app (palette "Abricot", ADR 0022). */
+:root {
+  --paper: #ffffff; --surface: #fbf5ee; --subtle: #f2e8db; --line: #e9ded0; --field: #938374;
+  --ink: #1f2635; --muted: #5a6475;
+  --action: #0b707a; --action-strong: #095a62; --action-soft: #ddf1f2;
+  --sun: #c6790f; --sun-soft: #ffe8c3; --alert: #ba3728; --alert-soft: #ffe7e2;
+  --plants: #3f7632; --plants-soft: #dff4db; --waste: #816008; --waste-soft: #f9ebcf;
+  --pool: #007386; --pool-soft: #d0f4fe; --pets: #9a4e23; --pets-soft: #ffe8dc;
+  --gear: #6b57a0; --gear-soft: #eee9ff; --infos: #934875; --infos-soft: #ffe4f2;
+  --title: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  /* One duration for every move: short enough not to wait for it. "Ralentir" multiplies it to judge the motion. */
+  --dur: 220ms; --ease: cubic-bezier(.2, .8, .2, 1);
+}
+html.slow { --dur: 1500ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #d9d4cc;
+  font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--title); margin: 0; }
+svg.ic { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+code { font-size: 13px; background: var(--subtle); border-radius: 4px; padding: 0 4px; }
+
+/* The bar of the mockups (not part of the app): screens, notes, the speed of the motion. */
+.top { height: 52px; flex-shrink: 0; display: flex; gap: 16px; align-items: center; padding: 0 16px; font-size: 14px; }
+.top b { font-size: 15px; }
+.switch { display: flex; gap: 6px; }
+.switch a { padding: 5px 12px; border-radius: 999px; background: var(--paper); font-weight: 600; }
+.switch a.on { background: var(--ink); color: var(--paper); }
+.top label { display: flex; gap: 6px; align-items: center; font-weight: 600; white-space: nowrap; }
+.top .spacer { margin-left: auto; }
+details.notes { position: relative; }
+details.notes summary { cursor: pointer; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+  background: var(--sun-soft); list-style: none; }
+details.notes .pop { position: absolute; right: 0; top: 38px; width: 560px; z-index: 50; background: var(--paper);
+  border-radius: 12px; padding: 14px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25); line-height: 1.5; }
+.pop ol { margin: 6px 0 10px; padding-left: 20px; }
+.pop li { margin-bottom: 4px; }
+.pop [data-for][hidden] { display: none; }
+
+/* The window takes the whole viewport: what is seen at 1440 or 1280 px is what a laptop shows. */
+.window { flex: 1; min-height: 0; background: var(--paper); display: flex; overflow: hidden; }
+.side { width: 232px; flex-shrink: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column;
+  padding: 18px 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 0 8px 18px; }
+.brand i { width: 28px; height: 28px; border-radius: 8px; background: #1f5a4a; display: block; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--muted);
+  font-weight: 600; }
+.nav a.on { background: var(--action-soft); color: var(--action-strong); }
+.side .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.side .foot a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; color: var(--muted); font-weight: 600;
+  border-radius: 10px; }
+.side .foot small { display: block; padding: 0 10px 8px; font-size: 12px; color: var(--muted); }
+.main { flex: 1; min-width: 0; position: relative; }
+
+/* Shared pieces, as in the app. */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px;
+  font-weight: 700; white-space: nowrap; }
+.btn.small { height: 34px; padding: 0 14px; font-size: 14px; }
+.btn.primary { background: var(--action); color: #fff; }
+.btn.soft { background: var(--action-soft); color: var(--action-strong); }
+.btn.ghost { color: var(--action-strong); }
+.group-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+.group-title b { color: var(--alert); }
+.list { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+a.row:hover { background: var(--surface); }
+.row.sel, a.row.sel:hover { background: var(--action-soft); box-shadow: inset 3px 0 0 var(--action); }
+.tile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.what { flex: 1; min-width: 0; }
+.what b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.what small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.late { color: var(--alert); font-weight: 600; }
+.meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.chev { color: var(--muted); }
+.done { width: 34px; height: 34px; border-radius: 999px; border: 2px solid var(--action); color: var(--action);
+  display: grid; place-items: center; flex-shrink: 0; }
+.done.ok { background: var(--action); color: #fff; }
+.t-plants { background: var(--plants-soft); color: var(--plants); }
+.t-waste { background: var(--waste-soft); color: var(--waste); }
+.t-pool { background: var(--pool-soft); color: var(--pool); }
+.t-pets { background: var(--pets-soft); color: var(--pets); }
+.t-gear { background: var(--gear-soft); color: var(--gear); }
+.t-infos { background: var(--infos-soft); color: var(--infos); }
+.stack > * + * { margin-top: 24px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.card p { margin: 0; }
+.facts div { display: flex; gap: 16px; justify-content: space-between; padding: 8px 0; font-size: 14px;
+  border-top: 1px solid var(--line); }
+.facts div:first-child { border-top: 0; padding-top: 0; }
+.facts div:last-child { padding-bottom: 0; }
+.facts span { color: var(--muted); white-space: nowrap; }
+.facts strong { font-weight: 600; text-align: right; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.photos i { aspect-ratio: 1; border-radius: 10px; display: block;
+  background: linear-gradient(135deg, #b7dfe6, #6fb3bf); }
+.photos i:nth-child(2) { background: linear-gradient(135deg, #d9c9a8, #a98f64); }
+.photos a { aspect-ratio: 1; border-radius: 10px; border: 2px dashed var(--field); display: grid; place-content: center;
+  justify-items: center; gap: 4px; color: var(--action-strong); font-size: 13px; font-weight: 600; }
+
+/* ---------- Maison: columns, as the column view of the Finder ----------
+   Level 0: the Maison page. Level 1: Maison narrowed to a column, the list beside it, wide (a table).
+   Level 2: the list slides to the left as a column, the sheet opens beside it; Maison steps out (breadcrumb). */
+.house { height: 100%; display: flex; flex-direction: column; }
+.crumbs { height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 20px;
+  border-bottom: 1px solid var(--line); font-size: 14px; view-transition-name: crumbs; }
+.crumbs a { font-weight: 600; color: var(--action-strong); padding: 4px 8px; border-radius: 8px; }
+.crumbs a:hover { background: var(--action-soft); }
+.crumbs .sep { color: var(--muted); }
+.crumbs [aria-current] { font-weight: 700; padding: 4px 8px; }
+.crumbs .up { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; padding: 0;
+  margin-right: 4px; }
+.crumbs .hint { margin-left: auto; color: var(--muted); font-size: 13px; }
+.crumbs .hint kbd { font: inherit; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px;
+  background: var(--surface); color: var(--ink); }
+.house[data-level="0"] .crumbs { display: none; }
+.cols { flex: 1; min-height: 0; display: flex; }
+/* Opaque, so that a column moving over another one hides it. */
+.col { min-width: 0; overflow: auto; scrollbar-width: thin; background: var(--paper); }
+.col[hidden] { display: none; }
+.hub { view-transition-name: hub; }
+.lst { view-transition-name: lst; }
+.sheet { view-transition-name: sheet; container-type: inline-size; }
+
+.house[data-level="0"] .hub { flex: 1; padding: 28px 40px; }
+.house[data-level="0"] .hub-in { max-width: 640px; }
+.house[data-level="1"] .hub { width: 290px; flex: none; padding: 20px 16px; background: var(--surface);
+  border-right: 1px solid var(--line); }
+.house[data-level="1"] .lst { flex: 1; padding: 24px 32px; }
+.house[data-level="2"] .lst { width: 340px; flex: none; padding: 20px 16px; background: var(--surface);
+  border-right: 1px solid var(--line); }
+.house[data-level="2"] .sheet { flex: 1; padding: 28px 40px 40px; }
+
+.hub h1 { font-size: 30px; font-weight: 800; }
+.hub .sub { margin: 2px 0 22px; color: var(--muted); }
+.house[data-level="1"] .hub h1 { font-size: 22px; }
+.house[data-level="1"] .hub .sub { margin-bottom: 16px; font-size: 14px; }
+.hub .add { margin-top: 16px; }
+
+.lst-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.lst-head h2 { font-size: 26px; font-weight: 800; white-space: nowrap; }
+.house[data-level="2"] .lst-head h2 { font-size: 20px; }
+.lst-head .btn { margin-left: auto; }
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--field); border-radius: 12px;
+  padding: 8px 12px; color: var(--muted); background: var(--paper); margin-bottom: 16px; }
+.house[data-level="1"] .search { max-width: 360px; }
+/* The wide list (level 1) is a table: what tells the items apart, in columns. */
+.table .row { display: grid; gap: 16px; }
+.table .row.th { font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 9px; padding-bottom: 9px;
+  background: var(--surface); }
+.table .cell { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table .name { display: flex; align-items: center; gap: 12px; min-width: 0; font-weight: 600; }
+.table .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.house[data-level="2"] .row { padding: 9px 12px; }
+.house[data-level="2"] .tile { width: 30px; height: 30px; }
+
+.who { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-bottom: 24px; }
+.who h1 { white-space: nowrap; }
+.who .face { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; }
+.who .face .ic { width: 28px; height: 28px; }
+.who h1 { font-size: 28px; font-weight: 800; }
+.who p { margin: 2px 0 0; color: var(--muted); }
+.who .actions { margin-left: auto; display: flex; gap: 8px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
+@container (max-width: 720px) {
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .who .actions { flex-basis: 100%; margin-left: 76px; }
+}
+.empty-sheet { height: 100%; display: grid; place-content: center; color: var(--muted); }
+
+/* ---------- Agenda: the week, and the day in a panel on the right ---------- */
+.agenda { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+.week { overflow: auto; padding: 28px 32px; view-transition-name: week; background: var(--paper); }
+.head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.head h1 { font-size: 30px; font-weight: 800; }
+.head .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.range { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--muted); white-space: nowrap; }
+.range a { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg a { padding: 5px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.seg a.on { background: var(--action-soft); color: var(--action-strong); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.days > a { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; min-height: 300px;
+  padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.days > a:hover { background: var(--surface); }
+.days > a.sel { border-color: var(--action); box-shadow: 0 0 0 1px var(--action); }
+.days b { font-size: 13px; color: var(--muted); margin-bottom: 4px; align-self: flex-start; padding: 1px 8px;
+  margin-left: -4px; border-radius: 999px; white-space: nowrap; }
+.days b.today { color: var(--ink); background: var(--sun-soft); }
+.ev { display: block; border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 600; color: var(--ink);
+  line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ev.late { background: var(--alert); color: #fff; }
+.ev.ok { background: var(--subtle); color: var(--muted); text-decoration: line-through; }
+/* The panel: over the week, which does not move (a click beside it closes it, as a dialog). */
+.daypanel { background: var(--paper); border-left: 1px solid var(--line); overflow: auto; padding: 20px 24px 32px;
+  view-transition-name: daypanel; }
+.agenda .daypanel { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; z-index: 5;
+  box-shadow: -16px 0 40px rgba(31, 38, 53, .14); }
+.daypanel .ph { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.daypanel .ph h2 { font-size: 22px; font-weight: 800; }
+.daypanel .ph p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.daypanel .x { margin-left: auto; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--surface); flex-shrink: 0; }
+.daypanel .x:hover { background: var(--subtle); }
+.daypanel .nothing { color: var(--muted); margin: 0 0 20px; }
+.daypanel .addday { margin-top: 20px; }
+
+/* ---------- The motion: View Transitions, as Turbo can trigger them between two pages ----------
+   A column that stays (same name) slides to its new place; one that comes in slides from the side it comes from;
+   one that leaves slides out. The pictures are cropped rather than squeezed when a column narrows. */
+::view-transition-group(*) { animation-duration: var(--dur); animation-timing-function: var(--ease); }
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: none; object-position: left top;
+  animation-timing-function: var(--ease); animation-fill-mode: both; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* A column whose content changes: the old one fades out first, then the new one fades in, never both at once (no
+   text drawn twice). */
+::view-transition-old(*) { animation-name: fade-out; animation-duration: calc(var(--dur) * .35); }
+::view-transition-new(*) { animation-name: fade-in; animation-duration: calc(var(--dur) * .8);
+  animation-delay: calc(var(--dur) * .2); }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+/* A column that comes in slides from the side it comes from; one that leaves slides out. */
+@keyframes in-from-right { from { transform: translateX(64px); opacity: 0; } }
+@keyframes in-from-left { from { transform: translateX(-64px); opacity: 0; } }
+@keyframes out-to-left { to { transform: translateX(-64px); opacity: 0; } }
+@keyframes out-to-right { to { transform: translateX(64px); opacity: 0; } }
+@keyframes panel-in { from { transform: translateX(100%); } }
+@keyframes panel-out { to { transform: translateX(100%); } }
+::view-transition-new(*):only-child { animation-name: in-from-right; animation-duration: var(--dur);
+  animation-delay: 0s; }
+::view-transition-old(*):only-child { animation-name: out-to-right; animation-duration: calc(var(--dur) * .6);
+  opacity: 1; }
+html[data-dir="forward"]::view-transition-old(*):only-child { animation-name: out-to-left; }
+html[data-dir="back"]::view-transition-new(*):only-child { animation-name: in-from-left; }
+html[data-dir="back"]::view-transition-new(lst):only-child { animation-name: in-from-right; }
+::view-transition-new(daypanel):only-child { animation-name: panel-in; }
+::view-transition-old(daypanel):only-child { animation-name: panel-out; animation-duration: var(--dur); }
+/* Two levels at once (the breadcrumb back to Maison): a plain fade, three columns sliding would be a blur. */
+html[data-dir="jump"]::view-transition-old(*):only-child { animation-name: fade-out; }
+html[data-dir="jump"]::view-transition-new(*):only-child { animation-name: fade-in; }
+/* The columns that stay (Maison, the list, the week) are opaque: the new picture simply replaces the old one while
+   it moves, instead of blinking for a mere change of selection. */
+::view-transition-old(hub), ::view-transition-old(lst), ::view-transition-old(week) { animation: none; opacity: 0; }
+::view-transition-new(hub), ::view-transition-new(lst), ::view-transition-new(week) { animation: none; }
+/* The list is drawn over the column it replaces; the panel over the week. */
+::view-transition-group(lst) { z-index: 2; }
+::view-transition-group(daypanel) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 7c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 13c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-9M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2-5-6-5 0 3 2 5 6 5z"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3s5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3s0-4 0-7z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 17v2M19 17v2M5 12h14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14 2z"/><path d="m3 21 6-6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9z"/><path d="M15 3v6h6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><path d="M12 20h.01"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+</svg>
+
+<div class="top">
+  <b>Easy Home sur ordinateur</b>
+  <nav class="switch" aria-label="Maquettes">
+    <a href="#maison" data-screen="maison">Maison en colonnes</a>
+    <a href="#agenda" data-screen="agenda">Agenda et panneau</a>
+  </nav>
+  <span class="spacer"></span>
+  <label><input type="checkbox" id="slow"> Ralentir les animations</label>
+  <details class="notes">
+    <summary>Notes</summary>
+    <div class="pop">
+      <div data-for="maison">
+        <b>Maison en colonnes, à la façon du Finder.</b>
+        <ol>
+          <li>Maison est d'abord une page. Un clic sur Plantes la rétrécit en colonne à gauche, et la liste se déroule
+            à droite, en tableau (emplacement, arrosage, prochain).</li>
+          <li>Un clic sur une plante : la liste glisse à gauche en colonne, la fiche s'ouvre à droite, Maison sort de
+            l'écran. Le fil d'Ariane en haut ramène à chaque niveau ; <kbd>Échap</kbd> remonte d'un cran.</li>
+          <li>Chaque état a son adresse (<code>/house</code>, <code>/plants</code>, <code>/plants/12</code>) : le
+            retour du navigateur, le rechargement et un lien partagé marchent. Ici, l'adresse suit après le
+            <code>#</code>.</li>
+          <li>Les animations durent 220 ms, seulement quand on change de niveau ou d'élément ; aucune si le système
+            demande de réduire les animations. « Ralentir » sert à les juger.</li>
+          <li>La fiche n'a plus d'onglets sur ordinateur. Sur téléphone et dans l'app Android, rien ne change.</li>
+        </ol>
+      </div>
+      <div data-for="agenda" hidden>
+        <b>Agenda : le jour dans un panneau à droite.</b>
+        <ol>
+          <li>Un clic sur un jour fait glisser un panneau depuis la droite, au lieu de la fenêtre au centre ou du jour
+            sous la semaine. On coche sans perdre la semaine de vue.</li>
+          <li>Le panneau se pose par-dessus la semaine : la grille ne bouge pas.</li>
+          <li>Il se ferme comme une fenêtre : un clic en dehors, la croix ou <kbd>Échap</kbd>. Un clic sur un autre
+            jour change le contenu du panneau sans le refermer.</li>
+          <li>L'adresse garde le jour (<code>?day=</code>) ; le mois marche de la même façon.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</div>
+
+<div class="window">
+  <aside class="side">
+    <div class="brand"><i></i>Easy Home</div>
+    <nav class="nav">
+      <a href="#"><svg class="ic"><use href="#i-list"/></svg>Tâches</a>
+      <a href="#agenda" data-nav="agenda"><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+      <a href="#maison" data-nav="maison"><svg class="ic"><use href="#i-house"/></svg>Maison</a>
+    </nav>
+    <div class="foot">
+      <small>Foyer : Maison du lagon</small>
+      <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// The data of the mockup: a made-up household.
+const icon = (name, cls = "") => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`
+const tile = (name, tone) => `<span class="tile t-${tone}">${icon(name)}</span>`
+
+const CATEGORIES = {
+  plantes: {
+    title: "Plantes", one: "plante", icon: "sprout", tone: "plants", add: "Ajouter une plante",
+    summary: "5 plantes · 1 à revoir", columns: "minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)",
+    heads: ["Plante", "Emplacement", "Arrosage", "Prochain"],
+    items: [
+      { id: "frangipanier", name: "Frangipanier", cells: ["Terrasse", "tous les 3 jours", "aujourd'hui"],
+        compact: "Terrasse · aujourd'hui" },
+      { id: "heliconia", name: "Heliconia", cells: ["Jardin devant", "tous les 2 jours", "aujourd'hui"],
+        compact: "Jardin devant · aujourd'hui" },
+      { id: "persil", name: "Persil", cells: ["Terrasse", "tous les 2 jours", "aujourd'hui"],
+        compact: "Terrasse · aujourd'hui" },
+      { id: "monstera", name: "Monstera", cells: ["Salon", "chaque semaine", "mar. 8 déc."],
+        compact: "Salon · mar. 8 déc." },
+      { id: "orchidee", name: "Orchidée", cells: ["Salle de bain", "tous les 10 jours", "lun. 14 déc."],
+        compact: "Salle de bain · lun. 14 déc." }
+    ]
+  },
+  equipements: {
+    title: "Équipements", one: "équipement", icon: "wrench", tone: "gear", add: "Ajouter un équipement",
+    summary: "4 équipements", columns: "minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)",
+    heads: ["Équipement", "Type", "Entretien", "Prochain"],
+    items: [
+      { id: "piscine", name: "Piscine", icon: "waves", tone: "pool", cells: ["Piscine", "3 tâches", "il y a 3 j"],
+        late: true, compact: "prévu il y a 3 j" },
+      { id: "chauffe-eau", name: "Chauffe-eau", icon: "flame", cells: ["Chauffe-eau", "1 tâche", "mars 2027"],
+        compact: "mars 2027" },
+      { id: "voiture", name: "Voiture", icon: "car", cells: ["Véhicule", "2 tâches", "dans 12 j"],
+        compact: "dans 12 j" },
+      { id: "clim", name: "Clim de la chambre", icon: "snow", cells: ["Climatisation", "1 tâche", "janv. 2027"],
+        compact: "janv. 2027" }
+    ]
+  },
+  taches: {
+    title: "Tâches de la maison", one: "tâche", icon: "house", tone: "waste", add: "Ajouter une tâche",
+    summary: "3 tâches", columns: "minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)",
+    heads: ["Tâche", "Quand", "Prochaine fois"],
+    items: [
+      { id: "poubelle-jaune", name: "Sortir la poubelle jaune", icon: "trash", tone: "waste",
+        cells: ["mar., une semaine sur deux", "mar. 8 déc."], compact: "mar., une semaine sur deux" },
+      { id: "poubelle-grise", name: "Sortir la poubelle grise", icon: "trash", tone: "waste",
+        cells: ["chaque lundi", "lun. 7 déc."], compact: "chaque lundi" },
+      { id: "poissons", name: "Nourrir les poissons", icon: "fish", tone: "pets",
+        cells: ["lun., mer. et sam.", "sam. 5 déc."], compact: "lun., mer. et sam." }
+    ]
+  },
+  infos: {
+    title: "Infos pratiques", one: "info", icon: "note", tone: "infos", add: "Ajouter une info",
+    summary: "3 infos", columns: "minmax(0,1fr) minmax(0,2fr)", heads: ["Info", "Contenu"],
+    items: [
+      { id: "wifi", name: "Wi-Fi", icon: "wifi", cells: ["Réseau Lagon-Maison · mot de passe masqué"],
+        compact: "Réseau Lagon-Maison" },
+      { id: "portail", name: "Code du portail", icon: "key", cells: ["Code masqué · bip à gauche du portail"],
+        compact: "Bip à gauche du portail" },
+      { id: "compteurs", name: "Compteurs", icon: "bolt", cells: ["Eau sous l'évier, électricité dans le garage"],
+        compact: "Eau, électricité" }
+    ]
+  }
+}
+for (const [key, cat] of Object.entries(CATEGORIES)) {
+  for (const item of cat.items) {
+    item.icon ||= cat.icon
+    item.tone ||= cat.tone
+    item.cat = key
+  }
+}
+
+// ---------- Maison ----------
+function hub(level, current) {
+  const rows = Object.entries(CATEGORIES).map(([key, cat]) => `
+    <a class="row ${key === current ? "sel" : ""}" href="#maison/${key}"
+       ${key === current ? 'aria-current="true"' : ""}>
+      ${tile(cat.icon, cat.tone)}
+      <span class="what"><b>${cat.title}</b><small>${cat.summary}</small></span>${icon("right", "chev")}
+    </a>`).join("")
+  return `<div class="hub-in">
+    <h1>Maison</h1><p class="sub">Maison du lagon</p>
+    <h2 class="group-title">Inventaire</h2>
+    <div class="list">${rows}</div>
+    <a class="btn soft small add" href="#">${icon("plus")}Ajouter</a>
+  </div>`
+}
+
+function list(level, catKey, current) {
+  const cat = CATEGORIES[catKey]
+  const head = `<div class="lst-head"><h2>${cat.title}</h2>
+    <a class="btn soft small" href="#">${icon("plus")}${level === 2 ? "Ajouter" : cat.add}</a></div>
+    <div class="search">${icon("search")}Chercher</div>`
+  if (level === 1) {
+    const th = `<div class="row th" style="grid-template-columns:${cat.columns}">
+      ${cat.heads.map(h => `<span>${h}</span>`).join("")}</div>`
+    const rows = cat.items.map(item => `
+      <a class="row" href="#maison/${catKey}/${item.id}" style="grid-template-columns:${cat.columns}">
+        <span class="name">${tile(item.icon, item.tone)}<span>${item.name}</span></span>
+        ${item.cells.map((c, i) => {
+          const late = item.late && i === item.cells.length - 1
+          return `<span class="cell ${late ? "late" : ""}">${c}</span>`
+        }).join("")}
+      </a>`).join("")
+    return head + `<div class="list table">${th}${rows}</div>`
+  }
+  const rows = cat.items.map(item => `
+    <a class="row ${item.id === current ? "sel" : ""}" href="#maison/${catKey}/${item.id}"
+       ${item.id === current ? 'aria-current="page"' : ""}>
+      ${tile(item.icon, item.tone)}
+      <span class="what"><b>${item.name}</b><small class="${item.late ? "late" : ""}">${item.compact}</small></span>
+    </a>`).join("")
+  return head + `<div class="list">${rows}</div>`
+}
+
+const facts = pairs => `<div class="card facts">
+  ${pairs.map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>`
+const section = (title, body) => `<div><h2 class="group-title">${title}</h2>${body}</div>`
+const history = lines => facts(lines)
+const photos = `<div class="photos"><i></i><i></i><a href="#">${icon("plus")}Ajouter</a></div>`
+const task = (name, sub, when, late = false) => `<div class="row">
+  <span class="what"><b>${name}</b><small>${sub}</small></span><span class="meta ${late ? "late" : ""}">${when}</span>
+  <button class="done" aria-label="Fait">${icon("check")}</button></div>`
+
+function sheet(item) {
+  const who = (sub, actions) => `<div class="who"><span class="face t-${item.tone}">${icon(item.icon)}</span>
+    <div><h1>${item.name}</h1><p>${sub}</p></div><div class="actions">${actions}</div></div>`
+  const edit = `<a class="btn ghost" href="#">Modifier</a>`
+  if (item.cat === "plantes") {
+    const analysis = item.id === "frangipanier"
+      ? section("Analyse", `<div class="card"><p>Feuilles tachées : 1 proposition à revoir.</p>
+          <a class="btn soft small" style="margin-top:12px" href="#">Voir la proposition</a></div>`) : ""
+    return who(`${item.cells[0]} · arrosage ${item.cells[1]}`, edit +
+        `<a class="btn primary" href="#">${icon("drop")}Arroser</a>`) +
+      `<div class="cols2"><div class="stack">
+        ${section("Arrosage", facts([["Prochain", item.cells[2]], ["Dernier", "mar. 1 déc., par Léa"],
+          ["La pluie compte", "oui, en extérieur"]]))}
+        ${section("Soins · 1",
+          `<div class="list">${task("Traiter au savon noir", "tous les 15 jours", "il y a 2 j", true)}</div>`)}
+        ${section("Historique", history([["Arrosé", "Léa · 1 déc."], ["Arrosé par la pluie", "28 nov."],
+          ["Traité au savon noir", "Tom · 16 nov."]]))}
+      </div><div class="stack">
+        ${section("À savoir", `<div class="card"><p>Craint le froid sous 10 °C. Laisser sécher la terre entre deux
+          arrosages.</p></div>`)}
+        ${analysis}
+        ${section("Photos · 2", photos)}
+      </div></div>`
+  }
+  if (item.cat === "equipements") {
+    const tasks = item.id === "piscine"
+      ? task("Mesurer le pH et le chlore", "chaque semaine", "il y a 3 j", true) +
+        task("Vider les paniers des skimmers", "chaque semaine", "aujourd'hui") +
+        task("Nettoyer le filtre", "tous les 3 mois", "dans 41 j")
+      : task("Entretien annuel", "chaque année", item.cells[2])
+    return who(item.cells[0], edit + `<a class="btn primary" href="#">${icon("plus")}Ajouter une tâche</a>`) +
+      `<div class="cols2"><div class="stack">
+        ${section(`Entretien · ${item.id === "piscine" ? 3 : 1}`, `<div class="list">${tasks}</div>`)}
+        ${section("Historique", history([["Vider les paniers des skimmers", "Tom · 26 nov."],
+          ["Mesurer le pH et le chlore", "Léa · 23 nov."]]))}
+      </div><div class="stack">
+        ${section("À savoir", `<div class="card"><p>Filtre à sable. Pompe à réarmer après une coupure de courant
+          (bouton rouge du local technique).</p></div>`)}
+        ${section("Photos · 2", photos)}
+      </div></div>`
+  }
+  if (item.cat === "taches") {
+    return who(item.cells[0], edit + `<a class="btn primary" href="#">${icon("check")}Fait</a>`) +
+      `<div class="cols2"><div class="stack">
+        ${section("Quand", facts([["Rythme", item.cells[0]], ["Prochaine fois", item.cells[1]],
+          ["Rappel", "la veille à 19 h"], ["Qui", "toute la maison"]]))}
+        ${section("Historique", history([["Fait", "Tom · mar. 24 nov."], ["Fait", "Léa · mar. 10 nov."],
+          ["Pas fait", "mar. 27 oct."]]))}
+      </div><div class="stack">
+        ${section("À savoir", `<div class="card"><p>Le bac se sort devant le portail, poignée côté route.</p></div>`)}
+      </div></div>`
+  }
+  const lines = {
+    wifi: [["Réseau", "Lagon-Maison"],
+      ["Mot de passe", "•••••••••••• <a class='btn ghost small' href='#'>Afficher</a>"]],
+    portail: [["Code", "•••• <a class='btn ghost small' href='#'>Afficher</a>"], ["Bip", "à gauche du portail"]],
+    compteurs: [["Eau", "sous l'évier de la cuisine"], ["Électricité", "dans le garage, à droite"]]
+  }[item.id]
+  return who("Info pratique", edit) + `<div style="max-width:560px">${section("Contenu", facts(lines))}</div>`
+}
+
+function renderHouse(state) {
+  const level = state.item ? 2 : state.cat ? 1 : 0
+  const cat = state.cat && CATEGORIES[state.cat]
+  const item = cat && cat.items.find(i => i.id === state.item)
+  const crumbs = level === 0 ? "" : `
+    <nav class="crumbs" aria-label="Fil d'Ariane">
+      <a class="up" href="#maison${level === 2 ? "/" + state.cat : ""}" aria-label="Remonter">${icon("left")}</a>
+      <a href="#maison">Maison</a><span class="sep">›</span>
+      ${level === 1 ? `<span aria-current="page">${cat.title}</span>`
+        : `<a href="#maison/${state.cat}">${cat.title}</a><span class="sep">›</span>
+           <span aria-current="page">${item.name}</span>`}
+      <span class="hint"><kbd>Échap</kbd> pour remonter</span>
+    </nav>`
+  document.getElementById("main").innerHTML = `<div class="house" data-level="${level}">${crumbs}
+    <div class="cols">
+      <section class="col hub" ${level === 2 ? "hidden" : ""}>${level < 2 ? hub(level, state.cat) : ""}</section>
+      <section class="col lst" ${level === 0 ? "hidden" : ""}>
+        ${level ? list(level, state.cat, state.item) : ""}</section>
+      <section class="col sheet" ${level < 2 ? "hidden" : ""}>${level === 2 ? sheet(item) : ""}</section>
+    </div></div>`
+}
+
+// ---------- Agenda ----------
+const WEEK = [
+  { iso: "2026-11-30", add: "lun. 30 nov.", short: "lun. 30", long: "Lundi 30 novembre", past: true, entries: [
+    ["Poubelle jaune", "Sortir la poubelle jaune", "trash", "waste", "late"],
+    ["pH et chlore", "Mesurer le pH et le chlore", "waves", "pool", "late"],
+    ["Skimmers", "Vider les paniers des skimmers", "waves", "pool", "ok"]] },
+  { iso: "2026-12-01", add: "mar. 1 déc.", short: "mar. 1", long: "Mardi 1er décembre", past: true, entries: [
+    ["Savon noir", "Traiter au savon noir · Frangipanier", "sprout", "plants", "late"],
+    ["Frangipanier", "Arroser Frangipanier", "drop", "plants", "ok"]] },
+  { iso: "2026-12-02", add: "mer. 2 déc.", short: "mer. 2", long: "Mercredi 2 décembre", past: true, entries: [
+    ["Poissons", "Nourrir les poissons", "fish", "pets", "ok"]] },
+  { iso: "2026-12-03", add: "jeu. 3 déc.", short: "jeu. 3", long: "Jeudi 3 décembre", today: true, entries: [
+    ["Frangipanier", "Arroser Frangipanier", "drop", "plants"], ["Heliconia", "Arroser Heliconia", "drop", "plants"],
+    ["Persil", "Arroser Persil", "drop", "plants"], ["Skimmers", "Vider les paniers des skimmers", "waves", "pool"]] },
+  { iso: "2026-12-04", add: "ven. 4 déc.", short: "ven. 4", long: "Vendredi 4 décembre", entries: [
+    ["Heliconia", "Arroser Heliconia", "drop", "plants"], ["Persil", "Arroser Persil", "drop", "plants"]] },
+  { iso: "2026-12-05", add: "sam. 5 déc.", short: "sam. 5", long: "Samedi 5 décembre", entries: [
+    ["Poissons", "Nourrir les poissons", "fish", "pets"], ["Frangipanier", "Arroser Frangipanier", "drop", "plants"]] },
+  { iso: "2026-12-06", add: "dim. 6 déc.", short: "dim. 6", long: "Dimanche 6 décembre", entries: [] }
+]
+// What is done: the "ok" of the data at first, then what is ticked in the panel.
+const done = new Set(WEEK.flatMap(d => d.entries.map((e, i) => e[4] === "ok" ? `${d.iso}-${i}` : null))
+  .filter(Boolean))
+
+function chip([short, , , tone, state], key) {
+  const status = done.has(key) ? "ok" : state === "late" ? "late" : `t-${tone}`
+  return `<span class="ev ${status}">${short}</span>`
+}
+
+function chips(day) {
+  return day.entries.map((e, i) => chip(e, `${day.iso}-${i}`)).join("")
+}
+
+function dayPanel(day) {
+  const rows = (filter, title) => {
+    const list = day.entries.map((e, i) => [e, `${day.iso}-${i}`]).filter(filter)
+    if (!list.length) return ""
+    return `<div><h2 class="group-title">${title} · ${list.length}</h2><div class="list">${list.map(([e, key]) => {
+      const isDone = done.has(key)
+      // "Traiter au savon noir · Frangipanier": what to do, then what it is for under it.
+      const [name, subject] = e[1].split(" · ")
+      const status = e[4] === "late" && !isDone ? '<span class="late">pas fait</span>' : isDone ? "fait par Léa" : ""
+      const sub = [subject, status].filter(Boolean).join(" · ")
+      return `<div class="row">${tile(e[2], e[3])}
+        <span class="what"><b>${name}</b>${sub ? `<small>${sub}</small>` : ""}</span>
+        <button class="done ${isDone ? "ok" : ""}" data-key="${key}" aria-label="${isDone ? "Annuler" : "Fait"}">
+          ${icon("check")}</button></div>`
+    }).join("")}</div></div>`
+  }
+  const todo = rows(([e, k]) => !done.has(k) && e[4] !== "late", day.past ? "Prévu" : "À faire")
+  const late = rows(([e, k]) => e[4] === "late" && !done.has(k), "En retard")
+  const ok = rows(([, k]) => done.has(k), "Fait")
+  return `<div class="ph"><div><h2 id="panel-title">${day.long}</h2>
+      <p>${day.today ? "Aujourd'hui" : day.past ? "Jour passé" : "À venir"}</p></div>
+    <a class="x" href="#agenda" aria-label="Fermer">${icon("x")}</a></div>
+    <div class="stack">${late}${todo}${ok}</div>
+    ${day.entries.length ? "" : '<p class="nothing">Rien de prévu ce jour-là.</p>'}
+    <a class="btn soft addday" href="#">${icon("plus")}Ajouter le ${day.add}</a>`
+}
+
+function renderAgenda(state) {
+  const day = WEEK.find(d => d.iso === state.day)
+  const cells = WEEK.map(d => `<a href="#agenda/${d.iso}" class="${d.iso === state.day ? "sel" : ""}"
+      ${d.iso === state.day ? 'aria-current="true"' : ""}>
+      <b class="${d.today ? "today" : ""}">${d.short}</b>${chips(d)}</a>`).join("")
+  document.getElementById("main").innerHTML = `<div class="agenda ${day ? "open" : ""}">
+    <div class="week"><div class="head"><div><h1>Agenda</h1>
+      <div class="range"><a href="#" aria-label="Semaine précédente">${icon("left")}</a>Du 30 nov. au 6 déc.
+        <a href="#" aria-label="Semaine suivante">${icon("right")}</a></div></div>
+      <div class="actions"><span class="seg"><a class="on" href="#">Semaine</a><a href="#">Mois</a></span>
+        <a class="btn primary" href="#">${icon("plus")}Ajouter une tâche</a></div></div>
+      <div class="days">${cells}</div></div>
+    ${day ? `<aside class="daypanel" aria-labelledby="panel-title">${dayPanel(day)}</aside>` : ""}
+  </div>`
+}
+
+// ---------- Routing: the hash is the address; going deeper moves forward, going up moves back. ----------
+function parse() {
+  const [screen, a, b] = location.hash.slice(1).split("/")
+  if (screen === "agenda") return { screen, day: a, depth: a ? 1 : 0 }
+  return { screen: "maison", cat: CATEGORIES[a] ? a : undefined, item: b, depth: b ? 2 : a ? 1 : 0 }
+}
+let current = null
+function render(state) {
+  state.screen === "agenda" ? renderAgenda(state) : renderHouse(state)
+  document.querySelectorAll("[data-screen]").forEach(a => a.classList.toggle("on", a.dataset.screen === state.screen))
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === state.screen))
+  document.querySelectorAll("[data-for]").forEach(d => d.hidden = d.dataset.for !== state.screen)
+}
+function go() {
+  const next = parse()
+  const previous = current
+  current = next
+  // Another screen of the mockup: no motion, it is not a move inside the app.
+  if (!previous || previous.screen !== next.screen || !document.startViewTransition) return render(next)
+  const step = next.depth - previous.depth
+  document.documentElement.dataset.dir = Math.abs(step) > 1 ? "jump" : step > 0 ? "forward" : step < 0 ? "back" : "same"
+  // The latest state, not this one: a transition cut short still runs its update later.
+  transition(() => render(current))
+}
+// A transition cut short (another click, a hidden tab) still renders: nothing to report.
+function transition(update) {
+  if (!document.startViewTransition) return update()
+  document.startViewTransition(update).ready.catch(() => {})
+}
+addEventListener("hashchange", go)
+addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !current || current.depth === 0) return
+  location.hash = location.hash.split("/").slice(0, -1).join("/")
+})
+document.getElementById("slow").addEventListener("change", event => {
+  document.documentElement.classList.toggle("slow", event.target.checked)
+})
+document.getElementById("main").addEventListener("click", event => {
+  const button = event.target.closest("button.done[data-key]")
+  if (button) {
+    done.has(button.dataset.key) ? done.delete(button.dataset.key) : done.add(button.dataset.key)
+    return render(current)
+  }
+  // The day panel closes as a dialog: a click beside it, except on another day, which it shows instead.
+  if (current.screen === "agenda" && current.day && !event.target.closest(".daypanel, .days > a")) {
+    event.preventDefault()
+    location.hash = "agenda"
+  }
+})
+go()
+</script>
+</body>
+</html>
