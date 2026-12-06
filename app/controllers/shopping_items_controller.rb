@@ -21,7 +21,7 @@ class ShoppingItemsController < ApplicationController
     @in_basket, to_buy = items.partition(&:checked?)
     @aisles = Shopping::Aisles.for(household_items.distinct.pluck(:aisle))
     @groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store).to_a
-    @catalogue = { products: catalogue_products, inList: to_buy.map(&:key) }
+    @catalogue = { products: catalogue_products, inList: items.map(&:key) }
   end
 
   def create

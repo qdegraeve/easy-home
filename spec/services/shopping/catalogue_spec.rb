@@ -58,6 +58,16 @@ RSpec.describe "Shopping catalogue" do
     expect(product("Lait").purchases_count).to eq(1)
   end
 
+  it "counts back once for two Annuler of the same clearing (a double tap, two phones)" do
+    milk = add("Lait")
+    Shopping::CheckItem.new.call(item: milk, user:)
+    ids = Shopping::ClearChecked.new.call(household:).value!
+
+    Shopping::RestoreCleared.new.call(household:, ids:)
+    expect(Shopping::RestoreCleared.new.call(household:, ids:)).to be_failure
+    expect(product("Lait").purchases_count).to eq(0)
+  end
+
   it "forgets a store deleted, the article staying in the catalogue" do
     add("Lait", store: leclerc)
 

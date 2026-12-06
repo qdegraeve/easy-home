@@ -5,8 +5,12 @@ module Shopping
     include Dry::Monads[:result, :do]
 
     def call(household:, ids:)
-      keys = yield restore(household, ids)
-      yield Shopping::CountPurchases.new.call(household:, keys:, by: -1)
+      # Locked like the clearing: two "Annuler" at once (a double tap, two phones) count back once.
+      keys = household.with_lock do
+        keys = yield restore(household, ids)
+        yield Shopping::CountPurchases.new.call(household:, keys:, by: -1)
+        keys
+      end
       yield Shopping::RefreshList.new.call(household:)
 
       Success(keys.size)

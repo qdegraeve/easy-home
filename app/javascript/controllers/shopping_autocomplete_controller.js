@@ -3,7 +3,8 @@ import { nameKey } from "../lib/shopping_name_key"
 
 // The autocomplete of the shopping list: the articles the household has already typed, without a request per letter.
 // The catalogue comes with the page (the `catalogue` target, JSON, refreshed with the list) and is searched here:
-// from the 2nd letter, on the start of a word of the name, accents and case aside, the most bought first, 5 at most.
+// from the 2nd letter, on the start of a word of the name (several words too: "creme fr"), accents and case aside,
+// the most bought first, 5 at most. A count typed first ("3 lai") is kept with the article chosen ("3 Lait").
 // Each proposal says where the article goes (the store chosen, else its own, else "N'importe où") or that it is
 // already in the list. A proposal chosen (tap, or arrows then Enter) is sent like a name typed, at once.
 // A combobox (WAI-ARIA): the field keeps the focus, the active proposal is its aria-activedescendant.
@@ -33,13 +34,15 @@ export default class extends Controller {
   }
 
   search() {
-    const query = nameKey(this.fieldTarget.value)
+    const [, count, text] = this.fieldTarget.value.match(/^(?:(\d{1,3})\s+)?(.*)$/s)
+    const query = nameKey(text)
+    this.count = count
     if (query.length < this.constructor.MIN_LETTERS) return this.close()
 
     const { products, inList } = JSON.parse(this.catalogueTarget.textContent)
     this.inList = new Set(inList)
     this.proposals = products
-      .filter((product) => product.key.split(" ").some((word) => word.startsWith(query)))
+      .filter((product) => product.key.startsWith(query) || product.key.includes(` ${query}`))
       .sort((a, b) => b.purchases - a.purchases || a.name.localeCompare(b.name, "fr"))
       .slice(0, this.constructor.LIMIT)
     this.active = -1
@@ -84,7 +87,7 @@ export default class extends Controller {
     const product = this.proposals[index]
     if (!product) return
 
-    this.fieldTarget.value = product.name
+    this.fieldTarget.value = this.count ? `${this.count} ${product.name}` : product.name
     this.close()
     this.fieldTarget.form.requestSubmit()
   }
