@@ -32,7 +32,8 @@ describe("the autocomplete of the shopping list", () => {
     document.body.innerHTML = `
       <div data-controller="shopping-autocomplete" data-shopping-autocomplete-selected-store-value=""
            data-shopping-autocomplete-anywhere-value="N'importe où"
-           data-shopping-autocomplete-in-list-value="déjà dans la liste">
+           data-shopping-autocomplete-in-list-value="déjà dans la liste"
+           data-shopping-autocomplete-units-value='["g", "kg", "l", "paquets"]'>
         <script type="application/json" data-shopping-autocomplete-target="catalogue">
           ${JSON.stringify(CATALOGUE)}
         </script>

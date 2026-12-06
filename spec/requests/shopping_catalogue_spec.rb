@@ -29,6 +29,13 @@ RSpec.describe "Shopping catalogue in the list", type: :request do
     expect(catalogue["inList"]).to eq([ "lait" ])
   end
 
+  it "sends the units of Shopping::Entry, the only list, for a quantity typed before the name" do
+    get shopping_items_path
+
+    field = response.parsed_body.at_css("[data-shopping-autocomplete-units-value]")
+    expect(JSON.parse(field["data-shopping-autocomplete-units-value"])).to eq(Shopping::Entry::UNITS)
+  end
+
   it "keeps a name with a closing script tag inside the JSON" do
     household.shopping_products.create!(key: "x", name: "</script><b>x</b>", last_added_at: Time.current)
 

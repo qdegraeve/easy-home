@@ -133,6 +133,23 @@ Affichage :
 - **Vider les cochés** supprime les articles cochés et compte un achat de plus pour chacun dans le catalogue du foyer,
   ce qui classe l'autocomplétion. Pas d'historique des courses : personne ne le relira.
 
+### Langue
+
+L'app n'existe qu'en français, et trois règles de la liste sont propres au français (remarque du propriétaire,
+6 décembre 2026) :
+
+- les **unités** reconnues dans une quantité (« g », « paquets », « bouteilles »…) : `Shopping::Entry::UNITS`, la
+  seule liste, envoyée avec la page à l'autocomplétion ;
+- le petit mot entre la quantité et le nom (« 500 g **de** riz », « 1 l **d'**eau ») : `Shopping::Entry` et
+  `shopping_search.js` ;
+- la **règle du pluriel** (« avocats » = « avocat ») : `Shopping::NameKey` et sa copie JavaScript
+  (`shopping_name_key.js`, vérifiées sur les mêmes exemples).
+
+Le jour où l'app parle une autre langue, ces règles devront dépendre de la langue du foyer (une règle par langue,
+choisie par une colonne `locale` du foyer) : sinon « 2 bottles of milk » reste un nom, et « glasses » et « glass »
+deux articles. Les clés déjà en base seraient alors à recalculer, comme l'a fait la migration `MergeShoppingPlurals`.
+Les mots proches (une lettre d'écart) ne dépendent d'aucune langue.
+
 ## 4. Qui voit la liste
 
 | Rôle | Liste de courses |

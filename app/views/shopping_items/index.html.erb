@@ -36,6 +36,7 @@
     data-shopping-autocomplete-selected-store-value="<%= @selected_store&.name %>"
     data-shopping-autocomplete-anywhere-value="<%= t(".anywhere") %>"
     data-shopping-autocomplete-in-list-value="<%= t(".in_list") %>"
+    data-shopping-autocomplete-units-value="<%= Shopping::Entry::UNITS.to_json %>"
   >
     <script type="application/json" data-shopping-autocomplete-target="catalogue">
       <%= raw json_escape(@catalogue.to_json) %>
