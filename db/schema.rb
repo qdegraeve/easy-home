@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -252,6 +252,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
     t.index ["store_id"], name: "index_shopping_items_on_store_id"
   end
 
+  create_table "shopping_products", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.bigint "store_id"
+    t.string "aisle"
+    t.integer "purchases_count", default: 0, null: false
+    t.datetime "last_added_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "key"], name: "index_shopping_products_on_household_id_and_key", unique: true
+    t.index ["household_id", "last_added_at"], name: "index_shopping_products_on_household_id_and_last_added_at"
+    t.index ["store_id"], name: "index_shopping_products_on_store_id"
+  end
+
   create_table "stores", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "name", null: false
@@ -339,6 +354,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
   add_foreign_key "shopping_items", "stores", on_delete: :nullify
   add_foreign_key "shopping_items", "users", column: "added_by_id", on_delete: :nullify
   add_foreign_key "shopping_items", "users", column: "checked_by_id", on_delete: :nullify
+  add_foreign_key "shopping_products", "households"
+  add_foreign_key "shopping_products", "stores", on_delete: :nullify
   add_foreign_key "stores", "households"
   add_foreign_key "task_occurrences", "tasks"
   add_foreign_key "task_occurrences", "users", column: "completed_by_id", on_delete: :nullify

@@ -323,6 +323,8 @@ fr:
       manage_stores: "Gérer les magasins"
       add: "Ajouter"
       pending: "En cours d'envoi"
+      proposals: "Articles déjà achetés"
+      in_list: "déjà dans la liste"
       offline: "Pas envoyé : vérifie le réseau, puis réessaie."
       refused: "Pas envoyé : recharge la page, puis réessaie."
       not_added: "Pas ajouté :"

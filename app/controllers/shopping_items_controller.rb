@@ -21,6 +21,7 @@ class ShoppingItemsController < ApplicationController
     @in_basket, to_buy = items.partition(&:checked?)
     @aisles = Shopping::Aisles.for(household_items.distinct.pluck(:aisle))
     @groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store).to_a
+    @catalogue = { products: catalogue_products, inList: items.map(&:key) }
   end
 
   def create
@@ -84,6 +85,15 @@ class ShoppingItemsController < ApplicationController
       store
     else
       @stores.find { |candidate| candidate.id.to_s == cookies[STORE_COOKIE].to_s }
+    end
+  end
+
+  # The autocomplete, searched in the phone (docs/conception/liste-de-courses.md, § 7): one query, sent with the page.
+  def catalogue_products
+    store_names = @stores.to_h { |store| [ store.id, store.name ] }
+    products = policy_scope(ShoppingProduct).where(household: current_household).for_autocomplete
+    products.pluck(:name, :key, :store_id, :aisle, :purchases_count).map do |name, key, store_id, aisle, purchases|
+      { name:, key:, store: store_names[store_id], aisle:, purchases: }
     end
   end
 
