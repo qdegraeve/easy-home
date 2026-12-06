@@ -46,6 +46,11 @@ RSpec.describe "Maison in columns on a computer", type: :system do
 
     click_on "Équipements"
     expect(page).to have_css("h1", text: "Équipements")
+    find("table a", text: "Lave-vaisselle").click
+    expect(page).to have_css("h1", text: "Lave-vaisselle")
+    expect(page).to have_css("aside a[aria-current=page]", text: "Lave-vaisselle")
+    find("body").send_keys(:escape)
+    expect(page).to have_css("h1", text: "Équipements")
     within(crumbs) { click_on "Maison" }
     expect(page).to have_css("h1", text: "Maison")
 

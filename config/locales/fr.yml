@@ -345,6 +345,10 @@ fr:
       empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
       add_label: "Équipement"
+    table:
+      equipment: "Équipement"
+      kind: "Type"
+      next: "Prochain entretien"
     show:
       tabs_label: "Parties de l'équipement"
       tabs:

@@ -6,30 +6,38 @@
   <%= back_link_to t(".back"), house_path %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
-  <div class="mt-6 space-y-6 lg:max-w-2xl">
-    <%= render ListGroupComponent.new(id: "equipment") do |group| %>
-      <% @equipment.each do |equipment| %>
-        <% group.with_row do %>
-          <% next_due_at = @next_due[equipment.id] %>
-          <%= link_to equipment_path(equipment),
-                class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
-            <%= domain_tile(equipment.kind_info.icon, equipment_domain(equipment)) %>
-            <span class="min-w-0 flex-1">
-              <span class="block font-medium"><%= equipment.name %></span>
-              <% kind_name = equipment.distinct_kind_name %>
-              <span class="text-sm text-muted">
-                <%= kind_name %>
-                <% if next_due_at %>
-                  <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
-                <% end %>
+  <div class="mt-6 space-y-6 lg:max-w-4xl">
+    <%# On a computer, a table instead of the list. %>
+    <% if @equipment.any? %>
+      <div class="hidden lg:block">
+        <%= render "equipment/table", equipment: @equipment, next_due: @next_due %>
+      </div>
+    <% end %>
+    <div class="lg:hidden">
+      <%= render ListGroupComponent.new(id: "equipment") do |group| %>
+        <% @equipment.each do |equipment| %>
+          <% group.with_row do %>
+            <% next_due_at = @next_due[equipment.id] %>
+            <%= link_to equipment_path(equipment),
+                  class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+              <%= domain_tile(equipment.kind_info.icon, equipment_domain(equipment)) %>
+              <span class="min-w-0 flex-1">
+                <span class="block font-medium"><%= equipment.name %></span>
+                <% kind_name = equipment.distinct_kind_name %>
+                <span class="text-sm text-muted">
+                  <%= kind_name %>
+                  <% if next_due_at %>
+                    <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
+                  <% end %>
+                </span>
               </span>
-            </span>
-            <%= icon(:chevron_right, class: "text-muted") %>
+              <%= icon(:chevron_right, class: "text-muted") %>
+            <% end %>
           <% end %>
         <% end %>
+        <%= render EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
       <% end %>
-      <%= render EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
-    <% end %>
+    </div>
 
     <% if policy(Equipment.new(household: @household)).create? %>
       <%# In the Android app, a "+" button of the native top bar (bridge--button). %>
