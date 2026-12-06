@@ -2,18 +2,21 @@ import { describe, expect, it } from "vitest"
 import { closeness, splitQuantity } from "../../app/javascript/lib/shopping_search"
 import { nameKey } from "../../app/javascript/lib/shopping_name_key"
 
+// The units come with the page (Shopping::Entry::UNITS); a few of them here.
+const UNITS = ["g", "kg", "l", "paquet", "paquets", "pot", "pots"]
+
 describe("the quantity typed before the name, in the autocomplete", () => {
   it("is a count, or an amount with its unit, attached or not, with or without de", () => {
-    expect(splitQuantity("3 lai")).toEqual({ quantity: "3", text: "lai" })
-    expect(splitQuantity("500g de ri")).toEqual({ quantity: "500 g", text: "ri" })
-    expect(splitQuantity("1 l d'ea")).toEqual({ quantity: "1 l", text: "ea" })
-    expect(splitQuantity("2 paquets de pâ")).toEqual({ quantity: "2 paquets", text: "pâ" })
+    expect(splitQuantity("3 lai", UNITS)).toEqual({ quantity: "3", text: "lai" })
+    expect(splitQuantity("500g de ri", UNITS)).toEqual({ quantity: "500 g", text: "ri" })
+    expect(splitQuantity("1 l d'ea", UNITS)).toEqual({ quantity: "1 l", text: "ea" })
+    expect(splitQuantity("2 paquets de pâ", UNITS)).toEqual({ quantity: "2 paquets", text: "pâ" })
   })
 
   it("is none for a name that only starts like one", () => {
-    expect(splitQuantity("3 lardo")).toEqual({ quantity: "3", text: "lardo" })
-    expect(splitQuantity("7up")).toEqual({ quantity: null, text: "7up" })
-    expect(splitQuantity("lait")).toEqual({ quantity: null, text: "lait" })
+    expect(splitQuantity("3 lardo", UNITS)).toEqual({ quantity: "3", text: "lardo" })
+    expect(splitQuantity("7up", UNITS)).toEqual({ quantity: null, text: "7up" })
+    expect(splitQuantity("lait", UNITS)).toEqual({ quantity: null, text: "lait" })
   })
 })
 

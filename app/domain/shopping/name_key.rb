@@ -3,8 +3,8 @@ module Shopping
   # ("Œufs " = "oeufs"), and singular or plural alike ("avocats" = "avocat", "choux-fleurs" = "chou-fleur").
   # The plural rule is plain French spelling, without a dictionary: a word of more than 3 letters loses a final "s"
   # (not "ss"), or the "x" of "aux", "eux", "oux". Applied to both forms, it only has to be the same for both: "ananas"
-  # is "anana" either way. The same rules exist in JavaScript for the autocomplete (shared examples:
-  # spec/fixtures/files/shopping_name_keys.json).
+  # is "anana" either way. Another language needs its own rule (docs/conception/liste-de-courses.md, "Langue"). The
+  # same rules exist in JavaScript for the autocomplete (shared examples: spec/fixtures/files/shopping_name_keys.json).
   module NameKey
     LIGATURES = { "œ" => "oe", "æ" => "ae", "ß" => "ss" }.freeze
 

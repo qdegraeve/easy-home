@@ -1,20 +1,15 @@
 // The search of the autocomplete of the shopping list, in the phone (shopping_autocomplete_controller.js).
 
 // A quantity typed before the name, kept with the article chosen: "3 lai", "500g de ri", "1 l d'ea". The units are
-// those of Shopping::Entry in Ruby (app/domain/shopping/entry.rb).
-const UNITS = [
-  "kg", "g", "mg", "l", "cl", "dl", "ml", "kilo", "kilos", "gramme", "grammes", "litre", "litres",
-  "boîte", "boîtes", "boite", "boites", "paquet", "paquets", "pack", "packs", "bouteille", "bouteilles",
-  "sachet", "sachets", "pot", "pots", "tranche", "tranches", "botte", "bottes", "barquette", "barquettes",
-  "douzaine", "douzaines", "rouleau", "rouleaux", "pièce", "pièces"
-].sort((a, b) => b.length - a.length)
-const AMOUNT = new RegExp(
-  `^(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*(${UNITS.join("|")})(?=\\s)\\s*(?:de\\s+|d['’]\\s*)?(.*)$`, "isu"
-)
+// those of Shopping::Entry in Ruby, sent with the page: one list to maintain. French only, like Shopping::Entry
+// ("de", "d'"): see docs/conception/liste-de-courses.md, "Langue".
 const COUNT = /^(\d{1,3})\s+(.*)$/su
 
-export function splitQuantity(text) {
-  const amount = text.match(AMOUNT)
+export function splitQuantity(text, units) {
+  const sorted = [...units].sort((a, b) => b.length - a.length)
+  const amount = text.match(new RegExp(
+    `^(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*(${sorted.join("|")})(?=\\s)\\s*(?:de\\s+|d['’]\\s*)?(.*)$`, "isu"
+  ))
   if (amount) return { quantity: `${amount[1]} ${amount[2]}`, text: amount[3] }
 
   const count = text.match(COUNT)

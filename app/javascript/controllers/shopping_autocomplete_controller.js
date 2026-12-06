@@ -12,7 +12,7 @@ import { closeness, splitQuantity } from "../lib/shopping_search"
 // A combobox (WAI-ARIA): the field keeps the focus, the active proposal is its aria-activedescendant.
 export default class extends Controller {
   static targets = ["field", "listbox", "catalogue"]
-  static values = { selectedStore: String, anywhere: String, inList: String }
+  static values = { selectedStore: String, anywhere: String, inList: String, units: Array }
 
   static MIN_LETTERS = 2
   static LIMIT = 5
@@ -36,7 +36,7 @@ export default class extends Controller {
   }
 
   search() {
-    const { quantity, text } = splitQuantity(this.fieldTarget.value)
+    const { quantity, text } = splitQuantity(this.fieldTarget.value, this.unitsValue)
     const query = nameKey(text)
     this.quantity = quantity
     if (query.length < this.constructor.MIN_LETTERS) return this.close()

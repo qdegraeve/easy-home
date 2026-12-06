@@ -5,7 +5,8 @@ module Shopping
   # name ("7up", "1000 bornes").
   class Entry
     NUMBER = /\d{1,4}(?:[.,]\d{1,2})?/
-    # The same list in JavaScript, for the autocomplete (app/javascript/lib/shopping_search.js).
+    # Sent with the list for the autocomplete (shopping_search.js): the only list. French words, like "de" and "d'"
+    # below: another language needs its own (docs/conception/liste-de-courses.md, "Langue").
     UNITS = [
       "kg", "g", "mg", "l", "cl", "dl", "ml", "kilo", "kilos", "gramme", "grammes", "litre", "litres",
       "boîte", "boîtes", "boite", "boites", "paquet", "paquets", "pack", "packs", "bouteille", "bouteilles",
