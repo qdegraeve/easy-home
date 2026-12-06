@@ -349,6 +349,8 @@ fr:
     closed:
       title: "Réservée au foyer"
       body: "La liste de courses est celle des membres du foyer."
+    create:
+      added: "« %{name} » ajouté aux courses."
     update:
       success: "« %{name} » enregistré."
     destroy:
@@ -683,6 +685,8 @@ fr:
       title: "Ce que cette personne peut voir et faire"
       help: "Cocher une plante ou un équipement ouvre toutes ses tâches, sans pouvoir modifier ni ajouter."
       full_access: "Tout ouvrir"
+      shopping_access: "Liste de courses"
+      shopping_access_help: "Voir, ajouter et cocher les articles, pendant la période ; pas gérer les magasins."
       house_tasks: "Tâches de la maison"
       groups:
         house: "poubelles…"
@@ -1139,6 +1143,9 @@ fr:
       none: "Plus d'échéance."
       instructions: "Comment faire"
       no_instructions: "Pas encore de « Comment faire »."
+      shopping_label: "Ajouter aux courses"
+      shopping_name: "Article à ajouter aux courses"
+      shopping_add: "Aux courses"
       add_instructions: "Ajouter le comment faire"
       last_done: "Dernière fois : %{date}"
       reminder: "Rappel le jour même à %{time}"

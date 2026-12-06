@@ -35,10 +35,10 @@ class ShoppingItemsController < ApplicationController
     if result.success?
       # Without a store, the page offers the stores for a few seconds: "Ranger chez …" (background_submit).
       response.set_header("X-Background-Place", result.value!.id.to_s) unless result.value!.store_id
-      back_to_list
+      back_to_list(**added_from_elsewhere(result.value!))
     else
       _code, item = result.failure
-      back_to_list(alert: item.errors.full_messages.to_sentence)
+      back_to_list(alert: item.errors.full_messages.to_sentence, to: return_path)
     end
   end
 
@@ -95,6 +95,17 @@ class ShoppingItemsController < ApplicationController
     products.pluck(:name, :key, :store_id, :aisle, :purchases_count).map do |name, key, store_id, aisle, purchases|
       { name:, key:, store: store_names[store_id], aisle:, purchases: }
     end
+  end
+
+  # Added from the sheet of a task: back there, saying it.
+  def added_from_elsewhere(item)
+    return {} unless return_path
+
+    { notice: t(".added", name: item.name), to: return_path }
+  end
+
+  def return_path
+    helpers.safe_return_path(params[:return_to])
   end
 
   def find_item

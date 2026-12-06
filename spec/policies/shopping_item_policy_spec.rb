@@ -24,6 +24,24 @@ RSpec.describe ShoppingItemPolicy do
     it { is_expected.to forbid_actions(actions) }
   end
 
+  context "for a guest given the shopping list, during their period" do
+    let(:user) do
+      create(:household_member, household: item.household, role: :guest, guest_shopping_access: true,
+                                access_ends_on: Time.zone.today).user
+    end
+
+    it { is_expected.to permit_actions(actions) }
+  end
+
+  context "for a guest given the shopping list, after their period" do
+    let(:user) do
+      create(:household_member, household: item.household, role: :guest, guest_shopping_access: true,
+                                access_ends_on: Time.zone.yesterday).user
+    end
+
+    it { is_expected.to forbid_actions(actions) }
+  end
+
   context "for a user of another household" do
     let(:user) { create(:user, :with_household) }
 

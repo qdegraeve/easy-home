@@ -21,8 +21,10 @@
       <%= render "store_chip", label: store.name, url: shopping_items_path(store: store.id),
             current: store == @selected_store %>
     <% end %>
-    <%= link_to icon(:plus, size: 18), new_store_path, aria: { label: t(".new_store") },
-          class: "grid min-h-10 shrink-0 place-items-center rounded-full bg-surface px-3 text-ink hover:bg-subtle" %>
+    <% if (manage_stores = policy(Store.new(household: @household)).create?) %>
+      <%= link_to icon(:plus, size: 18), new_store_path, aria: { label: t(".new_store") },
+            class: "grid min-h-10 shrink-0 place-items-center rounded-full bg-surface px-3 text-ink hover:bg-subtle" %>
+    <% end %>
   </nav>
 
   <% placeholder = @selected_store ? t(".placeholder_store", store: @selected_store.name) : t(".placeholder") %>
@@ -140,7 +142,9 @@
     <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
           form: { class: "-mt-2", data: { background_submit_ignore: true } } %>
   <% end %>
-  <p class="text-center">
-    <%= link_to t(".manage_stores"), stores_path, class: small_action_class %>
-  </p>
+  <% if manage_stores %>
+    <p class="text-center">
+      <%= link_to t(".manage_stores"), stores_path, class: small_action_class %>
+    </p>
+  <% end %>
 </div>
