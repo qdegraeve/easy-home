@@ -1,0 +1,21 @@
+<%# locals: (equipment:, next_due:, current:) %>
+<%# The equipment as a column, on a computer, beside the sheet of one of them (current: marked). %>
+<h2 class="text-xl font-bold"><%= t("equipment.index.title") %></h2>
+<ul class="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+  <% equipment.each do |item| %>
+    <li>
+      <%= link_to equipment_path(item), class: inventory_row_class(item == current),
+            aria: { current: ("page" if item == current) } do %>
+        <%= domain_tile(item.kind_info.icon, equipment_domain(item)) %>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-medium"><%= item.name %></span>
+          <% if next_due[item.id] %>
+            <span class="block truncate text-sm text-muted">
+              <%= render DueLabelComponent.new(due_at: next_due[item.id]) %>
+            </span>
+          <% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

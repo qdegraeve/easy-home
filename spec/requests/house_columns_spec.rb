@@ -52,6 +52,50 @@ RSpec.describe "Maison in columns", type: :request do
     end
   end
 
+  it "shows the equipment as a table on a computer, and their list beside a sheet, the equipment marked" do
+    dishwasher = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
+    create(:equipment, household:, kind: "dishwasher", name: "Aspirateur")
+    sign_in
+
+    get equipment_index_path
+    rows = Nokogiri::HTML(response.body).css("table th[scope=row]").map { |cell| cell.text.squish }
+    expect(rows).to eq([ "Aspirateur", "Lave-vaisselle" ])
+
+    get equipment_path(dishwasher)
+    page = Nokogiri::HTML(response.body)
+    aggregate_failures do
+      crumbs = page.at_css("nav[aria-label=\"Fil d'Ariane\"]")
+      expect(crumbs.css("a").map { |link| link["href"] })
+        .to eq([ equipment_index_path, house_path, equipment_index_path ])
+      expect(crumbs.at_css("[aria-current=page]").text).to eq("Lave-vaisselle")
+      expect(page.css("aside a").map { |link| link.text.squish }).to eq([ "Aspirateur", "Lave-vaisselle" ])
+      expect(page.css("aside a[aria-current=page]").map { |link| link["href"] }).to eq([ equipment_path(dishwasher) ])
+      expect(page.at_css("[data-house-columns-depth-value='2']")).to be_present
+    end
+  end
+
+  it "shows the sheet of a task of the house beside the other tasks of the house, not that of a plant" do
+    bins = create(:task, household:, title: "Sortir la poubelle jaune", template_key: nil)
+    create(:task_occurrence, task: bins)
+    pool = create(:task, household:, title: "Nettoyer le filtre", template_key: nil, recurrence_type: :on_demand,
+                         recurrence_config: {})
+    monstera = create(:plant, :watered, household:, name: "Monstera")
+    sign_in
+
+    get task_path(bins)
+    page = Nokogiri::HTML(response.body)
+    aggregate_failures do
+      crumbs = page.at_css("nav[aria-label=\"Fil d'Ariane\"]")
+      expect(crumbs.css("a").map { |link| link["href"] }).to eq([ house_tasks_path, house_path, house_tasks_path ])
+      expect(crumbs.at_css("[aria-current=page]").text).to eq("Sortir la poubelle jaune")
+      expect(page.css("aside a").map { |link| link["href"] }).to eq([ task_path(bins), task_path(pool) ])
+      expect(page.css("aside a[aria-current=page]").map { |link| link["href"] }).to eq([ task_path(bins) ])
+    end
+
+    get task_path(monstera.watering_task)
+    expect(Nokogiri::HTML(response.body).at_css("[data-house-columns]")).to be_nil
+  end
+
   it "has each list of Maison in columns" do
     sign_in
 
