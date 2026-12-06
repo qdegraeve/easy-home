@@ -69,6 +69,7 @@ Rails.application.routes.draw do
   resources :shopping_items, path: "courses", only: [ :index, :create, :edit, :update, :destroy ] do
     resource :check, only: [ :create, :destroy ], module: :shopping_items
     resource :placement, only: :update, module: :shopping_items
+    resource :quantity, only: :update, module: :shopping_items
   end
   # Practical information of the house (UX review v3): the Wi-Fi, the gate code, the meters.
   resources :household_infos, path: "infos", except: :show

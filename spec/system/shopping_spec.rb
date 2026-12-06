@@ -35,7 +35,8 @@ RSpec.describe "Shopping list", type: :system do
     field.send_keys("3 avocats", :enter)
     field.send_keys("café", :enter, "beu")
     expect(page).to have_css("li", text: "Café")
-    expect(rows).to eq([ "Lait", "Avocats · 3", "Café" ])
+    expect(rows).to eq([ "Lait", "Avocats", "Café" ])
+    expect(find_field("Quantité de « Avocats »").value).to eq("3")
     expect(field.value).to eq("beu")
     expect(page.evaluate_script("document.activeElement.name")).to eq("shopping_item[name]")
     field.send_keys("rre", :enter)
@@ -50,13 +51,17 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_content("Dans le panier · 1")
     field.send_keys("Lait", :enter)
     expect(page).to have_no_content("Dans le panier")
-    expect(rows).to eq([ "Lait", "Avocats · 3", "Café", "Beurre" ])
+    expect(rows).to eq([ "Lait", "Avocats", "Café", "Beurre" ])
 
-    click_on "Modifier « Avocats »"
-    fill_in "Quantité", with: "4"
-    click_on "Enregistrer"
-    expect(page).to have_content("« Avocats » enregistré.")
-    expect(page).to have_css("li", text: "Avocats · 4")
+    # The quantity, typed in the row: saved on Enter, or when the field is left.
+    find_field("Quantité de « Avocats »").fill_in(with: "4").send_keys(:enter)
+    find_field("Quantité de « Café »").fill_in(with: "500 g")
+    field.click
+    expect(page).to have_field("Quantité de « Café »", with: "500 g")
+    expect(page).to have_css("[data-background-submit-sent='500 g']") # sent when the field was left
+    expect(page).to have_no_css("[data-controller~=background-submit][aria-busy]") # and saved
+    expect(ShoppingItem.order(:created_at).pluck(:name, :quantity).first(3))
+      .to eq([ [ "Lait", nil ], [ "Avocats", "4" ], [ "Café", "500 g" ] ])
 
     click_on "Cocher « Lait »"
     click_on "Vider les cochés"

@@ -33,7 +33,10 @@ RSpec.describe "Shopping items", type: :request do
 
     get shopping_items_path
 
-    expect(rows).to eq([ "Lait · 2 Modifier", "Beurre ajouté par Léa Modifier", "Pain Modifier" ])
+    expect(rows).to eq([ "Lait Modifier", "Beurre ajouté par Léa Modifier", "Pain Modifier" ])
+    quantities = response.parsed_body.css("main li input[name=quantity]")
+    expect(quantities.map { |field| [ field["aria-label"], field["value"] ] })
+      .to eq([ [ "Quantité de « Lait »", "2" ], [ "Quantité de « Beurre »", nil ], [ "Quantité de « Pain »", nil ] ])
     expect(response.parsed_body.css("main li button").map { |button| button["aria-label"] })
       .to eq([ "Cocher « Lait »", "Cocher « Beurre »", "Décocher « Pain »" ])
     expect(response.parsed_body.at_css("#basket").text.squish).to eq("Dans le panier · 1")
