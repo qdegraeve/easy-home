@@ -1,10 +1,42 @@
 [
-  ["Lait", "lait"],
-  ["  Œufs  ", "oeufs"],
-  ["oeufs", "oeufs"],
-  ["Pâtes  au   lard", "pates au lard"],
-  ["CAFÉ", "cafe"],
-  ["Crème fraîche", "creme fraiche"],
-  ["Ex æquo", "ex aequo"],
-  ["Piles AA", "piles aa"]
+  [
+    "Lait",
+    "lait"
+  ],
+  [
+    "  Œufs  ",
+    "oeufs"
+  ],
+  [
+    "oeufs",
+    "oeufs"
+  ],
+  [
+    "Pâtes  au   lard",
+    "pates au lard"
+  ],
+  [
+    "CAFÉ",
+    "cafe"
+  ],
+  [
+    "Crème fraîche",
+    "creme fraiche"
+  ],
+  [
+    "Ex æquo",
+    "ex aequo"
+  ],
+  [
+    "Piles AA",
+    "piles aa"
+  ],
+  [
+    "Crème fraîche",
+    "creme fraiche"
+  ],
+  [
+    "Lait d'avoine",
+    "lait d'avoine"
+  ]
 ]

@@ -78,6 +78,17 @@ describe("the autocomplete of the shopping list", () => {
     expect(document.querySelector("[role=listbox]").hidden).toBe(true)
   })
 
+  it("searches several words, and keeps a count typed first with the article chosen", () => {
+    type("pates au")
+    expect(options()).toEqual(["Pâtes au lardN'importe où"])
+    type("3 lar")
+    expect(options()).toEqual(["LardonsLeclerc · Frais", "Pâtes au lardN'importe où"])
+
+    press("ArrowDown")
+    press("Enter")
+    expect(submitted).toEqual(["3 Lardons"])
+  })
+
   it("says the store chosen with its chip, where the article will go", () => {
     document.querySelector("[data-controller]").dataset.shoppingAutocompleteSelectedStoreValue = "Pharmacie"
     type("oe")

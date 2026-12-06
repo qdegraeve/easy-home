@@ -11,9 +11,9 @@ module Shopping
         ids = yield checked_ids(household)
         household.shopping_items.cleared.delete_all
         household.shopping_items.where(id: ids).update_all(cleared_at: Time.current)
+        yield Shopping::CountPurchases.new.call(household:, keys: household.shopping_items.where(id: ids).pluck(:key))
         ids
       end
-      yield Shopping::CountPurchases.new.call(household:, keys: household.shopping_items.where(id: ids).pluck(:key))
       yield Shopping::RefreshList.new.call(household:)
 
       Success(ids)
