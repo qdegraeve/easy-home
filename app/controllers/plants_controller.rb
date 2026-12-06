@@ -5,6 +5,7 @@ class PlantsController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
+    @inventory = house_inventory(@household)
     plants = policy_scope(Plant).where(household: @household).order(:name)
     @plants = plants.active.includes(:location, :analyses, watering_task: :pending_occurrence)
     @archived_plants = plants.archived
@@ -15,6 +16,9 @@ class PlantsController < ApplicationController
   def show
     @plant = find_plant
     @tab = params[:tab].presence_in(TABS) || "care"
+    # On a computer, the plants of the household beside the sheet.
+    @plants = policy_scope(Plant).where(household: @plant.household).active.order(:name)
+      .includes(:location, watering_task: :pending_occurrence)
     @watering_task = @plant.watering_task
     @photos = @plant.photos.with_attached_image
     @analyses = @plant.analyses.recent_first

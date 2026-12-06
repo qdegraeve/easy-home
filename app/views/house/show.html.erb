@@ -1,71 +1,8 @@
-<h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-<p class="text-sm text-muted"><%= @household.name %></p>
+<%= render HouseColumnsComponent.new(depth: 0) do %>
+  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <p class="text-sm text-muted"><%= @household.name %></p>
 
-<div class="mt-6 space-y-6 lg:max-w-2xl">
-  <%= render ListGroupComponent.new(title: t(".inventory"), id: "inventory") do |group| %>
-    <%# Plants are one subject among others: not mentioned without any (UX review v3). %>
-    <% if @plants_shown %>
-      <% group.with_row do %>
-        <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <%= domain_tile(:sprout, :plants) %>
-          <span class="flex-1">
-            <span class="block font-medium"><%= t(".plants") %></span>
-            <span class="text-sm text-muted">
-              <%= t(".plants_count", count: @plants_count) %>
-              <% if @analyses_to_review.positive? %>
-                · <span class="font-semibold text-warn"><%= t(".to_review", count: @analyses_to_review) %></span>
-              <% end %>
-            </span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
-    <%# Shown once there is one: the "+" below leads to the first. %>
-    <% if @equipment_count.positive? %>
-      <% group.with_row do %>
-        <%= link_to equipment_index_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <%= domain_tile(:wrench, :gear) %>
-          <span class="flex-1">
-            <span class="block font-medium"><%= t(".equipment") %></span>
-            <span class="text-sm text-muted"><%= t(".equipment_count", count: @equipment_count) %></span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
-    <% if @house_tasks_count.positive? %>
-      <% group.with_row do %>
-        <%= link_to house_tasks_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <%= domain_tile(:house, :house) %>
-          <span class="flex-1">
-            <span class="block font-medium"><%= t(".house_tasks") %></span>
-            <span class="text-sm text-muted"><%= t(".house_tasks_count", count: @house_tasks_count) %></span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
-    <% if @infos_count.positive? %>
-      <% group.with_row do %>
-        <%= link_to household_infos_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <%= domain_tile(:sticky_note, :infos) %>
-          <span class="flex-1">
-            <span class="block font-medium"><%= t(".infos") %></span>
-            <span class="text-sm text-muted"><%= t(".infos_count", count: @infos_count) %></span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
-    <%# Without any row (a new household): shown instead of the rows. %>
-    <p class="rounded-2xl bg-surface p-4 text-sm text-muted"><%= t(".empty") %></p>
-  <% end %>
-
-  <% if policy(Task.new(household: @household)).create? %>
-    <%# In the Android app, a "+" button of the native top bar (bridge--button). %>
-    <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary, block: true),
-          data: { controller: "bridge--button", bridge_title: t(".add"), bridge_label: t(".add_label"),
-                  bridge_icon: "plus" } %>
-  <% end %>
-</div>
+  <div class="mt-6 space-y-6 lg:max-w-2xl">
+    <%= render "house/inventory", inventory: @inventory, household: @household %>
+  </div>
+<% end %>

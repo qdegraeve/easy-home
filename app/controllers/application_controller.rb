@@ -22,6 +22,16 @@ class ApplicationController < ActionController::Base
     households.find_by(id: session[:household_id]) || households.order(:name, :id).first
   end
 
+  # The inventory of Maison: its page, and on a computer the column beside the lists it leads to.
+  def house_inventory(household)
+    HouseInventoryQuery.new(
+      plants: policy_scope(Plant),
+      equipment: policy_scope(Equipment),
+      tasks: policy_scope(Task),
+      infos: policy_scope(HouseholdInfo)
+    ).call(household:, with_analyses: policy(household).manage?)
+  end
+
   def forbidden
     head :forbidden
   end
