@@ -9,7 +9,7 @@ const UNITS = [
   "douzaine", "douzaines", "rouleau", "rouleaux", "pièce", "pièces"
 ].sort((a, b) => b.length - a.length)
 const AMOUNT = new RegExp(
-  `^(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*(${UNITS.join("|")})(?=[\\s'’])\\s*(?:de\\s+|d['’]\\s*)?(.*)$`, "isu"
+  `^(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*(${UNITS.join("|")})(?=\\s)\\s*(?:de\\s+|d['’]\\s*)?(.*)$`, "isu"
 )
 const COUNT = /^(\d{1,3})\s+(.*)$/su
 
@@ -21,8 +21,9 @@ export function splitQuantity(text) {
   return count ? { quantity: count[1], text: count[2] } : { quantity: null, text }
 }
 
-// 0: the key starts with the query, or one of its words does ("creme fr", "lard"). 1: close, a letter off in a word
-// of 4 letters or more ("yahourt" for "yaourt", "tomtes" for "tomates"). null: no match.
+// 0: the key starts with the query, or one of its words does ("creme fr", "lard"). 1: close, a letter off in a whole
+// word of 4 letters or more ("yahourt" for "yaourt", "tomtes" for "tomates"), or in the start of a word from 5 letters
+// typed ("yahou" for "yaourt"): "pain" never proposes "Paille". null: no match.
 export function closeness(key, query) {
   if (key.startsWith(query) || key.includes(` ${query}`)) return 0
 
@@ -34,6 +35,8 @@ export function closeness(key, query) {
 function wordMatches(word, part) {
   if (word.startsWith(part)) return true
   if (part.length < 4) return false
+  if (distance(word, part) <= 1) return true
+  if (part.length < 5) return false
 
   return [part.length - 1, part.length, part.length + 1].some((length) => {
     return distance(word.slice(0, length), part) <= 1

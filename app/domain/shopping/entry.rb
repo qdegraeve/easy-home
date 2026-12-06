@@ -5,19 +5,19 @@ module Shopping
   # name ("7up", "1000 bornes").
   class Entry
     NUMBER = /\d{1,4}(?:[.,]\d{1,2})?/
-    # The same list in JavaScript, for the autocomplete (app/javascript/lib/shopping_entry.js).
+    # The same list in JavaScript, for the autocomplete (app/javascript/lib/shopping_search.js).
     UNITS = [
       "kg", "g", "mg", "l", "cl", "dl", "ml", "kilo", "kilos", "gramme", "grammes", "litre", "litres",
       "boîte", "boîtes", "boite", "boites", "paquet", "paquets", "pack", "packs", "bouteille", "bouteilles",
       "sachet", "sachets", "pot", "pots", "tranche", "tranches", "botte", "bottes", "barquette", "barquettes",
       "douzaine", "douzaines", "rouleau", "rouleaux", "pièce", "pièces"
     ].freeze
-    UNIT = /(?:#{UNITS.sort_by { -_1.length }.join("|")})(?=[\s'’]|\z)/i
+    UNIT = /(?:#{UNITS.sort_by { -_1.length }.join("|")})(?=\s|\z)/i
     AMOUNT = /(?<number>#{NUMBER})\s*(?<unit>#{UNIT})/
     # "500g de riz", "2 paquets de pâtes", "1 l d'eau".
     LEADING_AMOUNT = /\A#{AMOUNT}\s*(?:de\s+|d['’]\s*)?(?<name>\S.*)\z/i
-    # "3 avocats": a bare count, 3 digits at most ("1000 bornes" is a name).
-    LEADING_COUNT = /\A(?<number>\d{1,3})\s+(?<name>\S.*)\z/
+    # "3 avocats": a bare count, 3 digits at most ("1000 bornes" is a name); "500 g" alone is not an article "G".
+    LEADING_COUNT = /\A(?<number>\d{1,3})\s+(?!#{UNIT}\z)(?<name>\S.*)\z/i
     # "riz 500 g", "lait x2".
     TRAILING_AMOUNT = /\A(?<name>.*\S)\s+#{AMOUNT}\z/i
     TRAILING_COUNT = /\A(?<name>.*\S)\s+[x×]\s?(?<number>\d{1,3})\z/i

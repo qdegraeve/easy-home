@@ -36,4 +36,17 @@ RSpec.describe MergeShoppingPlurals do
     expect(household.shopping_products.sole).to have_attributes(id: recent.id, key: "yaourt", purchases_count: 5,
                                                                 aisle: "Frais")
   end
+
+  it "keeps the store and the aisle learned by the older article when the most recent has none" do
+    leclerc = create(:store, household:, name: "Leclerc")
+    old_row(
+      ShoppingProduct, "Choux-fleurs", store_id: leclerc.id, aisle: "Fruits et légumes", last_added_at: 2.days.ago
+    )
+    old_row(ShoppingProduct, "Chou-fleur", last_added_at: 1.hour.ago)
+
+    migration.up
+
+    expect(household.shopping_products.sole)
+      .to have_attributes(key: "chou-fleur", store_id: leclerc.id, aisle: "Fruits et légumes")
+  end
 end

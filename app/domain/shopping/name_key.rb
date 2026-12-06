@@ -1,6 +1,6 @@
 module Shopping
   # The key of an article name, to know that two names are the same article: without case, accents nor extra spaces
-  # ("Œufs " = "oeufs"), and singular or plural alike ("avocats" = "avocat", "choux" = "chou", "gâteaux" = "gâteau").
+  # ("Œufs " = "oeufs"), and singular or plural alike ("avocats" = "avocat", "choux-fleurs" = "chou-fleur").
   # The plural rule is plain French spelling, without a dictionary: a word of more than 3 letters loses a final "s"
   # (not "ss"), or the "x" of "aux", "eux", "oux". Applied to both forms, it only has to be the same for both: "ananas"
   # is "anana" either way. The same rules exist in JavaScript for the autocomplete (shared examples:
@@ -10,7 +10,7 @@ module Shopping
 
     def self.call(name)
       text = name.to_s.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").downcase.gsub(/[œæß]/, LIGATURES).squish
-      text.split(" ").map { |word| singular(word) }.join(" ")
+      text.split(" ").map { |word| word.split("-").map { |part| singular(part) }.join("-") }.join(" ")
     end
 
     def self.singular(word)

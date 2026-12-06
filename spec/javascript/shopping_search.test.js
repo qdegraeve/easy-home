@@ -34,6 +34,13 @@ describe("how close an article is to what is typed", () => {
     expect(close("Biscottes", "bsicottes")).toBe(1)
   })
 
+  it("compares a short word whole, the start of a word only from 5 letters typed", () => {
+    expect(close("Yaourt", "yahou")).toBe(1)
+    expect(close("Paille", "pain")).toBeNull()
+    expect(close("Laine de verre", "lait")).toBeNull()
+    expect(close("Tomates", "tomb")).toBeNull()
+  })
+
   it("does not match a short word with a letter off, nor two letters off", () => {
     expect(close("Pain", "bai")).toBeNull()
     expect(close("Yaourt", "yahurtt")).toBeNull()

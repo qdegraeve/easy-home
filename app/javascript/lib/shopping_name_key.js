@@ -1,5 +1,5 @@
 // The key of an article name, to know that two names are the same article: without case, accents nor extra spaces
-// ("Œufs " is "oeufs"), singular or plural alike ("avocats" is "avocat", "choux" is "chou"). The same rules as
+// ("Œufs " is "oeufs"), singular or plural alike ("avocats" is "avocat", "choux-fleurs" is "chou-fleur"). The same as
 // Shopping::NameKey in Ruby, checked on the same examples (spec/fixtures/files/shopping_name_keys.json).
 const LIGATURES = { "œ": "oe", "æ": "ae", "ß": "ss" }
 
@@ -19,6 +19,6 @@ export function nameKey(name) {
     .replace(/\s+/g, " ")
     .trim()
     .split(" ")
-    .map(singular)
+    .map((word) => word.split("-").map(singular).join("-"))
     .join(" ")
 }
