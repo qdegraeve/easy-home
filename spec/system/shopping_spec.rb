@@ -109,7 +109,10 @@ RSpec.describe "Shopping list", type: :system do
     quentin = create(:user, :with_household, email: "quentin@example.com", name: "Quentin")
     create(:household_member, household: quentin.households.sole, role: :member,
                               user: create(:user, email: "lea@example.com", name: "Léa"))
-    using_session(:lea) { sign_in("lea@example.com") }
+    using_session(:lea) do
+      TimeBudget.time_browser_boot { page.driver.browser } # a second Chrome, out of the budget
+      sign_in("lea@example.com")
+    end
     sign_in("quentin@example.com")
 
     field.send_keys("lait", :enter)

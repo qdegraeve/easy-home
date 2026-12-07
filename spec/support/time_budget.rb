@@ -13,10 +13,21 @@ module TimeBudget
     # so it is left out of the budget.
     attr_accessor :browser_boot
 
+    # Starts Chrome if it is not running yet (the block), timed apart. Called by spec/support/capybara.rb right after
+    # driven_by, before anything sends a command to the browser, and by a spec at the start of a second session
+    # (using_session), which starts a second Chrome.
+    def time_browser_boot
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      yield
+      self.browser_boot += Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+    end
+
     def kind(example)
       example.metadata[:type] == :system ? :system : :other
     end
   end
+
+  self.browser_boot = 0.0 # reset before each example on CI, only added to elsewhere
 end
 
 if ENV["CI"]
@@ -37,14 +48,6 @@ if ENV["CI"]
       next if example.exception || elapsed <= limit
 
       raise "Spec too slow: #{elapsed.round(2)} s for a budget of #{limit} s (see docs/tests.md)"
-    end
-
-    # Runs after driven_by (spec/support/capybara.rb is loaded first): starts Chrome if it is not running yet, and
-    # times it.
-    config.before(:each, type: :system) do
-      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      page.driver.browser
-      TimeBudget.browser_boot = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
     end
   end
 end
