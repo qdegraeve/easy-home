@@ -124,18 +124,28 @@
       </section>
     <% end %>
 
-    <%# What the task needs, on the shopping list in one tap (the salt of the dishwasher); the name can be changed.
-        The list is the current household's: shown only for a task of that household. %>
+    <%# What the task needs, on the shopping list (the salt of the dishwasher): a section of its own, the field opened
+        by a tap only, since most tasks need nothing; the name of the task by default, to change. The list is the
+        current household's: shown only for a task of that household. %>
     <% if @task.household == current_household && policy(ShoppingItem.new(household: @task.household)).create? %>
-      <%= form_with url: shopping_items_path, class: "mt-6 flex gap-2", aria: { label: t(".shopping_label") } do %>
-        <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
-        <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
-              maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
-              class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-3" %>
-        <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
-          <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
-        </button>
-      <% end %>
+      <section class="mt-6" aria-labelledby="task-shopping">
+        <h2 id="task-shopping" class="text-[13px] font-semibold text-muted"><%= t(".shopping") %></h2>
+        <details class="group mt-2">
+          <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold
+                          text-action hover:underline group-open:hidden [&::-webkit-details-marker]:hidden">
+            <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_label") %>
+          </summary>
+          <%= form_with url: shopping_items_path, class: "flex gap-2", aria: { label: t(".shopping_label") } do %>
+            <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
+            <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
+                  maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
+                  class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-3" %>
+            <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
+              <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
+            </button>
+          <% end %>
+        </details>
+      </section>
     <% end %>
 
     <% if editable %>

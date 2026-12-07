@@ -1,5 +1,5 @@
 module Shopping
-  # The "Annuler" of "Vider les cochés": the articles come back to the basket, checked as they were. An article typed
+  # The "Annuler" of "Vider le panier": the articles come back to the basket, checked as they were. An article typed
   # again since then is already back in the list and is left as it is. Their purchase is no longer counted.
   class RestoreCleared
     include Dry::Monads[:result, :do]

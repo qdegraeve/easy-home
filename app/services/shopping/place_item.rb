@@ -1,5 +1,5 @@
 module Shopping
-  # "Ranger chez Pharmacie": one tap puts an article just added in a store, or back in "N'importe où" (no store); the
+  # "Où l'acheter ? Pharmacie": one tap puts an article added in a store, or back in "N'importe où" (no store); the
   # catalogue keeps it for the next time.
   class PlaceItem
     include Dry::Monads[:result, :do]

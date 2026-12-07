@@ -344,8 +344,8 @@ fr:
       new_store: "Nouveau magasin"
       anywhere: "N'importe où"
       no_aisle: "Sans rayon"
-      place: "Ranger chez"
-      place_label: "Ranger « %{name} » chez un magasin"
+      place: "Où l'acheter ?"
+      place_label: "Où acheter « %{name} » ?"
       empty_store_title: "Rien à acheter chez %{store}"
       manage_stores: "Gérer les magasins"
       add: "Ajouter"
@@ -356,11 +356,11 @@ fr:
       refused: "Pas envoyé : recharge la page, puis réessaie."
       not_added: "Pas ajouté :"
       empty_title: "Rien à acheter"
-      empty_body: "Tape un article ci-dessus, puis Entrée : il est dans la liste de tout le foyer."
+      empty_body: "Tape un article ci-dessus : tout le foyer le voit aussitôt."
       basket:
         one: "Dans le panier · %{count}"
         other: "Dans le panier · %{count}"
-      clear: "Vider les cochés"
+      clear: "Vider le panier"
     item:
       check: "Cocher « %{name} »"
       uncheck: "Décocher « %{name} »"
@@ -370,7 +370,7 @@ fr:
       quantity_label: "Quantité de « %{name} »"
       remove_label: "Retirer « %{name} » de la liste"
     edit:
-      title: "« %{name} »"
+      title: "Modifier « %{name} »"
       other_aisle: "Ou un autre rayon"
       quantity_placeholder: "2, 500 g, un gros…"
       submit: "Enregistrer"
@@ -389,7 +389,7 @@ fr:
     index:
       title: "Magasins"
       empty_title: "Aucun magasin"
-      empty_body: "Crée-les au fil de l'eau avec le + de la liste : Leclerc, Pharmacie, Jardinerie…"
+      empty_body: "Leclerc, pharmacie, jardinerie… Ajoute-les au fil de tes courses."
       count:
         zero: "Aucun article à acheter"
         one: "%{count} article à acheter"
@@ -405,7 +405,7 @@ fr:
     create:
       success: "Magasin « %{name} » ajouté."
     edit:
-      title: "« %{name} »"
+      title: "Modifier « %{name} »"
       submit: "Enregistrer"
       destroy: "Supprimer le magasin"
       destroy_confirm: "Supprimer « %{name} » ? Ses articles restent dans la liste, « N'importe où »."
@@ -719,7 +719,8 @@ fr:
       help: "Cocher une plante ou un équipement ouvre toutes ses tâches, sans pouvoir modifier ni ajouter."
       full_access: "Tout ouvrir"
       shopping_access: "Liste de courses"
-      shopping_access_help: "Voir, ajouter et cocher les articles, pendant la période ; pas gérer les magasins."
+      shopping_access_help: >-
+        Voir la liste, ajouter et cocher des articles pendant la période, sans gérer les magasins.
       house_tasks: "Tâches de la maison"
       all:
         plants: "Toutes les plantes"
@@ -733,13 +734,13 @@ fr:
       starts_on: "Du"
       ends_on: "Au"
       period_help: "Facultatif : en dehors de ces dates, rien n'est ouvert."
-      can_do: "Ce qu'il peut faire"
+      can_do: "Ce que cette personne peut faire"
       do_tasks:
         label: "Faire les tâches ouvertes"
-        help: "Fait, Reporter ; les rappels et le résumé du matin."
+        help: "Marquer fait ou reporter, et recevoir les rappels et le résumé du matin."
       read_only:
         label: "Lecture seule"
-        help: "Il regarde, sans rien faire ni recevoir."
+        help: "Voir seulement : aucune action, aucun rappel."
     accesses:
       update:
         success: "Accès de %{name} enregistrés."
@@ -1202,6 +1203,7 @@ fr:
       none: "Plus d'échéance."
       instructions: "Comment faire"
       no_instructions: "Pas encore de « Comment faire »."
+      shopping: "Courses"
       shopping_label: "Ajouter aux courses"
       shopping_name: "Article à ajouter aux courses"
       shopping_add: "Aux courses"

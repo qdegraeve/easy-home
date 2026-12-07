@@ -79,7 +79,7 @@ RSpec.describe "Guests", type: :system do
     click_on "Réglages"
     click_on "Membres du foyer"
     click_on "Gérer Paul"
-    expect(page).to have_content("Ce qu'il peut faire")
+    expect(page).to have_content("Ce que cette personne peut faire")
     check "Tout ouvrir"
     choose "Lecture seule"
     click_on "Enregistrer les accès"

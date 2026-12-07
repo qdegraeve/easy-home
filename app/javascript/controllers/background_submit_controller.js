@@ -30,7 +30,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 // gestures were made is dropped and asked again. One that fails leaves the page as it is. The field keeps its text,
 // focused or not. Back on screen (the phone was asleep, the stream missed what others did), the list is refreshed.
 //
-// An article added without a store gets the stores in its row for a few seconds, "Ranger chez …" (the answer names
+// An article added without a store gets the stores in its row for a few seconds, "Où l'acheter ?" (the answer names
 // it: X-Background-Place). One copy of the `placeTemplate` target, put back after each refresh, said by the
 // `announcer` target; its time stops while the focus is inside. A new article, or a tap in it, takes it away.
 // Copied forms carry no CSRF token of their own: every sending carries the page's in a header.

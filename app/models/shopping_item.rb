@@ -1,5 +1,5 @@
 # An article of the shopping list of a household (docs/conception/liste-de-courses.md): one list per household, an
-# article only once in it (its key, the normalized name). Checked in the shop, then cleared by "Vider les cochés": a
+# article only once in it (its key, the normalized name). Checked in the shop, then cleared by "Vider le panier": a
 # cleared line is kept for "Annuler" until the next clearing, and comes back when the article is typed again.
 class ShoppingItem < ApplicationRecord
   NAME_MAX = 100

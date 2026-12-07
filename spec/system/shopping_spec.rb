@@ -73,7 +73,7 @@ RSpec.describe "Shopping list", type: :system do
       .to eq([ [ "Lait", nil ], [ "Avocat", "4" ], [ "Café", "500 g" ] ])
 
     click_on "Cocher « Lait »"
-    click_on "Vider les cochés"
+    click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
     expect(page).to have_no_content("Dans le panier")
     within("#toasts") { click_on "Annuler" }
@@ -109,7 +109,7 @@ RSpec.describe "Shopping list", type: :system do
     end
 
     expect(page).to have_content("Dans le panier · 1")
-    click_on "Vider les cochés"
+    click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
     using_session(:lea) do
       expect(page).to have_no_content("Dans le panier")
