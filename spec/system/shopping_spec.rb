@@ -52,14 +52,18 @@ RSpec.describe "Shopping list", type: :system do
     click_on "Retirer « Riz » de la liste"
     expect(page).to have_no_css("li", text: "Riz")
 
+    # On a phone, a checked article goes to the basket, hidden behind its button: only its number grows.
     click_on "Cocher « Lait »"
-    expect(page).to have_content("Dans le panier 1")
+    expect(page).to have_button("Panier : 1 article")
+    expect(page).to have_no_button("Décocher « Lait »")
     click_on "Cocher « Café »"
-    expect(page).to have_content("Dans le panier 2")
-    click_on "Décocher « Café »"
-    expect(page).to have_content("Dans le panier 1")
+    click_on "Panier : 2 articles"
+    within("dialog#basket") { click_on "Décocher « Café »" }
+    expect(page).to have_button("Panier : 1 article")
+    within("dialog#basket") { expect(page).to have_no_button("Décocher « Café »") } # still open
+    click_on "Fermer le panier"
     field.send_keys("Lait", :enter)
-    expect(page).to have_no_content("Dans le panier")
+    expect(page).to have_no_css("button[aria-haspopup=dialog]")
     expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre" ])
 
     # The quantity, typed in the row: saved on Enter, or when the field is left.
@@ -73,12 +77,20 @@ RSpec.describe "Shopping list", type: :system do
       .to eq([ [ "Lait", nil ], [ "Avocat", "4" ], [ "Café", "500 g" ] ])
 
     click_on "Cocher « Lait »"
+    click_on "Panier : 1 article"
     click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
-    expect(page).to have_no_content("Dans le panier")
+    expect(page).to have_no_css("button[aria-haspopup=dialog]")
     within("#toasts") { click_on "Annuler" }
     expect(page).to have_content("1 article remis dans le panier.")
-    expect(page).to have_button("Décocher « Lait »")
+    expect(page).to have_button("Panier : 1 article")
+
+    # The cross of the open basket closes it: its "Annuler" is under no dialog.
+    click_on "Cocher « Avocat »"
+    click_on "Panier : 2 articles"
+    within("dialog#basket") { click_on "Retirer « Lait » de la liste" }
+    within("#toasts") { click_on "Annuler" }
+    expect(page).to have_button("Cocher « Lait »")
 
     # The cross takes it out at once, without buying it; Annuler brings it back with its quantity.
     click_on "Retirer « Café » de la liste"
@@ -105,14 +117,14 @@ RSpec.describe "Shopping list", type: :system do
     using_session(:lea) do
       expect(page).to have_css("li", text: "ajouté par Quentin")
       click_on "Cocher « Lait »"
-      expect(page).to have_content("Dans le panier 1")
+      expect(page).to have_button("Panier : 1 article")
     end
 
-    expect(page).to have_content("Dans le panier 1")
+    click_on "Panier : 1 article"
     click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
     using_session(:lea) do
-      expect(page).to have_no_content("Dans le panier")
+      expect(page).to have_no_css("button[aria-haspopup=dialog]")
       expect(page).to have_content("Rien à acheter")
     end
   end
@@ -130,7 +142,7 @@ RSpec.describe "Shopping list", type: :system do
 
     page.driver.browser.network.emulate_network_conditions(offline: false)
     click_on "Cocher « Lait »"
-    expect(page).to have_content("Dans le panier 1")
+    expect(page).to have_button("Panier : 1 article")
     expect(page).to have_no_css("[role=alert]")
   end
 end

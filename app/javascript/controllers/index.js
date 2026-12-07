@@ -16,6 +16,9 @@ application.register("autosave", AutosaveController)
 import BackgroundSubmitController from "./background_submit_controller"
 application.register("background-submit", BackgroundSubmitController)
 
+import BasketController from "./basket_controller"
+application.register("basket", BasketController)
+
 import Bridge__ButtonController from "./bridge/button_controller"
 application.register("bridge--button", Bridge__ButtonController)
 

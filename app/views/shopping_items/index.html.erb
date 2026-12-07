@@ -96,22 +96,55 @@
       <% end %>
     </div>
 
-    <% if @in_basket.any? %>
-      <section id="basket" aria-labelledby="basket-title"
-               class="rounded-2xl border border-line bg-paper px-1 pb-2 pt-3 min-[75rem]:sticky min-[75rem]:top-4">
-        <h2 id="basket-title" class="px-3 text-lg font-bold">
-          <%= t(".basket") %> <span class="ml-1 text-sm font-semibold text-muted"><%= @in_basket.size %></span>
-        </h2>
-        <ul class="mt-1 divide-y divide-ink/10">
-          <% @in_basket.each do |item| %>
-            <li><%= render "item", item: %></li>
-          <% end %>
-        </ul>
-        <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler")
-            is never overwritten by another answer. %>
-        <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
-              form: { class: "mt-2 px-1", data: { background_submit_ignore: true } } %>
-      </section>
+    <%# The basket. On a phone, hidden in a dialog opened from its button, whose number grows at each check (as the
+        basket of a shop): checking never sends the page down to it. On a computer, the same dialog is shown in the
+        page, beside the stores (basket_controller.js). %>
+    <%= tag.div data: { controller: "basket", "basket-count-value": @in_basket.size },
+          class: "min-[75rem]:sticky min-[75rem]:top-4" do %>
+      <% if @in_basket.any? %>
+        <%= tag.button type: "button", aria: { haspopup: "dialog", label: t(".basket_label", count: @in_basket.size) },
+              data: { action: "basket#open", "basket-target": "button" },
+              class: [
+                "fixed right-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold",
+                "text-white shadow-lg lg:hidden",
+                show_tabs? ? "bottom-20" : "bottom-4"
+              ] do %>
+          <%= icon(:shopping_cart, size: 20) %><%= t(".basket_button") %>
+          <span class="grid min-w-6 place-items-center rounded-full bg-white px-1.5 text-sm text-ink">
+            <%= @in_basket.size %>
+          </span>
+        <% end %>
+        <%# A cross, or an error of the list (shown at the top of the page), closes it: its toast ("Annuler") and its
+            message would stay under the dialog. %>
+        <dialog id="basket" aria-labelledby="basket-title" data-basket-target="dialog"
+                data-action="click->basket#closeOutside submit->basket#closeOnRemove
+                             background-submit:failed@document->basket#close"
+                class="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-paper p-0 text-ink
+                       shadow-xl backdrop:bg-ink/40 lg:static lg:mt-0 lg:block lg:max-h-none lg:overflow-visible
+                       lg:rounded-2xl lg:border lg:border-line lg:shadow-none">
+          <%# The padding is inside: a click in it is a click in the dialog, never outside. %>
+          <div class="px-1 pb-6 pt-3 lg:pb-2">
+            <div class="flex items-center justify-between gap-2 pr-1">
+              <h2 id="basket-title" class="px-3 text-lg font-bold">
+                <%= t(".basket") %> <span class="ml-1 text-sm font-semibold text-muted"><%= @in_basket.size %></span>
+              </h2>
+              <button type="button" data-action="basket#close" aria-label="<%= t(".close_basket") %>"
+                      class="grid size-11 place-items-center rounded-full text-muted hover:bg-subtle lg:hidden">
+                <%= icon(:x, size: 20) %>
+              </button>
+            </div>
+            <ul class="mt-1 divide-y divide-ink/10">
+              <% @in_basket.each do |item| %>
+                <li><%= render "item", item: %></li>
+              <% end %>
+            </ul>
+            <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast
+                ("Annuler") is never overwritten by another answer. %>
+            <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+                  form: { class: "mt-2 px-1", data: { background_submit_ignore: true } } %>
+          </div>
+        </dialog>
+      <% end %>
     <% end %>
   </div>
 
