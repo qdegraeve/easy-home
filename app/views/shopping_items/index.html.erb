@@ -15,7 +15,8 @@
      data-background-submit-refused-message-value="<%= t(".refused") %>"
      data-background-submit-not-added-message-value="<%= t(".not_added") %>"
      data-background-submit-waiting-one-message-value="<%= t(".waiting.one", count: "COUNT") %>"
-     data-background-submit-waiting-other-message-value="<%= t(".waiting.other", count: "COUNT") %>">
+     data-background-submit-waiting-other-message-value="<%= t(".waiting.other", count: "COUNT") %>"
+     data-background-submit-storage-key-value="shopping-waiting-checks-<%= Current.user.id %>">
   <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store).
       A computer shows every store in a column instead: the chips there only while one is chosen, to go back. %>
   <% manage_stores = policy(Store.new(household: @household)).create? %>
@@ -128,26 +129,37 @@
           <%= @in_basket.size %>
         </span>
       <% end %>
-      <% if @in_basket.any? %>
-        <%# A cross, or an error of the list (shown at the top of the page), closes it: its toast ("Annuler") and its
-            message would stay under the dialog. %>
-        <dialog id="basket" aria-labelledby="basket-title" data-basket-target="dialog"
-                data-action="click->basket#closeOutside submit->basket#closeOnRemove
-                             background-submit:failed@document->basket#close"
-                class="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-paper p-0 text-ink
-                       shadow-xl backdrop:bg-ink/40 lg:static lg:mt-0 lg:block lg:max-h-none lg:overflow-visible
-                       lg:rounded-2xl lg:border lg:border-line lg:shadow-none">
+      <%# A cross, or an error of the list (shown at the top of the page), closes it: its toast ("Annuler") and its
+          message would stay under the dialog. Always there for the button, even empty (an article checked without
+          network, which stays in its store until it is sent: the dialog says it waits); in the page of a computer
+          only when something is in it. %>
+      <%= tag.dialog id: "basket", aria: { labelledby: "basket-title" },
+            data: {
+              "basket-target": "dialog",
+              action: "click->basket#closeOutside submit->basket#closeOnRemove " \
+                      "background-submit:failed@document->basket#close"
+            },
+            class: [
+              "m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-paper p-0 text-ink",
+              "shadow-xl backdrop:bg-ink/40 lg:static lg:mt-0 lg:max-h-none lg:overflow-visible lg:rounded-2xl",
+              "lg:border lg:border-line lg:shadow-none",
+              { "lg:block": @in_basket.any? }
+            ] do %>
           <%# The padding is inside: a click in it is a click in the dialog, never outside. %>
           <div class="px-1 pb-6 pt-3 lg:pb-2">
             <div class="flex items-center justify-between gap-2 pr-1">
               <h2 id="basket-title" class="px-3 text-lg font-bold">
-                <%= t(".basket") %> <span class="ml-1 text-sm font-semibold text-muted"><%= @in_basket.size %></span>
+                <%= t(".basket") %>
+                <span data-basket-target="number" class="ml-1 text-sm font-semibold text-muted">
+                  <%= @in_basket.size %>
+                </span>
               </h2>
               <button type="button" data-action="basket#close" aria-label="<%= t(".close_basket") %>"
                       class="grid size-11 place-items-center rounded-full text-muted hover:bg-subtle lg:hidden">
                 <%= icon(:x, size: 20) %>
               </button>
             </div>
+            <p role="status" hidden data-background-submit-target="waiting" class="mx-3 mt-1 text-sm text-muted"></p>
             <ul class="mt-1 divide-y divide-ink/10">
               <% @in_basket.each do |item| %>
                 <li><%= render "item", item: %></li>
@@ -155,10 +167,11 @@
             </ul>
             <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast
                 ("Annuler") is never overwritten by another answer. %>
-            <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
-                  form: { class: "mt-2 px-1", data: { background_submit_ignore: true } } %>
+            <% if @in_basket.any? %>
+              <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+                    form: { class: "mt-2 px-1", data: { background_submit_ignore: true } } %>
+            <% end %>
           </div>
-        </dialog>
       <% end %>
     <% end %>
   </div>

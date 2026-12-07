@@ -21,8 +21,10 @@ import WaitingChecks from "../lib/waiting_checks"
 //
 // A check never fails: the shop often has no network. Kept on the phone (lib/waiting_checks.js), it stays checked on
 // the page, even after a refresh, and goes when the network is back (online, back on screen, every 20 s, the page
-// opened again); the `waiting` target says how many wait. The number of the basket follows the page at once: each
-// change of the checks sends background-submit:counted (basket_controller.js).
+// opened again, an answer of the server other than a refusal); the `waiting` targets say how many wait. Only a check
+// refused (the article taken out meanwhile: 403, 404, 410) is forgotten. The number of the basket follows the page at
+// once: each change of the checks sends background-submit:counted (basket_controller.js). "Vider le panier" waits for
+// them, and is not sent when they cannot go: it would clear a basket without them.
 //
 // Another one that fails is undone on the page: the text goes back to the field if it is empty. The
 // `status` target (an alert) says it: no network, or a refusal of the server (an expired session redirects); and it
@@ -47,7 +49,8 @@ export default class extends Controller {
     refusedMessage: String,
     notAddedMessage: String,
     waitingOneMessage: String,
-    waitingOtherMessage: String
+    waitingOtherMessage: String,
+    storageKey: String
   }
 
   initialize() {
@@ -57,7 +60,7 @@ export default class extends Controller {
     this.failure = null
     this.notAdded = []
     this.heldForm = null
-    this.waiting = new WaitingChecks()
+    this.waiting = new WaitingChecks(this.storageKeyValue)
     this.offline = false
     this.checksQueued = false
     this.placeId = null
@@ -81,6 +84,8 @@ export default class extends Controller {
       this.requestRefresh()
     }
     this.backOnline = () => this.#queueChecks()
+    // A page refreshed by Turbo (after "Vider le panier", "Annuler") does not know the checks waiting either.
+    this.afterMorph = () => this.#showChecks()
   }
 
   connect() {
@@ -89,10 +94,12 @@ export default class extends Controller {
     document.addEventListener("turbo:before-morph-attribute", this.keepText)
     document.addEventListener("visibilitychange", this.backOnScreen)
     window.addEventListener("online", this.backOnline)
+    document.addEventListener("turbo:morph", this.afterMorph)
     // After the other controllers of the page (the basket) are connected: they hear the number.
     queueMicrotask(() => {
-      this.#applyWaiting()
-      this.#countBasket()
+      if (!this.element.isConnected) return
+
+      this.#showChecks()
       this.#queueChecks()
     })
   }
@@ -101,6 +108,7 @@ export default class extends Controller {
     clearTimeout(this.placeTimer)
     clearTimeout(this.retryTimer)
     window.removeEventListener("online", this.backOnline)
+    document.removeEventListener("turbo:morph", this.afterMorph)
     document.removeEventListener("turbo:before-stream-render", this.interceptRefresh)
     document.removeEventListener("turbo:before-morph-element", this.keepState)
     document.removeEventListener("turbo:before-morph-attribute", this.keepText)
@@ -138,6 +146,7 @@ export default class extends Controller {
 
   // A form left to Turbo waits for the gestures before it.
   hold(event, form) {
+    this.#queueChecks()
     if (this.pending === 0) return
     event.preventDefault()
     this.heldForm = form
@@ -208,7 +217,12 @@ export default class extends Controller {
   settle() {
     const refresh = this.anySent || this.refreshAgain
     this.anySent = false
-    if (this.heldForm) {
+    if (this.heldForm && this.waiting.size > 0) {
+      this.heldForm = null
+      this.failure = "offline"
+      this.showStatus()
+      if (refresh) this.requestRefresh()
+    } else if (this.heldForm) {
       const form = this.heldForm
       this.heldForm = null
       this.refreshAgain = false
@@ -253,12 +267,13 @@ export default class extends Controller {
     this.waiting.keep(form.action, form.querySelector("input[name=_method]").value)
     this.toggle(form)
     this.#countBasket()
+    this.#showWaiting()
     this.#queueChecks()
   }
 
   // One sending of the checks waits in the queue at most: each takes them all.
   #queueChecks() {
-    if (this.waiting.size === 0 || this.checksQueued) return
+    if (this.waiting.size === 0 || this.checksQueued || !this.element.isConnected) return
 
     this.checksQueued = true
     this.pending += 1
@@ -271,24 +286,37 @@ export default class extends Controller {
   async #sendChecks() {
     this.checksQueued = false
     clearTimeout(this.retryTimer)
+    try {
+      await this.#sendEachCheck()
+      this.#showWaiting()
+      this.showStatus()
+    } finally {
+      this.#sent()
+    }
+  }
+
+  async #sendEachCheck() {
+    let refused = false
     for (const [url, method] of this.waiting.entries()) {
       const body = new FormData()
       body.append("_method", method)
-      const { failure } = await this.#post(url, body)
-      if (failure === "offline") {
+      const { response } = await this.#post(url, body)
+      if (!this.element.isConnected) return
+
+      if (response && !response.redirected && [403, 404, 410].includes(response.status)) {
+        refused = true
+      } else if (!response || !response.ok || response.redirected) {
+        // No network, a server restarting, a login page: it waits.
         this.offline = true
         this.retryTimer = setTimeout(() => this.#queueChecks(), 20000)
-        break
+        return
       }
 
       this.offline = false
       this.waiting.forget(url, method)
       this.anySent = true
-      this.failure = failure
+      this.failure = refused ? "refused" : null
     }
-    this.#showWaiting()
-    this.showStatus()
-    this.#sent()
   }
 
   async #post(url, body) {
@@ -325,6 +353,12 @@ export default class extends Controller {
     })
   }
 
+  #showChecks() {
+    this.#applyWaiting()
+    this.#countBasket()
+    this.#showWaiting()
+  }
+
   #countBasket() {
     const forms = [...this.element.querySelectorAll("form[data-background-submit-toggle]")]
     const count = forms.filter((form) => {
@@ -334,12 +368,12 @@ export default class extends Controller {
   }
 
   #showWaiting() {
-    if (!this.hasWaitingTarget) return
-
     const count = this.offline ? this.waiting.size : 0
     const message = count === 1 ? this.waitingOneMessageValue : this.waitingOtherMessageValue
-    this.waitingTarget.textContent = count > 0 ? message.replace("COUNT", count) : ""
-    this.waitingTarget.hidden = count === 0
+    this.waitingTargets.forEach((waiting) => {
+      waiting.textContent = count > 0 ? message.replace("COUNT", count) : ""
+      waiting.hidden = count === 0
+    })
   }
 
   #offerPlace(id) {
@@ -423,9 +457,7 @@ export default class extends Controller {
     if (!list || !this.element.isConnected) return
 
     Turbo.morphChildren(this.element, list)
-    this.#applyWaiting()
-    this.#countBasket()
-    this.#showWaiting()
+    this.#showChecks()
     this.#showPlace()
     const toasts = document.getElementById("toasts")
     const newToasts = page.getElementById("toasts")

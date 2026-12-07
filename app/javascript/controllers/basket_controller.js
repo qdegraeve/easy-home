@@ -73,7 +73,9 @@ export default class extends Controller {
   }
 
   #showCount() {
-    if (this.hasNumberTarget) this.numberTarget.textContent = this.countValue
+    this.numberTargets.forEach((number) => { number.textContent = this.countValue })
+    // Emptied (cleared, the last one unchecked): nothing left to show, and its toast ("Annuler") must be in reach.
+    if (this.countValue === 0) this.close()
     if (!this.hasButtonTarget) return
 
     this.buttonTarget.hidden = this.countValue === 0

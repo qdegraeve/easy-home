@@ -90,8 +90,10 @@ describe("basket controller", () => {
     expect(document.getElementById("number").textContent).toBe("3")
     counted(1)
     expect(button().getAttribute("aria-label")).toBe("Panier : 1 article")
+    click("open")
     counted(0)
     expect(button().hidden).toBe(true)
+    expect(dialog().open).toBe(false)
   })
 
   it("stays open while the list is refreshed by morphing, other attributes changing", async () => {

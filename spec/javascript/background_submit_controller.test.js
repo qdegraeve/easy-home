@@ -11,7 +11,8 @@ const LIST = `
        data-background-submit-refused-message-value="Refusé."
        data-background-submit-not-added-message-value="Pas ajouté :"
        data-background-submit-waiting-one-message-value="COUNT coche en attente"
-       data-background-submit-waiting-other-message-value="COUNT coches en attente">
+       data-background-submit-waiting-other-message-value="COUNT coches en attente"
+       data-background-submit-storage-key-value="checks-1">
     <form id="add" action="/courses" method="post">
       <input name="shopping_item[name]" data-background-submit-target="field">
     </form>
@@ -163,7 +164,7 @@ describe("forms of the shopping list, sent in the background", () => {
       expect(waiting().hidden).toBe(false)
       expect(waiting().textContent).toBe("2 coches en attente")
       expect(status().hidden).toBe(true)
-      expect(JSON.parse(window.localStorage.getItem("shopping-waiting-checks")))
+      expect(JSON.parse(window.localStorage.getItem("checks-1")))
         .toEqual([["http://localhost:3000/courses/2/check", "post"], ["http://localhost:3000/courses/1/check", "delete"]])
 
       window.dispatchEvent(new Event("online"))
@@ -198,6 +199,59 @@ describe("forms of the shopping list, sent in the background", () => {
     await settle()
     expect(second().getAttribute("aria-pressed")).toBe("true")
     expect(sent().at(-1)).toEqual(["/courses/2/check", "post"])
+  })
+
+  it("keeps a check the server could not take (restarting, a login page), and tries again 20 s later", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+    try {
+      button().click()
+      await vi.advanceTimersByTimeAsync(0)
+      answers[0].resolve({ ok: false, status: 502, headers: new Headers() })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(button().getAttribute("aria-pressed")).toBe("false")
+      expect(window.localStorage.length).toBe(1)
+
+      await vi.advanceTimersByTimeAsync(20000)
+      answers[1].resolve({ ok: true, status: 200, redirected: true, headers: new Headers() })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(window.localStorage.length).toBe(1)
+      expect(posts()).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("holds the clearing while checks wait, and does not send it when they cannot go", async () => {
+    const submitted = vi.spyOn(document.querySelector("#clear"), "requestSubmit").mockImplementation(() => {})
+    button().click()
+    await settle()
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+
+    expect(clearSubmit()).toBe(true)
+    await settle()
+    answers[1].reject(new TypeError("offline"))
+    await settle()
+    expect(submitted).not.toHaveBeenCalled()
+    expect(status().textContent).toBe("Pas envoyé.")
+
+    expect(clearSubmit()).toBe(true)
+    await settle()
+    await answer(2)
+    expect(submitted).toHaveBeenCalledTimes(1)
+  })
+
+  it("lets a page left stop for good, and never puts back what another page sent", async () => {
+    button().click()
+    await settle()
+    const left = document.querySelector("[data-controller]")
+    left.remove()
+    window.localStorage.clear() // sent by the next page meanwhile
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+
+    expect(window.localStorage.length).toBe(0)
+    expect(posts()).toHaveLength(1)
   })
 
   it("forgets a check refused by the server, says it, and shows the list of the server", async () => {

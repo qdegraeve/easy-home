@@ -142,6 +142,10 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_no_css("[role=alert]")
     expect(field.value).to eq("beu")
     expect(milk.reload).not_to be_checked
+    # The basket was empty: it opens all the same, and says the check waits.
+    click_on "Panier : 1 article"
+    within("dialog#basket") { expect(page).to have_content("Pas de réseau : 1 coche partira à son retour") }
+    click_on "Fermer le panier"
 
     page.driver.browser.network.emulate_network_conditions(offline: false)
     expect(page).to have_no_css("[role=status]")
