@@ -57,6 +57,13 @@ RSpec.describe CommentPolicy do
 
       it { is_expected.to permit_action(:show) }
       it { is_expected.to forbid_actions(%i[create update destroy]) }
+
+      context "on their own comment, written while they could" do
+        let(:comment) { create(:comment, plant:, author: user) }
+
+        it { is_expected.to permit_action(:show) }
+        it { is_expected.to forbid_actions(%i[update destroy]) }
+      end
     end
 
     context "after their period" do
