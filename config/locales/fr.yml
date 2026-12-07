@@ -357,9 +357,8 @@ fr:
       not_added: "Pas ajouté :"
       empty_title: "Rien à acheter"
       empty_body: "Tape un article ci-dessus : tout le foyer le voit aussitôt."
-      basket:
-        one: "Dans le panier · %{count}"
-        other: "Dans le panier · %{count}"
+      basket: "Dans le panier"
+      nothing_here: "Rien à acheter ici."
       clear: "Vider le panier"
     item:
       check: "Cocher « %{name} »"

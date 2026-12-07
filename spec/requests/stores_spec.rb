@@ -33,13 +33,13 @@ RSpec.describe "Stores and the shopping list", type: :request do
     expect(page.css("nav[aria-label=Magasins] a").map { |chip| chip.text.squish.presence || chip["aria-label"] })
       .to eq([ "Tout", "Leclerc", "Pharmacie", "Nouveau magasin" ])
     expect(groups).to eq([
-      [ "Leclerc", %w[Pain Lait] ], [ "Pharmacie", %w[Dentifrice] ], [ "N'importe où", [ "Piles AA" ] ]
+      [ "Leclerc 2", %w[Pain Lait] ], [ "Pharmacie 1", %w[Dentifrice] ], [ "N'importe où 1", [ "Piles AA" ] ]
     ])
     aisles = page.css("section[aria-labelledby=store-#{leclerc.id}] h3").map { |aisle| aisle.text.squish }
     expect(aisles).to eq(%w[Boulangerie Frais])
 
     get shopping_items_path(store: pharmacy.id)
-    expect(groups).to eq([ [ "Pharmacie", %w[Dentifrice] ], [ "N'importe où", [ "Piles AA" ] ] ])
+    expect(groups).to eq([ [ "Pharmacie 1", %w[Dentifrice] ], [ "N'importe où 1", [ "Piles AA" ] ] ])
     expect(page.at_css("input[name='shopping_item[name]']")["placeholder"]).to eq("Ajouter chez Pharmacie…")
     expect(page.at_css("input[name='shopping_item[store_id]']")["value"]).to eq(pharmacy.id.to_s)
 

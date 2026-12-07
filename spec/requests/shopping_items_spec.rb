@@ -44,7 +44,7 @@ RSpec.describe "Shopping items", type: :request do
     checks = response.parsed_body.css("main li button[aria-pressed]")
     expect(checks.map { |button| button["aria-label"] })
       .to eq([ "Cocher « Lait »", "Cocher « Beurre »", "Décocher « Pain »" ])
-    expect(response.parsed_body.at_css("#basket").text.squish).to eq("Dans le panier · 1")
+    expect(response.parsed_body.at_css("#basket h2").text.squish).to eq("Dans le panier 1")
     expect(response.parsed_body.css("form button").map { |button| button.text.squish }).to include("Vider le panier")
   end
 

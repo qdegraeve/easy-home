@@ -9,23 +9,29 @@
 <%# Adding must be immediate: a name, Enter, and the next one at once; checks too, one after the other in the shop.
     The forms are sent in the background (background_submit_controller.js), the field emptied at once; this element
     is what it refreshes. %>
-<div class="mt-4 space-y-6 lg:max-w-2xl"
+<div class="mt-4 space-y-6"
      data-controller="background-submit" data-action="submit->background-submit#submit"
      data-background-submit-offline-message-value="<%= t(".offline") %>"
      data-background-submit-refused-message-value="<%= t(".refused") %>"
      data-background-submit-not-added-message-value="<%= t(".not_added") %>">
-  <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store). %>
-  <nav aria-label="<%= t(".stores") %>" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+  <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store).
+      A computer shows every store in a column instead: the chips there only while one is chosen, to go back. %>
+  <% manage_stores = policy(Store.new(household: @household)).create? %>
+  <%= tag.nav aria: { label: t(".stores") },
+        class: [
+          "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]",
+          { "lg:hidden": @selected_store.nil? }
+        ] do %>
     <%= render "store_chip", label: t(".all"), url: shopping_items_path(store: "all"), current: @selected_store.nil? %>
     <% @stores.each do |store| %>
       <%= render "store_chip", label: store.name, url: shopping_items_path(store: store.id),
             current: store == @selected_store %>
     <% end %>
-    <% if (manage_stores = policy(Store.new(household: @household)).create?) %>
+    <% if manage_stores %>
       <%= link_to icon(:plus, size: 18), new_store_path, aria: { label: t(".new_store") },
             class: "grid min-h-10 shrink-0 place-items-center rounded-full bg-surface px-3 text-ink hover:bg-subtle" %>
     <% end %>
-  </nav>
+  <% end %>
 
   <% placeholder = @selected_store ? t(".placeholder_store", store: @selected_store.name) : t(".placeholder") %>
   <%# The autocomplete: the catalogue of the household comes with the page, searched in the phone at each letter
@@ -73,26 +79,41 @@
 
   <% if @groups.empty? %>
     <% empty_title = @selected_store ? t(".empty_store_title", store: @selected_store.name) : t(".empty_title") %>
-    <%= render EmptyStateComponent.new(icon: :shopping_cart, title: empty_title, text: t(".empty_body")) %>
+    <%# On a computer, the empty columns of the stores say it already. %>
+    <%= tag.div class: { "lg:hidden": @columns.any? } do %>
+      <%= render EmptyStateComponent.new(icon: :shopping_cart, title: empty_title, text: t(".empty_body")) %>
+    <% end %>
   <% end %>
-  <% @groups.each do |group| %>
-    <% group_id = group.store ? "store-#{group.store.id}" : "store-anywhere" %>
-    <section aria-labelledby="<%= group_id %>">
-      <h2 id="<%= group_id %>" class="mb-2 font-semibold">
-        <%= group.store&.name || t(".anywhere") %>
-      </h2>
-      <div class="space-y-3">
-        <% group.aisles.each do |aisle, items| %>
-          <%= render ListGroupComponent.new(title: (aisle || t(".no_aisle") if group.aisles.size > 1 || aisle),
-                                            heading: :h3) do |list| %>
-            <% items.each do |item| %>
-              <% list.with_row { render "item", item: } %>
-            <% end %>
-          <% end %>
+  <%# On a computer, a column per store (wrapping, never a horizontal scroll), the basket on the right when there is
+      room for it, else under the stores. %>
+  <div class="grid items-start gap-6 min-[75rem]:grid-cols-[minmax(0,1fr)_18.75rem]">
+    <div class="grid items-start gap-4 lg:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] lg:gap-5">
+      <% @columns.each do |group| %>
+        <%= tag.div class: { "hidden lg:block": group.aisles.empty? } do %>
+          <%= render "store", store: group.store, aisles: group.aisles, tint: store_tint_class(group.store, @stores),
+                add_here: @selected_store.nil? %>
         <% end %>
-      </div>
-    </section>
-  <% end %>
+      <% end %>
+    </div>
+
+    <% if @in_basket.any? %>
+      <section id="basket" aria-labelledby="basket-title"
+               class="rounded-2xl border border-line bg-paper px-1 pb-2 pt-3 min-[75rem]:sticky min-[75rem]:top-4">
+        <h2 id="basket-title" class="px-3 text-lg font-bold">
+          <%= t(".basket") %> <span class="ml-1 text-sm font-semibold text-muted"><%= @in_basket.size %></span>
+        </h2>
+        <ul class="mt-1 divide-y divide-ink/10">
+          <% @in_basket.each do |item| %>
+            <li><%= render "item", item: %></li>
+          <% end %>
+        </ul>
+        <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler")
+            is never overwritten by another answer. %>
+        <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+              form: { class: "mt-2 px-1", data: { background_submit_ignore: true } } %>
+      </section>
+    <% end %>
+  </div>
 
   <%# An article sent appears at once, faded, at the end of the list, until the list comes back from the server
       with it. %>
@@ -116,7 +137,7 @@
       data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
     >
       <div role="group" data-place
-           class="-mx-3 -mb-1 mt-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-subtle px-3 py-2
+           class="-mx-2 -mb-1 mt-1 flex w-[calc(100%+1rem)] flex-wrap items-center gap-2 bg-subtle px-4 py-2
                   text-sm text-muted">
         <%= t(".place") %>
         <% @stores.each do |store| %>
@@ -132,17 +153,6 @@
   <% end %>
   <p class="sr-only" aria-live="polite" data-background-submit-target="announcer"></p>
 
-  <% if @in_basket.any? %>
-    <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>
-      <% @in_basket.each do |item| %>
-        <% list.with_row { render "item", item: } %>
-      <% end %>
-    <% end %>
-    <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
-        never overwritten by another answer. %>
-    <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
-          form: { class: "-mt-2", data: { background_submit_ignore: true } } %>
-  <% end %>
   <% if manage_stores %>
     <p class="text-center">
       <%= link_to t(".manage_stores"), stores_path, class: small_action_class %>

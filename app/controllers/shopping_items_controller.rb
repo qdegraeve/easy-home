@@ -20,7 +20,10 @@ class ShoppingItemsController < ApplicationController
     items = household_items.listed.includes(:added_by).order(:created_at, :id).to_a
     @in_basket, to_buy = items.partition(&:checked?)
     @aisles = Shopping::Aisles.for(household_items.distinct.pluck(:aisle))
-    @groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store).to_a
+    groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store)
+    @groups = groups.to_a
+    # A computer shows every store shown, even without articles, to add into it from its column.
+    @columns = groups.columns
     @catalogue = { products: catalogue_products, inList: items.map(&:key) }
   end
 

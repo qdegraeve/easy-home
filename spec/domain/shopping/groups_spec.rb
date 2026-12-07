@@ -33,4 +33,15 @@ RSpec.describe Shopping::Groups do
       [ nil, [ [ nil, [ "Piles" ] ] ] ]
     ])
   end
+
+  it "keeps the stores without articles for the columns, in their place, and N'importe où only with articles" do
+    garden = leclerc.with(id: 3, name: "Jardinerie")
+    stores = [ garden, leclerc, pharmacy ]
+    some = items.reject { |item| item.store_id.nil? }
+
+    columns = described_class.new(items: some, stores:, aisles:).columns
+    expect(columns.map { |group| [ group.store&.name, group.aisles.size ] })
+      .to eq([ [ "Jardinerie", 0 ], [ "Leclerc", 3 ], [ "Pharmacie", 1 ] ])
+    expect(described_class.new(items: some, stores:, aisles:, selected: garden).columns.map(&:store)).to eq([ garden ])
+  end
 end
