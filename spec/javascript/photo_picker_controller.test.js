@@ -105,4 +105,22 @@ describe("photo picker controller", () => {
     form().dispatchEvent(new CustomEvent("turbo:submit-start"))
     expect(status().textContent).toBe("Sending")
   })
+  it("in a form that stays on the page (a comment), empties it once sent, the photo included", async () => {
+    await mount(false)
+    await choose(photo())
+    form().reset = vi.fn()
+
+    submitEnd({ success: true })
+    expect(form().reset).toHaveBeenCalledOnce()
+    expect(document.querySelector("span[data-photo-picker-target=name]").textContent).toBe("")
+  })
+
+  it("in a form refused by the server, keeps what was typed and chosen", async () => {
+    await mount(false)
+    await choose(photo())
+    form().reset = vi.fn()
+
+    submitEnd({ success: false, fetchResponse: { statusCode: 422 } })
+    expect(form().reset).not.toHaveBeenCalled()
+  })
 })

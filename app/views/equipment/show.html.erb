@@ -1,3 +1,7 @@
+<% content_for :head do %>
+  <%# A comment added or deleted refreshes the page in place (ADR 0026). %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
 <%= render HouseColumnsComponent.new(
       depth: 2,
       crumbs: [ [ t("house.show.title"), house_path ], [ t("equipment.index.title"), equipment_index_path ] ],
@@ -96,6 +100,8 @@
         <% end %>
         <% if parts.include?("history") %>
           <%= tag.div class: sheet_part_class(@tab == "history") do %>
+            <%= render "comments/section", comments: @comments, target: @equipment, return_to: request.fullpath,
+                                           comment: Comment.new(household: @equipment.household, subject: @equipment) %>
             <%= render ListGroupComponent.new(title: t(".history"), id: "history") do |group| %>
               <% @history.each do |entry| %>
                 <% group.with_row { render(JournalEntryComponent.new(entry:, user: Current.user)) } %>

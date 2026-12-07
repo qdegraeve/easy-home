@@ -1,5 +1,9 @@
 <%# The task sheet (a modal in the Android app): what to do, for what, when, and how ("Comment faire"), with "Fait"
     and "Reporter" at hand. The instructions are user text: escaped, line breaks kept. %>
+<% content_for :head do %>
+  <%# A comment added or deleted refreshes the sheet in place (ADR 0026). %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
 <% editable = policy(@task).edit? %>
 <%# A read-only guest sees when, not "Fait" nor "Reporter" (ADR 0024). %>
 <% can_do = policy(@task).record_done? %>
@@ -79,6 +83,13 @@
         </p>
       <% end %>
     </section>
+
+    <%# Its comments (ADR 0026): on a task of an element, they also show on the element. %>
+    <div class="mt-6">
+      <% subject = @task.subject || @task %>
+      <%= render "comments/section", comments: @comments, target: @task, return_to: request.fullpath, compact: true,
+                                     comment: Comment.new(household: @task.household, subject:, task: @task) %>
+    </div>
 
     <%# Its passages: who, when, on time or how late (the history of the household opens this sheet). %>
     <% if @passages.any? %>

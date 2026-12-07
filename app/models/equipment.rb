@@ -8,6 +8,7 @@ class Equipment < ApplicationRecord
   has_many :tasks, as: :subject, dependent: :destroy, inverse_of: :subject
   has_many :guest_accesses, as: :subject, dependent: :delete_all
   has_many :photos, -> { order(taken_at: :desc, id: :desc) }, as: :subject, dependent: :destroy, inverse_of: :subject
+  has_many :comments, -> { newest_first }, as: :subject, dependent: :destroy, inverse_of: :subject
 
   # Authorization goes through the household: it never changes (ADR 0010).
   attr_readonly :household_id

@@ -82,6 +82,8 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [ ] Liste de courses partagée, en 6 PR : `docs/conception/liste-de-courses.md`
 - [x] Conception du partage : `docs/conception/partage-et-parrainage.md`, ADR 0024
 - [x] Invité en lecture seule, accès à tout un type, parrainage, panel admin (ADR 0024, 0025)
+- [x] Commentaires sur les plantes, les équipements et les tâches, avec une photo : `docs/conception/commentaires.md`,
+  ADR 0026
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
 
 ## L'IA sans le forfait du propriétaire

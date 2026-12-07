@@ -68,6 +68,8 @@ Rails.application.routes.draw do
       # This photo becomes the face of the plant.
       resource :cover, only: :create, controller: "/plants/covers"
     end
+    # Comments (ADR 0026): written here, or from a task of the plant.
+    resources :comments, only: :create
     resources :analyses, only: [ :new, :create, :show ], module: :plants do
       member do
         post :accept_species
@@ -96,6 +98,7 @@ Rails.application.routes.draw do
     resource :suggestions, only: [ :new, :create ], module: :equipments
     resources :tasks, only: [ :new, :create ]
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
+    resources :comments, only: :create
   end
   # The next dates of the rhythm as typed in the task form (a Turbo Frame refreshed on each change).
   resource :rhythm_preview, only: :show
@@ -104,7 +107,10 @@ Rails.application.routes.draw do
     resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
     # "Fait" on a task done when needed (no open occurrence).
     resource :completion, only: :create, module: :tasks
+    # A comment written from the sheet: it belongs to the task's element, if any (ADR 0026).
+    resources :comments, only: :create
   end
+  resources :comments, only: [ :edit, :update, :destroy ]
   resources :task_occurrences, only: [] do
     resource :completion, only: [ :create, :destroy ], module: :task_occurrences
     resource :postponement, only: [ :create, :destroy ], module: :task_occurrences
