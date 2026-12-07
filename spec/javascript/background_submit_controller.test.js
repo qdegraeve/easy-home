@@ -266,6 +266,8 @@ describe("forms of the shopping list, sent in the background", () => {
 
   it("sends one after the other, then fetches the list once and morphs it with the toasts", async () => {
     document.body.insertAdjacentHTML("beforeend", "<div id=\"toasts\"></div>")
+    const rendered = vi.fn()
+    document.addEventListener("background-submit:rendered", rendered)
     add("lait")
     add("café")
     await settle()
@@ -283,6 +285,8 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(Turbo.morphChildren).toHaveBeenCalledTimes(2)
     expect(Turbo.morphChildren.mock.calls[0][0]).toBe(document.querySelector("[data-controller]"))
     expect(Turbo.morphChildren.mock.calls[1][0]).toBe(document.getElementById("toasts"))
+    expect(rendered).toHaveBeenCalledTimes(1) // after the list is morphed, for what its attributes hold
+    document.removeEventListener("background-submit:rendered", rendered)
   })
 
   it("takes back what failed, says it, and never refreshes the page when nothing was sent", async () => {

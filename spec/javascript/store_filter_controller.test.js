@@ -17,9 +17,9 @@ const column = (store, count, hidden = false) => `
 describe("the store chips of the shopping list", () => {
   let application
 
-  const render = (selected = "") => {
-    document.body.innerHTML = `
+  const fixture = (selected = "") => `
       <div data-controller="store-filter" data-store-filter-selected-value="${selected}"
+           data-action="background-submit:rendered->store-filter#reapply"
            data-store-filter-cookie-value="shopping_store"
            data-store-filter-placeholder-value="Ajouter un article…"
            data-store-filter-placeholder-store-value="Ajouter chez STORE…"
@@ -35,6 +35,9 @@ describe("the store chips of the shopping list", () => {
         <div data-store-filter-target="empty" hidden><span data-store-filter-target="emptyTitle">Rien</span></div>
         ${column("1", 2)}${column("2", 0)}${column("", 1)}
       </div>`
+
+  const render = (selected = "") => {
+    document.body.innerHTML = fixture(selected)
   }
 
   const columns = () => [...document.querySelectorAll("[data-store-filter-target=column]")]
@@ -113,7 +116,27 @@ describe("the store chips of the shopping list", () => {
     expect(kept()).toBeUndefined()
   })
 
-  it("takes back a former chip that a refresh brings, the cookie being the truth", async () => {
+  it("takes back a former chip that a refresh of the list brings, the cookie being the truth", async () => {
+    render()
+    await start()
+    tap("Pharmacie")
+    await tick()
+    const list = document.querySelector("[data-controller=store-filter]")
+
+    // A refresh fetched before the tap, morphed into the list only (background_submit_controller.js): the children
+    // come back as the server rendered them with the former cookie, the attributes of the list stay as they are.
+    const former = new DOMParser().parseFromString(fixture(), "text/html").querySelector("[data-controller]")
+    list.replaceChildren(...former.childNodes)
+    await tick()
+    expect(current()).toBe("Tout")
+    list.dispatchEvent(new CustomEvent("background-submit:rendered", { bubbles: true }))
+
+    expect(current()).toBe("Pharmacie")
+    expect(columns()).toEqual([["1", true], ["2", false], ["", false]])
+    expect(document.querySelector("[data-store-filter-target=store]").value).toBe("2")
+  })
+
+  it("takes back a former chip that a refresh of the whole page brings, the cookie being the truth", async () => {
     render()
     await start()
     tap("Pharmacie")

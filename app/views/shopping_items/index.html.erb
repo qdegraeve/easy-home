@@ -14,7 +14,7 @@
 <% placeholder = @selected_store ? t(".placeholder_store", store: @selected_store.name) : t(".placeholder") %>
 <div class="mt-4 space-y-6"
      data-controller="background-submit store-filter"
-     data-action="submit->background-submit#submit"
+     data-action="submit->background-submit#submit background-submit:rendered->store-filter#reapply"
      data-background-submit-offline-message-value="<%= t(".offline") %>"
      data-background-submit-refused-message-value="<%= t(".refused") %>"
      data-background-submit-not-added-message-value="<%= t(".not_added") %>"

@@ -457,6 +457,8 @@ export default class extends Controller {
     if (!list || !this.element.isConnected) return
 
     Turbo.morphChildren(this.element, list)
+    // The attributes of this element are not morphed: what depends on them is applied again (store_filter).
+    this.dispatch("rendered")
     this.#showChecks()
     this.#showPlace()
     const toasts = document.getElementById("toasts")

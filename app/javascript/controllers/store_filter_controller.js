@@ -8,7 +8,8 @@ const COOKIE_MAX_AGE = 20 * 365 * 24 * 60 * 60 // as cookies.permanent
 //
 // The choice is kept on the phone in the cookie the server reads (ShoppingItemsController::STORE_COOKIE): the page
 // is rendered with it, so a refresh by morphing (a gesture, another member) or a later visit shows the same. The
-// cookie is the truth: a refresh fetched before a tap comes back with the former chip, which is taken back at once.
+// cookie is the truth: a refresh fetched before a tap comes back with the former chip, which is taken back at once,
+// whether it morphs the whole page (selectedValueChanged) or only the list inside this element (reapply).
 // The chips stay links (?store=3), for a phone without JavaScript.
 export default class extends Controller {
   static targets = ["chip", "nav", "column", "addHere", "store", "field", "autocomplete", "empty", "emptyTitle"]
@@ -48,6 +49,14 @@ export default class extends Controller {
       return
     }
     this.#show(selected)
+  }
+
+  // The list morphed inside this element (background_submit_controller.js): its value is not, the chips and columns
+  // are, as the server rendered them, perhaps from a former cookie.
+  reapply() {
+    const kept = this.#kept()
+    if (kept !== null && kept !== this.selectedValue) this.selectedValue = kept
+    else this.#show(this.selectedValue)
   }
 
   #show(selected) {
