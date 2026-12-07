@@ -31,23 +31,25 @@
       A computer shows every store in a column instead: the chips there only while one is chosen, to go back. Without
       a store yet, the chip to create one says it in words. %>
   <% manage_stores = policy(Store.new(household: @household)).create? %>
-  <%= tag.nav aria: { label: t(".stores") }, data: { store_filter_target: "nav" },
-        class: [
-          "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]",
-          { "lg:hidden": @selected_store.nil? && @stores.any? }
-        ] do %>
-    <% if @stores.any? %>
-      <%= render "store_chip", label: t(".all"), store_id: "", current: @selected_store.nil? %>
-    <% end %>
-    <% @stores.each do |store| %>
-      <%= render "store_chip", label: store.name, store_id: store.id, current: store == @selected_store %>
-    <% end %>
-    <% if manage_stores %>
-      <%= link_to new_store_path, aria: { label: (t(".new_store") if @stores.any?) },
-            class: "inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-sm font-semibold
-                    text-ink hover:bg-subtle" do %>
-        <%= icon(:plus, size: 18) %>
-        <% if @stores.empty? %><%= t(".new_store") %><% end %>
+  <% if @stores.any? || manage_stores %>
+    <%= tag.nav aria: { label: t(".stores") }, data: { store_filter_target: "nav" },
+          class: [
+            "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]",
+            { "lg:hidden": @selected_store.nil? && @stores.any? }
+          ] do %>
+      <% if @stores.any? %>
+        <%= render "store_chip", label: t(".all"), store_id: "", current: @selected_store.nil? %>
+      <% end %>
+      <% @stores.each do |store| %>
+        <%= render "store_chip", label: store.name, store_id: store.id, current: store == @selected_store %>
+      <% end %>
+      <% if manage_stores %>
+        <%= link_to new_store_path, aria: { label: (t(".new_store") if @stores.any?) },
+              class: "inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-sm
+                      font-semibold text-ink hover:bg-subtle" do %>
+          <%= icon(:plus, size: 18) %>
+          <% if @stores.empty? %><%= t(".new_store") %><% end %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

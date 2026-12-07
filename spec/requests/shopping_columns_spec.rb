@@ -54,6 +54,14 @@ RSpec.describe "Shopping list columns", type: :request do
     expect(nav.css("a").map { |chip| chip.text.squish }).to eq([ "Nouveau magasin" ])
   end
 
+  it "shows no chips to a guest while the household has no store, which they cannot create" do
+    guest = create(:household_member, household:, role: :guest, guest_shopping_access: true).user
+    sign_in(guest)
+
+    get shopping_items_path
+    expect(response.parsed_body.at_css("nav[aria-label=Magasins]")).to be_nil
+  end
+
   it "lets a guest given the list add into the column of a store, which they cannot manage" do
     leclerc = create(:store, household:, name: "Leclerc")
     guest = create(:household_member, household:, role: :guest, guest_shopping_access: true).user
