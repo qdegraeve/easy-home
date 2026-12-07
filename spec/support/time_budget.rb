@@ -14,17 +14,20 @@ module TimeBudget
     attr_accessor :browser_boot
 
     # Starts Chrome if it is not running yet (the block), timed apart. Called by spec/support/capybara.rb right after
-    # driven_by, before anything sends a command to the browser.
+    # driven_by, before anything sends a command to the browser, and by a spec at the start of a second session
+    # (using_session), which starts a second Chrome.
     def time_browser_boot
       started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       yield
-      self.browser_boot = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+      self.browser_boot += Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
     end
 
     def kind(example)
       example.metadata[:type] == :system ? :system : :other
     end
   end
+
+  self.browser_boot = 0.0 # reset before each example on CI, only added to elsewhere
 end
 
 if ENV["CI"]
