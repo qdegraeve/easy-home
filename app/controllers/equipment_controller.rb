@@ -25,6 +25,7 @@ class EquipmentController < ApplicationController
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
     # On a computer, which has no tabs, all the parts of the sheet.
     @history = SubjectHistoryQuery.new.call(subject: @equipment)
+    @comments = comments_of(@equipment)
     @photos = @equipment.photos.with_attached_image.to_a
     @photos_count = @equipment.photos.count
     @face = @equipment.face

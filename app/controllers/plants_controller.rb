@@ -41,6 +41,7 @@ class PlantsController < ApplicationController
     occurrences = TaskOccurrence.done.where(task: @plant.tasks)
     # What was done, postponed (Tasks::Postpone) or missed (Tasks::MarkMissed).
     @journal = SubjectHistoryQuery.new.call(subject: @plant)
+    @comments = comments_of(@plant)
     @last_watering = occurrences.where(task: @watering_task).order(completed_at: :desc, id: :desc).first
     @done_today_task_ids = occurrences.where(completed_at: Time.zone.today.all_day).distinct.pluck(:task_id)
   end

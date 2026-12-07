@@ -1,0 +1,26 @@
+<%# The comments of a plant, an equipment or a task (ADR 0026): the form first, within reach of the thumb, then the
+    thread, newest first (like the journal). On a plant or an equipment, a comment written from one of its tasks says
+    "via" that task. return_to: the page, refreshed in place after each change. compact: the small heading of the
+    sections of a task sheet. %>
+<% writable = policy(comment).create? %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% if comments.any? || writable %>
+  <section aria-labelledby="comments" class="space-y-2">
+    <h2 id="comments" class="<%= compact ? "text-[13px] font-semibold text-muted" : "font-semibold" %>">
+      <%= compact ? t("comments.section.title") : heading_with_icon(:message_square, t("comments.section.title")) %>
+      <% if comments.any? %><span class="text-[13px] font-normal text-muted"><%= comments.size %></span><% end %>
+    </h2>
+    <% if writable %>
+      <%= render "comments/form", form: CommentForm.new, url: comments_url_for(target), return_to: %>
+    <% end %>
+    <% if comments.any? %>
+      <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+        <% comments.each do |each_comment| %>
+          <li><%= render CommentComponent.new(comment: each_comment, return_to:, via_task: !target.is_a?(Task)) %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <%= render EmptyStateComponent.new(text: t("comments.section.empty")) %>
+    <% end %>
+  </section>
+<% end %>

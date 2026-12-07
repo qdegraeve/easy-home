@@ -40,6 +40,12 @@ class ApplicationController < ActionController::Base
     ).call(household:, with_analyses: policy(household).manage?)
   end
 
+  # The comments of a plant or an equipment, newest first, with the task each was written from (ADR 0026).
+  def comments_of(subject)
+    policy_scope(Comment).where(subject:).newest_first
+      .includes(:author, :task, :subject, photo: { image_attachment: :blob }).to_a
+  end
+
   def forbidden
     head :forbidden
   end

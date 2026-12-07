@@ -19,6 +19,9 @@ class TasksController < ApplicationController
     @occurrence = @task.pending_occurrence
     @last_done_at = @task.occurrences.done.maximum(:completed_at)
     @photos = @task.photos.with_attached_image.to_a
+    # Written from its sheet: on a task of an element, they belong to the element (ADR 0026).
+    @comments = policy_scope(Comment).where(task: @task).newest_first
+      .includes(:author, :subject, photo: { image_attachment: :blob }).to_a
     # A task of the house itself, on a computer: the other tasks of the house beside its sheet.
     if @task.subject.nil?
       house_tasks = policy_scope(Task).where(household: @task.household).without_subject

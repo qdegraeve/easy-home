@@ -1,0 +1,8 @@
+<%# A refused comment (a photo that is not one), with the text typed: rendered in place of the page it came from. %>
+<div class="mx-auto max-w-2xl">
+  <%= link_to t("comments.new.back"), @return_to, class: "text-sm text-muted underline" %>
+  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <div class="mt-6">
+    <%= render "comments/form", form: @form, url: comments_url_for(@target), return_to: @return_to %>
+  </div>
+</div>

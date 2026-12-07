@@ -38,6 +38,9 @@ fr:
       plant_analysis_question:
         body: "Question"
         photo: "Photo"
+      comment:
+        body: "Commentaire"
+        photo: "Photo"
       plant_analysis:
         photo_ids: "Photos"
         new_photos: "Photo prise"
@@ -144,6 +147,9 @@ fr:
         altitude_m: "Altitude"
       photo:
         taken_at: "Date de la photo"
+      comment:
+        body: "Commentaire"
+        photo: "Photo"
       location:
         name: "Nom"
         exposure: "Exposition"
@@ -591,6 +597,42 @@ fr:
         other: "%{count} jours de retard"
       missed: "Non fait"
       postponed: "Reporté"
+  comments:
+    create:
+      success: "Commentaire ajouté."
+      subject_archived: "Plus de nouveau commentaire : restaure d'abord la plante."
+    destroy:
+      success: "Commentaire supprimé."
+    new:
+      title: "Ton commentaire"
+      back: "← Retour"
+    edit:
+      title: "Modifier le commentaire"
+      body: "Texte du commentaire"
+      cancel: "Annuler"
+      submit: "Enregistrer"
+    form:
+      body: "Ton commentaire"
+      placeholder: "Écris un commentaire…"
+      photo: "Photo jointe (facultative)"
+      add_photo: "Photo"
+      submit: "Publier"
+      sending: "Envoi du commentaire…"
+      photo_again: "Choisis de nouveau la photo."
+    section:
+      title: "Commentaires"
+      empty: "Aucun commentaire pour l'instant."
+  comment_component:
+    label: "Commentaire de %{author}"
+    former_member: "Un ancien membre"
+    just_now: "à l'instant"
+    ago: "il y a %{time}"
+    via: "via %{title}"
+    edited: "modifié"
+    photo_alt: "Photo jointe par %{author}"
+    edit: "Modifier"
+    destroy: "Supprimer"
+    destroy_confirm: "Supprimer ce commentaire ? La photo jointe reste dans les photos."
   journal_entry_component:
     watered: "Arrosé"
     watered_by_rain: "Arrosé par la pluie"
@@ -622,7 +664,7 @@ fr:
       delete_title: "Supprimer mon compte"
       delete_help: >-
         Ton compte, tes sessions et tes téléphones sont supprimés, et tu quittes tes foyers. Ce que tu as fait
-        reste dans leur journal, sans ton nom. Impossible à annuler.
+        reste dans leur journal, et tes commentaires restent, sans ton nom. Impossible à annuler.
       hand_over: >-
         Tu es le seul gestionnaire de %{households}, que d'autres partagent : nomme d'abord un autre gestionnaire.
       members_link: "Membres du foyer"
@@ -655,8 +697,8 @@ fr:
         body:
           - "Ton adresse e-mail, ton prénom et ton mot de passe (chiffré, jamais lisible)."
           - >-
-              Ce que le foyer y met : plantes, équipements, tâches, leurs « Comment faire », photos, l'adresse de la
-              maison, et le journal de ce qui a été fait, par qui et quand.
+              Ce que le foyer y met : plantes, équipements, tâches, leurs « Comment faire », photos, commentaires,
+              l'adresse de la maison, et le journal de ce qui a été fait, par qui et quand.
           - "Pour les notifications : un identifiant de ton téléphone, fourni par Firebase."
       where:
         title: "Où elles sont"
