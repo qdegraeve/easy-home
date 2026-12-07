@@ -28,19 +28,30 @@ RSpec.describe "Shopping list columns", type: :request do
     expect(section("store-#{pharmacy.id}").parent["class"]).to eq("hidden lg:block")
     expect(section("store-#{pharmacy.id}").text).to include("Rien à acheter ici.")
     expect(section("store-#{leclerc.id}").at_css("input[placeholder='Ajouter chez Leclerc…']")).to be_present
+    expect(section("store-#{leclerc.id}").at_css("form")["hidden"]).to be_nil
     expect(section("store-anywhere").at_css("input[name='shopping_item[name]']")).to be_nil
     expect(response.parsed_body.at_css("nav[aria-label=Magasins]")["class"]).to include("lg:hidden")
   end
 
-  it "keeps the chips and only the chosen store while one is chosen" do
+  it "keeps the chips and only the chosen store while one is chosen, the others rendered hidden for the page" do
     leclerc = create(:store, household:, name: "Leclerc")
     pharmacy = create(:store, household:, name: "Pharmacie")
     sign_in
 
     get shopping_items_path(store: leclerc.id)
-    expect(section("store-#{pharmacy.id}")).to be_nil
-    expect(section("store-#{leclerc.id}").at_css("input[name='shopping_item[name]']")).to be_nil
+    expect(section("store-#{pharmacy.id}").parent["hidden"]).to be_present
+    expect(section("store-#{leclerc.id}").parent["hidden"]).to be_nil
+    expect(section("store-#{leclerc.id}").at_css("form")["hidden"]).to be_present
     expect(response.parsed_body.at_css("nav[aria-label=Magasins]")["class"]).not_to include("lg:hidden")
+  end
+
+  it "shows the chip to create a store in words, also on a computer, while the household has none" do
+    sign_in
+
+    get shopping_items_path
+    nav = response.parsed_body.at_css("nav[aria-label=Magasins]")
+    expect(nav["class"]).not_to include("lg:hidden")
+    expect(nav.css("a").map { |chip| chip.text.squish }).to eq([ "Nouveau magasin" ])
   end
 
   it "lets a guest given the list add into the column of a store, which they cannot manage" do

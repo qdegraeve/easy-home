@@ -25,14 +25,14 @@ reste (magasin, rayon, quantité) est facultatif, deviné par l'app ou rangé pl
 ```
 ┌──────────────────────────────────────────┐
 │ Courses                                   │
-│ [Tout] [Leclerc] [Pharmacie] [+]          │  ← le magasin choisi
+│ [Tout] [Supermarché] [Pharmacie] [+]      │  ← le magasin choisi
 │ ┌──────────────────────────────────────┐ │
-│ │ Ajouter chez Leclerc…                 │ │  ← le champ dit où va l'article
+│ │ Ajouter chez Supermarché…             │ │  ← le champ dit où va l'article
 │ └──────────────────────────────────────┘ │
-│   lait          Leclerc · Frais          │  ← autocomplétion (locale)
-│   lardons       Leclerc · Frais          │
+│   lait          Supermarché · Frais      │  ← autocomplétion (locale)
+│   lardons       Supermarché · Frais      │
 │                                           │
-│ LECLERC                                   │
+│ SUPERMARCHÉ                               │
 │  Frais                                    │
 │   ○ Lait · 2                       Léa    │
 │   ○ Beurre                                │
@@ -48,11 +48,11 @@ reste (magasin, rayon, quantité) est facultatif, deviné par l'app ou rangé pl
 
 ### Les deux façons de remplir la liste
 
-**Préparer les courses d'un magasin** (« je vais au Leclerc, je fais ma liste ») :
+**Préparer les courses d'un magasin** (« je vais au supermarché, je fais ma liste ») :
 
-1. un appui sur la puce **Leclerc** : la liste se limite à ce magasin (et à « N'importe où »), le champ devient
-   « Ajouter chez Leclerc… » ;
-2. on tape « lait », Entrée, « beurre », Entrée… Chaque article va **chez Leclerc**, sans autre geste.
+1. un appui sur la puce **Supermarché** : la liste se limite à ce magasin (et à « N'importe où »), le champ devient
+   « Ajouter chez Supermarché… » ;
+2. on tape « lait », Entrée, « beurre », Entrée… Chaque article va **chez Supermarché**, sans autre geste.
 
 Soit **1 appui**, puis un nom et Entrée par article. Le même écran sert ensuite au magasin pour cocher.
 
@@ -100,7 +100,7 @@ Tout ne s'achète pas au même endroit. Deux informations distinctes, toutes deu
 
 D'où vient le magasin d'un nouvel article, dans cet ordre :
 
-1. la **puce choisie** (Leclerc) : on prépare les courses de ce magasin, elle l'emporte sur tout le reste ;
+1. la **puce choisie** (Supermarché) : on prépare les courses de ce magasin, elle l'emporte sur tout le reste ;
 2. sinon le **magasin retenu** pour cet article (le dernier où il a été rangé) ;
 3. sinon **« N'importe où »**.
 
@@ -111,9 +111,12 @@ Affichage :
 - **« Tout »** : regroupé par magasin (dans l'ordre des magasins), puis par rayon (dans l'ordre de la liste de l'app,
   les rayons du foyer ensuite, puis « Sans rayon »). Les articles sans magasin sont dans un dernier groupe
   **« N'importe où »**.
-- **Un magasin** : ses articles **et** « N'importe où » (les piles se trouvent partout). La puce choisie est retenue
-  sur le téléphone (pas en base) : on la retrouve en rouvrant l'onglet, et le texte du champ (« Ajouter chez
-  Leclerc… ») rappelle toujours où va l'article.
+- **Un magasin** : ses articles **et** « N'importe où » (les piles se trouvent partout). La puce se choisit dans la
+  page, sans la recharger (retour du propriétaire, 7 décembre 2026) : tous les magasins sont envoyés avec la page, la
+  puce cache les autres et dit au champ où va l'article. La puce choisie est retenue sur le téléphone (un cookie, pas
+  en base) : on la retrouve en rouvrant l'onglet, la page étant rendue avec elle, et le texte du champ (« Ajouter
+  chez Supermarché… ») rappelle toujours où va l'article. Sans magasin encore, la puce de création dit « Nouveau
+  magasin » en toutes lettres.
 - **Mémoire** : pour chaque article, l'app retient le dernier magasin et le dernier rayon choisis. On ne range un
   article qu'une fois : taper « lait » ensuite le range seul. Si on le change (le dentifrice cette fois à la
   pharmacie), c'est ce dernier choix qui est retenu.
@@ -255,8 +258,8 @@ distingue la liste d'Easy Home d'une application de courses à part. Rien n'est 
 - **Parcours critique** ajouté à `docs/tests.md` : deux membres, deux sessions Capybara (`using_session`). L'un ajoute
   un article, l'autre le voit apparaître sans recharger, le coche ; le premier le voit coché ; « Vider les cochés »
   le retire chez les deux.
-- System specs des deux façons de remplir (§ 1) : choisir Leclerc puis ajouter trois articles d'affilée au clavier,
-  sans autre geste, et les retrouver chez Leclerc ; ajouter un article depuis « Tout », le retrouver dans
+- System specs des deux façons de remplir (§ 1) : choisir Supermarché puis ajouter trois articles d'affilée au clavier,
+  sans autre geste, et les retrouver chez Supermarché ; ajouter un article depuis « Tout », le retrouver dans
   « N'importe où », le ranger d'un appui ; l'ajouter de nouveau plus tard et le retrouver rangé seul.
 - System spec de l'autocomplétion : choisir une proposition ajoute l'article avec son magasin et son rayon, sans
   requête pendant la frappe.

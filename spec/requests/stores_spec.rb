@@ -17,8 +17,9 @@ RSpec.describe "Stores and the shopping list", type: :request do
     response.parsed_body
   end
 
+  # The stores shown: every one is rendered, the chip chosen hides the others (store_filter_controller.js).
   def groups
-    page.css("main section[aria-labelledby^=store]").map do |section|
+    page.css("main section[aria-labelledby^=store]").reject { |section| section.parent["hidden"] }.map do |section|
       [ section.at_css("h2").text.squish, section.css("ul > li a[href$='/edit']").map { |row| row.text.squish } ]
     end
   end
@@ -120,6 +121,7 @@ RSpec.describe "Stores and the shopping list", type: :request do
   end
 
   it "never uses the stores of another household" do
+    leclerc
     elsewhere = create(:store, name: "Ailleurs")
     milk = item("Lait")
 
