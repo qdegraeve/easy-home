@@ -5,7 +5,8 @@
     follows too, so that a second tap undoes the first. Just added without a store, the page offers the stores in
     the row for a few seconds ("Où l'acheter ?", the placeTemplate of the list). Its quantity is a field of the row,
     free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent: the
-    last value sent; -saved: the server's, put back if a sending fails).
+    last value sent; -saved: the server's, put back if a sending fails). Framed only when touched: the list reads as a
+    list, not a form.
     Locals: item. %>
 <div
   id="<%= dom_id(item) %>"
@@ -42,8 +43,9 @@
           enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
           aria: { label: t(".quantity_label", name: item.name) },
           data: { action: "change->background-submit#submitChanged" },
-          class: "h-10 w-20 rounded-lg border border-line bg-paper px-2 text-center text-sm
-                  group-has-[[aria-pressed=true]]/row:text-muted" %>
+          class: "h-10 w-20 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
+                  placeholder:text-field hover:border-line focus:border-field focus:bg-paper focus:text-ink
+                  group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
   <% end %>
   <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
         form: { class: "shrink-0", data: { background_submit_remove: true } },

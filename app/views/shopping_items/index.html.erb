@@ -78,7 +78,7 @@
   <% @groups.each do |group| %>
     <% group_id = group.store ? "store-#{group.store.id}" : "store-anywhere" %>
     <section aria-labelledby="<%= group_id %>">
-      <h2 id="<%= group_id %>" class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+      <h2 id="<%= group_id %>" class="mb-2 font-semibold">
         <%= group.store&.name || t(".anywhere") %>
       </h2>
       <div class="space-y-3">
@@ -116,7 +116,7 @@
       data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
     >
       <div role="group" data-place
-           class="-mx-3 mb-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-sun-soft px-3 py-2 pl-17
+           class="-mx-3 -mb-1 mt-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-subtle px-3 py-2
                   text-sm text-muted">
         <%= t(".place") %>
         <% @stores.each do |store| %>

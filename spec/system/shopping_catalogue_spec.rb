@@ -24,8 +24,8 @@ RSpec.describe "Shopping list catalogue", type: :system do
     field = find_field("Ajouter un article…")
     field.send_keys("LA")
     within("[role=listbox]") { find("[role=option]", text: "Lardons").click }
-    expect(page).to have_css("section[aria-labelledby^=store] h2", text: "LECLERC")
-    within(find("section[aria-labelledby^=store]", text: "LECLERC")) do
+    expect(page).to have_css("section[aria-labelledby^=store] h2", text: "Leclerc")
+    within(find("section[aria-labelledby^=store]", text: "Leclerc")) do
       expect(page).to have_css("li", text: "Lardons")
     end
     expect(page).to have_no_css("[role=listbox]")
