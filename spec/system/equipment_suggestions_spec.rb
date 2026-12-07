@@ -41,7 +41,7 @@ RSpec.describe "Equipment suggestions", type: :system do
     expect(page).to have_content("Quand le voyant sel s'allume")
 
     go_to_tab("Tâches")
-    expect(page).to have_content("Tout est à jour")
+    expect(page).to have_content("Rien à faire aujourd'hui.")
     within("section[aria-labelledby=on-demand]") { expect(page).to have_content("Remettre du sel") }
   end
 end

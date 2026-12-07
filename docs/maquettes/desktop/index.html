@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquettes desktop</title>
+  <meta name="description" content="Mise en page sur ordinateur : la largeur sert, la colonne mobile ne s'étire plus.">
+  <style>
+/* Tokens of the app (palette "Abricot", ADR 0022): only the layout changes here. */
+:root {
+  --paper: #ffffff; --surface: #fbf5ee; --subtle: #f2e8db; --line: #e9ded0; --field: #938374;
+  --ink: #1f2635; --muted: #5a6475;
+  --action: #0b707a; --action-strong: #095a62; --action-soft: #ddf1f2;
+  --sun: #c6790f; --sun-soft: #ffe8c3; --alert: #ba3728; --alert-soft: #ffe7e2;
+  --plants: #3f7632; --plants-soft: #dff4db; --waste: #816008; --waste-soft: #f9ebcf;
+  --pool: #007386; --pool-soft: #d0f4fe; --pets: #9a4e23; --pets-soft: #ffe8dc;
+  --gear: #6b57a0; --gear-soft: #eee9ff; --infos: #934875; --infos-soft: #ffe4f2;
+  --title: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #d9d4cc;
+  font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--title); margin: 0; }
+svg.ic { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+/* The page of mockups: a switcher, the notes, then one screen at a time (:target). */
+.top { max-width: 1440px; margin: 0 auto; padding: 20px 24px 12px; display: flex; gap: 24px; align-items: baseline;
+  flex-wrap: wrap; }
+.top h1 { font-size: 22px; }
+.switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.switch a { padding: 6px 14px; border-radius: 999px; background: var(--paper); font-weight: 600; font-size: 14px; }
+.screen { display: none; max-width: 1440px; margin: 0 auto; padding: 0 24px 40px; }
+.screen:target, .screen#aujourdhui:not(:has(~ .screen:target)) { display: block; }
+.notes { background: var(--paper); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; font-size: 14px;
+  line-height: 1.5; }
+.notes ol { margin: 6px 0 0; padding-left: 20px; }
+.notes li { margin-bottom: 4px; }
+
+/* The window: 1440 x 900, as on a laptop. */
+.window { width: 100%; height: 900px; background: var(--paper); border-radius: 10px; overflow: hidden; display: flex;
+  box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+
+/* 1. One frame: the sidebar holds the name, the sections, the household and the settings. No top header. */
+.side { width: 232px; flex-shrink: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column;
+  padding: 18px 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 0 8px 18px; }
+.brand i { width: 28px; height: 28px; border-radius: 8px; background: #1f5a4a; display: block; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--muted);
+  font-weight: 600; }
+.nav a.on { background: var(--action-soft); color: var(--action-strong); }
+.nav a .count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--paper); background: var(--alert);
+  border-radius: 999px; padding: 1px 7px; }
+.side .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.side .foot a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; color: var(--muted); font-weight: 600;
+  border-radius: 10px; }
+.side .foot small { display: block; padding: 0 10px 8px; font-size: 12px; color: var(--muted); }
+
+.main { flex: 1; min-width: 0; overflow: auto; }
+.page { max-width: 1120px; padding: 28px 40px 40px; }
+
+/* 2. A page header: the title and its action on one line. No floating "+" button, no button as wide as a column. */
+.head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.head h1 { font-size: 30px; font-weight: 800; }
+.head p { margin: 2px 0 0; color: var(--muted); }
+.head .actions { margin-left: auto; display: flex; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px;
+  font-weight: 700; white-space: nowrap; }
+.btn.primary { background: var(--action); color: #fff; }
+.btn.soft { background: var(--action-soft); color: var(--action-strong); }
+.btn.ghost { color: var(--muted); }
+.crumb { font-size: 13px; color: var(--action-strong); font-weight: 600; margin-bottom: 6px; display: block; }
+
+/* Lists, as today. */
+.group-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: none; margin: 0 0 8px; }
+.group-title b { color: var(--alert); }
+.list { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.tile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.row .what { flex: 1; min-width: 0; }
+.row .what b { display: block; font-weight: 600; }
+.row .what small { color: var(--muted); font-size: 13px; }
+.row .late { color: var(--alert); font-weight: 600; }
+.row .meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.row .link { font-size: 13px; font-weight: 600; color: var(--action-strong); }
+.done { width: 34px; height: 34px; border-radius: 999px; border: 2px solid var(--action); color: var(--action);
+  display: grid; place-items: center; flex-shrink: 0; }
+.done.ok { background: var(--action); color: #fff; }
+.row.sel { background: var(--action-soft); box-shadow: inset 3px 0 0 var(--action); }
+.t-plants { background: var(--plants-soft); color: var(--plants); }
+.t-waste { background: var(--waste-soft); color: var(--waste); }
+.t-pool { background: var(--pool-soft); color: var(--pool); }
+.t-pets { background: var(--pets-soft); color: var(--pets); }
+.t-gear { background: var(--gear-soft); color: var(--gear); }
+.t-infos { background: var(--infos-soft); color: var(--infos); }
+.stack > * + * { margin-top: 24px; }
+
+/* Aujourd'hui: what to do on the left, the rest of the day and the days to come on the right. */
+.today { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
+.ev { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 2px 8px; font-size: 13px;
+  font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ev::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex-shrink: 0; }
+.ev.t-plants::before { background: var(--plants); } .ev.t-waste::before { background: var(--waste); }
+.ev.t-pool::before { background: var(--pool); } .ev.t-pets::before { background: var(--pets); }
+.ev.t-gear::before { background: var(--gear); }
+.ev.late { background: var(--alert); color: #fff; }
+.ev.late::before { background: #fff; }
+.next .row { align-items: baseline; }
+.next .day { width: 64px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.next .evs { display: flex; flex-wrap: wrap; gap: 6px; }
+.next .none { font-size: 13px; color: var(--muted); }
+.note { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+
+/* Maison: the list and the sheet side by side (list-detail). */
+.split { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: 100%; }
+.split .pane-list { border-right: 1px solid var(--line); overflow: auto; padding: 24px 16px; }
+.split .pane-list .group-title { margin: 18px 4px 8px; }
+.split .pane-list .group-title:first-of-type { margin-top: 0; }
+.split .pane-list .list { border-radius: 12px; }
+.split .pane-list .row { padding: 9px 12px; }
+.split .pane-list .tile { width: 30px; height: 30px; }
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--field); border-radius: 12px;
+  padding: 8px 12px; color: var(--muted); margin-bottom: 16px; background: var(--paper); }
+.split .pane-list { background: var(--surface); scrollbar-width: thin; }
+.sheet { overflow: auto; padding: 28px 40px 40px; container-type: inline-size; }
+@container (max-width: 760px) { .sheet .cols { grid-template-columns: minmax(0, 1fr); } }
+.sheet .who { display: flex; gap: 16px; align-items: center; margin-bottom: 22px; }
+.sheet .who .face { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; }
+.sheet .who h1 { font-size: 28px; font-weight: 800; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.card p { margin: 0; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.photos i { aspect-ratio: 1; border-radius: 10px; display: block;
+  background: linear-gradient(135deg, #b7dfe6, #6fb3bf); }
+.photos i:nth-child(2) { background: linear-gradient(135deg, #d9c9a8, #a98f64); }
+.photos a { aspect-ratio: 1; border-radius: 10px; border: 2px dashed var(--field); display: grid;
+  place-content: center; justify-items: center; gap: 4px; color: var(--action-strong); font-size: 13px; font-weight: 600; }
+.hist { font-size: 14px; }
+.hist div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); }
+.hist div:first-child { border-top: 0; }
+.hist span { color: var(--muted); }
+
+/* Agenda: the week takes the whole width; the day opens beside it instead of over it. */
+.agenda > * + * { margin-top: 24px; }
+.agenda .day { max-width: 560px; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.days > div { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; min-height: 200px;
+  padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.days > div.sel { border: 2px solid var(--action); padding: 7px; }
+.days b { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.days b.today-label { align-self: flex-start; color: var(--ink); background: var(--sun-soft); border-radius: 999px;
+  padding: 1px 8px; margin-left: -4px; }
+.days .ev { display: flex; align-items: baseline; gap: 5px; padding: 2px 6px; font-size: 12px; white-space: normal;
+  line-height: 1.3; }
+.days .ev::before { transform: translateY(-1px); }
+.range { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--muted); }
+.range a { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg a { padding: 5px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.seg a.on { background: var(--action-soft); color: var(--action-strong); }
+
+/* The form: one readable column, labels beside the fields, the actions at the end of the line. */
+.form { max-width: 760px; }
+.field { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 14px 0;
+  border-top: 1px solid var(--line); align-items: start; }
+.field:first-of-type { border-top: 0; }
+.field > label { font-weight: 600; padding-top: 9px; }
+.input { border: 1px solid var(--field); border-radius: 12px; background: var(--paper); padding: 9px 12px;
+  color: var(--muted); }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills span { border: 1px solid var(--field); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+.pills span.on { background: var(--action); border-color: var(--action); color: #fff; }
+input[type=checkbox] { accent-color: var(--action); width: 18px; height: 18px; }
+.help { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 7c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 13c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-9M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2-5-6-5 0 3 2 5 6 5z"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3s5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3s0-4 0-7z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 17v2M19 17v2M5 12h14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4 4 0 0 1-1 7.9M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<div class="top">
+  <h1>Easy Home sur ordinateur</h1>
+  <nav class="switch">
+    <a href="#aujourdhui">1. Aujourd'hui</a>
+    <a href="#maison">2. Maison et fiche</a>
+    <a href="#agenda">3. Agenda</a>
+    <a href="#formulaire">4. Ajouter une tâche</a>
+  </nav>
+</div>
+
+<!-- ============================== 1. Aujourd'hui ============================== -->
+<section class="screen" id="aujourdhui">
+  <div class="notes">
+    <b>Aujourd'hui.</b> Mêmes couleurs et mêmes composants que l'app, seule la mise en page change.
+    <ol>
+      <li>Un seul cadre : la barre latérale porte le nom, les sections, le foyer et les réglages. Plus d'en-tête en haut.</li>
+      <li>Le titre et son action sur une ligne : « Ajouter une tâche » en haut à droite remplace le « + » flottant.</li>
+      <li>Deux colonnes : à gauche ce qui est à faire (en retard, aujourd'hui) ; à droite la suite (les 5 prochains
+        jours, un par ligne, fait aujourd'hui, quand il le faut). Le bandeau miel n'a plus lieu d'être : la date est sous le titre.</li>
+      <li>Sous 1024 px de large, on retombe sur la colonne actuelle, telle quelle (et l'app Android ne change pas).</li>
+    </ol>
+  </div>
+  <div class="window">
+    <aside class="side">
+      <div class="brand"><i></i>Easy Home</div>
+      <nav class="nav">
+        <a class="on" href="#aujourdhui"><svg class="ic"><use href="#i-list"/></svg>Tâches<span class="count">9</span></a>
+        <a href="#agenda"><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+        <a href="#maison"><svg class="ic"><use href="#i-house"/></svg>Maison</a>
+      </nav>
+      <div class="foot">
+        <small>Foyer : Maison du lagon</small>
+        <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="page">
+        <div class="head">
+          <div>
+            <h1>Aujourd'hui</h1>
+            <p>Jeudi 3 décembre · Bonjour Léa.</p>
+          </div>
+          <div class="actions">
+            <a class="btn ghost" href="#">Historique</a>
+            <a class="btn primary" href="#formulaire"><svg class="ic"><use href="#i-plus"/></svg>Ajouter une tâche</a>
+          </div>
+        </div>
+        <div class="today">
+          <div class="stack">
+            <div>
+              <h2 class="group-title"><b>En retard · 3</b></h2>
+              <div class="list">
+                <div class="row"><span class="tile t-waste"><svg class="ic"><use href="#i-trash"/></svg></span>
+                  <span class="what"><b>Sortir la poubelle jaune</b><small class="late">prévu il y a 3 j · à ne pas rater</small></span>
+                  <a class="link" href="#">Reporter</a><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="tile t-pool"><svg class="ic"><use href="#i-waves"/></svg></span>
+                  <span class="what"><b>Mesurer le pH et le chlore</b><small>Piscine · prévu il y a 3 j</small></span>
+                  <a class="link" href="#">Reporter</a><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="tile t-plants"><svg class="ic"><use href="#i-sprout"/></svg></span>
+                  <span class="what"><b>Traiter au savon noir</b><small>Frangipanier · prévu il y a 2 j</small></span>
+                  <a class="link" href="#">Reporter</a><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+              </div>
+            </div>
+            <div>
+              <h2 class="group-title">Aujourd'hui · 3</h2>
+              <div class="list">
+                <div class="row"><span class="tile t-plants"><svg class="ic"><use href="#i-drop"/></svg></span>
+                  <span class="what"><b>Arroser · 5 plantes</b><small>Terrasse 1 · sans emplacement 4</small></span>
+                  <a class="link" href="#">Choisir</a><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="tile t-pets"><svg class="ic"><use href="#i-fish"/></svg></span>
+                  <span class="what"><b>Nourrir les poissons</b><small>lun., mer. et sam.</small></span>
+                  <span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="tile t-pool"><svg class="ic"><use href="#i-waves"/></svg></span>
+                  <span class="what"><b>Vider les paniers des skimmers</b><small>Piscine · chaque semaine</small></span>
+                  <span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+              </div>
+            </div>
+            <p class="note"><span class="tile t-pool"><svg class="ic"><use href="#i-rain"/></svg></span>
+              Pluie hier : elle compte comme un arrosage pour la terrasse.</p>
+          </div>
+          <div class="stack">
+            <div>
+              <h2 class="group-title">Les prochains jours</h2>
+              <div class="list next">
+                <div class="row"><span class="day">ven. 4</span><span class="evs"><span class="ev t-plants">Arroser · 2 plantes</span></span></div>
+                <div class="row"><span class="day">sam. 5</span><span class="evs"><span class="ev t-pets">Nourrir les poissons</span><span class="ev t-plants">Arroser · 3 plantes</span></span></div>
+                <div class="row"><span class="day">dim. 6</span><span class="none">Rien de prévu</span></div>
+                <div class="row"><span class="day">lun. 7</span><span class="evs"><span class="ev t-waste">Sortir la poubelle grise</span><span class="ev t-pets">Nourrir les poissons</span></span></div>
+                <div class="row"><span class="day">mar. 8</span><span class="evs"><span class="ev t-waste">Sortir la poubelle jaune</span><span class="ev t-pool">Mesurer le pH</span></span></div>
+              </div>
+            </div>
+            <div>
+              <h2 class="group-title">Fait aujourd'hui · 1</h2>
+              <div class="list">
+                <div class="row"><span class="tile t-gear"><svg class="ic"><use href="#i-flame"/></svg></span>
+                  <span class="what"><b>Purger le chauffe-eau</b><small>par Tom · 8 h 10</small></span>
+                  <a class="link" href="#">Annuler</a></div>
+              </div>
+            </div>
+            <div>
+              <h2 class="group-title">Quand il le faut</h2>
+              <div class="list">
+                <div class="row"><span class="tile t-gear"><svg class="ic"><use href="#i-car"/></svg></span>
+                  <span class="what"><b>Gonfler les pneus</b><small>dernière fois : 2 nov.</small></span>
+                  <a class="btn soft" style="height:32px" href="#">Fait</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 2. Maison ============================== -->
+<section class="screen" id="maison">
+  <div class="notes">
+    <b>Maison : la liste et la fiche côte à côte.</b>
+    <ol>
+      <li>À gauche, tout l'inventaire en une liste groupée (plantes, équipements, tâches de la maison, infos), avec une
+        recherche. Plus de page intermédiaire « Plantes » puis « Équipements » : un clic ouvre la fiche à droite.</li>
+      <li>La fiche utilise la largeur : l'entretien à gauche ; « À savoir », les photos et l'historique à droite. Plus
+        d'onglets Entretien / Photos / Historique sur ordinateur : tout se voit d'un coup.</li>
+      <li>L'adresse de la fiche reste la même (<code>/equipment/1</code>) : un lien ouvre la page avec la liste à
+        gauche. Sur téléphone, rien ne change.</li>
+    </ol>
+  </div>
+  <div class="window">
+    <aside class="side">
+      <div class="brand"><i></i>Easy Home</div>
+      <nav class="nav">
+        <a href="#aujourdhui"><svg class="ic"><use href="#i-list"/></svg>Tâches<span class="count">9</span></a>
+        <a href="#agenda"><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+        <a class="on" href="#maison"><svg class="ic"><use href="#i-house"/></svg>Maison</a>
+      </nav>
+      <div class="foot">
+        <small>Foyer : Maison du lagon</small>
+        <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
+      </div>
+    </aside>
+    <div class="main" style="overflow:hidden">
+      <div class="split">
+        <div class="pane-list">
+          <div class="head" style="margin-bottom:14px">
+            <h1 style="font-size:26px">Maison</h1>
+            <div class="actions"><a class="btn soft" style="height:34px" href="#"><svg class="ic"><use href="#i-plus"/></svg>Ajouter</a></div>
+          </div>
+          <div class="search"><svg class="ic"><use href="#i-search"/></svg>Chercher</div>
+          <h2 class="group-title">Équipements · 4</h2>
+          <div class="list">
+            <div class="row sel"><span class="tile t-pool"><svg class="ic"><use href="#i-waves"/></svg></span>
+              <span class="what"><b>Piscine</b><small class="late">prévu il y a 3 j</small></span></div>
+            <div class="row"><span class="tile t-gear"><svg class="ic"><use href="#i-flame"/></svg></span>
+              <span class="what"><b>Chauffe-eau</b></span></div>
+            <div class="row"><span class="tile t-gear"><svg class="ic"><use href="#i-car"/></svg></span>
+              <span class="what"><b>Voiture</b><small>dans 12 j</small></span></div>
+            <div class="row"><span class="tile t-gear"><svg class="ic"><use href="#i-snow"/></svg></span>
+              <span class="what"><b>Clim de la chambre</b><small>Climatisation</small></span></div>
+          </div>
+          <h2 class="group-title">Plantes · 3</h2>
+          <div class="list">
+            <div class="row"><span class="tile t-plants"><svg class="ic"><use href="#i-sprout"/></svg></span>
+              <span class="what"><b>Frangipanier</b><small>Terrasse</small></span></div>
+            <div class="row"><span class="tile t-plants"><svg class="ic"><use href="#i-sprout"/></svg></span>
+              <span class="what"><b>Heliconia</b><small>Jardin devant</small></span></div>
+            <div class="row"><span class="tile t-plants"><svg class="ic"><use href="#i-sprout"/></svg></span>
+              <span class="what"><b>Persil</b><small>Terrasse</small></span></div>
+          </div>
+          <h2 class="group-title">Tâches de la maison · 2</h2>
+          <div class="list">
+            <div class="row"><span class="tile t-waste"><svg class="ic"><use href="#i-trash"/></svg></span>
+              <span class="what"><b>Sortir la poubelle jaune</b><small>mar. une semaine sur deux</small></span></div>
+            <div class="row"><span class="tile t-pets"><svg class="ic"><use href="#i-fish"/></svg></span>
+              <span class="what"><b>Nourrir les poissons</b><small>lun., mer. et sam.</small></span></div>
+          </div>
+          <h2 class="group-title">Infos pratiques · 2</h2>
+          <div class="list">
+            <div class="row"><span class="tile t-infos"><svg class="ic"><use href="#i-key"/></svg></span>
+              <span class="what"><b>Wi-Fi</b></span></div>
+            <div class="row"><span class="tile t-infos"><svg class="ic"><use href="#i-key"/></svg></span>
+              <span class="what"><b>Code du portail</b></span></div>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="who">
+            <span class="face t-pool"><svg class="ic" style="width:30px;height:30px"><use href="#i-waves"/></svg></span>
+            <div><h1>Piscine</h1></div>
+            <div class="actions" style="margin-left:auto;display:flex;gap:8px">
+              <a class="btn ghost" href="#">Modifier</a>
+              <a class="btn primary" href="#formulaire"><svg class="ic"><use href="#i-plus"/></svg>Ajouter une tâche</a>
+            </div>
+          </div>
+          <div class="cols">
+            <div class="stack">
+              <div>
+                <h2 class="group-title">Entretien · 3</h2>
+                <div class="list">
+                  <div class="row"><span class="what"><b>Mesurer le pH et le chlore</b><small>chaque semaine après la dernière fois</small></span>
+                    <span class="meta late">il y a 3 j</span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                  <div class="row"><span class="what"><b>Vider les paniers des skimmers</b><small>chaque semaine</small></span>
+                    <span class="meta">aujourd'hui</span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                  <div class="row"><span class="what"><b>Nettoyer le filtre</b><small>tous les 3 mois</small></span>
+                    <span class="meta">dans 41 j</span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                </div>
+              </div>
+              <div>
+                <h2 class="group-title">Historique</h2>
+                <div class="card hist">
+                  <div>Vider les paniers des skimmers<span>Tom · 26 nov.</span></div>
+                  <div>Mesurer le pH et le chlore<span>Léa · 23 nov.</span></div>
+                  <div>Nettoyer le filtre<span>Léa · 12 sept.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div>
+                <h2 class="group-title">À savoir</h2>
+                <div class="card"><p>Filtre à sable, référence 47-210. Pompe à réarmer après une coupure de courant
+                  (bouton rouge dans le local technique).</p></div>
+              </div>
+              <div>
+                <h2 class="group-title">Photos · 2</h2>
+                <div class="photos"><i></i><i></i><a href="#"><svg class="ic"><use href="#i-plus"/></svg>Ajouter</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 3. Agenda ============================== -->
+<section class="screen" id="agenda">
+  <div class="notes">
+    <b>Agenda.</b> Déjà la page la plus adaptée à l'écran ; deux retouches.
+    <ol>
+      <li>Le jour choisi s'ouvre sous la semaine au lieu d'une fenêtre par-dessus : on garde la semaine sous les yeux
+        en cochant, et chaque jour a la place d'afficher ses tâches sur une ligne.</li>
+      <li>Les colonnes sont blanches et bordées ; le jour choisi est entouré, la date d'aujourd'hui est sur fond miel.
+        « Arroser 2 » devient la liste des plantes quand il y a la place.</li>
+    </ol>
+  </div>
+  <div class="window">
+    <aside class="side">
+      <div class="brand"><i></i>Easy Home</div>
+      <nav class="nav">
+        <a href="#aujourdhui"><svg class="ic"><use href="#i-list"/></svg>Tâches<span class="count">9</span></a>
+        <a class="on" href="#agenda"><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+        <a href="#maison"><svg class="ic"><use href="#i-house"/></svg>Maison</a>
+      </nav>
+      <div class="foot">
+        <small>Foyer : Maison du lagon</small>
+        <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="page" style="max-width:none;padding-left:32px;padding-right:32px">
+        <div class="head">
+          <div><h1>Agenda</h1>
+            <div class="range"><a href="#" aria-label="Semaine précédente"><svg class="ic"><use href="#i-left"/></svg></a>
+              Du 30 nov. au 6 déc.<a href="#" aria-label="Semaine suivante"><svg class="ic"><use href="#i-right"/></svg></a></div></div>
+          <div class="actions">
+            <span class="seg"><a class="on" href="#">Semaine</a><a href="#">Mois</a></span>
+            <a class="btn primary" href="#formulaire"><svg class="ic"><use href="#i-plus"/></svg>Ajouter une tâche</a>
+          </div>
+        </div>
+        <div class="agenda">
+          <div class="days">
+            <div><b>lun. 30</b><span class="ev late">Poubelle jaune</span><span class="ev late">pH et chlore</span><span class="ev late">Skimmers</span></div>
+            <div><b>mar. 1</b><span class="ev late">Savon noir</span></div>
+            <div><b>mer. 2</b><span class="ev t-pets">Poissons</span></div>
+            <div class="sel"><b class="today-label" title="Aujourd'hui">jeu. 3</b><span class="ev t-plants">Frangipanier</span><span class="ev t-plants">Heliconia</span><span class="ev t-plants">Persil</span><span class="ev t-pool">Skimmers</span></div>
+            <div><b>ven. 4</b><span class="ev t-plants">Heliconia</span><span class="ev t-plants">Persil</span></div>
+            <div><b>sam. 5</b><span class="ev t-pets">Poissons</span><span class="ev t-plants">Frangipanier</span></div>
+            <div><b>dim. 6</b></div>
+          </div>
+          <div class="stack day">
+            <div>
+              <h2 style="font-size:20px;margin-bottom:10px">Jeudi 3 décembre</h2>
+              <h2 class="group-title">À faire · 4</h2>
+              <div class="list">
+                <div class="row"><span class="what"><b>Arroser Frangipanier</b></span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="what"><b>Arroser Heliconia</b></span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="what"><b>Arroser Persil</b></span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+                <div class="row"><span class="what"><b>Vider les skimmers</b><small>Piscine</small></span><span class="done"><svg class="ic"><use href="#i-check"/></svg></span></div>
+              </div>
+            </div>
+            <a class="btn soft" href="#formulaire"><svg class="ic"><use href="#i-plus"/></svg>Ajouter le jeu. 3 déc.</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4. Formulaire ============================== -->
+<section class="screen" id="formulaire">
+  <div class="notes">
+    <b>Ajouter une tâche.</b>
+    <ol>
+      <li>Une colonne lisible (760 px), alignée sur le titre comme les autres pages, au lieu d'être centrée.</li>
+      <li>Les libellés à gauche des champs : le formulaire tient sur un écran sans défiler.</li>
+      <li>Les boutons à la fin, à droite, à leur taille : « Annuler » et « Ajouter la tâche ».</li>
+    </ol>
+  </div>
+  <div class="window">
+    <aside class="side">
+      <div class="brand"><i></i>Easy Home</div>
+      <nav class="nav">
+        <a href="#aujourdhui"><svg class="ic"><use href="#i-list"/></svg>Tâches<span class="count">9</span></a>
+        <a href="#agenda"><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+        <a class="on" href="#maison"><svg class="ic"><use href="#i-house"/></svg>Maison</a>
+      </nav>
+      <div class="foot">
+        <small>Foyer : Maison du lagon</small>
+        <a href="#"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="page">
+        <a class="crumb" href="#maison">← Maison</a>
+        <div class="head"><h1>Ajouter une tâche</h1></div>
+        <div class="form">
+          <div class="field"><label>Pour</label><div class="input">La maison</div></div>
+          <div class="field"><label>Tâche</label>
+            <div><div class="input">Ex. Sortir la poubelle jaune, aérer la cave</div>
+              <div class="pills" style="margin-top:8px"><span>Sortir la poubelle grise</span><span>Rentrer la poubelle jaune</span><span>Sortir les encombrants</span></div></div></div>
+          <div class="field"><label>Quand ?</label>
+            <div><div class="pills"><span>Une fois</span><span>Régulièrement</span><span class="on">Certains jours</span><span>Quand il le faut</span></div>
+              <p class="help">À dates fixes, même si c'est fait en retard.</p></div></div>
+          <div class="field"><label>Prochaine fois le</label>
+            <div><div class="input" style="max-width:220px">08/12/2026</div>
+              <p class="help">Chaque semaine, le mardi · prochaines fois : mar. 8, mar. 15 et mar. 22 déc.</p></div></div>
+          <div class="field"><label>Rappel le jour même</label>
+            <div><div class="input" style="max-width:220px">19:00</div>
+              <p class="help">Si la tâche est à ne pas rater : 2 relances au plus, jamais après 22 h.</p></div></div>
+          <div class="field"><label>À ne pas rater</label>
+            <div><label style="display:flex;gap:8px;align-items:center;padding-top:9px"><input type="checkbox" checked>
+              En rouge en tête de liste. Notée manquée dès le lendemain.</label></div></div>
+          <div class="field"><label>Comment faire</label><div class="input" style="min-height:76px">Ex. Sortir le bac jaune devant le portail, couvercle fermé.</div></div>
+          <div class="form-actions"><a class="btn ghost" href="#maison">Annuler</a><a class="btn primary" href="#">Ajouter la tâche</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

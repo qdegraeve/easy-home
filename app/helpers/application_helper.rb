@@ -141,11 +141,12 @@ module ApplicationHelper
 
   # Classes of a button or a link styled as one (UX review, "Bouton"): 48 px high, one action color.
   # Destructive actions use :danger, always behind a confirmation.
+  # block: as wide as the column on a phone, its own size on a computer (where a whole-width button reads as a bar).
   def button_class(variant = :primary, block: false)
     class_names(
       "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm",
       BUTTON_VARIANTS.fetch(variant),
-      "w-full": block
+      "w-full md:w-auto md:self-start": block
     )
   end
 
@@ -207,9 +208,12 @@ module ApplicationHelper
   SECTIONS = {
     tasks: %w[home today/waterings history],
     agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
+    shopping: %w[
+      shopping_items shopping_items/checks shopping_items/placements shopping_items/quantities shopping_clearances stores
+    ],
     house: %w[
-      house house_tasks tasks equipment plants plants/photos plants/analyses plants/analysis_questions households
-      locations
+      house house_tasks tasks equipment equipments/suggestions plants plants/photos plants/analyses
+      plants/analysis_questions households locations household_infos subject_photos
     ]
   }.freeze
 
@@ -221,7 +225,51 @@ module ApplicationHelper
     @show_tabs = !hotwire_native_app? && authenticated? && Current.user.present? && policy_scope(Household).exists?
   end
 
-  # Section of the tab bar the current page belongs to (nil for the settings).
+  # A row of a form (desktop mockups): the label above its field on a phone; on a computer, the label in a column of
+  # its own on the left and the rest (field, help) in one element on the right, rows separated by a hairline. A
+  # fieldset works too: its legend floats (form_label_class), which makes it a row's first cell.
+  def form_row_class(first: false)
+    class_names(
+      "md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:items-start md:gap-x-4 md:py-3.5",
+      "md:border-t md:border-line": !first
+    )
+  end
+
+  def form_label_class
+    "block text-sm font-semibold md:float-left md:pt-2.5"
+  end
+
+  # A row of the Maison inventory (house/inventory): on a computer, the one whose list is open beside it is marked.
+  def inventory_row_class(current)
+    class_names(
+      "flex min-h-14 items-center gap-3 px-3 py-2",
+      "bg-action-soft shadow-[inset_3px_0_0_var(--color-action)]": current
+    )
+  end
+
+  # A part of a sheet (plant, equipment): on a phone, only that of the current tab; on a computer, which has no
+  # tabs, all of them.
+  def sheet_part_class(current)
+    class_names("space-y-6", "hidden lg:block": !current)
+  end
+
+  # The parts of a sheet to render: in the Android app, only that of the current tab, as a hidden part would still
+  # send its native buttons (bridge--button); in a browser, all of them, a computer showing them together.
+  def sheet_parts(parts, current)
+    hotwire_native_app? ? [ current ] : parts
+  end
+
+  # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
+  def tab_link_class(current)
+    class_names(
+      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-11 md:flex-none md:flex-row",
+      "md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-sm",
+      "font-semibold text-action md:bg-action-soft md:text-action-strong": current,
+      "text-muted hover:text-ink md:hover:bg-subtle": !current
+    )
+  end
+
+  # Section of the tab bar the current page belongs to (nil for the settings, lit in the sidebar on a computer).
   def current_tab
     return if controller_path == "households" && action_name.in?(%w[index new create])
 
@@ -238,7 +286,8 @@ module ApplicationHelper
   end
 
   def back_link_to(text, url)
-    link_to(text, url, class: "text-sm text-muted underline") unless hotwire_native_app?
+    # data-back-link: hidden in Maison in columns, where the breadcrumb leads back (application.tailwind.css).
+    link_to(text, url, class: "text-sm text-muted underline", data: { "back-link": true }) unless hotwire_native_app?
   end
 
   # Form data for a confirmed action: the message, the label of the confirm button (the action itself, not

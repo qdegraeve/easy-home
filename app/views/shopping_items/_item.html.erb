@@ -1,0 +1,53 @@
+<%# An article of the list: a tap on the circle checks it (it goes to the basket) or unchecks it; a tap on its name
+    opens its sheet; the cross takes it out of the list without buying it (at once on the page, "Annuler" in the
+    toast). Who added it is shown when it is someone else. The look follows aria-pressed, which the page turns at once
+    on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
+    follows too, so that a second tap undoes the first. Just added without a store, the page offers the stores in
+    the row for a few seconds ("Ranger chez …", the placeTemplate of the list). Its quantity is a field of the row,
+    free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent: the
+    last value sent; -saved: the server's, put back if a sending fails).
+    Locals: item. %>
+<div
+  id="<%= dom_id(item) %>"
+  data-name="<%= item.name %>"
+  class="group/row flex min-h-14 flex-wrap items-center gap-x-3 px-3 py-1"
+>
+  <%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
+    <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
+    <button
+      type="submit"
+      aria-pressed="<%= item.checked? %>"
+      aria-label="<%= t(item.checked? ? ".uncheck" : ".check", name: item.name) %>"
+      data-label-pressed="<%= t(".uncheck", name: item.name) %>"
+      data-label-unpressed="<%= t(".check", name: item.name) %>"
+      class="group grid size-11 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-white"
+    >
+      <span
+        class="grid size-8 place-items-center rounded-full border-2 border-field bg-paper
+               group-aria-pressed:border-action group-aria-pressed:bg-action"
+      ><%= icon(:check, size: 18) %></span>
+    </button>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <%= link_to item.name, edit_shopping_item_path(item), aria: { label: t(".edit_label", name: item.name) },
+          class: "block py-1 font-medium group-has-[[aria-pressed=true]]/row:text-muted
+                  group-has-[[aria-pressed=true]]/row:line-through" %>
+    <% if item.added_by && item.added_by != Current.user %>
+      <p class="text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
+    <% end %>
+  </div>
+  <%= form_with url: shopping_item_quantity_path(item), method: :patch, class: "shrink-0",
+        data: { background_submit_sent: item.quantity.to_s, background_submit_saved: item.quantity.to_s } do %>
+    <%= text_field_tag :quantity, item.quantity, id: nil, maxlength: ShoppingItem::QUANTITY_MAX, autocomplete: "off",
+          enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
+          aria: { label: t(".quantity_label", name: item.name) },
+          data: { action: "change->background-submit#submitChanged" },
+          class: "h-10 w-20 rounded-lg border border-line bg-paper px-2 text-center text-sm
+                  group-has-[[aria-pressed=true]]/row:text-muted" %>
+  <% end %>
+  <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
+        form: { class: "shrink-0", data: { background_submit_remove: true } },
+        class: "-mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle hover:text-ink" do %>
+    <%= icon(:x, size: 20) %>
+  <% end %>
+</div>

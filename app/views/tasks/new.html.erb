@@ -1,4 +1,5 @@
-<div class="mx-auto max-w-md">
+<%# A readable column aligned on the title on a computer, its labels on the left (desktop mockups). %>
+<div class="mx-auto max-w-md md:mx-0 md:max-w-[760px]">
   <%# Back where it was opened from (Tâches, the agenda), else to its subject. %>
   <%= @return_to ? back_link_to(t(".back"), @return_to) : task_back_link(@subject) %>
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
@@ -7,19 +8,19 @@
   <% choices = task_subject_choices(@household, **keep) %>
   <% if choices.values.sum(&:size) > 1 %>
     <%# For what: choosing reloads the form for it (the subject comes from the URL only, never from the body). %>
-    <label class="mt-6 block">
-      <span class="block text-sm font-semibold"><%= t(".for") %></span>
+    <label class="<%= class_names("mt-6 block", form_row_class(first: true), "md:border-b md:border-line") %>">
+      <span class="<%= form_label_class %>"><%= t(".for") %></span>
       <select data-controller="navigate-select" data-action="navigate-select#visit" id="task-for"
-              class="mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3">
+              class="mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3 md:mt-0 md:py-2">
         <% current = new_task_path_for(@subject, **keep) %>
         <%= grouped_options_for_select(choices, current) %>
       </select>
     </label>
   <% end %>
 
-  <div class="mt-6">
+  <div class="mt-6 md:mt-2">
     <%= render "form", form: @form, url: @subject ? polymorphic_path([ @subject, :tasks ]) : tasks_path,
           method: :post, adding: true, house: @subject.nil?, suggestions: @suggestions, subject: @subject,
-          submit: t(".submit"), keep: %>
+          submit: t(".submit"), keep:, cancel_url: @return_to || @subject || house_tasks_path %>
   </div>
 </div>

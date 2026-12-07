@@ -29,7 +29,8 @@ RSpec.describe "Household infos", type: :request do
     get household_infos_path
 
     page = response.parsed_body
-    expect(page.css("main section h2").map { |heading| heading.text.squish })
+    # The groups of infos, not the inventory of Maison beside them (a computer).
+    expect(page.css("main section:not([aria-labelledby=inventory]) h2").map { |heading| heading.text.squish })
       .to eq([ "Internet", "Entrer dans la maison", "Compteurs et contacts" ])
     wifi = page.at_css("section[aria-labelledby=infos-internet] li")
     expect(wifi.text.squish).to include("Wi-Fi", "Réseau · Maison-Test", "Mot de passe ••••••", "Afficher", "Sensible")

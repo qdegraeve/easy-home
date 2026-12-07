@@ -21,6 +21,7 @@ module Members
           role:,
           guest_full_access: false,
           guest_read_only: false,
+          guest_shopping_access: false,
           access_starts_on: nil,
           access_ends_on: nil
         )

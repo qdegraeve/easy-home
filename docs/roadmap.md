@@ -79,8 +79,9 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [x] Conception des membres et invités : `docs/conception/membres-et-invites.md`, ADR 0019
 - [x] Membres et invités, en 6 PR (gestionnaires, invitation par lien, invités par sujet, suppression du compte),
   dans la branche `membres` (#111 à #117), à tester avant le merge dans `main`
+- [ ] Liste de courses partagée, en 6 PR : `docs/conception/liste-de-courses.md`
 - [x] Conception du partage : `docs/conception/partage-et-parrainage.md`, ADR 0024
-- [ ] Invité en lecture seule, accès à tout un type, parrainage : branche `partage`
+- [x] Invité en lecture seule, accès à tout un type, parrainage, panel admin (ADR 0024, 0025)
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
 
 ## L'IA sans le forfait du propriétaire

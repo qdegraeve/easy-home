@@ -22,5 +22,11 @@ RSpec.configure do |config|
         browser_options: { "no-sandbox" => nil }
       }
     )
+    # Reduced motion: Turbo then starts no View Transition (Maison in columns, HouseColumnsComponent), whose frozen
+    # pictures would catch a click made while they play.
+    page.driver.browser.page.command(
+      "Emulation.setEmulatedMedia",
+      features: [ { name: "prefers-reduced-motion", value: "reduce" } ]
+    )
   end
 end

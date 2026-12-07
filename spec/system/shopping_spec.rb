@@ -1,0 +1,136 @@
+require "rails_helper"
+
+# Critical journey: the shopping list (docs/conception/liste-de-courses.md). Filling it must be immediate: a name,
+# Enter, and the next one at once, the field empty and still focused (the keyboard stays open on a phone), what is
+# being typed kept when the list refreshes.
+RSpec.describe "Shopping list", type: :system do
+  def field
+    find_field("Ajouter un article…")
+  end
+
+  def sign_in(email)
+    visit root_path
+    fill_in "Ton adresse e-mail", with: email
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    go_to_tab("Courses")
+    expect(page).to have_css("h1", text: "Courses")
+  end
+
+  def rows
+    page.all("main li").map { |row| row.text.split("\n").first }
+  end
+
+  it "adds articles in a row, never twice, checks them, changes one, clears the basket and brings it back" do
+    create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    go_to_tab("Courses")
+    expect(page).to have_css("h1", text: "Courses")
+    expect(page).to have_content("Rien à acheter")
+
+    field.send_keys("lait", :enter)
+    field.send_keys("3 avocats", :enter)
+    field.send_keys("café", :enter, "beu")
+    expect(page).to have_css("li", text: "Café")
+    expect(rows).to eq([ "Lait", "Avocats", "Café" ])
+    expect(find_field("Quantité de « Avocats »").value).to eq("3")
+    expect(field.value).to eq("beu")
+    expect(page.evaluate_script("document.activeElement.name")).to eq("shopping_item[name]")
+    field.send_keys("rre", :enter)
+    expect(page).to have_css("li", text: "Beurre")
+    expect(field.value).to eq("")
+
+    # An amount with its unit, and the singular of an article already there (never a second line).
+    field.send_keys("500g de riz", :enter)
+    expect(page).to have_field("Quantité de « Riz »", with: "500 g")
+    field.send_keys("avocat x5", :enter)
+    expect(page).to have_field("Quantité de « Avocat »", with: "5")
+    expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre", "Riz" ])
+    click_on "Retirer « Riz » de la liste"
+    expect(page).to have_no_css("li", text: "Riz")
+
+    click_on "Cocher « Lait »"
+    expect(page).to have_content("Dans le panier · 1")
+    click_on "Cocher « Café »"
+    expect(page).to have_content("Dans le panier · 2")
+    click_on "Décocher « Café »"
+    expect(page).to have_content("Dans le panier · 1")
+    field.send_keys("Lait", :enter)
+    expect(page).to have_no_content("Dans le panier")
+    expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre" ])
+
+    # The quantity, typed in the row: saved on Enter, or when the field is left.
+    find_field("Quantité de « Avocat »").fill_in(with: "4").send_keys(:enter)
+    find_field("Quantité de « Café »").fill_in(with: "500 g")
+    field.click
+    expect(page).to have_field("Quantité de « Café »", with: "500 g")
+    expect(page).to have_css("[data-background-submit-sent='500 g']") # sent when the field was left
+    expect(page).to have_no_css("[data-controller~=background-submit][aria-busy]") # and saved
+    expect(ShoppingItem.order(:created_at).pluck(:name, :quantity).first(3))
+      .to eq([ [ "Lait", nil ], [ "Avocat", "4" ], [ "Café", "500 g" ] ])
+
+    click_on "Cocher « Lait »"
+    click_on "Vider les cochés"
+    expect(page).to have_content("1 article retiré de la liste.")
+    expect(page).to have_no_content("Dans le panier")
+    within("#toasts") { click_on "Annuler" }
+    expect(page).to have_content("1 article remis dans le panier.")
+    expect(page).to have_button("Décocher « Lait »")
+
+    # The cross takes it out at once, without buying it; Annuler brings it back with its quantity.
+    click_on "Retirer « Café » de la liste"
+    expect(page).to have_no_css("li", text: "Café")
+    expect(page).to have_content("« Café » retiré de la liste.")
+    within("#toasts") { click_on "Annuler" }
+    expect(page).to have_field("Quantité de « Café »", with: "500 g")
+
+    click_on "Modifier « Café »"
+    click_on "Retirer de la liste"
+    expect(page).to have_content("« Café » retiré de la liste.")
+    expect(page).to have_no_css("li", text: "Café")
+  end
+
+  it "shows on the phone of another member, without reloading, what one adds, checks and clears" do
+    quentin = create(:user, :with_household, email: "quentin@example.com", name: "Quentin")
+    create(:household_member, household: quentin.households.sole, role: :member,
+                              user: create(:user, email: "lea@example.com", name: "Léa"))
+    using_session(:lea) { sign_in("lea@example.com") }
+    sign_in("quentin@example.com")
+
+    field.send_keys("lait", :enter)
+    expect(page).to have_css("li", text: "Lait")
+    using_session(:lea) do
+      expect(page).to have_css("li", text: "ajouté par Quentin")
+      click_on "Cocher « Lait »"
+      expect(page).to have_content("Dans le panier · 1")
+    end
+
+    expect(page).to have_content("Dans le panier · 1")
+    click_on "Vider les cochés"
+    expect(page).to have_content("1 article retiré de la liste.")
+    using_session(:lea) do
+      expect(page).to have_no_content("Dans le panier")
+      expect(page).to have_content("Rien à acheter")
+    end
+  end
+  it "takes back a check made without network, says it, and keeps the page" do
+    household = create(:user, :with_household, email: "quentin@example.com").households.sole
+    create(:shopping_item, household:, name: "Lait")
+    sign_in("quentin@example.com")
+
+    field.send_keys("beu")
+    page.driver.browser.network.emulate_network_conditions(offline: true)
+    click_on "Cocher « Lait »"
+    expect(page).to have_css("[role=alert]", text: "Pas envoyé : vérifie le réseau, puis réessaie.")
+    expect(page).to have_button("Cocher « Lait »")
+    expect(field.value).to eq("beu")
+
+    page.driver.browser.network.emulate_network_conditions(offline: false)
+    click_on "Cocher « Lait »"
+    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_no_css("[role=alert]")
+  end
+end

@@ -12,6 +12,19 @@
     <%= t("members.guest_access.full_access") %>
   </label>
 
+  <%# The shopping list, apart from "Tout ouvrir" (docs/conception/liste-de-courses.md, § 4). %>
+  <label class="flex items-start gap-3 rounded-xl border border-field p-3">
+    <%= hidden_field_tag "guest_access[shopping_access]", "0", id: nil %>
+    <%= check_box_tag "guest_access[shopping_access]", "1", member.guest_shopping_access, class: "mt-0.5 h-5 w-5",
+          aria: { describedby: "guest_access_shopping_help" } %>
+    <span>
+      <span class="block font-medium"><%= t("members.guest_access.shopping_access") %></span>
+      <span id="guest_access_shopping_help" class="block text-[13px] text-muted">
+        <%= t("members.guest_access.shopping_access_help") %>
+      </span>
+    </span>
+  </label>
+
   <div class="space-y-1">
     <%= hidden_field_tag "guest_access[subjects][]", "", id: nil %>
     <% subjects.each do |option| %>

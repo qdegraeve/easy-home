@@ -7,8 +7,14 @@ import { application } from "./application"
 import AddressAutocompleteController from "./address_autocomplete_controller"
 application.register("address-autocomplete", AddressAutocompleteController)
 
+import AgendaPanelController from "./agenda_panel_controller"
+application.register("agenda-panel", AgendaPanelController)
+
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
+
+import BackgroundSubmitController from "./background_submit_controller"
+application.register("background-submit", BackgroundSubmitController)
 
 import Bridge__ButtonController from "./bridge/button_controller"
 application.register("bridge--button", Bridge__ButtonController)
@@ -24,6 +30,9 @@ application.register("hello", HelloController)
 
 import HistorySearchController from "./history_search_controller"
 application.register("history-search", HistorySearchController)
+
+import HouseColumnsController from "./house_columns_controller"
+application.register("house-columns", HouseColumnsController)
 
 import ModalController from "./modal_controller"
 application.register("modal", ModalController)
@@ -48,6 +57,9 @@ application.register("rhythm-preview", RhythmPreviewController)
 
 import SecretController from "./secret_controller"
 application.register("secret", SecretController)
+
+import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
+application.register("shopping-autocomplete", ShoppingAutocompleteController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
