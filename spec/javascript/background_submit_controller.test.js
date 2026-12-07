@@ -9,17 +9,25 @@ const LIST = `
   <div data-controller="background-submit" data-action="submit->background-submit#submit"
        data-background-submit-offline-message-value="Pas envoyé."
        data-background-submit-refused-message-value="Refusé."
-       data-background-submit-not-added-message-value="Pas ajouté :">
+       data-background-submit-not-added-message-value="Pas ajouté :"
+       data-background-submit-waiting-one-message-value="COUNT coche en attente"
+       data-background-submit-waiting-other-message-value="COUNT coches en attente">
     <form id="add" action="/courses" method="post">
       <input name="shopping_item[name]" data-background-submit-target="field">
     </form>
     <p role="alert" hidden data-background-submit-target="status"></p>
+    <p role="status" hidden data-background-submit-target="waiting"></p>
     <ul data-background-submit-target="pendingList"></ul>
     <template data-background-submit-target="pendingTemplate"><li><span data-name></span></li></template>
     <form id="check" action="/courses/1/check" method="post" data-background-submit-toggle>
       <input type="hidden" name="_method" value="delete">
       <button aria-pressed="true" aria-label="Décocher « Lait »"
               data-label-pressed="Décocher « Lait »" data-label-unpressed="Cocher « Lait »"></button>
+    </form>
+    <form id="check-2" action="/courses/2/check" method="post" data-background-submit-toggle>
+      <input type="hidden" name="_method" value="post">
+      <button aria-pressed="false" aria-label="Cocher « Café »"
+              data-label-pressed="Décocher « Café »" data-label-unpressed="Cocher « Café »"></button>
     </form>
     <form id="clear" action="/courses/clearance" method="post" data-background-submit-ignore></form>
   </div>`
@@ -28,6 +36,7 @@ describe("forms of the shopping list, sent in the background", () => {
   let application, answers
 
   beforeEach(async () => {
+    window.localStorage.clear()
     document.body.innerHTML = LIST
     // Each request waits until the test answers it: the sendings (POST) and the refreshes of the list (GET).
     answers = []
@@ -115,7 +124,7 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(refreshes()).toHaveLength(0)
   })
 
-  it("checks or unchecks at once, and a second tap undoes the first", async () => {
+  it("checks or unchecks at once, a second tap undoes the first, and only the last one goes", async () => {
     const method = document.querySelector("#check input[name=_method]")
 
     button().click()
@@ -128,7 +137,77 @@ describe("forms of the shopping list, sent in the background", () => {
 
     await settle()
     await answer(0)
-    expect(sent()).toEqual([["/courses/1/check", "delete"], ["/courses/1/check", "post"]])
+    expect(sent()).toEqual([["/courses/1/check", "post"]])
+    expect(window.localStorage.length).toBe(0)
+  })
+
+  it("keeps a check made without network checked, says it waits, and sends it when the network is back",
+    async () => {
+      const counts = []
+      document.addEventListener("background-submit:counted", ({ detail }) => counts.push(detail.count))
+      const waiting = () => document.querySelector("[role=status]")
+      const second = () => document.querySelector("#check-2 button")
+
+      second().click()
+      await settle()
+      answers[0].reject(new TypeError("offline"))
+      await settle()
+      button().click()
+      await settle()
+      answers[1].reject(new TypeError("offline"))
+      await settle()
+
+      expect(second().getAttribute("aria-pressed")).toBe("true")
+      expect(button().getAttribute("aria-pressed")).toBe("false")
+      expect(counts.slice(-2)).toEqual([2, 1])
+      expect(waiting().hidden).toBe(false)
+      expect(waiting().textContent).toBe("2 coches en attente")
+      expect(status().hidden).toBe(true)
+      expect(JSON.parse(window.localStorage.getItem("shopping-waiting-checks")))
+        .toEqual([["http://localhost:3000/courses/2/check", "post"], ["http://localhost:3000/courses/1/check", "delete"]])
+
+      window.dispatchEvent(new Event("online"))
+      await settle()
+      await answer(2)
+      await answer(3)
+      expect(sent().slice(2)).toEqual([["/courses/2/check", "post"], ["/courses/1/check", "delete"]])
+      expect(waiting().hidden).toBe(true)
+      expect(window.localStorage.length).toBe(0)
+      expect(refreshes()).toHaveLength(1)
+    })
+
+  it("shows again on a refreshed page, and on a page opened again, the checks still waiting", async () => {
+    const second = () => document.querySelector("#check-2 button")
+    second().click()
+    await settle()
+    answers[0].reject(new TypeError("offline"))
+    await settle()
+
+    broadcastRefresh()
+    const morphed = vi.mocked(Turbo.morphChildren)
+    morphed.mockImplementationOnce((element) => {
+      element.querySelector("#check-2 button").setAttribute("aria-pressed", "false")
+    })
+    await answer(1, { ok: true, headers: new Headers(), text: async () => `<main>${LIST}</main>` })
+    expect(second().getAttribute("aria-pressed")).toBe("true")
+
+    application.stop()
+    document.body.innerHTML = LIST
+    application = Application.start()
+    application.register("background-submit", BackgroundSubmitController)
+    await settle()
+    expect(second().getAttribute("aria-pressed")).toBe("true")
+    expect(sent().at(-1)).toEqual(["/courses/2/check", "post"])
+  })
+
+  it("forgets a check refused by the server, says it, and shows the list of the server", async () => {
+    button().click()
+    await settle()
+    await answer(0, { ok: false, status: 404, headers: new Headers() })
+
+    expect(window.localStorage.length).toBe(0)
+    expect(status().textContent).toBe("Refusé.")
+    expect(refreshes()).toHaveLength(1)
   })
 
   it("sends one after the other, then fetches the list once and morphs it with the toasts", async () => {
@@ -163,16 +242,11 @@ describe("forms of the shopping list, sent in the background", () => {
     field().value = "beu"
     answers[1].resolve({ ok: false, status: 500 })
     await settle()
-    button().click()
-    await settle()
-    answers[2].reject(new TypeError("offline"))
-    await settle()
 
     expect(field().value).toBe("beu")
     expect(pendingRows()).toEqual([])
-    expect(button().getAttribute("aria-pressed")).toBe("true")
     expect(status().hidden).toBe(false)
-    expect(status().textContent).toBe("Pas envoyé. Pas ajouté : café.")
+    expect(status().textContent).toBe("Refusé. Pas ajouté : café.")
     expect(failures).toHaveBeenCalled()
     document.removeEventListener("background-submit:failed", failures)
     expect(refreshes()).toHaveLength(0)
@@ -180,7 +254,7 @@ describe("forms of the shopping list, sent in the background", () => {
     field().value = ""
     add("thé")
     await settle()
-    answers[3].reject(new TypeError("offline"))
+    answers[2].reject(new TypeError("offline"))
     await settle()
     expect(field().value).toBe("thé")
   })

@@ -5,11 +5,12 @@ import { Controller } from "@hotwired/stimulus"
 // any more. On a computer the same dialog is shown in the page (CSS) and the button hidden.
 //
 // It closes on a click outside, on Escape (native) and on its close button. The list is refreshed by morphing
-// (background_submit_controller.js, a member checking elsewhere): the dialog stays open meanwhile, and the button
-// bounces when the number grows.
+// (background_submit_controller.js, a member checking elsewhere): the dialog stays open meanwhile. The number follows
+// the checks at once, before the server, network or not (background-submit:counted); the button bounces when it
+// grows. An article checked without network stays in its store until it is sent: the dialog shows it then.
 export default class extends Controller {
-  static targets = ["button", "dialog"]
-  static values = { count: Number }
+  static targets = ["button", "number", "dialog"]
+  static values = { count: Number, labelOne: String, labelOther: String }
 
   connect() {
     this.keepOpen = (event) => {
@@ -53,7 +54,15 @@ export default class extends Controller {
     if ("backgroundSubmitRemove" in event.target.dataset) this.close()
   }
 
+  // The number of the page, counted by background_submit_controller.js: shown even when the value is the same, since
+  // a refresh of the list puts the server's number back first.
+  count({ detail: { count } }) {
+    this.countValue = count
+    this.#showCount()
+  }
+
   countValueChanged(count, previous) {
+    this.#showCount()
     if (!this.shown || count <= previous || !this.hasButtonTarget) return
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
 
@@ -61,5 +70,14 @@ export default class extends Controller {
       [{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
       { duration: 300, easing: "ease-out" }
     )
+  }
+
+  #showCount() {
+    if (this.hasNumberTarget) this.numberTarget.textContent = this.countValue
+    if (!this.hasButtonTarget) return
+
+    this.buttonTarget.hidden = this.countValue === 0
+    const label = this.countValue <= 1 ? this.labelOneValue : this.labelOtherValue
+    if (label) this.buttonTarget.setAttribute("aria-label", label.replace("COUNT", this.countValue))
   }
 }

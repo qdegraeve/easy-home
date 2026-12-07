@@ -13,7 +13,9 @@
      data-controller="background-submit" data-action="submit->background-submit#submit"
      data-background-submit-offline-message-value="<%= t(".offline") %>"
      data-background-submit-refused-message-value="<%= t(".refused") %>"
-     data-background-submit-not-added-message-value="<%= t(".not_added") %>">
+     data-background-submit-not-added-message-value="<%= t(".not_added") %>"
+     data-background-submit-waiting-one-message-value="<%= t(".waiting.one", count: "COUNT") %>"
+     data-background-submit-waiting-other-message-value="<%= t(".waiting.other", count: "COUNT") %>">
   <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store).
       A computer shows every store in a column instead: the chips there only while one is chosen, to go back. %>
   <% manage_stores = policy(Store.new(household: @household)).create? %>
@@ -76,6 +78,10 @@
   </div>
   <p role="alert" hidden data-background-submit-target="status"
      class="-mt-4 rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert-text"></p>
+  <%# Checks made without network, sent when it is back: said while they wait, in view when scrolling the shop. %>
+  <p role="status" hidden data-background-submit-target="waiting"
+     class="sticky top-2 z-10 mx-auto -mt-4 w-fit rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white
+            shadow-lg"></p>
 
   <% if @groups.empty? %>
     <% empty_title = @selected_store ? t(".empty_store_title", store: @selected_store.name) : t(".empty_title") %>
@@ -99,21 +105,30 @@
     <%# The basket. On a phone, hidden in a dialog opened from its button, whose number grows at each check (as the
         basket of a shop): checking never sends the page down to it. On a computer, the same dialog is shown in the
         page, beside the stores (basket_controller.js). %>
-    <%= tag.div data: { controller: "basket", "basket-count-value": @in_basket.size },
+    <%= tag.div data: {
+          controller: "basket",
+          action: "background-submit:counted@document->basket#count",
+          "basket-count-value": @in_basket.size,
+          "basket-label-one-value": t(".basket_label.one", count: "COUNT"),
+          "basket-label-other-value": t(".basket_label.other", count: "COUNT")
+        },
           class: "min-[75rem]:sticky min-[75rem]:top-4" do %>
+      <%# Hidden while empty: the first check made without network shows it. %>
+      <%= tag.button type: "button", hidden: @in_basket.empty?,
+            aria: { haspopup: "dialog", label: t(".basket_label", count: @in_basket.size) },
+            data: { action: "basket#open", "basket-target": "button" },
+            class: [
+              "fixed right-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold",
+              "text-white shadow-lg lg:hidden",
+              show_tabs? ? "bottom-20" : "bottom-4"
+            ] do %>
+        <%= icon(:shopping_cart, size: 20) %><%= t(".basket_button") %>
+        <span data-basket-target="number"
+              class="grid min-w-6 place-items-center rounded-full bg-white px-1.5 text-sm text-ink">
+          <%= @in_basket.size %>
+        </span>
+      <% end %>
       <% if @in_basket.any? %>
-        <%= tag.button type: "button", aria: { haspopup: "dialog", label: t(".basket_label", count: @in_basket.size) },
-              data: { action: "basket#open", "basket-target": "button" },
-              class: [
-                "fixed right-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold",
-                "text-white shadow-lg lg:hidden",
-                show_tabs? ? "bottom-20" : "bottom-4"
-              ] do %>
-          <%= icon(:shopping_cart, size: 20) %><%= t(".basket_button") %>
-          <span class="grid min-w-6 place-items-center rounded-full bg-white px-1.5 text-sm text-ink">
-            <%= @in_basket.size %>
-          </span>
-        <% end %>
         <%# A cross, or an error of the list (shown at the top of the page), closes it: its toast ("Annuler") and its
             message would stay under the dialog. %>
         <dialog id="basket" aria-labelledby="basket-title" data-basket-target="dialog"

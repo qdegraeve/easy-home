@@ -273,7 +273,7 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
 /* The basket button of the shopping list on a phone (shopping_items/index.html.erb) sits where the toasts appear:
    while it is shown, the toasts rise above it, so that "Annuler" never hides it nor the other way round. */
 @media (width < 64rem) {
-  body:has([data-basket-target="button"]) #toasts {
+  body:has([data-basket-target="button"]:not([hidden])) #toasts {
     padding-bottom: 5rem;
   }
 }
