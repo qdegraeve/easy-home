@@ -7,8 +7,12 @@ describe("basket controller", () => {
 
   const start = async (count) => {
     document.body.innerHTML = `
-      <div id="basket-wrapper" data-controller="basket" data-basket-count-value="${count}">
-        <button id="open" data-basket-target="button" data-action="basket#open">Panier</button>
+      <div id="basket-wrapper" data-controller="basket" data-basket-count-value="${count}"
+           data-action="background-submit:counted@document->basket#count"
+           data-basket-label-one-value="Panier : COUNT article" data-basket-label-other-value="Panier : COUNT articles">
+        <button id="open" data-basket-target="button" data-action="basket#open">
+          Panier <span id="number" data-basket-target="number">${count}</span>
+        </button>
         <dialog id="dialog" data-basket-target="dialog"
                 data-action="click->basket#closeOutside submit->basket#closeOnRemove">
           <p id="inside">Lait</p>
@@ -67,6 +71,28 @@ describe("basket controller", () => {
     submit("quantity")
     expect(dialog().open).toBe(true)
     submit("remove")
+    expect(dialog().open).toBe(false)
+  })
+
+  it("shows the number counted by the list at once, its label, and hides the button when empty", async () => {
+    await start(1)
+    const counted = (value) => {
+      document.dispatchEvent(new CustomEvent("background-submit:counted", { detail: { count: value } }))
+    }
+    const button = () => document.getElementById("open")
+
+    counted(3)
+    expect(document.getElementById("number").textContent).toBe("3")
+    expect(button().getAttribute("aria-label")).toBe("Panier : 3 articles")
+    expect(button().hidden).toBe(false)
+    document.getElementById("number").textContent = "2" // a refresh puts the number of the server back
+    counted(3)
+    expect(document.getElementById("number").textContent).toBe("3")
+    counted(1)
+    expect(button().getAttribute("aria-label")).toBe("Panier : 1 article")
+    click("open")
+    counted(0)
+    expect(button().hidden).toBe(true)
     expect(dialog().open).toBe(false)
   })
 

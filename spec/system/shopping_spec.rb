@@ -128,21 +128,29 @@ RSpec.describe "Shopping list", type: :system do
       expect(page).to have_content("Rien à acheter")
     end
   end
-  it "takes back a check made without network, says it, and keeps the page" do
+  it "keeps a check made without network, says it waits, and sends it when the network is back" do
     household = create(:user, :with_household, email: "quentin@example.com").households.sole
-    create(:shopping_item, household:, name: "Lait")
+    milk = create(:shopping_item, household:, name: "Lait")
     sign_in("quentin@example.com")
 
     field.send_keys("beu")
     page.driver.browser.network.emulate_network_conditions(offline: true)
     click_on "Cocher « Lait »"
-    expect(page).to have_css("[role=alert]", text: "Pas envoyé : vérifie le réseau, puis réessaie.")
-    expect(page).to have_button("Cocher « Lait »")
-    expect(field.value).to eq("beu")
-
-    page.driver.browser.network.emulate_network_conditions(offline: false)
-    click_on "Cocher « Lait »"
+    expect(page).to have_css("[role=status]", text: "Pas de réseau : 1 coche partira à son retour")
+    expect(page).to have_button("Décocher « Lait »")
     expect(page).to have_button("Panier : 1 article")
     expect(page).to have_no_css("[role=alert]")
+    expect(field.value).to eq("beu")
+    expect(milk.reload).not_to be_checked
+    # The basket was empty: it opens all the same, and says the check waits.
+    click_on "Panier : 1 article"
+    within("dialog#basket") { expect(page).to have_content("Pas de réseau : 1 coche partira à son retour") }
+    click_on "Fermer le panier"
+
+    page.driver.browser.network.emulate_network_conditions(offline: false)
+    expect(page).to have_no_css("[role=status]")
+    click_on "Panier : 1 article"
+    within("dialog#basket") { expect(page).to have_button("Décocher « Lait »") }
+    expect(milk.reload).to be_checked
   end
 end

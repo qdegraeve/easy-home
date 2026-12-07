@@ -355,6 +355,9 @@ fr:
       offline: "Pas envoyé : vérifie le réseau, puis réessaie."
       refused: "Pas envoyé : recharge la page, puis réessaie."
       not_added: "Pas ajouté :"
+      waiting:
+        one: "Pas de réseau : 1 coche partira à son retour"
+        other: "Pas de réseau : %{count} coches partiront à son retour"
       empty_title: "Rien à acheter"
       empty_body: "Tape un article ci-dessus : tout le foyer le voit aussitôt."
       basket: "Dans le panier"
