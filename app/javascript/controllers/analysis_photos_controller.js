@@ -5,7 +5,8 @@ import { shrink } from "../lib/photo_shrinker"
 // "Prendre une photo" adds one photo (the camera gives one at a time), previewed in the grid with a button to take it
 // back. Its file field goes into the preview, and a fresh empty one waits for the next photo: the form sends them all,
 // without DataTransfer (missing in some web views) to gather files. The photo is shrunk first (lib/photo_shrinker.js).
-// The button is disabled once the analysis has as many photos as it can take, checked ones included.
+// Once the analysis has as many photos as it can take, checked ones included, the button and the unchecked boxes are
+// disabled: one more would make the server refuse the form, and the photos taken would be lost.
 export default class extends Controller {
   static targets = ["input", "button", "full", "template", "preview", "checkbox"]
   static values = { max: Number }
@@ -50,6 +51,7 @@ export default class extends Controller {
   refresh() {
     const full = this.checkboxTargets.filter((box) => box.checked).length + this.previewTargets.length >= this.maxValue
     this.buttonTarget.disabled = full
+    this.checkboxTargets.forEach((box) => { box.disabled = full && !box.checked }) // a disabled box is not sent
     this.fullTarget.hidden = !full
   }
 

@@ -111,4 +111,17 @@ describe("analysis photos controller", () => {
     box.dispatchEvent(new Event("input"))
     expect(button().disabled).toBe(true)
   })
+
+  it("disables the unchecked photos once the analysis is full, never the checked ones", async () => {
+    await mount(1)
+    const boxes = () => [ ...document.querySelectorAll("input[type=checkbox]") ]
+
+    await take(photo("first.jpg"))
+    await take(photo("second.jpg"))
+    expect(boxes().map((box) => box.disabled)).toEqual([ false, true, true ])
+
+    previews()[0].querySelector("button").click()
+    await tick()
+    expect(boxes().map((box) => box.disabled)).toEqual([ false, false, false ])
+  })
 })
