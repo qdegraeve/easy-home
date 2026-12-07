@@ -22,6 +22,8 @@ RSpec.configure do |config|
         browser_options: { "no-sandbox" => nil }
       }
     )
+    # Chrome's start, out of the budget: timed here, before the command below starts it (spec/support/time_budget.rb).
+    TimeBudget.time_browser_boot { page.driver.browser }
     # Reduced motion: Turbo then starts no View Transition (Maison in columns, HouseColumnsComponent), whose frozen
     # pictures would catch a click made while they play.
     page.driver.browser.page.command(
