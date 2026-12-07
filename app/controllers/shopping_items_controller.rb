@@ -21,6 +21,8 @@ class ShoppingItemsController < ApplicationController
     @in_basket, to_buy = items.partition(&:checked?)
     @aisles = Shopping::Aisles.for(household_items.distinct.pluck(:aisle))
     @groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store).to_a
+    # A computer shows every store, to add into it from its column; not while a chip is chosen.
+    @empty_stores = @selected_store ? [] : @stores - @groups.map(&:store)
     @catalogue = { products: catalogue_products, inList: items.map(&:key) }
   end
 

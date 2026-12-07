@@ -40,6 +40,14 @@
   --color-gear-soft: #eee9ff;
   --color-infos: #934875;
   --color-infos-soft: #ffe4f2;
+  /* The tints of the stores of the shopping list, given in turn (ShoppingHelper): muted text keeps 4.5:1 on them,
+     field 3:1. */
+  --color-store-1: #fdeedd;
+  --color-store-2: #e3f2ea;
+  --color-store-3: #e9ecfb;
+  --color-store-4: #fbe9f0;
+  --color-store-5: #e1f1f7;
+  --color-store-6: #f5f0d9;
 
   /* Rounder groups and sheets than Tailwind's defaults. */
   --radius-2xl: 1.25rem;
