@@ -58,9 +58,9 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_no_button("Décocher « Lait »")
     click_on "Cocher « Café »"
     click_on "Panier : 2 articles"
-    within("dialog#basket") { click_on "Décocher « Café »" }
+    within("dialog#basket") { click_on "Remettre « Café » dans la liste" }
     expect(page).to have_button("Panier : 1 article")
-    within("dialog#basket") { expect(page).to have_no_button("Décocher « Café »") } # still open
+    within("dialog#basket") { expect(page).to have_no_content("Café") } # still open
     click_on "Fermer le panier"
     field.send_keys("Lait", :enter)
     expect(page).to have_no_css("button[aria-haspopup=dialog]")
@@ -150,7 +150,7 @@ RSpec.describe "Shopping list", type: :system do
     page.driver.browser.network.emulate_network_conditions(offline: false)
     expect(page).to have_no_css("[role=status]")
     click_on "Panier : 1 article"
-    within("dialog#basket") { expect(page).to have_button("Décocher « Lait »") }
+    within("dialog#basket") { expect(page).to have_button("Remettre « Lait » dans la liste") }
     expect(milk.reload).to be_checked
   end
 end

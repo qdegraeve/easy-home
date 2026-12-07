@@ -1,33 +1,21 @@
-<%# An article of the list: a tap on the circle checks it (it goes to the basket) or unchecks it; a tap on its name
-    opens its sheet; the cross takes it out of the list without buying it (at once on the page, "Annuler" in the
-    toast). Who added it is shown when it is someone else. The look follows aria-pressed, which the page turns at once
-    on a tap (background_submit_controller.js, data-background-submit-toggle) before the server answers; _method
-    follows too, so that a second tap undoes the first. Just added without a store, the page offers the stores in
-    the row for a few seconds ("Où l'acheter ?", the placeTemplate of the list). Its quantity is a field of the row,
-    free text ("2", "500 g"), saved when left or on Enter, only when it changed (data-background-submit-sent: the
-    last value sent; -saved: the server's, put back if a sending fails). Framed only when touched: the list reads as a
-    list, not a form.
-    Locals: item. %>
+<%# locals: (item:, in_basket: false) %>
+<%# An article of the list: a tap on the circle checks it (it goes to the basket); a tap on its name opens its sheet;
+    the cross takes it out of the list without buying it (at once on the page, "Annuler" in the toast). In the
+    basket, no circle: the arrow puts it back in the list (unchecks it), the bin takes it out, two gestures that
+    cannot be mistaken for one another. Who added it is shown when it is someone else. The look follows
+    aria-pressed, which the page turns at once on a tap (background_submit_controller.js,
+    data-background-submit-toggle) before the server answers; _method follows too, so that a second tap undoes the
+    first. Just added without a store, the page offers the stores in the row for a few seconds ("Où l'acheter ?",
+    the placeTemplate of the list). Its quantity is a field of the row, free text ("2", "500 g"), saved when left or
+    on Enter, only when it changed (data-background-submit-sent: the last value sent; -saved: the server's, put back
+    if a sending fails). Framed only when touched: the list reads as a list, not a form. %>
 <div
   id="<%= dom_id(item) %>"
   data-name="<%= item.name %>"
   class="group/row flex min-h-14 flex-wrap items-center gap-x-1 px-1 py-1"
 >
-  <%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
-    <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
-    <button
-      type="submit"
-      aria-pressed="<%= item.checked? %>"
-      aria-label="<%= t(item.checked? ? ".uncheck" : ".check", name: item.name) %>"
-      data-label-pressed="<%= t(".uncheck", name: item.name) %>"
-      data-label-unpressed="<%= t(".check", name: item.name) %>"
-      class="group grid size-11 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-white"
-    >
-      <span
-        class="grid size-8 place-items-center rounded-full border-2 border-field bg-paper
-               group-aria-pressed:border-action group-aria-pressed:bg-action"
-      ><%= icon(:check, size: 18) %></span>
-    </button>
+  <% unless in_basket %>
+    <%= render "shopping_items/check", item: %>
   <% end %>
   <div class="min-w-0 flex-1">
     <%= link_to item.name, edit_shopping_item_path(item), aria: { label: t(".edit_label", name: item.name) },
@@ -47,9 +35,12 @@
                   placeholder:text-field lg:w-16 hover:border-line focus:border-field focus:bg-paper focus:text-ink
                   group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
   <% end %>
+  <% if in_basket %>
+    <%= render "shopping_items/put_back", item: %>
+  <% end %>
   <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
         form: { class: "shrink-0", data: { background_submit_remove: true } },
         class: "-mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle hover:text-ink" do %>
-    <%= icon(:x, size: 20) %>
+    <%= icon(in_basket ? :trash_2 : :x, size: 20) %>
   <% end %>
 </div>

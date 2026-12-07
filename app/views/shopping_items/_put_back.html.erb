@@ -1,0 +1,17 @@
+<%# locals: (item:) %>
+<%# An article of the basket put back in the list: unchecked, sent as the circle of the list
+    (data-background-submit-toggle), but drawn as an arrow back. Until the list comes back from the server, the row
+    stays here, unchecked: a second tap puts it back in the basket, and its label says so. aria-pressed, which the
+    page reads to count the basket, also tells a screen reader whether the article is in the basket. %>
+<%= form_with url: shopping_item_check_path(item), method: :post, class: "shrink-0",
+      data: { background_submit_toggle: true } do %>
+  <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
+  <button
+    type="submit"
+    aria-pressed="<%= item.checked? %>"
+    aria-label="<%= t(item.checked? ? ".put_back" : ".put_in_basket", name: item.name) %>"
+    data-label-pressed="<%= t(".put_back", name: item.name) %>"
+    data-label-unpressed="<%= t(".put_in_basket", name: item.name) %>"
+    class="grid size-11 place-items-center rounded-full text-muted hover:bg-subtle hover:text-ink"
+  ><%= icon(:undo_2, size: 20) %></button>
+<% end %>

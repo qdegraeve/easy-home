@@ -368,9 +368,13 @@ fr:
       close_basket: "Fermer le panier"
       nothing_here: "Rien à acheter ici."
       clear: "Vider le panier"
-    item:
+    check:
       check: "Cocher « %{name} »"
       uncheck: "Décocher « %{name} »"
+    put_back:
+      put_back: "Remettre « %{name} » dans la liste"
+      put_in_basket: "Remettre « %{name} » au panier"
+    item:
       added_by: "ajouté par %{name}"
       edit_label: "Modifier « %{name} »"
       quantity_placeholder: "Qté"
