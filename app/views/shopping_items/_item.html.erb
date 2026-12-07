@@ -43,8 +43,8 @@
           enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
           aria: { label: t(".quantity_label", name: item.name) },
           data: { action: "change->background-submit#submitChanged" },
-          class: "h-10 w-16 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
-                  placeholder:text-field hover:border-line focus:border-field focus:bg-paper focus:text-ink
+          class: "h-10 w-20 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
+                  placeholder:text-field lg:w-16 hover:border-line focus:border-field focus:bg-paper focus:text-ink
                   group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
   <% end %>
   <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
