@@ -345,6 +345,9 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - Archiver une plante désactive sa tâche et supprime l'échéance ouverte ; restaurer la recalcule depuis le dernier
   arrosage.
 - Ajouter une plante avec une photo : création de la `Plant` et de sa première `Photo`, puis analyse en job.
+- Demander une analyse (`Plants::RequestAnalysis`) : 1 à 5 photos, cochées parmi celles de la plante et/ou prises
+  dans le formulaire. Une photo prise rejoint le suivi photo (`Photos::Add`, comme depuis l'onglet Photos) dans la même
+  transaction que l'analyse : une photo illisible n'ajoute rien. Une plante sans photo arrive sur la prise de photo.
 - Les propositions d'une analyse terminée s'acceptent une à une, par un bouton (plante non archivée) :
   - l'espèce (`Plants::AcceptSpecies`) remplit `species` avec le nom scientifique et `species_source: ai` ; corrigée
     ensuite à la main, elle passe en `species_source: user` ;

@@ -110,6 +110,44 @@ RSpec.describe "Plant analyses", type: :request do
     expect(response.body).to include("&lt;a href=")
   end
 
+  it "offers the analysis of a plant without photo, its form leading to taking one" do
+    bare = create(:plant, :watered, household:, name: "Ficus")
+    sign_in(user)
+
+    get plant_path(bare)
+    expect(response.body).to include("Nouvelle analyse")
+    get new_plant_analysis_path(bare)
+
+    expect(response.parsed_body.text).to include("Cette plante n'a pas encore de photo", "Prendre une photo")
+    expect(response.body).to include('name="plant_analysis[new_photos][]"')
+    # Never restored from the Turbo cache, with photo previews but no files.
+    expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
+    expect(response.body).not_to include("Analyser la photo du")
+  end
+
+  it "adds a photo taken in the form to the plant's photos and analyses it with the checked one" do
+    sign_in(user)
+
+    params = { plant_analysis: { photo_ids: [ photo.id ], new_photos: [ fixture_file_upload("plant.png", "image/png") ] } }
+    expect { post plant_analyses_path(plant), params: }.to change(plant.photos, :count).by(1)
+
+    analysis = plant.analyses.sole
+    expect(response).to redirect_to(plant_analysis_path(plant, analysis))
+    expect(analysis.photos).to contain_exactly(photo, plant.photos.where.not(id: photo.id).sole)
+  end
+
+  it "re-renders the form, asking to take the photos again, when a new photo cannot be read" do
+    sign_in(user)
+
+    params = { plant_analysis: { new_photos: [ fixture_file_upload("not_an_image.jpg", "image/jpeg") ] } }
+    post plant_analyses_path(plant), params: params
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Photo prise n&#39;est pas une image JPEG, PNG ou WebP lisible")
+    expect(response.body).to include("Reprends tes photos")
+    expect(plant.photos.count).to eq(1)
+  end
+
   it "re-renders the form when more than 5 photos are chosen" do
     ids = create_list(:photo, 5, plant:).map(&:id) + [ photo.id ]
     sign_in(user)
@@ -236,6 +274,17 @@ RSpec.describe "Plant analyses", type: :request do
       post plant_analyses_path(plant)
 
       expect(response).to have_http_status(:forbidden)
+    end
+
+    it "hides the plant from a guest it is not shared with, adding no photo through an analysis" do
+      guest_membership = create(:household_member, household:, role: :guest)
+      sign_in(guest_membership.user)
+
+      params = { plant_analysis: { new_photos: [ fixture_file_upload("plant.png", "image/png") ] } }
+      post plant_analyses_path(plant), params: params
+
+      expect(response).to have_http_status(:not_found)
+      expect(plant.photos.count).to eq(1)
     end
   end
 end

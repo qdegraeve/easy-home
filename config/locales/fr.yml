@@ -22,7 +22,7 @@ fr:
         plant_analysis:
           attributes:
             photo_ids:
-              blank: "à analyser : ajoute d'abord une photo"
+              blank: "à analyser : prends ou choisis au moins une photo"
               too_many: "à analyser : %{count} au maximum"
               invalid: "à analyser : choisis parmi les photos de cette plante"
         photo:
@@ -40,6 +40,7 @@ fr:
         photo: "Photo"
       plant_analysis:
         photo_ids: "Photos"
+        new_photos: "Photo prise"
         note: "Une question, une remarque ? (facultatif)"
       photo:
         file: "Photo"
@@ -990,8 +991,16 @@ fr:
           other: "%{count} propositions à valider"
       new:
         title: "Nouvelle analyse"
-        intro: "Choisis jusqu'à %{max} photos."
+        intro: "Prends une photo ou choisis-en parmi les siennes, jusqu'à %{max}."
+        intro_without_photo: "Cette plante n'a pas encore de photo : prends-la en photo pour l'analyser."
         photos: "Photos à analyser"
+        photos_again: "Reprends tes photos : un formulaire refusé ne les garde pas."
+        take_photo: "Prendre une photo"
+        new_photo: "Nouvelle photo"
+        new_photo_preview: "Photo prise à l'instant"
+        new_photo_date: "Nouvelle"
+        remove_new_photo: "Retirer cette photo"
+        full: "%{max} photos au maximum"
         photo_label: "Analyser la photo du %{date}"
         note_placeholder: "Ex. les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
         submit: "Lancer l'analyse"

@@ -11,6 +11,8 @@ module Plants
     def create
       @plant = find_plant
       authorize PlantAnalysis.new(plant: @plant)
+      # Photos taken in the form become photos of the plant.
+      authorize Photo.new(subject: @plant), :create? if analysis_params[:new_photos].present?
       result = Plants::RequestAnalysis.new.call(plant: @plant, user: Current.user, params: analysis_params)
 
       if result.success?
@@ -71,7 +73,7 @@ module Plants
       value = params.fetch(:plant_analysis, ActionController::Parameters.new)
       raise ActionController::BadRequest unless value.is_a?(ActionController::Parameters)
 
-      value.permit(:note, photo_ids: [])
+      value.permit(:note, photo_ids: [], new_photos: [])
     end
   end
 end
