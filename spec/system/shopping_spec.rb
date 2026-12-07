@@ -86,7 +86,8 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_button("Panier : 1 article")
 
     # The cross of the open basket closes it: its "Annuler" is under no dialog.
-    click_on "Panier : 1 article"
+    click_on "Cocher « Avocat »"
+    click_on "Panier : 2 articles"
     within("dialog#basket") { click_on "Retirer « Lait » de la liste" }
     within("#toasts") { click_on "Annuler" }
     expect(page).to have_button("Cocher « Lait »")
