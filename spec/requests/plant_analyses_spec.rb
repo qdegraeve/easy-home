@@ -120,6 +120,8 @@ RSpec.describe "Plant analyses", type: :request do
 
     expect(response.parsed_body.text).to include("Cette plante n'a pas encore de photo", "Prendre une photo")
     expect(response.body).to include('name="plant_analysis[new_photos][]"')
+    # Never restored from the Turbo cache, with photo previews but no files.
+    expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
     expect(response.body).not_to include("Analyser la photo du")
   end
 
