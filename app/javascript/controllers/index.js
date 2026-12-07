@@ -67,5 +67,8 @@ application.register("secret", SecretController)
 import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
 application.register("shopping-autocomplete", ShoppingAutocompleteController)
 
+import StoreFilterController from "./store_filter_controller"
+application.register("store-filter", StoreFilterController)
+
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)

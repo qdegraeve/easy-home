@@ -21,7 +21,7 @@
 | Invitation | `Invitation` | Lien à usage unique, envoyé par e-mail, qui donne à cette adresse seule la place réservée pour elle dans le foyer (ADR 0019, 0020), ou, sans place, la création d'un compte (parrainage, ADR 0024). |
 | Appareil | `ApplicationPushDevice` | Téléphone qui reçoit les notifications : jeton Firebase, rattaché à une session (ADR 0012). |
 | Article (courses) | `ShoppingItem` | Une ligne de la liste de courses du foyer (une seule liste) : nom, quantité, magasin, rayon, cochée ou non. Conception : `docs/conception/liste-de-courses.md`. |
-| Magasin | `Store` | Où acheter un article (« Leclerc », « Pharmacie »), propre au foyer. Un article sans magasin s'achète « N'importe où ». |
+| Magasin | `Store` | Où acheter un article (« Supermarché », « Pharmacie »), propre au foyer. Un article sans magasin s'achète « N'importe où ». |
 | Catalogue du foyer | `ShoppingProduct` | Les articles déjà achetés, avec leur dernier magasin et rayon : il range seul un article retapé et nourrit l'autocomplétion. |
 | Plante | `Plant` | Un élément du foyer : nom, espèce, emplacement. Archivable (`archived_at`). |
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |

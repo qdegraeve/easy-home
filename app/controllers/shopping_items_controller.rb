@@ -3,8 +3,10 @@
 # keeps the focus. edit is the sheet of an article (a modal in the Android app). A guest without the list reaches
 # the tab in the Android app (its tabs are the same for everyone): a page says the list is the household's.
 #
-# A store chip (?store=3, ?store=all for every store) shows that store and "N'importe où", and is where the articles
-# typed go. It is kept on the phone (a cookie), not in the database: each member chooses their own.
+# A store chip shows that store and "N'importe où", and is where the articles typed go. It is chosen in the page
+# itself, without a request (store_filter_controller.js), and kept on the phone in a cookie the page writes, not in
+# the database: each member chooses their own. The page is rendered with the chip of the cookie, so that a refresh
+# (morph) or a later visit shows the same. Without JavaScript the chips are links (?store=3, ?store=all).
 class ShoppingItemsController < ApplicationController
   include ShoppingListResponse
 
@@ -20,10 +22,8 @@ class ShoppingItemsController < ApplicationController
     items = household_items.listed.includes(:added_by).order(:created_at, :id).to_a
     @in_basket, to_buy = items.partition(&:checked?)
     @aisles = Shopping::Aisles.for(household_items.distinct.pluck(:aisle))
-    groups = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles, selected: @selected_store)
-    @groups = groups.to_a
-    # A computer shows every store shown, even without articles, to add into it from its column.
-    @columns = groups.columns
+    # A computer shows every store, even without articles, to add into it from its column.
+    @columns = Shopping::Groups.new(items: to_buy, stores: @stores, aisles: @aisles).columns
     @catalogue = { products: catalogue_products, inList: items.map(&:key) }
   end
 
@@ -88,7 +88,7 @@ class ShoppingItemsController < ApplicationController
     policy_scope(Store).where(household: current_household).ordered
   end
 
-  # The chip chosen: from the address when one is tapped (kept in the cookie), else the one kept.
+  # The chip chosen: the one kept in the cookie, or from the address without JavaScript (then kept in the cookie).
   def selected_store
     if params.key?(:store)
       store = @stores.find { |candidate| candidate.id.to_s == params[:store] }

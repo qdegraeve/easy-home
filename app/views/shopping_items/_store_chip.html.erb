@@ -1,7 +1,15 @@
-<%# A store chip of the list ("Tout" included). Locals: label, url, current. %>
-<%# Not prefetched on hover: following the link chooses the store (a cookie). %>
-<%= link_to label, url, aria: { current: ("true" if current) }, data: { turbo_prefetch: false },
-      class: class_names(
-        "inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold",
-        "bg-ink text-white": current, "bg-surface text-ink hover:bg-subtle": !current
-      ) %>
+<%# A store chip of the list ("Tout" included, store_id ""). Locals: label, store_id, current. %>
+<%# Chosen in the page (store_filter_controller.js); the link is for a phone without JavaScript, never prefetched on
+    hover: following it chooses the store (a cookie). %>
+<%= link_to label, shopping_items_path(store: store_id.presence || "all"),
+      aria: { current: ("true" if current) },
+      data: {
+        turbo_prefetch: false,
+        store_filter_target: "chip",
+        store_id:,
+        store_filter_store_param: store_id,
+        action: "store-filter#choose"
+      },
+      class: "inline-flex min-h-10 shrink-0 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink
+              hover:bg-subtle aria-[current=true]:bg-ink aria-[current=true]:text-white
+              aria-[current=true]:hover:bg-ink" %>

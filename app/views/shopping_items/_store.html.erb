@@ -1,7 +1,8 @@
 <%# locals: (store:, aisles:, tint:, add_here:) %>
 <%# A store of the list (store nil: "N'importe où"), in its tint: its articles by aisle, the titles in bold, the rows
     on the tint itself, a hairline between two. Without articles, it says so (a computer shows every store, to add into
-    it). On a computer, a field at its foot adds into that store (add_here: no chip chosen, the chips are hidden). %>
+    it). On a computer, a field at its foot adds into that store, hidden while a chip is chosen (add_here: none chosen
+    when rendered; then the chips are hidden). %>
 <% group_id = store ? "store-#{store.id}" : "store-anywhere" %>
 <% count = aisles.sum { |_aisle, items| items.size } %>
 <%= tag.section aria: { labelledby: group_id }, class: ["overflow-hidden rounded-2xl px-1 pb-1 pt-3", tint] do %>
@@ -22,9 +23,10 @@
   <% if count.zero? %>
     <p class="px-3 py-2 text-sm text-muted"><%= t("shopping_items.index.nothing_here") %></p>
   <% end %>
-  <% if store && add_here %>
+  <% if store %>
     <% placeholder = t("shopping_items.index.placeholder_store", store: store.name) %>
-    <%= form_with model: ShoppingItem.new, url: shopping_items_path,
+    <%= form_with model: ShoppingItem.new, url: shopping_items_path, html: { hidden: !add_here },
+          data: { store_filter_target: "addHere" },
           class: "mt-1 hidden min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-muted lg:flex
                   focus-within:bg-paper focus-within:text-ink focus-within:ring-1 focus-within:ring-field" do |f| %>
       <%= icon(:plus, size: 18) %>
