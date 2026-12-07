@@ -10,7 +10,7 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     user = create(:user, email: "quentin@example.com", password: "passwordpassword")
     household = create(:household, name: "Maison du lagon")
     create(:household_member, user:, household:)
-    create(:plant, :watered, household:, name: "Monstera")
+    create(:photo, plant: create(:plant, :watered, household:, name: "Monstera"))
     create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
 
     visit root_path
@@ -29,7 +29,9 @@ RSpec.describe "Maison in columns on a computer", type: :system do
     # Maison beside the list, as a column: its row of the list marked.
     expect(page).to have_css("h2", text: "Maison")
     expect(page).to have_css("a[aria-current=true]", text: "Plantes")
-    expect(page).to have_css("table th[scope=row]", text: "Monstera")
+    # The plants in a block per location, each with its photo.
+    expect(page).to have_css("section[aria-labelledby=location-none] li", text: "Monstera")
+    expect(page).to have_css("section[aria-labelledby=location-none] li img")
 
     # A sheet: the list narrows to a column beside it, the plant marked; Maison steps out.
     click_on "Monstera"

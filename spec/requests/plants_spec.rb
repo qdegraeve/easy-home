@@ -13,6 +13,13 @@ RSpec.describe "Plants", type: :request do
     post session_path, params: { email: user.email, password: "passwordpassword" }
   end
 
+  def count_queries(&)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+    count
+  end
+
   def watering_button
     Nokogiri::HTML(response.body).at_css(%(button[aria-label="J'ai arrosé : Basilic"]))
   end
@@ -36,6 +43,38 @@ RSpec.describe "Plants", type: :request do
       text = response.parsed_body.text.squish
       expect(text).to include("2 plantes", "Terrasse · Mi-ombre", "Sans emplacement", "dans 9 j")
       expect(response.body).to include("Plantes archivées · 1", "Fougère morte")
+    end
+
+    it "shows a block per location, its plants with their cover photo, else the sprout, in a fixed number of queries" do
+      terrasse = create(:location, household:, name: "Terrasse", exposure: :partial_shade)
+      salon = create(:location, household:, name: "Salon", exposure: :shade)
+      basilic = create(:plant, :watered, household:, name: "Basilic", location: terrasse)
+      create(:photo, plant: basilic)
+      menthe = create(:plant, :watered, household:, name: "Menthe", location: terrasse)
+      menthe.update!(cover_photo: create(:photo, plant: menthe))
+      create(:plant, :watered, household:, name: "Ficus", location: salon, interval_days: 3)
+      create(:plant, :watered, household:, name: "Aloe")
+      sign_in(user)
+
+      get plants_path
+
+      blocks = response.parsed_body.css("section[aria-labelledby^='location-']").map do |block|
+        [ block.at_css("h2").text.squish, block.css("li").map { |row| row.at_css(".font-medium").text } ]
+      end
+      expect(blocks).to eq([
+        [ "Salon · Ombre 1", [ "Ficus" ] ],
+        [ "Terrasse · Mi-ombre 2", [ "Basilic", "Menthe" ] ],
+        [ "Sans emplacement 1", [ "Aloe" ] ]
+      ])
+      expect(response.parsed_body.at_css("a[href='#{plant_path(basilic)}']").text.squish)
+        .to include("Tous les 3 jours")
+      photo_rows = response.parsed_body.css("section li").select { |row| row.at_css("img[alt='']") }
+      expect(photo_rows.map { |row| row.at_css(".font-medium").text }).to eq([ "Basilic", "Menthe" ])
+      expect(response.parsed_body.at_css("section li svg")).to be_present
+
+      queries = count_queries { get plants_path }
+      create(:photo, plant: create(:plant, :watered, household:, name: "Lierre", location: salon))
+      expect(count_queries { get plants_path }).to eq(queries)
     end
 
     it "shows neither plants nor the add button to a guest" do

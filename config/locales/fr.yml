@@ -902,11 +902,6 @@ fr:
       archived: "Plantes archivées · %{count}"
       locations: "Gérer les emplacements"
       to_review: "Analyse à revoir : le lieu a changé"
-    table:
-      plant: "Plante"
-      location: "Emplacement"
-      watering: "Arrosage"
-      next: "Prochain arrosage"
     water: "J'ai arrosé"
     watering_task_title: "Arrosage"
     form:

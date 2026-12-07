@@ -30,14 +30,14 @@ RSpec.describe "Maison in columns", type: :request do
     end
   end
 
-  it "shows the plants as a table on a computer, and their list beside a sheet, the plant marked" do
+  it "shows the plants by location, and their list beside a sheet, the plant marked" do
     monstera = create(:plant, :watered, household:, name: "Monstera")
     create(:plant, household:, name: "Aloe")
     create(:plant, household:, name: "Cactus", archived_at: 1.day.ago)
     sign_in
 
     get plants_path
-    rows = Nokogiri::HTML(response.body).css("table th[scope=row]").map { |cell| cell.text.squish }
+    rows = Nokogiri::HTML(response.body).css("section[aria-labelledby=location-none] li .font-medium").map(&:text)
     expect(rows).to eq([ "Aloe", "Monstera" ])
 
     get plant_path(monstera)
