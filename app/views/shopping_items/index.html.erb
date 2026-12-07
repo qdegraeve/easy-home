@@ -102,8 +102,8 @@
     <% if @in_basket.any? %>
       <section id="basket" aria-labelledby="basket-title"
                class="rounded-2xl border border-line bg-paper px-1 pb-2 pt-3 min-[75rem]:sticky min-[75rem]:top-4">
-        <h2 id="basket-title" class="flex items-baseline gap-2 px-3 text-lg font-bold">
-          <%= t(".basket") %><span class="text-sm font-semibold text-muted"><%= @in_basket.size %></span>
+        <h2 id="basket-title" class="px-3 text-lg font-bold">
+          <%= t(".basket") %> <span class="ml-1 text-sm font-semibold text-muted"><%= @in_basket.size %></span>
         </h2>
         <ul class="mt-1 divide-y divide-ink/10">
           <% @in_basket.each do |item| %>

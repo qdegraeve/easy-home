@@ -53,11 +53,11 @@ RSpec.describe "Shopping list", type: :system do
     expect(page).to have_no_css("li", text: "Riz")
 
     click_on "Cocher « Lait »"
-    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_content("Dans le panier 1")
     click_on "Cocher « Café »"
-    expect(page).to have_content("Dans le panier · 2")
+    expect(page).to have_content("Dans le panier 2")
     click_on "Décocher « Café »"
-    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_content("Dans le panier 1")
     field.send_keys("Lait", :enter)
     expect(page).to have_no_content("Dans le panier")
     expect(rows).to eq([ "Lait", "Avocat", "Café", "Beurre" ])
@@ -105,10 +105,10 @@ RSpec.describe "Shopping list", type: :system do
     using_session(:lea) do
       expect(page).to have_css("li", text: "ajouté par Quentin")
       click_on "Cocher « Lait »"
-      expect(page).to have_content("Dans le panier · 1")
+      expect(page).to have_content("Dans le panier 1")
     end
 
-    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_content("Dans le panier 1")
     click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
     using_session(:lea) do
@@ -130,7 +130,7 @@ RSpec.describe "Shopping list", type: :system do
 
     page.driver.browser.network.emulate_network_conditions(offline: false)
     click_on "Cocher « Lait »"
-    expect(page).to have_content("Dans le panier · 1")
+    expect(page).to have_content("Dans le panier 1")
     expect(page).to have_no_css("[role=alert]")
   end
 end

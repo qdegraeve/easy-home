@@ -5,9 +5,9 @@
 <% group_id = store ? "store-#{store.id}" : "store-anywhere" %>
 <% count = aisles.sum { |_aisle, items| items.size } %>
 <%= tag.section aria: { labelledby: group_id }, class: ["overflow-hidden rounded-2xl px-1 pb-1 pt-3", tint] do %>
-  <h2 id="<%= group_id %>" class="flex items-baseline gap-2 px-3 text-lg font-bold">
+  <h2 id="<%= group_id %>" class="px-3 text-lg font-bold">
     <%= store&.name || t("shopping_items.index.anywhere") %>
-    <% if count.positive? %><span class="text-sm font-semibold text-muted"><%= count %></span><% end %>
+    <% if count.positive? %><span class="ml-1 text-sm font-semibold text-muted"><%= count %></span><% end %>
   </h2>
   <% aisles.each do |aisle, items| %>
     <% if aisles.size > 1 || aisle %>
