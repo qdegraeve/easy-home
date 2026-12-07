@@ -1,0 +1,18 @@
+<%# locals: (item:) %>
+<%# The circle of an article in the list: checks it, or unchecks it (a second tap, before the server answers). %>
+<%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
+  <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
+  <button
+    type="submit"
+    aria-pressed="<%= item.checked? %>"
+    aria-label="<%= t(item.checked? ? ".uncheck" : ".check", name: item.name) %>"
+    data-label-pressed="<%= t(".uncheck", name: item.name) %>"
+    data-label-unpressed="<%= t(".check", name: item.name) %>"
+    class="group grid size-11 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-white"
+  >
+    <span
+      class="grid size-8 place-items-center rounded-full border-2 border-field bg-paper
+             group-aria-pressed:border-action group-aria-pressed:bg-action"
+    ><%= icon(:check, size: 18) %></span>
+  </button>
+<% end %>

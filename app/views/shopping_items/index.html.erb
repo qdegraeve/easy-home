@@ -162,7 +162,7 @@
             <p role="status" hidden data-background-submit-target="waiting" class="mx-3 mt-1 text-sm text-muted"></p>
             <ul class="mt-1 divide-y divide-ink/10">
               <% @in_basket.each do |item| %>
-                <li><%= render "item", item: %></li>
+                <li><%= render "item", item:, in_basket: true %></li>
               <% end %>
             </ul>
             <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast
