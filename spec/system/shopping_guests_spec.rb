@@ -18,6 +18,7 @@ RSpec.describe "Shopping list from a task, and for a guest", type: :system do
 
     sign_in(manager.email)
     visit task_path(task)
+    click_on "Ajouter aux courses"
     fill_in "Article à ajouter aux courses", with: "Sel lave-vaisselle"
     click_on "Aux courses"
     expect(page).to have_content("« Sel lave-vaisselle » ajouté aux courses.")

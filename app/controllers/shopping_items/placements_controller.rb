@@ -1,5 +1,5 @@
 module ShoppingItems
-  # "Ranger chez Pharmacie": the store of an article just added, in one tap (no store: "N'importe où"). A store that
+  # "Où l'acheter ? Pharmacie": the store of an article added, in one tap (no store: "N'importe où"). A store that
   # is not the household's, or no longer exists, is refused: the article keeps its place.
   class PlacementsController < ApplicationController
     include ShoppingListResponse

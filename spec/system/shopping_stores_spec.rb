@@ -31,7 +31,7 @@ RSpec.describe "Shopping list stores", type: :system do
     expect(page).to have_css("nav[aria-label=Magasins] a[aria-current=true]", text: "Tout")
     find_field("Ajouter un article…").send_keys("ampoule", :enter)
     expect(page).to have_css("h2", text: "N'IMPORTE OÙ")
-    within("[role=group][aria-label='Ranger « Ampoule » chez un magasin']") { click_on "Leclerc" }
+    within("[role=group][aria-label='Où acheter « Ampoule » ?']") { click_on "Leclerc" }
     expect(page).to have_no_css("[role=group]")
     expect(page).to have_no_css("h2", text: "N'IMPORTE OÙ")
     expect(page.all("section[aria-labelledby^=store] li").map { |row| row.text.split("\n").first })

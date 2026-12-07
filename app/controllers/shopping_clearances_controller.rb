@@ -1,4 +1,4 @@
-# "Vider les cochés" at the end of the shopping, and the "Annuler" of its toast.
+# "Vider le panier" at the end of the shopping, and the "Annuler" of its toast.
 class ShoppingClearancesController < ApplicationController
   include ShoppingListResponse
 

@@ -39,7 +39,7 @@ class ShoppingItemsController < ApplicationController
     )
 
     if result.success?
-      # Without a store, the page offers the stores for a few seconds: "Ranger chez …" (background_submit).
+      # Without a store, the page offers the stores for a few seconds: "Où l'acheter ?" (background_submit).
       response.set_header("X-Background-Place", result.value!.id.to_s) unless result.value!.store_id
       back_to_list(**added_from_elsewhere(result.value!))
     else

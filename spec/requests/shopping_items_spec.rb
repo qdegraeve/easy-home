@@ -45,7 +45,7 @@ RSpec.describe "Shopping items", type: :request do
     expect(checks.map { |button| button["aria-label"] })
       .to eq([ "Cocher « Lait »", "Cocher « Beurre »", "Décocher « Pain »" ])
     expect(response.parsed_body.at_css("#basket").text.squish).to eq("Dans le panier · 1")
-    expect(response.parsed_body.css("form button").map { |button| button.text.squish }).to include("Vider les cochés")
+    expect(response.parsed_body.css("form button").map { |button| button.text.squish }).to include("Vider le panier")
   end
 
   it "adds what is typed, once, and says why a name is refused" do

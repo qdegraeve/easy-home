@@ -35,7 +35,7 @@ class ShoppingItemPolicy < HouseholdRecordPolicy
     use?
   end
 
-  # "Ranger chez …": the store of an article, in one tap.
+  # "Où l'acheter ?": the store of an article, in one tap.
   def place?
     use?
   end

@@ -1,5 +1,5 @@
 module Shopping
-  # "Vider les cochés": the articles in the basket leave the list. They stay hidden until the next clearing, so that
+  # "Vider le panier": the articles in the basket leave the list. They stay hidden until the next clearing, so that
   # the toast can bring them back ("Annuler"); the ones of the previous clearing are deleted for good. The household is
   # locked: two clearings at once (a double tap, two phones) must not delete what the first one just cleared. Each
   # article cleared counts one purchase more in the catalogue.

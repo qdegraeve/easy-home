@@ -108,7 +108,7 @@
       data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
 
   <% if @stores.any? %>
-    <%# "Ranger chez …": copied into the row of an article just added without a store (X-Background-Place), one
+    <%# "Où l'acheter ?": copied into the row of an article just added without a store (X-Background-Place), one
         template for the whole list. Its forms send the page's CSRF token in a header (background_submit). %>
     <template
       data-background-submit-target="placeTemplate"

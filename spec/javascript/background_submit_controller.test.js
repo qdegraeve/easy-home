@@ -370,11 +370,11 @@ describe("forms of the shopping list, sent in the background", () => {
     })
   })
 
-  describe("Ranger chez, for an article added without a store", () => {
+  describe("Où l'acheter ?, for an article added without a store", () => {
     const PLACE = `
       <div id="shopping_item_7" data-name="Ampoule"></div>
       <template data-background-submit-target="placeTemplate" data-url="/courses/ITEM_ID/placement"
-                data-label="Ranger « ITEM_NAME » chez un magasin">
+                data-label="Où acheter « ITEM_NAME » ?">
         <div role="group" data-place>
           <form method="post"><input type="hidden" name="store_id" value="1"><button>Leclerc</button></form>
         </div>
@@ -404,10 +404,10 @@ describe("forms of the shopping list, sent in the background", () => {
         await offer()
 
         expect(answers[0].options.headers["X-CSRF-Token"]).toBe("page-token")
-        expect(group().getAttribute("aria-label")).toBe("Ranger « Ampoule » chez un magasin")
+        expect(group().getAttribute("aria-label")).toBe("Où acheter « Ampoule » ?")
         expect(group().querySelector("form").getAttribute("action")).toBe("/courses/7/placement")
         expect(document.querySelector("[data-background-submit-target=announcer]").textContent)
-          .toBe("Ranger « Ampoule » chez un magasin")
+          .toBe("Où acheter « Ampoule » ?")
       })
 
     it("takes it away after 8 s, never while the focus is inside", async () => {
