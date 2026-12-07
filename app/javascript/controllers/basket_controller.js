@@ -49,7 +49,7 @@ export default class extends Controller {
     if (event.target === this.dialogTarget) this.close()
   }
 
-  // The cross of an article: its toast ("Annuler") shows under the dialog, so the dialog makes way for it.
+  // The bin of an article: its toast ("Annuler") shows under the dialog, so the dialog makes way for it.
   closeOnRemove(event) {
     if ("backgroundSubmitRemove" in event.target.dataset) this.close()
   }

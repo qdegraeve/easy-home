@@ -12,7 +12,7 @@ import WaitingChecks from "../lib/waiting_checks"
 //   the `pendingTemplate` target in the `pendingList` target) until the list comes back from the server;
 // - a form marked data-background-submit-toggle (check, uncheck) turns the aria-pressed of its button, its label, and
 //   its _method, so that a second tap undoes the first;
-// - a form marked data-background-submit-remove (the cross of a row) hides its row.
+// - a form marked data-background-submit-remove (the bin of a row) hides its row.
 //
 // The sendings leave one after the other, in the order of the gestures: the list keeps that order, and each answer
 // finds the previous one done. Each waits 15 s at most. A form marked data-background-submit-ignore ("Vider les

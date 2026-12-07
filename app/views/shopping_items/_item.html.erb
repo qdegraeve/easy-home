@@ -1,6 +1,6 @@
 <%# locals: (item:, in_basket: false) %>
 <%# An article of the list: a tap on the circle checks it (it goes to the basket); a tap on its name opens its sheet;
-    the cross takes it out of the list without buying it (at once on the page, "Annuler" in the toast). In the
+    the bin takes it out of the list without buying it (at once on the page, "Annuler" in the toast). In the
     basket, no circle: the arrow puts it back in the list (unchecks it), the bin takes it out, two gestures that
     cannot be mistaken for one another. Who added it is shown when it is someone else. The look follows
     aria-pressed, which the page turns at once on a tap (background_submit_controller.js,
@@ -41,6 +41,6 @@
   <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
         form: { class: "shrink-0", data: { background_submit_remove: true } },
         class: "-mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle hover:text-ink" do %>
-    <%= icon(in_basket ? :trash_2 : :x, size: 20) %>
+    <%= icon(:trash_2, size: 20) %>
   <% end %>
 </div>
