@@ -373,6 +373,7 @@ fr:
       uncheck: "Décocher « %{name} »"
     put_back:
       put_back: "Remettre « %{name} » dans la liste"
+      put_in_basket: "Remettre « %{name} » au panier"
     item:
       added_by: "ajouté par %{name}"
       edit_label: "Modifier « %{name} »"
