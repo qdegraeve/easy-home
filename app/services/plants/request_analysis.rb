@@ -30,27 +30,37 @@ module Plants
     end
 
     def create_analysis(plant, user, request)
+      added_photos = []
+      analysis = nil
       ActiveRecord::Base.transaction do
-        new_photos = yield add_new_photos(plant, request)
-        Success(
-          plant.analyses.create!(
-            requested_by: user,
-            user_note: request.note.to_s.strip.presence,
-            photos: request.photos + new_photos,
-            place: plant.place
-          )
+        yield add_new_photos(plant, request, added_photos)
+        analysis = plant.analyses.create!(
+          requested_by: user,
+          user_note: request.note.to_s.strip.presence,
+          photos: request.photos + added_photos,
+          place: plant.place
         )
       end
+      Success(analysis)
     rescue ActiveRecord::RecordNotUnique # two requests at the same time: the unique index lets only one through
       Failure[:already_pending, plant]
+    ensure
+      delete_stored_files(added_photos) unless analysis&.persisted?
     end
 
     # A file that cannot be read fails the whole request, with the reason on the form.
-    def add_new_photos(plant, request)
-      photos = request.new_photos.map do |file|
-        yield Photos::Add.new.call(subject: plant, file:).or { |(_code, upload)| refuse_photo(request, upload) }
+    def add_new_photos(plant, request, added_photos)
+      request.new_photos.each do |file|
+        result = Photos::Add.new.call(subject: plant, file:)
+        added_photos << yield(result.or { |(_code, upload)| refuse_photo(request, upload) })
       end
-      Success(photos)
+      Success(added_photos)
+    end
+
+    # The rollback forgets the rows, not the files already stored (Photos::Add uploads at once): without this, they
+    # would stay on the disk, referenced by nothing, and go into the backups.
+    def delete_stored_files(photos)
+      photos.each { |photo| photo.image.blob.service.delete(photo.image.blob.key) }
     end
 
     def refuse_photo(request, upload)

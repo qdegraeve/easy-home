@@ -99,6 +99,20 @@ RSpec.describe Plants::RequestAnalysis do
       expect(plant.photos.count).to eq(2)
       expect(PlantAnalysis.count).to eq(0)
     end
+
+    it "deletes the file of a new photo already stored when a later one is refused" do
+      stored_keys = []
+      allow(ActiveStorage::Blob).to receive(:create_and_upload!).and_wrap_original do |original, **options|
+        original.call(**options).tap { |blob| stored_keys << blob.key }
+      end
+
+      described_class.new.call(
+        plant:, user:, params: { new_photos: [ upload("plant.png"), upload("not_an_image.jpg", "image/jpeg") ] }
+      )
+
+      expect(stored_keys.size).to eq(1)
+      expect(ActiveStorage::Blob.service.exist?(stored_keys.first)).to be(false)
+    end
   end
 
   it "answers already_pending when two requests cross each other" do

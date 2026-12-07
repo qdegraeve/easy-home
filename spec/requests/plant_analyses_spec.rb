@@ -276,7 +276,7 @@ RSpec.describe "Plant analyses", type: :request do
       expect(response).to have_http_status(:forbidden)
     end
 
-    it "forbids a guest allowed to see the plant to add a photo through an analysis" do
+    it "hides the plant from a guest it is not shared with, adding no photo through an analysis" do
       guest_membership = create(:household_member, household:, role: :guest)
       sign_in(guest_membership.user)
 
