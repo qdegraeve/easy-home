@@ -153,6 +153,8 @@ describe("forms of the shopping list, sent in the background", () => {
   })
 
   it("takes back what failed, says it, and never refreshes the page when nothing was sent", async () => {
+    const failures = vi.fn()
+    document.addEventListener("background-submit:failed", failures)
     add("lait")
     add("café")
     await settle()
@@ -171,6 +173,8 @@ describe("forms of the shopping list, sent in the background", () => {
     expect(button().getAttribute("aria-pressed")).toBe("true")
     expect(status().hidden).toBe(false)
     expect(status().textContent).toBe("Pas envoyé. Pas ajouté : café.")
+    expect(failures).toHaveBeenCalled()
+    document.removeEventListener("background-submit:failed", failures)
     expect(refreshes()).toHaveLength(0)
 
     field().value = ""

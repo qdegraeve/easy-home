@@ -184,6 +184,7 @@ export default class extends Controller {
     const message = [failure, notAdded].filter(Boolean).join(" ")
     this.statusTarget.textContent = message
     this.statusTarget.hidden = message === ""
+    if (message) this.dispatch("failed")
   }
 
   // The last gesture is answered: a held form goes (Turbo refreshes the page after it); otherwise the list is

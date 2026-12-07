@@ -17,6 +17,13 @@ export default class extends Controller {
       if (event.detail.attributeName === "open") event.preventDefault()
     }
     document.addEventListener("turbo:before-morph-attribute", this.keepOpen)
+    // Closed before Turbo keeps the page for "back": restored with its open attribute, it would come back without
+    // its modal state (no backdrop, no Escape).
+    this.closeBeforeCache = () => this.close()
+    document.addEventListener("turbo:before-cache", this.closeBeforeCache)
+    // On a computer the basket is in the page: a dialog opened on a narrow window would stay modal once widened.
+    this.wide = window.matchMedia?.("(min-width: 64rem)")
+    this.wide?.addEventListener("change", this.closeBeforeCache)
     // Stimulus calls countValueChanged before connect with the number of the page: no bounce on loading.
     this.shown = true
   }
@@ -24,6 +31,8 @@ export default class extends Controller {
   disconnect() {
     this.shown = false
     document.removeEventListener("turbo:before-morph-attribute", this.keepOpen)
+    document.removeEventListener("turbo:before-cache", this.closeBeforeCache)
+    this.wide?.removeEventListener("change", this.closeBeforeCache)
   }
 
   open() {
@@ -37,6 +46,11 @@ export default class extends Controller {
   // A click on the backdrop lands on the dialog itself (its content, padding included, is inside).
   closeOutside(event) {
     if (event.target === this.dialogTarget) this.close()
+  }
+
+  // The cross of an article: its toast ("Annuler") shows under the dialog, so the dialog makes way for it.
+  closeOnRemove(event) {
+    if ("backgroundSubmitRemove" in event.target.dataset) this.close()
   }
 
   countValueChanged(count, previous) {

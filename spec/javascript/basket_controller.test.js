@@ -9,8 +9,11 @@ describe("basket controller", () => {
     document.body.innerHTML = `
       <div id="basket-wrapper" data-controller="basket" data-basket-count-value="${count}">
         <button id="open" data-basket-target="button" data-action="basket#open">Panier</button>
-        <dialog id="dialog" data-basket-target="dialog" data-action="click->basket#closeOutside">
+        <dialog id="dialog" data-basket-target="dialog"
+                data-action="click->basket#closeOutside submit->basket#closeOnRemove">
           <p id="inside">Lait</p>
+          <form id="quantity"></form>
+          <form id="remove" data-background-submit-remove></form>
           <button id="close" data-action="basket#close">Fermer</button>
         </dialog>
       </div>`
@@ -45,6 +48,25 @@ describe("basket controller", () => {
     expect(dialog().open).toBe(false)
     click("open")
     click("dialog")
+    expect(dialog().open).toBe(false)
+  })
+
+  it("closes before Turbo keeps the page for back", async () => {
+    await start(2)
+
+    click("open")
+    document.dispatchEvent(new CustomEvent("turbo:before-cache"))
+    expect(dialog().open).toBe(false)
+  })
+
+  it("closes for the toast of a removed article, not for another form", async () => {
+    await start(2)
+    const submit = (id) => document.getElementById(id).dispatchEvent(new Event("submit", { bubbles: true }))
+
+    click("open")
+    submit("quantity")
+    expect(dialog().open).toBe(true)
+    submit("remove")
     expect(dialog().open).toBe(false)
   })
 

@@ -28,7 +28,8 @@ RSpec.describe "Shopping list in columns on a computer", type: :system do
     end
 
     within("section[aria-labelledby=store-#{leclerc.id}]") { click_on "Cocher « Lait »" }
-    within("#basket") { expect(page).to have_button("Décocher « Lait »") }
+    within("#basket") { expect(page).to have_button("Décocher « Lait »") } # in the page, beside the stores
+    expect(page).to have_no_button("Panier : 1 article")
     expect(page).to have_no_css("section[aria-labelledby=store-#{leclerc.id}] li", text: "Lait")
   end
 end
