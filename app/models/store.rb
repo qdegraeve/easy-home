@@ -1,4 +1,4 @@
-# Where the household buys some of its articles ("Leclerc", "Pharmacie"), created as it goes
+# Where the household buys some of its articles ("Supermarché", "Pharmacie"), created as it goes
 # (docs/conception/liste-de-courses.md, § 2). Deleting one puts its articles back in "N'importe où".
 class Store < ApplicationRecord
   NAME_MAX = 30

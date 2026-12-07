@@ -399,8 +399,8 @@ fr:
     back: "← Magasins"
     index:
       title: "Magasins"
-      empty_title: "Aucun magasin"
-      empty_body: "Leclerc, pharmacie, jardinerie… Ajoute-les au fil de tes courses."
+      empty_title: "Aucun magasin pour l'instant"
+      empty_body: "Ajoute les magasins où tu fais tes courses : supermarché, pharmacie, jardinerie…"
       count:
         zero: "Aucun article à acheter"
         one: "%{count} article à acheter"
@@ -409,7 +409,7 @@ fr:
       edit_label: "Modifier « %{name} »"
       add: "Ajouter un magasin"
     form:
-      placeholder: "Leclerc, Pharmacie…"
+      placeholder: "Supermarché, pharmacie…"
     new:
       title: "Nouveau magasin"
       submit: "Ajouter le magasin"
