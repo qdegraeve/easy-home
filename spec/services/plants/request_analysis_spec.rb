@@ -51,6 +51,56 @@ RSpec.describe Plants::RequestAnalysis do
       .to eq([ "Photos à analyser : choisis parmi les photos de cette plante" ])
   end
 
+  describe "photos taken in the form" do
+    def upload(name, type = "image/png")
+      Rack::Test::UploadedFile.new(file_fixture(name), type)
+    end
+
+    it "adds a new photo to the plant's photos and analyses it alone" do
+      plant = create(:plant, household: user.households.first)
+
+      analysis = described_class.new.call(plant:, user:, params: { new_photos: [ "", upload("plant.png") ] }).value!
+
+      expect(plant.photos.count).to eq(1)
+      expect(analysis.photos).to eq(plant.photos.to_a)
+      expect(analysis.photos.first.image.content_type).to eq("image/jpeg") # normalized as from the Photos tab
+    end
+
+    it "analyses the new photos with the chosen ones, the new ones dated by their EXIF data" do
+      analysis = described_class.new.call(
+        plant:, user:, params: { photo_ids: [ old_photo.id ], new_photos: [ upload("plant_with_gps.jpg", "image/jpeg") ] }
+      ).value!
+
+      taken = plant.photos.where.not(id: [ old_photo.id, new_photo.id ]).sole
+      expect(analysis.photos).to contain_exactly(old_photo, taken)
+      expect(taken.taken_at).to be < 1.day.ago
+    end
+
+    it "refuses more than 5 photos, checked and new ones together, without adding any" do
+      ids = create_list(:photo, 3, plant:).map(&:id) + [ old_photo.id ]
+
+      result = described_class.new.call(
+        plant:, user:, params: { photo_ids: ids, new_photos: [ upload("plant.png"), upload("plant.png") ] }
+      )
+
+      expect(result.failure.last.errors.full_messages).to eq([ "Photos à analyser : 5 au maximum" ])
+      expect(plant.photos.count).to eq(5)
+      expect(PlantAnalysis.count).to eq(0)
+    end
+
+    it "refuses a file that is not a picture, and keeps neither the other new photo nor the analysis" do
+      result = described_class.new.call(
+        plant:, user:, params: { new_photos: [ upload("plant.png"), upload("not_an_image.jpg", "image/jpeg") ] }
+      )
+
+      expect(result.failure.first).to eq(:invalid)
+      expect(result.failure.last.errors.full_messages)
+        .to eq([ "Photo prise n'est pas une image JPEG, PNG ou WebP lisible" ])
+      expect(plant.photos.count).to eq(2)
+      expect(PlantAnalysis.count).to eq(0)
+    end
+  end
+
   it "answers already_pending when two requests cross each other" do
     allow(plant.analyses).to receive(:pending).and_return(PlantAnalysis.none) # both requests saw no pending analysis
     described_class.new.call(plant:, user:)

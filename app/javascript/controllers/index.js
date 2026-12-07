@@ -10,6 +10,9 @@ application.register("address-autocomplete", AddressAutocompleteController)
 import AgendaPanelController from "./agenda_panel_controller"
 application.register("agenda-panel", AgendaPanelController)
 
+import AnalysisPhotosController from "./analysis_photos_controller"
+application.register("analysis-photos", AnalysisPhotosController)
+
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 

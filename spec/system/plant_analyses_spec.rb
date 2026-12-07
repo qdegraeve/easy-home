@@ -47,6 +47,12 @@ RSpec.describe "Plant analyses", type: :system do
     open_plant_tab("Soins")
     click_on "Nouvelle analyse"
     check "Analyser la photo du mar 10 nov.", allow_label_click: true # the photo is the target
+    # Photos taken on the spot, previewed in the grid; one taken back.
+    attach_file "Nouvelle photo", picture("plant_wide.webp")
+    attach_file "Nouvelle photo", picture("plant.png")
+    expect(page).to have_css(%(img[alt="Photo prise à l'instant"]), count: 2)
+    first(:button, "Retirer cette photo").click
+    expect(page).to have_css(%(img[alt="Photo prise à l'instant"]), count: 1)
     fill_in "Une question, une remarque ? (facultatif)", with: "Est-ce que ça va mieux ?"
     click_on "Lancer l'analyse"
     expect(page).to have_content("Analyse lancée")
@@ -57,7 +63,7 @@ RSpec.describe "Plant analyses", type: :system do
     expect(page).to have_content("En forme")
     expect(page).to have_css("img[alt='Photo analysée du mar 10 nov.']")
     expect(page).to have_css("img[alt='Photo analysée du lun 16 nov.']")
-    expect(@fake_plant_analyzer.calls.last[:images].size).to eq(2)
+    expect(@fake_plant_analyzer.calls.last[:images].size).to eq(3)
     expect(@fake_plant_analyzer.calls.last[:text]).to include("Note from the owner: Est-ce que ça va mieux ?")
 
     # Every analysis stays in the history of the plant.
