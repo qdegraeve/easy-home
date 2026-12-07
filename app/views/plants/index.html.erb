@@ -11,33 +11,11 @@
     <% if @plants.empty? %>
       <div class="mt-6"><%= render EmptyStateComponent.new(icon: :sprout, text: t(".empty")) %></div>
     <% else %>
-      <%# On a computer, a table instead of the groups by location. %>
-      <div class="mt-4 hidden lg:block">
-        <%= render "plants/table", plants: @plants %>
-      </div>
-      <div class="mt-2 lg:hidden">
-        <% @plants.group_by(&:location).sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
-            .each do |location, plants| %>
-          <% place = safe_join([ location.name, exposure_label(location.exposure) ], " · ") if location %>
-          <%= render ListGroupComponent.new(title: place || t(".no_location"), heading: :h2) do |group| %>
-            <% plants.each do |plant| %>
-              <% group.with_row do %>
-                <%= link_to plant, class: "flex min-h-12 items-center justify-between gap-3 px-3 py-2" do %>
-                  <span>
-                    <span class="block font-medium"><%= plant.name %></span>
-                    <% if plant.place_change_since_analysis %>
-                      <span class="text-sm font-semibold text-warn"><%= t(".to_review") %></span>
-                    <% end %>
-                  </span>
-                  <% if plant.next_watering_at %>
-                    <span class="text-sm text-muted">
-                      <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
-                    </span>
-                  <% end %>
-                <% end %>
-              <% end %>
-            <% end %>
-          <% end %>
+      <%# One block per location, as the stores of the shopping list: in a grid that wraps on a computer, never a
+          horizontal scroll. %>
+      <div class="mt-4 grid items-start gap-4 lg:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] lg:gap-5">
+        <% @plants_by_location.each do |location, plants| %>
+          <%= render "plants/location", location:, plants: %>
         <% end %>
       </div>
     <% end %>

@@ -1,0 +1,35 @@
+<%# locals: (location:, plants:) %>
+<%# A location of the household (location nil: "Sans emplacement") as a block, as a store of the shopping list: its
+    plants, each with its face, its watering rhythm and its next watering. %>
+<% group_id = location ? "location-#{location.id}" : "location-none" %>
+<% title = location ? safe_join([ location.name, exposure_label(location.exposure) ], " · ")
+                    : t("plants.index.no_location") %>
+<%= tag.section aria: { labelledby: group_id }, class: "overflow-hidden rounded-2xl bg-surface px-1 pb-1 pt-3" do %>
+  <h2 id="<%= group_id %>" class="px-3 text-lg font-bold">
+    <%= title %>
+    <span class="ml-1 text-sm font-semibold text-muted"><%= plants.size %></span>
+  </h2>
+  <ul class="mt-1 divide-y divide-ink/10">
+    <% plants.each do |plant| %>
+      <li>
+        <%= link_to plant, class: "flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 hover:bg-subtle" do %>
+          <%= plant_thumbnail(plant) %>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium"><%= plant.name %></span>
+            <% if plant.place_change_since_analysis %>
+              <span class="block text-sm font-semibold text-warn"><%= t("plants.index.to_review") %></span>
+            <% end %>
+            <% if plant.watering_task %>
+              <span class="block truncate text-sm text-muted"><%= rhythm_label(plant.watering_task) %></span>
+            <% end %>
+          </span>
+          <% if plant.next_watering_at %>
+            <span class="shrink-0 text-sm text-muted">
+              <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+            </span>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
