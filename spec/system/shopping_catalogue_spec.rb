@@ -16,6 +16,7 @@ RSpec.describe "Shopping list catalogue", type: :system do
     click_on "Leclerc"
     find_field("Ajouter chez Leclerc…").send_keys("lardons", :enter)
     click_on "Cocher « Lardons »"
+    click_on "Panier : 1 article"
     click_on "Vider le panier"
     expect(page).to have_content("1 article retiré de la liste.")
 

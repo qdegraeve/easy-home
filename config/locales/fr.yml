@@ -358,6 +358,11 @@ fr:
       empty_title: "Rien à acheter"
       empty_body: "Tape un article ci-dessus : tout le foyer le voit aussitôt."
       basket: "Dans le panier"
+      basket_button: "Panier"
+      basket_label:
+        one: "Panier : %{count} article"
+        other: "Panier : %{count} articles"
+      close_basket: "Fermer le panier"
       nothing_here: "Rien à acheter ici."
       clear: "Vider le panier"
     item:
