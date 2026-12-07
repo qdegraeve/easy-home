@@ -29,7 +29,9 @@ RSpec.describe "Comments", type: :system do
       expect(page).to have_content("Vu des cochenilles sous les feuilles.")
       expect(page).to have_css("img[alt='Photo jointe par Léa']")
     end
-    expect(page).to have_field("Ton commentaire", with: "") # ready for the next one
+    expect(page).to have_field("Ton commentaire", with: "") # ready for the next one, without the photo just sent
+    expect(page.evaluate_script("document.querySelector('#comment_photo').files.length")).to eq(0)
+    expect(page).to have_no_content("plant.png")
 
     travel 2.hours
     click_link "Citronnier"

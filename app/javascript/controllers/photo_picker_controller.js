@@ -7,6 +7,8 @@ import { shrink } from "../lib/photo_shrinker"
 // - In the photos of a plant (send: true, the default), the chosen photo is sent at once: one gesture (UX review #35).
 //   The button is then disabled, so that a second tap during a long upload does not send a second photo.
 // - In a form (send: false), the name of the chosen file shows next to the button, and the form is sent as usual.
+// - Sent, a form that stays on the page (a comment, refreshed by morphing) is emptied: a morph never empties a file
+//   field, and the photo would go again with the next one.
 // While the photo goes up, the status says so; if it does not arrive (no network), it says so too and the button
 // comes back. Its arrival is told by the page that follows ("Photo ajoutée.").
 export default class extends Controller {
@@ -17,7 +19,10 @@ export default class extends Controller {
     this.form = this.inputTarget.form
     this.started = () => { if (this.inputTarget.files.length) this.show(this.sendingValue, false) }
     // No answer at all (no network, connection lost): said here. An answer, even a refusal, is a page that says why.
-    this.ended = (event) => { if (!event.detail.success && !event.detail.fetchResponse) this.failed() }
+    this.ended = (event) => {
+      if (event.detail.success && !this.sendValue) return this.clear()
+      if (!event.detail.success && !event.detail.fetchResponse) this.failed()
+    }
     this.form?.addEventListener("turbo:submit-start", this.started)
     this.form?.addEventListener("turbo:submit-end", this.ended)
   }
@@ -44,6 +49,11 @@ export default class extends Controller {
     if (!this.sendValue) return this.disable(false)
 
     this.form.requestSubmit()
+  }
+
+  clear() {
+    this.form.reset()
+    if (this.hasNameTarget) this.nameTarget.textContent = ""
   }
 
   failed() {
