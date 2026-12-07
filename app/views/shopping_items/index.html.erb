@@ -80,7 +80,7 @@
   <% if @groups.empty? %>
     <% empty_title = @selected_store ? t(".empty_store_title", store: @selected_store.name) : t(".empty_title") %>
     <%# On a computer, the empty columns of the stores say it already. %>
-    <%= tag.div class: { "lg:hidden": @empty_stores.any? } do %>
+    <%= tag.div class: { "lg:hidden": @columns.any? } do %>
       <%= render EmptyStateComponent.new(icon: :shopping_cart, title: empty_title, text: t(".empty_body")) %>
     <% end %>
   <% end %>
@@ -88,14 +88,11 @@
       room for it, else under the stores. %>
   <div class="grid items-start gap-6 min-[75rem]:grid-cols-[minmax(0,1fr)_18.75rem]">
     <div class="grid items-start gap-4 lg:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] lg:gap-5">
-      <% @groups.each do |group| %>
-        <%= render "store", store: group.store, aisles: group.aisles, tint: store_tint_class(group.store, @stores),
-              add_here: @selected_store.nil? %>
-      <% end %>
-      <% @empty_stores.each do |store| %>
-        <div class="hidden lg:block">
-          <%= render "store", store:, aisles: [], tint: store_tint_class(store, @stores), add_here: true %>
-        </div>
+      <% @columns.each do |group| %>
+        <%= tag.div class: { "hidden lg:block": group.aisles.empty? } do %>
+          <%= render "store", store: group.store, aisles: group.aisles, tint: store_tint_class(group.store, @stores),
+                add_here: @selected_store.nil? %>
+        <% end %>
       <% end %>
     </div>
 
@@ -140,7 +137,7 @@
       data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
     >
       <div role="group" data-place
-           class="-mx-4 -mb-1 mt-1 flex w-[calc(100%+2rem)] flex-wrap items-center gap-2 bg-subtle px-4 py-2
+           class="-mx-2 -mb-1 mt-1 flex w-[calc(100%+1rem)] flex-wrap items-center gap-2 bg-subtle px-4 py-2
                   text-sm text-muted">
         <%= t(".place") %>
         <% @stores.each do |store| %>

@@ -11,7 +11,7 @@
 <div
   id="<%= dom_id(item) %>"
   data-name="<%= item.name %>"
-  class="group/row flex min-h-14 flex-wrap items-center gap-x-3 px-3 py-1"
+  class="group/row flex min-h-14 flex-wrap items-center gap-x-1 px-1 py-1"
 >
   <%= form_with url: shopping_item_check_path(item), method: :post, data: { background_submit_toggle: true } do %>
     <%= hidden_field_tag :_method, item.checked? ? "delete" : "post", id: nil %>
@@ -31,10 +31,10 @@
   <% end %>
   <div class="min-w-0 flex-1">
     <%= link_to item.name, edit_shopping_item_path(item), aria: { label: t(".edit_label", name: item.name) },
-          class: "block py-1 font-medium group-has-[[aria-pressed=true]]/row:text-muted
+          class: "block py-1 pl-1 font-medium group-has-[[aria-pressed=true]]/row:text-muted
                   group-has-[[aria-pressed=true]]/row:line-through" %>
     <% if item.added_by && item.added_by != Current.user %>
-      <p class="text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
+      <p class="pl-1 text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
     <% end %>
   </div>
   <%= form_with url: shopping_item_quantity_path(item), method: :patch, class: "shrink-0",
@@ -43,7 +43,7 @@
           enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
           aria: { label: t(".quantity_label", name: item.name) },
           data: { action: "change->background-submit#submitChanged" },
-          class: "h-10 w-20 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
+          class: "h-10 w-16 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
                   placeholder:text-field hover:border-line focus:border-field focus:bg-paper focus:text-ink
                   group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
   <% end %>

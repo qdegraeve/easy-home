@@ -21,6 +21,15 @@ module Shopping
       end
     end
 
+    # The same with the stores without articles too (aisles empty), in their place: the columns of a computer, where
+    # an article is added into its store. "N'importe où" only with articles.
+    def columns
+      shown_stores.filter_map do |store|
+        items = @items.select { |item| item.store_id == store&.id }
+        Group.new(store:, aisles: by_aisle(items)) if store || items.any?
+      end
+    end
+
     private
 
     def shown_stores
