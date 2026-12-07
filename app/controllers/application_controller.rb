@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
+  helper_method :can_do_tasks?
   # The household named at the foot of the sidebar on a computer.
   helper_method :current_household
 
@@ -20,6 +21,13 @@ class ApplicationController < ActionController::Base
   def current_household
     households = policy_scope(Household)
     households.find_by(id: session[:household_id]) || households.order(:name, :id).first
+  end
+
+  # Whether the user may do the tasks of this household (TaskPolicy#record_done?): everyone in it but a read-only guest
+  # (ADR 0024). The views hide "Fait", "Reporter" and "Annuler" otherwise. One query per request.
+  def can_do_tasks?(household_id)
+    @read_only_household_ids ||= Current.user ? Current.user.household_members.read_only.pluck(:household_id) : []
+    !@read_only_household_ids.include?(household_id)
   end
 
   # The inventory of Maison: its page, and on a computer the column beside the lists it leads to.

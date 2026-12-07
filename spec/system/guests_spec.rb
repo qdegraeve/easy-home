@@ -10,6 +10,13 @@ RSpec.describe "Guests", type: :system do
 
   around { |example| travel_to(Time.zone.parse("2026-12-20 09:00")) { example.run } }
 
+  def sign_in_as(user)
+    visit new_session_path
+    fill_in "Ton adresse e-mail", with: user.email
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+  end
+
   it "opens a plant and the house tasks to a guest, who does them and sees nothing else" do
     create(:plant, :watered, household:, name: "Ficus", interval_days: 1, last_watered_at: 1.day.ago)
     create(:plant, :watered, household:, name: "Orchidée", interval_days: 1, last_watered_at: 1.day.ago)
@@ -61,5 +68,61 @@ RSpec.describe "Guests", type: :system do
     go_to_tab("Tâches")
     expect(page).to have_content("Ton accès à Maison s'est terminé le")
     expect(page).to have_no_content("Ficus")
+  end
+
+  # Critical journey (ADR 0024): the landlord sees everything, does nothing.
+  it "makes a guest read only: they see the tasks without doing any" do
+    create(:plant, :watered, household:, name: "Ficus", interval_days: 1, last_watered_at: 1.day.ago)
+    landlord = create(:household_member, household:, role: :guest, user: create(:user, name: "Paul"))
+
+    sign_in_as(manager)
+    click_on "Réglages"
+    click_on "Membres du foyer"
+    click_on "Gérer Paul"
+    expect(page).to have_content("Ce qu'il peut faire")
+    check "Tout ouvrir"
+    choose "Lecture seule"
+    click_on "Enregistrer les accès"
+    expect(page).to have_content("Accès de Paul enregistrés.")
+    expect(page).to have_content("Invité en lecture seule")
+    click_on "Réglages"
+    click_on "Se déconnecter"
+    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+
+    sign_in_as(landlord.user)
+    within("[aria-labelledby=due-today]") do
+      expect(page).to have_content("Ficus")
+      expect(page).to have_no_button("J'ai arrosé : Ficus")
+    end
+    click_on "Ficus"
+    expect(page).to have_content("Arrosage")
+    expect(page).to have_no_button("J'ai arrosé")
+  end
+
+  # Critical journey (ADR 0024): the neighbour who waters, given all the plants, sees one added afterwards.
+  it "opens all the plants to a guest, who sees a plant added afterwards" do
+    create(:plant, :watered, household:, name: "Ficus")
+    create(:equipment, household:, name: "Piscine")
+    neighbour = create(:household_member, household:, role: :guest, user: create(:user, name: "Marc"))
+
+    sign_in_as(manager)
+    click_on "Réglages"
+    click_on "Membres du foyer"
+    click_on "Gérer Marc"
+    check "Toutes les plantes"
+    click_on "Enregistrer les accès"
+    expect(page).to have_content("Accès de Marc enregistrés.")
+    click_on "Réglages"
+    click_on "Se déconnecter"
+    within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+    create(:plant, :watered, household:, name: "Monstera")
+
+    sign_in_as(neighbour.user)
+    go_to_tab("Maison")
+    click_on "Plantes"
+    expect(page).to have_link("Ficus")
+    expect(page).to have_link("Monstera")
+    go_to_tab("Maison")
+    expect(page).to have_no_content("Piscine")
   end
 end

@@ -11,7 +11,10 @@ class SessionsController < ApplicationController
   end
 
   def create
-    if user = User.authenticate_by(params.permit(:email, :password))
+    user = User.authenticate_by(params.permit(:email, :password))
+    if user&.disabled?
+      redirect_to new_session_path, alert: t(".disabled")
+    elsif user
       start_new_session_for user
       redirect_to after_authentication_url
     else
@@ -19,8 +22,9 @@ class SessionsController < ApplicationController
     end
   end
 
+  # return_to: back to an invitation link opened with another account, signed out (ADR 0024).
   def destroy
     terminate_session
-    redirect_to new_session_path, status: :see_other
+    redirect_to helpers.safe_return_path(params[:return_to]) || new_session_path, status: :see_other
   end
 end

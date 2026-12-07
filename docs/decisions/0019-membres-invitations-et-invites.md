@@ -36,7 +36,8 @@ supprimer son compte. Conception détaillée : `docs/conception/membres-et-invit
   ajoutée pendant les vacances ne serait pas ouverte.
 - **Accès invité réglé après l'acceptation** : l'invité arriverait sur un foyer vide et le gestionnaire devrait
   revenir ; la place réservée évite de recopier les accès d'une invitation vers un membre.
-- **Inscription publique** : l'app sert un foyer, pas un public.
+- **Inscription publique** : l'app sert un foyer, pas un public. Nuancé par l'ADR 0024 : un administrateur peut
+  parrainer quelqu'un pour son propre foyer.
 
 ## Conséquences
 

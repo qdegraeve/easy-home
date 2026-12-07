@@ -6,7 +6,7 @@
       <div class="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
         <span>
           <span class="block font-medium"><%= household.name %></span>
-          <span class="text-sm text-muted"><%= t(".roles.#{@roles[household.id]}") %></span>
+          <span class="text-sm text-muted"><%= member_role_label(@memberships[household.id]) %></span>
         </span>
         <span class="flex items-center gap-2">
           <% if household == @current_household %>

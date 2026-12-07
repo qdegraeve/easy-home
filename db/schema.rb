@@ -67,10 +67,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_200000) do
   create_table "guest_accesses", force: :cascade do |t|
     t.bigint "household_member_id", null: false
     t.string "subject_type", null: false
-    t.bigint "subject_id", null: false
+    t.bigint "subject_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true
+    t.index ["household_member_id", "subject_type", "subject_id"], name: "index_guest_accesses_unique", unique: true, nulls_not_distinct: true
     t.index ["household_member_id"], name: "index_guest_accesses_on_household_member_id"
     t.index ["subject_type", "subject_id"], name: "index_guest_accesses_on_subject"
   end
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_200000) do
     t.boolean "guest_full_access", default: false, null: false
     t.date "access_starts_on"
     t.date "access_ends_on"
+    t.boolean "guest_read_only", default: false, null: false
     t.boolean "guest_shopping_access", default: false, null: false
     t.index ["household_id"], name: "index_household_members_on_household_id"
     t.index ["user_id", "household_id"], name: "index_household_members_on_user_id_and_household_id", unique: true
@@ -115,7 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_200000) do
   end
 
   create_table "invitations", force: :cascade do |t|
-    t.bigint "household_member_id", null: false
+    t.bigint "household_member_id"
     t.bigint "created_by_id"
     t.string "token_digest", null: false
     t.datetime "expires_at", null: false
@@ -326,6 +327,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_200000) do
     t.string "digest_scope", default: "all", null: false
     t.string "name"
     t.boolean "ai_enabled", default: false, null: false
+    t.boolean "admin", default: false, null: false
+    t.datetime "disabled_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

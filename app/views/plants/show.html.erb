@@ -60,7 +60,7 @@
             <span class="inline-flex shrink-0 items-center gap-1 text-sm text-muted">
               <%= icon(:check, size: 16) %><%= t(".watered_today") %>
             </span>
-          <% else %>
+          <% elsif can_do_tasks?(@watering_task.household_id) %>
             <%= render "tasks/complete_button", occurrence: %>
           <% end %>
         </div>

@@ -1,5 +1,6 @@
 module Invitations
-  # "Rejoindre": the signed-in user takes the place, or the account given in the form is created for it.
+  # "Rejoindre": the signed-in user takes the place, or the account given in the form is created for it. From a
+  # sponsorship link (ADR 0024), only the account is created, then the person creates their household.
   class AcceptancesController < ApplicationController
     allow_unauthenticated_access only: :create
     rate_limit(
@@ -10,6 +11,8 @@ module Invitations
     )
 
     def create
+      return create_sponsored_account if Invitation.sponsorships.find_usable(params[:invitation_token])
+
       signed_in = authenticated?
       result = Invitations::Accept.new.call(
         token: params[:invitation_token],
@@ -29,6 +32,27 @@ module Invitations
     end
 
     private
+
+    def create_sponsored_account
+      return redirect_to(invitation_path(params[:invitation_token])) if authenticated?
+
+      result = Invitations::AcceptSponsorship.new.call(token: params[:invitation_token], account: account_params)
+      if result.success?
+        start_new_session_for(result.value!)
+        session.delete(:return_to_after_authenticating)
+        redirect_to new_household_path, notice: t(".welcome")
+      else
+        sponsorship_failure(*result.failure)
+      end
+    end
+
+    def sponsorship_failure(code, user = nil)
+      @invitation = Invitation.sponsorships.find_usable(params[:invitation_token]) if code == :invalid_account
+      return render("invitations/unusable", status: :not_found) unless @invitation
+
+      @user = user
+      render "invitations/sponsorship", status: :unprocessable_content
+    end
 
     def failure(code, payload = nil)
       @invitation = Invitation.find_usable(params[:invitation_token]) if code == :invalid_account

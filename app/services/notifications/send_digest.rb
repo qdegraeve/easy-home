@@ -27,9 +27,9 @@ module Notifications
     end
 
     # The followed households; a guest's digest lists only the tasks opened to them, during their period (ADR 0019):
-    # what the policies let the user see.
+    # what the policies let the user see. Nothing for a read-only guest (ADR 0024).
     def due_occurrences(user, today)
-      household_ids = user.household_members.where(digest: true).select(:household_id)
+      household_ids = user.household_members.notified.select(:household_id)
       visible = TaskOccurrencePolicy::Scope.new(user, TaskOccurrence).resolve
       occurrences = DueOccurrencesQuery.new(visible).call(household_ids:, today:)
         .includes(task: :subject).order(:due_at, :id).to_a

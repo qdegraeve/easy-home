@@ -1,7 +1,8 @@
 # A place in a household (ADR 0019): a person with a role, or, until an invitation is accepted, a place reserved for
 # someone (no user yet). A reserved place gives no right and is counted nowhere. A guest sees the tasks of the subjects
 # opened to them (GuestAccess), or all of them (guest_full_access), and the shopping list if given
-# (guest_shopping_access), during their optional period.
+# (guest_shopping_access), during their optional period; a read-only guest (guest_read_only, ADR 0024) does none of
+# them and is notified of nothing.
 class HouseholdMember < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :household
@@ -21,6 +22,9 @@ class HouseholdMember < ApplicationRecord
                              allow_nil: true, if: :access_starts_on
 
   scope :joined, -> { where.not(user_id: nil) }
+  scope :read_only, -> { guest.where(guest_read_only: true) }
+  # The places whose tasks may be reminded to their person: followed, and not read only.
+  scope :notified, -> { where(digest: true, guest_read_only: false) }
   # Reserved places whose link can still be used.
   scope :invited, -> { where(user_id: nil).joins(:invitation).merge(Invitation.usable) }
   # Guests whose period includes this day (no period: always).
@@ -30,6 +34,10 @@ class HouseholdMember < ApplicationRecord
 
   def pending?
     user_id.nil?
+  end
+
+  def read_only?
+    guest? && guest_read_only?
   end
 
   # The period of a guest: "upcoming", "over", or nil while it lasts (or without one).

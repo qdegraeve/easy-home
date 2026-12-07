@@ -51,6 +51,7 @@ env:
     # The owner's Claude plan for the plant analyses (`claude setup-token`, one year), ADR 0008.
     - CLAUDE_CODE_OAUTH_TOKEN
   clear:
+    ADMIN_NAMESPACE: <%= local.fetch("ADMIN_NAMESPACE") %>
     APP_HOST: <%= local.fetch("APP_HOST") %>
     # Sender of the emails, on a real domain: kept in config/application.yml, out of the repository (ADR 0018).
     MAIL_FROM: <%= local.fetch("MAIL_FROM") %>

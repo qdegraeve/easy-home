@@ -68,6 +68,11 @@ fr:
           attributes:
             email:
               already_member: "fait déjà partie du foyer"
+        invitation:
+          attributes:
+            email:
+              already_registered: "a déjà un compte"
+              already_sponsored: "a déjà un lien en attente : renvoie-le plutôt"
         user:
           attributes:
             password:
@@ -85,6 +90,12 @@ fr:
             name:
               taken: "est déjà celui d'un autre magasin"
     models:
+      user:
+        one: "Utilisateur"
+        other: "Utilisateurs"
+      invitation:
+        one: "Invitation en attente"
+        other: "Invitations en attente"
       household: "Foyer"
       location: "Emplacement"
       plant: "Plante"
@@ -105,9 +116,19 @@ fr:
         sensitive: "Sensible"
       user:
         name: "Prénom"
+        admin: "Administrateur"
+        ai_enabled: "IA activée"
+        disabled_at: "Désactivé le"
+        households_count: "Foyers"
+        created_at: "Créé le"
         email: "E-mail"
         password: "Mot de passe"
         password_confirmation: "Confirmation du mot de passe"
+      invitation:
+        email: "E-mail"
+        created_by: "Envoyée par"
+        created_at: "Envoyée le"
+        expires_at: "Valable jusqu'au"
       household_member:
         invitee_name: "Prénom"
         email: "E-mail"
@@ -700,13 +721,25 @@ fr:
       shopping_access: "Liste de courses"
       shopping_access_help: "Voir, ajouter et cocher les articles, pendant la période ; pas gérer les magasins."
       house_tasks: "Tâches de la maison"
+      all:
+        plants: "Toutes les plantes"
+        equipment: "Tous les équipements"
       groups:
+        all_plants: "même celles ajoutées ensuite"
+        all_equipment: "même ceux ajoutés ensuite"
         house: "poubelles…"
         plants: "plante"
         equipment: "équipement"
       starts_on: "Du"
       ends_on: "Au"
-      period_help: "Facultatif."
+      period_help: "Facultatif : en dehors de ces dates, rien n'est ouvert."
+      can_do: "Ce qu'il peut faire"
+      do_tasks:
+        label: "Faire les tâches ouvertes"
+        help: "Fait, Reporter ; les rappels et le résumé du matin."
+      read_only:
+        label: "Lecture seule"
+        help: "Il regarde, sans rien faire ni recevoir."
     accesses:
       update:
         success: "Accès de %{name} enregistrés."
@@ -744,8 +777,16 @@ fr:
     unusable:
       title: "Lien expiré"
       body: "Ce lien n'est plus valable. Demandes-en un nouveau à la personne qui te l'a envoyé."
+    sponsorship:
+      title: "Bienvenue sur Easy Home"
+      intro: "%{inviter} t'invite à utiliser Easy Home pour ta maison."
+      signed_in: "Tu as déjà un compte."
+      other_account: >-
+        Ce lien est pour %{email}, pas pour ce compte. Déconnecte-toi pour créer le compte de cette adresse.
+      submit: "Créer mon compte"
     acceptances:
       create:
+        welcome: "Bienvenue ! Crée ton foyer pour commencer."
         success: "Bienvenue dans %{name}."
         already_member: "Tu fais déjà partie de %{name}."
         other_account: "Cette invitation est pour %{email}, pas pour ce compte."
@@ -757,6 +798,7 @@ fr:
       preferences: "Préférences"
       notifications: "Notifications"
       households: "Mes foyers"
+      admin: "Administration"
       members: "Membres du foyer"
       address: "Adresse de la maison"
   places:
@@ -1233,6 +1275,7 @@ fr:
         manager: "Gestionnaire"
         member: "Membre"
         guest: "Invité"
+        guest_read_only: "Invité en lecture seule"
       title: "Mes foyers"
       current: "Foyer actif"
       select: "Choisir"
@@ -1331,6 +1374,13 @@ fr:
       notice: "Ton mot de passe a été réinitialisé."
       alert: "Les mots de passe ne correspondent pas."
   invitations_mailer:
+    sponsor:
+      subject: "Invitation à utiliser Easy Home"
+      intro: "%{inviter} t'invite à utiliser Easy Home, pour ne plus rien oublier de ta maison."
+      someone: "Quelqu'un"
+      link: "Créer mon compte"
+      validity: "Ce lien sert une seule fois, jusqu'au %{date}."
+      ignore: "Tu ne t'attendais pas à cette invitation ? Ignore cet e-mail."
     invite:
       subject: "Invitation à rejoindre %{household} sur Easy Home"
       intro: "%{inviter} t'invite à rejoindre %{household} sur Easy Home."
@@ -1344,9 +1394,59 @@ fr:
       intro: "Tu peux réinitialiser ton mot de passe sur"
       link: "cette page"
       expiration: "Ce lien expire dans %{duration}."
+  admin:
+    boolean:
+      "true": "Oui"
+      "false": "Non"
+    users:
+      create:
+        success: "Lien pour créer son compte envoyé à %{email}."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
+      update:
+        self_admin: "Tu ne peux pas retirer ton propre rôle d'administrateur."
+      disable:
+        success: "Compte désactivé : il ne peut plus se connecter."
+        self: "Tu ne peux pas désactiver ton propre compte."
+      enable:
+        success: "Compte réactivé."
+      show:
+        disable: "Désactiver"
+        disable_confirm: "Désactiver %{email} ? Le compte sera déconnecté partout et ne pourra plus se connecter."
+        enable: "Réactiver"
+    invitations:
+      resend:
+        button: "Renvoyer"
+        success: "Lien renvoyé à %{email}."
+        accepted: "Ce lien a déjà servi."
+        not_sent: "L'e-mail n'a pas pu partir. Réessaie dans un moment."
+      cancel: "Annuler"
+      cancel_confirm: "Annuler le lien envoyé à %{email} ?"
+  administrate:
+    actions:
+      new_resource: "Inviter quelqu'un"
+  helpers:
+    submit:
+      user:
+        create: "Envoyer le lien"
+        update: "Enregistrer"
+    label:
+      user:
+        email: "E-mail"
+        name: "Prénom"
+        admin: "Administrateur"
+        ai_enabled: "IA activée"
+        disabled_at: "Désactivé le"
+        households_count: "Foyers"
+        created_at: "Créé le"
+      invitation:
+        email: "E-mail"
+        created_by: "Envoyée par"
+        created_at: "Envoyée le"
+        expires_at: "Valable jusqu'au"
   sessions:
     create:
       alert: "Adresse e-mail ou mot de passe incorrect."
+      disabled: "Ce compte est désactivé."
       rate_limited: "Trop de tentatives, réessaie plus tard."
     new:
       title: "Connexion"

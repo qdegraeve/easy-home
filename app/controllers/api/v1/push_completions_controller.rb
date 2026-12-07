@@ -27,8 +27,9 @@ module Api
 
       private
 
+      # Not a disabled account (ADR 0025): its phones were signed out, an old notification may remain.
       def allowed?(user, occurrence)
-        TaskOccurrencePolicy.new(user, occurrence).complete?
+        !user.disabled? && TaskOccurrencePolicy.new(user, occurrence).complete?
       end
 
       # Done in between, by someone (their name) or by the rain (no name).

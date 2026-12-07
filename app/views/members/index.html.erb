@@ -13,7 +13,7 @@
                 <%= member.user.display_name %><%= t(".you") if member.user == Current.user %>
               </span>
               <span class="block break-words text-sm text-muted">
-                <%= t("households.index.roles.#{member.role}") %> · <%= member.user.email %>
+                <%= member_role_label(member) %> · <%= member.user.email %>
               </span>
             </span>
             <% if policy(member).edit? %>
@@ -36,7 +36,7 @@
                 <span class="block text-sm text-muted">
                   <%= t(
                     ".pending",
-                    role: t("households.index.roles.#{member.role}"),
+                    role: member_role_label(member),
                     date: l(member.invitation.expires_at.to_date, format: :day)
                   ) %>
                 </span>

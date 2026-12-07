@@ -1,7 +1,7 @@
 # One open task in a list (UX review, "Ligne de tâche"): domain mark, what to do, when it is due, and a round "done"
 # button of 44 px, empty until pressed (an action, not a state). Once done today, the button gives way to a calm
 # "done today" label. With postpone, a due or late task also offers a "Reporter" pill (Tasks::Postpone), rather than
-# staying late.
+# staying late. A read-only guest gets neither (ADR 0024).
 #
 #   render TaskRowComponent.new(occurrence:, title: "Citronnier", href: plant_path(plant), detail: "Arrosage")
 #   => Citronnier / Arrosage · demain
@@ -23,7 +23,11 @@ class TaskRowComponent < ViewComponent::Base
   attr_reader :occurrence, :task, :title, :detail, :href, :done_today
 
   def postpone?
-    @postpone && !done_today && occurrence.due_by?
+    @postpone && !done_today && occurrence.due_by? && can_do?
+  end
+
+  def can_do?
+    helpers.can_do_tasks?(task.household_id)
   end
 
   # "Reporter à demain : Tailler (Citronnier)".

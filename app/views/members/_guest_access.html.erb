@@ -1,5 +1,6 @@
-<%# What is opened to a guest (ADR 0019): "Tout ouvrir", or subjects one by one, and an optional period. Fields under
-    guest_access[...] (GuestAccessParams). Locals: subjects (GuestAccessOptions), member. %>
+<%# What is opened to a guest (ADR 0019): "Tout ouvrir", or subjects one by one, what they can do (read only,
+    ADR 0024) and an optional period. Fields under guest_access[...] (GuestAccessParams). Locals: subjects
+    (GuestAccessOptions), member. %>
 <% selected = subjects.selected(member) %>
 <fieldset class="space-y-3">
   <legend class="text-sm font-semibold"><%= t("members.guest_access.title") %></legend>
@@ -35,6 +36,20 @@
       </label>
     <% end %>
   </div>
+
+  <fieldset class="space-y-2">
+    <legend class="text-sm font-semibold"><%= t("members.guest_access.can_do") %></legend>
+    <% { do_tasks: false, read_only: true }.each do |key, read_only| %>
+      <label class="flex items-start gap-3 rounded-xl border border-field p-3">
+        <%= radio_button_tag "guest_access[read_only]", read_only ? "1" : "0", member.guest_read_only == read_only,
+              id: "guest_access_#{key}", class: "mt-1 h-5 w-5" %>
+        <span>
+          <span class="block font-medium"><%= t("members.guest_access.#{key}.label") %></span>
+          <span class="block text-sm text-muted"><%= t("members.guest_access.#{key}.help") %></span>
+        </span>
+      </label>
+    <% end %>
+  </fieldset>
 
   <div class="grid grid-cols-2 gap-3">
     <div>

@@ -28,6 +28,20 @@ RSpec.describe "Sessions", type: :request do
     end
   end
 
+  describe "a disabled account (ADR 0025)" do
+    it "cannot sign in, and its open session no longer counts" do
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      user.update!(disabled_at: Time.current)
+
+      get settings_path
+      expect(response).to redirect_to(new_session_path)
+
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to eq("Ce compte est désactivé.")
+    end
+  end
+
   describe "DELETE /session" do
     it "signs the user out" do
       post session_path, params: { email: user.email, password: "passwordpassword" }
@@ -36,6 +50,16 @@ RSpec.describe "Sessions", type: :request do
 
       expect(response).to redirect_to(new_session_path)
       expect(user.sessions.count).to eq(0)
+    end
+
+    it "goes back to a page of the site only" do
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      delete session_path, params: { return_to: "//evil.example.com" }
+      expect(response).to redirect_to(new_session_path)
+
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      delete session_path, params: { return_to: "/invitations/abc" }
+      expect(response).to redirect_to("/invitations/abc")
     end
   end
 end

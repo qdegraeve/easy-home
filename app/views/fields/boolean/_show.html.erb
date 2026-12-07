@@ -1,0 +1,2 @@
+<%# A boolean in the admin panel (ADR 0025): "Oui" or "Non" rather than true or false. %>
+<%= field.data.nil? ? "-" : t("admin.boolean.#{field.data}") %>

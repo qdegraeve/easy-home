@@ -23,7 +23,7 @@ Lire le document concerné avant toute tâche qui touche son sujet.
 | `docs/hotwire-native.md` | App Android, notifications push, authentification native, déploiement |
 | `docs/android-coque.md` | Explication pas à pas de la coque Android et de Hotwire Native |
 | `docs/roadmap.md` | Étapes de construction et setup restant |
-| `docs/conception/` | Conceptions validées avant une série de PR (équipements, tâches de la maison, rappels) |
+| `docs/conception/` | Conceptions validées avant une série de PR (équipements et tâches, membres et invités, partage) |
 | `docs/decisions/` | ADR : décisions structurantes et leur justification |
 
 ## Stack
@@ -50,6 +50,7 @@ yarn test                # tests JS Vitest
 bin/check-specs          # garde-fous des specs : pas de sleep, de focus, de retry, de Time.now
 cd android && ./gradlew assembleDebug  # app Android (voir docs/hotwire-native.md pour le téléphone)
 bin/rails accounts:create EMAIL=moi@example.com  # crée un compte (pas d'inscription publique) ; le foyer se crée dans l'app
+bin/rails accounts:admin EMAIL=moi@example.com ENABLED=1  # nomme un administrateur : panel admin, Réglages → Administration (ADR 0025)
 ```
 
 ## Architecture : règles essentielles
@@ -91,9 +92,9 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 
 Les **plantes** sont faites (inventaire, arrosage, pluie, photos, analyse par IA, ADR 0008), avec l'app Android et la
 refonte UX, puis les **autres domaines** (tâches de la maison et poubelles, rappels, équipements, ADR 0016, 0017), les
-notifications Android et la mise en production. En cours : les **membres et invités**, en 6 PR suivant
-`docs/conception/membres-et-invites.md` (ADR 0019). Voir `docs/roadmap.md`. **Vérifier le `Gemfile`
-avant de supposer qu'une gem citée ici est installée.**
+notifications Android, la mise en production et les **membres et invités** (ADR 0019). En cours : le **partage**
+(invité en lecture seule, accès à tout un type, parrainage), suivant `docs/conception/partage-et-parrainage.md`
+(ADR 0024). Voir `docs/roadmap.md`. **Vérifier le `Gemfile` avant de supposer qu'une gem citée ici est installée.**
 
 ## Façon de travailler
 

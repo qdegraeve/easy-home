@@ -5,13 +5,14 @@
     <%= t(
       ".intro",
       inviter: @invitation.created_by&.display_name || t(".someone"),
-      role: t("households.index.roles.#{@invitation.household_member.role}").downcase
+      role: member_role_label(@invitation.household_member).downcase
     ) %>
   </p>
 
   <% if @other_account %>
     <p class="mt-6"><%= t(".other_account", email: @invitation.email) %></p>
     <%= button_to t("layouts.application.sign_out"), session_path, method: :delete,
+          params: { return_to: invitation_path(params[:token] || params[:invitation_token]) },
           class: "mt-4 #{button_class(:secondary, block: true)}" %>
   <% elsif @already_member %>
     <p class="mt-6"><%= t(".already_member") %></p>
@@ -24,38 +25,12 @@
     ) %>
   <% else %>
     <h2 class="mt-8 font-semibold"><%= t(".create_account") %></h2>
-    <%= form_with(
-      model: @user,
-      url: invitation_acceptance_path(params[:token] || params[:invitation_token]),
-      class: "mt-3 space-y-4"
-    ) do |form| %>
-      <%= render "shared/errors", record: @user %>
-      <div>
-        <p class="text-sm font-semibold"><%= User.human_attribute_name(:email) %></p>
-        <p class="mt-1 break-words"><%= @invitation.email %></p>
-        <%# For the password managers: the account they save. %>
-        <%= hidden_field_tag :username, @invitation.email, autocomplete: "username", id: nil %>
-      </div>
-      <% [
-        [ :name, :text_field, { autocomplete: "given-name", required: true } ],
-        [ :password, :password_field, { autocomplete: "new-password", required: true, maxlength: 72 } ],
-        [ :password_confirmation, :password_field, { autocomplete: "new-password", required: true, maxlength: 72 } ]
-      ].each do |field, type, options| %>
-        <div>
-          <%= form.label field, class: "block text-sm font-semibold" %>
-          <%= form.public_send(
-            type,
-            field,
-            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3",
-            **options
-          ) %>
-          <% if field == :password %>
-            <p class="mt-1 text-[13px] text-muted"><%= t("passwords.rule") %></p>
-          <% end %>
-        </div>
-      <% end %>
-      <%= form.submit t(".submit", name: @household.name), class: button_class(:primary, block: true) %>
-    <% end %>
+    <%= render(
+      "invitations/account_form",
+      user: @user,
+      invitation: @invitation,
+      submit: t(".submit", name: @household.name)
+    ) %>
 
     <p class="mt-6 text-center text-sm">
       <%= t(".have_account") %>

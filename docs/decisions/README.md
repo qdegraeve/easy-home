@@ -26,6 +26,8 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0021](0021-fait-depuis-la-notification.md) | « Fait » depuis la notification : jeton signé, données seules | Acceptée |
 | [0022](0022-identite-lagon.md) | Identité « Lagon » : une palette plus familiale | Acceptée (palette « Abricot » le 2 déc. 2026) |
 | [0023](0023-infos-pratiques-chiffrees.md) | Infos pratiques : valeurs chiffrées par Active Record Encryption | Acceptée |
+| [0024](0024-lecture-seule-type-entier-et-parrainage.md) | Invité en lecture seule, accès à tout un type et parrainage | Acceptée (parrainage depuis le panel admin, ADR 0025) |
+| [0025](0025-panel-admin-administrate.md) | Panel admin avec Administrate, comptes désactivés | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 
