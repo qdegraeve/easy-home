@@ -8,6 +8,8 @@ class ApplicationController < ActionController::Base
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
   helper_method :can_do_tasks?
+  # The household named at the foot of the sidebar on a computer.
+  helper_method :current_household
 
   private
 
@@ -26,6 +28,16 @@ class ApplicationController < ActionController::Base
   def can_do_tasks?(household_id)
     @read_only_household_ids ||= Current.user ? Current.user.household_members.read_only.pluck(:household_id) : []
     !@read_only_household_ids.include?(household_id)
+  end
+
+  # The inventory of Maison: its page, and on a computer the column beside the lists it leads to.
+  def house_inventory(household)
+    HouseInventoryQuery.new(
+      plants: policy_scope(Plant),
+      equipment: policy_scope(Equipment),
+      tasks: policy_scope(Task),
+      infos: policy_scope(HouseholdInfo)
+    ).call(household:, with_analyses: policy(household).manage?)
   end
 
   def forbidden

@@ -1,0 +1,7 @@
+<%# A store chip of the list ("Tout" included). Locals: label, url, current. %>
+<%# Not prefetched on hover: following the link chooses the store (a cookie). %>
+<%= link_to label, url, aria: { current: ("true" if current) }, data: { turbo_prefetch: false },
+      class: class_names(
+        "inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold",
+        "bg-ink text-white": current, "bg-surface text-ink hover:bg-subtle": !current
+      ) %>

@@ -43,8 +43,11 @@ module NavigationHelpers
     expect(page).to have_css("h1", text: name) # the plant page itself, before a click on one of its tabs
   end
 
-  # Soins / Photos / Historique on the plant page.
+  # Soins / Photos / Historique on the plant page, once it is the page itself: back from another page, Turbo may show
+  # its cached copy first (same reason as go_to_tab).
   def open_plant_tab(name)
+    expect(page).to have_no_css("html[data-turbo-preview]")
+    expect(page).to have_no_css("html[aria-busy]")
     within("nav[aria-label='Parties de la fiche']") { click_on name }
     expect(page).to have_css("nav[aria-label='Parties de la fiche'] a[aria-current=page]", text: name)
   end

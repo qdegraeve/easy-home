@@ -8,6 +8,7 @@ class EquipmentController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
+    @inventory = house_inventory(@household)
     @equipment = policy_scope(Equipment).where(household: @household).order(:name).to_a
     # The next due date of each, in one query.
     @next_due = Task.to_do.where(subject: @equipment).group(:subject_id).minimum("task_occurrences.due_at")
@@ -16,11 +17,15 @@ class EquipmentController < ApplicationController
   def show
     @equipment = find_equipment
     @tab = params[:tab].presence_in(TABS) || "care"
+    # On a computer, the equipment of the household beside the sheet.
+    @equipment_list = policy_scope(Equipment).where(household: @equipment.household).order(:name).to_a
+    @next_due = Task.to_do.where(subject: @equipment_list).group(:subject_id).minimum("task_occurrences.due_at")
     @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id)
     @on_demand_tasks = @equipment.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
-    @history = SubjectHistoryQuery.new.call(subject: @equipment) if @tab == "history"
-    @photos = @equipment.photos.with_attached_image.to_a if @tab == "photos"
+    # On a computer, which has no tabs, all the parts of the sheet.
+    @history = SubjectHistoryQuery.new.call(subject: @equipment)
+    @photos = @equipment.photos.with_attached_image.to_a
     @photos_count = @equipment.photos.count
     @face = @equipment.face
   end

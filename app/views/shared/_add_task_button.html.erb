@@ -1,0 +1,11 @@
+<%# "Ajouter une tâche" in the header of a page on a computer, where the floating "+" (shared/add_task) is hidden: an
+    action next to its title rather than a button over the content. Never in the Android app (its native button), nor
+    for whom may not add a task of the house. The wrapper hides it on a phone: the button's own inline-flex would win
+    over a hidden class on the link. Locals: return_to. %>
+<% if !hotwire_native_app? && policy(Task.new(household: @household)).create? %>
+  <div class="hidden shrink-0 md:block">
+    <%= link_to new_task_path(return_to:), class: button_class(:primary) do %>
+      <%= icon(:plus, size: 20) %><%= t("shared.add_task.title") %>
+    <% end %>
+  </div>
+<% end %>

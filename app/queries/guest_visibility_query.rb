@@ -43,6 +43,13 @@ class GuestVisibilityQuery
       .or(model.where(id: opened.where.not(subject_id: nil).select(:subject_id)))
   end
 
+  # The households whose shopping list is opened to the guest (all of it but the stores, which they only use).
+  def shopping_household_ids
+    return Household.none.select(:id) unless user
+
+    guests.where(guest_shopping_access: true).select(:household_id)
+  end
+
   private
 
   attr_reader :user, :on

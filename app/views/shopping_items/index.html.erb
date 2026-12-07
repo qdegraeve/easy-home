@@ -1,0 +1,151 @@
+<% content_for :head do %>
+  <%# Each gesture (add, check) comes back to this page: morphed, the field keeps its focus and the keyboard stays. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<%# What another member does appears here too (Shopping::RefreshList). %>
+<%= turbo_stream_from @household, :shopping %>
+<h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+
+<%# Adding must be immediate: a name, Enter, and the next one at once; checks too, one after the other in the shop.
+    The forms are sent in the background (background_submit_controller.js), the field emptied at once; this element
+    is what it refreshes. %>
+<div class="mt-4 space-y-6 lg:max-w-2xl"
+     data-controller="background-submit" data-action="submit->background-submit#submit"
+     data-background-submit-offline-message-value="<%= t(".offline") %>"
+     data-background-submit-refused-message-value="<%= t(".refused") %>"
+     data-background-submit-not-added-message-value="<%= t(".not_added") %>">
+  <%# A chip shows a store and "N'importe où", and is where the articles typed go (prepare the shopping of a store). %>
+  <nav aria-label="<%= t(".stores") %>" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <%= render "store_chip", label: t(".all"), url: shopping_items_path(store: "all"), current: @selected_store.nil? %>
+    <% @stores.each do |store| %>
+      <%= render "store_chip", label: store.name, url: shopping_items_path(store: store.id),
+            current: store == @selected_store %>
+    <% end %>
+    <% if (manage_stores = policy(Store.new(household: @household)).create?) %>
+      <%= link_to icon(:plus, size: 18), new_store_path, aria: { label: t(".new_store") },
+            class: "grid min-h-10 shrink-0 place-items-center rounded-full bg-surface px-3 text-ink hover:bg-subtle" %>
+    <% end %>
+  </nav>
+
+  <% placeholder = @selected_store ? t(".placeholder_store", store: @selected_store.name) : t(".placeholder") %>
+  <%# The autocomplete: the catalogue of the household comes with the page, searched in the phone at each letter
+      (shopping_autocomplete_controller.js). %>
+  <div
+    class="relative"
+    data-controller="shopping-autocomplete"
+    data-shopping-autocomplete-selected-store-value="<%= @selected_store&.name %>"
+    data-shopping-autocomplete-anywhere-value="<%= t(".anywhere") %>"
+    data-shopping-autocomplete-in-list-value="<%= t(".in_list") %>"
+    data-shopping-autocomplete-units-value="<%= Shopping::Entry::UNITS.to_json %>"
+  >
+    <script type="application/json" data-shopping-autocomplete-target="catalogue">
+      <%= raw json_escape(@catalogue.to_json) %>
+    </script>
+    <%= form_with model: ShoppingItem.new, url: shopping_items_path, class: "flex gap-2",
+          data: { action: "submit->shopping-autocomplete#close" } do |f| %>
+      <%= f.hidden_field :store_id, value: @selected_store&.id %>
+      <%= f.text_field :name, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",
+            autocapitalize: "sentences", enterkeyhint: "enter", placeholder:, role: "combobox",
+            aria: { label: placeholder, autocomplete: "list", controls: "shopping-proposals", expanded: "false" },
+            data: {
+              background_submit_target: "field",
+              shopping_autocomplete_target: "field",
+              action: "input->shopping-autocomplete#search keydown->shopping-autocomplete#navigate " \
+                      "blur->shopping-autocomplete#close"
+            },
+            class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-4" %>
+      <button type="submit" class="<%= button_class(:primary) %> px-4" aria-label="<%= t(".add") %>">
+        <%= icon(:plus, size: 22) %>
+      </button>
+    <% end %>
+    <ul
+      id="shopping-proposals"
+      role="listbox"
+      hidden
+      aria-label="<%= t(".proposals") %>"
+      data-shopping-autocomplete-target="listbox"
+      class="absolute inset-x-0 top-14 z-20 divide-y divide-line overflow-hidden rounded-2xl bg-paper shadow-lg
+             ring-1 ring-line"
+    ></ul>
+  </div>
+  <p role="alert" hidden data-background-submit-target="status"
+     class="-mt-4 rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert-text"></p>
+
+  <% if @groups.empty? %>
+    <% empty_title = @selected_store ? t(".empty_store_title", store: @selected_store.name) : t(".empty_title") %>
+    <%= render EmptyStateComponent.new(icon: :shopping_cart, title: empty_title, text: t(".empty_body")) %>
+  <% end %>
+  <% @groups.each do |group| %>
+    <% group_id = group.store ? "store-#{group.store.id}" : "store-anywhere" %>
+    <section aria-labelledby="<%= group_id %>">
+      <h2 id="<%= group_id %>" class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+        <%= group.store&.name || t(".anywhere") %>
+      </h2>
+      <div class="space-y-3">
+        <% group.aisles.each do |aisle, items| %>
+          <%= render ListGroupComponent.new(title: (aisle || t(".no_aisle") if group.aisles.size > 1 || aisle),
+                                            heading: :h3) do |list| %>
+            <% items.each do |item| %>
+              <% list.with_row { render "item", item: } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# An article sent appears at once, faded, at the end of the list, until the list comes back from the server
+      with it. %>
+  <template data-background-submit-target="pendingTemplate">
+    <li class="flex min-h-14 items-center gap-3 px-3 py-1 text-muted" aria-busy="true">
+      <span class="grid size-11 shrink-0 place-items-center">
+        <span class="size-8 rounded-full border-2 border-dashed border-field"></span>
+      </span>
+      <span class="font-medium" data-name></span>
+    </li>
+  </template>
+  <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface empty:hidden"
+      data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
+
+  <% if @stores.any? %>
+    <%# "Ranger chez …": copied into the row of an article just added without a store (X-Background-Place), one
+        template for the whole list. Its forms send the page's CSRF token in a header (background_submit). %>
+    <template
+      data-background-submit-target="placeTemplate"
+      data-url="<%= shopping_item_placement_path("ITEM_ID") %>"
+      data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
+    >
+      <div role="group" data-place
+           class="-mx-3 mb-1 flex w-[calc(100%+1.5rem)] flex-wrap items-center gap-2 bg-sun-soft px-3 py-2 pl-17
+                  text-sm text-muted">
+        <%= t(".place") %>
+        <% @stores.each do |store| %>
+          <form method="post">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="store_id" value="<%= store.id %>">
+            <button type="submit" class="inline-flex min-h-10 items-center rounded-full bg-paper px-3 font-semibold
+                                         text-ink ring-1 ring-line hover:bg-subtle"><%= store.name %></button>
+          </form>
+        <% end %>
+      </div>
+    </template>
+  <% end %>
+  <p class="sr-only" aria-live="polite" data-background-submit-target="announcer"></p>
+
+  <% if @in_basket.any? %>
+    <%= render ListGroupComponent.new(title: t(".basket", count: @in_basket.size), id: "basket") do |list| %>
+      <% @in_basket.each do |item| %>
+        <% list.with_row { render "item", item: } %>
+      <% end %>
+    <% end %>
+    <%# Sent by Turbo, not in the background: its button is disabled while it is sent, and its toast ("Annuler") is
+        never overwritten by another answer. %>
+    <%= button_to t(".clear"), shopping_clearance_path, class: button_class(:secondary, block: true),
+          form: { class: "-mt-2", data: { background_submit_ignore: true } } %>
+  <% end %>
+  <% if manage_stores %>
+    <p class="text-center">
+      <%= link_to t(".manage_stores"), stores_path, class: small_action_class %>
+    </p>
+  <% end %>
+</div>

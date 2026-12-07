@@ -1,10 +1,10 @@
 module Members
   # What a guest may see and do (ADR 0019): the subjects opened (plants, equipment, "Household" for the tasks of the
-  # house), or all of them, whether they only look (read only, ADR 0024), and the optional period. Replaces the
-  # previous settings. Used when inviting a guest and from their page.
+  # house), or all of them, the shopping list apart, whether they only look (read only, ADR 0024), and the optional
+  # period. Replaces the previous settings. Used when inviting a guest and from their page.
   #
-  #   params: { full_access: "1", read_only: "0", starts_on: "2026-12-20", ends_on: "2027-01-05",
-  #             subjects: ["Plant:3", "Household:1", "Equipment:all"] }
+  #   params: { full_access: "1", shopping_access: "1", read_only: "0", starts_on: "2026-12-20",
+  #             ends_on: "2027-01-05", subjects: ["Plant:3", "Household:1", "Equipment:all"] }
   class SetGuestAccess
     include Dry::Monads[:result]
 
@@ -12,6 +12,7 @@ module Members
       member.assign_attributes(
         guest_full_access: ActiveModel::Type::Boolean.new.cast(params[:full_access]) || false,
         guest_read_only: ActiveModel::Type::Boolean.new.cast(params[:read_only]) || false,
+        guest_shopping_access: ActiveModel::Type::Boolean.new.cast(params[:shopping_access]) || false,
         access_starts_on: params[:starts_on].presence,
         access_ends_on: params[:ends_on].presence
       )

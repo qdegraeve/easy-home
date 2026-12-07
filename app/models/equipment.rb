@@ -26,6 +26,11 @@ class Equipment < ApplicationRecord
     Catalogue.equipment_kind(kind) || Catalogue.equipment_kind("other")
   end
 
+  # The name of its kind, unless it is already its name: "Piscine" of kind "Piscine" says it once.
+  def distinct_kind_name
+    kind_info.name unless name == kind_info.name
+  end
+
   # Its face: the latest photo, if any.
   def face
     photos.first

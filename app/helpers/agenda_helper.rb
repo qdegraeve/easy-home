@@ -41,29 +41,39 @@ module AgendaHelper
   CHIP_ORDER = %i[late due planned probable missed done].freeze
 
   # The chips of a day: late first, then what is due, planned, probable, then what was missed or done; the waterings of
-  # the same kind on one chip ("Arroser 3"). A postponement says nothing: its new date has its own chip.
-  def day_chips(day, entries)
+  # the same kind on one chip ("Arroser 3"), or one chip a plant, named, where there is room (split_waterings: the
+  # week on a computer). A postponement says nothing: its new date has its own chip.
+  def day_chips(day, entries, split_waterings: false)
     today = Time.zone.today
     Array(entries).reject { |entry| entry.kind == :postponed }
       .group_by do |entry|
         kind = chip_kind(entry, day, today)
-        entry.task.watering? ? [ :watering, kind ] : [ entry, kind ]
+        entry.task.watering? && !split_waterings ? [ :watering, kind ] : [ entry, kind ]
       end
       .each_with_index.sort_by { |((_, kind), _), index| [ CHIP_ORDER.index(kind), index ] }.map(&:first)
       .map do |(_, kind), list|
-        task = list.first.task
-        label = task.watering? ? t("agenda.chips.water", count: list.size) : task.title
-        Chip.new(label:, tone: chip_tone(kind, task))
+        Chip.new(label: chip_label(list, split_waterings:), tone: chip_tone(kind, list.first.task))
       end
+  end
+
+  # "Arroser 3" for the waterings together, the plant's name where they are split, else the title.
+  def chip_label(entries, split_waterings:)
+    task = entries.first.task
+    return task.title unless task.watering?
+    return task.subject.name if split_waterings && task.subject
+
+    t("agenda.chips.water", count: entries.size)
   end
 
   # The data of a link to a day or to what is late: in a dialog over the agenda on a computer
   # (modal_link_controller.js), a native modal in the Android app (path configuration). Never prefetched on hover: the
   # prefetch would load the whole page, then reused by the dialog.
-  def modal_link_data
+  # inline_url: where the link leads on a computer instead of the dialog (a day of the week, in a panel over it).
+  def modal_link_data(inline_url: nil)
     return {} if hotwire_native_app?
 
-    { controller: "modal-link", action: "modal-link#route", turbo_prefetch: false }
+    { controller: "modal-link", action: "modal-link#route", turbo_prefetch: false,
+      modal_link_inline_url_value: inline_url }.compact
   end
 
   # The content of a day or of what is late: in the frame of the dialog when loaded there (everything in it targets the

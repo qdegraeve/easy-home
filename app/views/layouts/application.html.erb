@@ -26,7 +26,13 @@
   <body class="<%= content_for(:body_class) || "bg-paper text-ink" %> antialiased">
     <%# In the Android app, the native top bar replaces this header (settings: button of the "Aujourd'hui" page). %>
     <% if authenticated? && !hotwire_native_app? %>
-      <header class="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
+      <%# On a computer, the sidebar carries the name and the settings instead (shared/tab_bar). %>
+      <header
+        class="<%= class_names(
+          "sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur",
+          "md:hidden": show_tabs?
+        ) %>"
+      >
         <div class="mx-auto flex max-w-md items-center justify-between px-4 py-2 md:max-w-none">
           <%= link_to root_path, class: "flex min-h-11 items-center gap-2 font-semibold text-ink" do %>
             <%= image_tag "/icon.svg", alt: "", class: "size-7" %><%= t(".app_name") %>
@@ -39,7 +45,13 @@
     <%= render "shared/tab_bar" if show_tabs? %>
 
     <main
-      class="<%= class_names("mx-auto max-w-md px-4 pb-40 pt-6 md:max-w-5xl lg:px-8", "md:ml-56 md:mr-0": show_tabs?) %>"
+      class="<%= class_names(
+        "mx-auto max-w-md px-4 pb-40 pt-6 md:max-w-[70rem]",
+        "md:ml-56 md:mr-0": show_tabs?,
+        "lg:px-10": !content_for?(:columns),
+        # Maison in columns (HouseColumnsComponent): the whole width and height of the window.
+        "lg:max-w-none lg:p-0": content_for?(:columns)
+      ) %>"
     >
       <%= render "layouts/flash" %>
       <%= yield %>

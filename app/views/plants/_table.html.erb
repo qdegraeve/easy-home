@@ -1,0 +1,36 @@
+<%# locals: (plants:) %>
+<%# The plants of the household as a table, on a computer: what tells them apart in columns. %>
+<table class="w-full overflow-hidden rounded-2xl border border-line text-left text-sm">
+  <thead class="bg-surface text-xs font-semibold text-muted">
+    <tr>
+      <th scope="col" class="px-4 py-2.5"><%= t(".plant") %></th>
+      <th scope="col" class="px-4 py-2.5"><%= t(".location") %></th>
+      <th scope="col" class="px-4 py-2.5"><%= t(".watering") %></th>
+      <th scope="col" class="px-4 py-2.5"><%= t(".next") %></th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-line">
+    <% plants.each do |plant| %>
+      <tr class="hover:bg-surface">
+        <th scope="row" class="px-4 py-2.5 font-medium">
+          <%= link_to plant, class: "flex items-center gap-3" do %>
+            <%= domain_tile(:sprout, :plants) %>
+            <span>
+              <span class="block"><%= plant.name %></span>
+              <% if plant.place_change_since_analysis %>
+                <span class="block text-xs font-semibold text-warn"><%= t("plants.index.to_review") %></span>
+              <% end %>
+            </span>
+          <% end %>
+        </th>
+        <td class="px-4 py-2.5 text-muted"><%= plant.location&.name || t("plants.index.no_location") %></td>
+        <td class="px-4 py-2.5 text-muted"><%= rhythm_label(plant.watering_task) if plant.watering_task %></td>
+        <td class="px-4 py-2.5 text-muted">
+          <% if plant.next_watering_at %>
+            <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

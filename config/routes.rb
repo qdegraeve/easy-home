@@ -79,6 +79,15 @@ Rails.application.routes.draw do
       end
     end
   end
+  # The shopping list of the household (docs/conception/liste-de-courses.md), a tab of its own. The clearing first:
+  # "courses/clearance" and "courses/stores" would otherwise be read as articles.
+  resource :shopping_clearance, only: [ :create, :destroy ], path: "courses/clearance"
+  resources :stores, path: "courses/stores", except: :show
+  resources :shopping_items, path: "courses", only: [ :index, :create, :edit, :update, :destroy ] do
+    resource :check, only: [ :create, :destroy ], module: :shopping_items
+    resource :placement, only: :update, module: :shopping_items
+    resource :quantity, only: :update, module: :shopping_items
+  end
   # Practical information of the house (UX review v3): the Wi-Fi, the gate code, the meters.
   resources :household_infos, path: "infos", except: :show
   # What the household maintains (ADR 0016): "equipment" is uncountable, its list is equipment_index_path.
