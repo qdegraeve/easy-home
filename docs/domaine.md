@@ -26,6 +26,7 @@
 | Plante | `Plant` | Un élément du foyer : nom, espèce, emplacement. Archivable (`archived_at`). |
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |
 | Photo | `Photo` | Une photo d'un élément, datée. L'ensemble forme le suivi photo. |
+| Commentaire | `Comment` | Une remarque datée, avec son auteur et une photo facultative, sur une plante, un équipement ou une tâche de la maison ; écrit depuis la tâche d'un élément, il appartient à l'élément et la mentionne (ADR 0026). |
 | Analyse | `PlantAnalysis` | Résultat de l'IA sur 1 à 5 photos d'une plante : espèce proposée, état, observations, actions conseillées. |
 
 ## Modèle de données (esquisse)
@@ -89,6 +90,14 @@ Photo
   taken_at                       # date de prise de vue (EXIF, sinon envoi), modifiable
   image (Active Storage)         # JPEG, PNG ou WebP, 15 Mo maximum, validés sur le contenu ;
                                  # stockée normalisée : 2048 px max, JPEG sans métadonnées (ADR 0011)
+
+Comment                          # ADR 0026, docs/conception/commentaires.md
+  household (lecture seule), author (User ; nul après la suppression du compte : « Un ancien membre »)
+  subject (polymorphe : Plant, Equipment, Task de la maison)   # supprimé avec son sujet
+  task (optionnelle)             # la tâche d'où il a été écrit (= subject pour une tâche de la maison) ;
+                                 # supprimée -> null, le commentaire reste sur l'élément
+  photo (optionnelle)            # une Photo du même sujet (suivi photo) ; supprimée -> null
+  body                           # 2 000 caractères au plus
 
 PlantAnalysis                    # une seule en attente par plante (index unique partiel)
   plant, requested_by (User)
@@ -167,7 +176,8 @@ HouseholdMember
   gestionnaire (sous verrou du foyer). Retirer ne supprime ni le compte ni ses lignes du journal.
 - Supprimer son compte (ADR 0019, `Accounts::Destroy`, Réglages → Mon compte) : sessions, téléphones et places
   partent ; un foyer où l'on est seul est supprimé avec tout son contenu ; refusé au dernier gestionnaire d'un foyer
-  partagé. Le journal, les analyses et les questions restent, sans l'auteur (« par un ancien membre »).
+  partagé. Le journal, les analyses, les questions et les commentaires restent, sans l'auteur (« par un ancien
+  membre »).
 - Un utilisateur peut avoir plusieurs foyers. Le **foyer actif** est mémorisé en session (`session[:household_id]`) et
   se change depuis « Mes foyers ». À défaut, ou si la session pointe vers un foyer dont il n'est plus membre, c'est son
   premier foyer par ordre alphabétique. Toute lecture passe par `policy_scope(Household)`.
@@ -296,6 +306,16 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
   n'arrive dans Aujourd'hui le jour de l'ajout. Les cochées sont ajoutées ensemble (`Tasks::AddSuggestions`, une
   transaction) ; « Plus tard » mène à la fiche. Les mêmes suggestions restent en puces dans « Ajouter une tâche » de
   la fiche.
+
+## Commentaires
+
+- Section « Commentaires » en tête de l'onglet Historique d'une plante et d'un équipement, et dans la feuille de toute
+  tâche (ADR 0026) : un texte, une photo facultative (qui rejoint le suivi photo du sujet), le plus récent en haut.
+- Écrit depuis la feuille d'une tâche d'un élément, il appartient à l'élément (« via Tailler » dans sa section) et
+  apparaît aussi dans la feuille de la tâche ; une tâche de la maison a ses propres commentaires.
+- `Comments::Add` ; modifier et supprimer sont du CRUD simple (`CommentsController`). Membres et invités actifs
+  écrivent, l'invité en lecture seule lit ; chacun modifie et supprime les siens, un gestionnaire supprime tous ceux
+  du foyer (`CommentPolicy`). Pas de nouveau commentaire sur une plante archivée ou une tâche arrêtée.
 
 ## Équipements
 
