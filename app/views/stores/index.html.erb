@@ -11,7 +11,8 @@
           <% list.with_row do %>
             <%= render Ui::RowComponent.new(
               title: store.name,
-              detail: t(".count", count: @counts.fetch(store.id, 0))
+              detail: t(".count", count: @counts.fetch(store.id, 0)),
+              href: edit_store_path(store)
             ) do |row| %>
               <% row.with_action do %>
                 <%= render Ui::IconButtonComponent.new(icon: :pencil, label: t(".edit_label", name: store.name),

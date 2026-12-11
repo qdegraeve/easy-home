@@ -57,7 +57,7 @@
   <%# The autocomplete: the catalogue of the household comes with the page, searched in the phone at each letter
       (shopping_autocomplete_controller.js). %>
   <div
-    class="sticky top-17 z-10 bg-paper py-2 md:static lg:max-w-3xl"
+    class="relative z-10 bg-paper py-2 max-md:tall:sticky max-md:tall:top-17 lg:max-w-3xl"
     data-controller="shopping-autocomplete"
     data-store-filter-target="autocomplete"
     data-shopping-autocomplete-selected-store-value="<%= @selected_store&.name %>"
@@ -94,12 +94,12 @@
       data-shopping-autocomplete-target="listbox"
       class="absolute inset-x-0 top-16 z-20 divide-y-2 divide-line border-[3px] border-line bg-paper"
     ></ul>
+    <p role="alert" hidden data-background-submit-target="status"
+       class="mt-2 bg-danger p-3 font-extrabold text-white"></p>
   </div>
-  <p role="alert" hidden data-background-submit-target="status"
-     class="-mt-2 bg-danger p-3 font-extrabold text-white"></p>
   <%# Checks made without network, sent when it is back: said while they wait, in view when scrolling the shop. %>
   <p role="status" hidden data-background-submit-target="waiting"
-     class="sticky top-36 z-10 mx-auto -mt-2 w-fit rounded-full bg-ink px-4 py-1 font-extrabold text-paper"></p>
+     class="sticky top-36 z-[5] mx-auto -mt-2 w-fit rounded-full bg-ink px-4 py-1 font-extrabold text-paper"></p>
 
   <%# Shown while no store shown has an article: kept in the page, the chip chosen tells. %>
   <% shown = @columns.select { |group| store_shown?(group.store, @selected_store) } %>
@@ -225,7 +225,7 @@
       data-label="<%= t(".place_label", name: "ITEM_NAME") %>"
     >
       <div role="group" data-place
-           class="-mx-2 -mb-1 mt-1 flex w-[calc(100%+1rem)] flex-wrap items-center gap-2 bg-subtle px-4 py-2">
+           class="mt-1 flex w-full flex-wrap items-center gap-2 bg-subtle px-4 py-2">
         <%= t(".place") %>
         <% @stores.each do |store| %>
           <form method="post">

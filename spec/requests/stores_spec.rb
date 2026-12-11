@@ -114,6 +114,7 @@ RSpec.describe "Stores and the shopping list", type: :request do
     item("Terreau", store:)
     get stores_path
     expect(page.at_css("main li").text.squish).to eq("Gamm Vert 1 article à acheter")
+    expect(page.at_css("main li a")["href"]).to eq(edit_store_path(store))
 
     delete store_path(store)
     expect(flash[:notice]).to eq("Magasin « Gamm Vert » supprimé.")

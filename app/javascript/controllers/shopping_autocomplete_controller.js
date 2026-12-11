@@ -113,12 +113,12 @@ export default class extends Controller {
     option.dataset.action = "mousedown->shopping-autocomplete#keepFocus click->shopping-autocomplete#pick"
     option.dataset.shoppingAutocompleteIndexParam = index
     option.className = "flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 " +
-      "aria-selected:bg-action-soft hover:bg-subtle"
+      "hover:bg-subtle aria-selected:bg-ink aria-selected:text-paper"
     const name = document.createElement("span")
     name.className = "font-extrabold"
     name.textContent = product.name
     const where = document.createElement("span")
-    where.className = "shrink-0 text-sm text-muted"
+    where.className = "shrink-0 text-sm"
     where.textContent = this.#where(product)
     option.append(name, where)
     return option
