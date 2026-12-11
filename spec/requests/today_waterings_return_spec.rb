@@ -43,6 +43,6 @@ RSpec.describe "Watering lines", type: :request do
     post task_occurrences_batch_completion_path,
          params: { occurrence_ids: ids.last(1), return_to: "//evil.example.com/" }
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(today_path)
   end
 end

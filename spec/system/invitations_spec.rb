@@ -14,11 +14,11 @@ RSpec.describe "Invitations", type: :system do
     fill_in "Ton adresse e-mail", with: email
     fill_in "Ton mot de passe", with: password
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
   end
 
   def sign_out
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
     expect(page).to have_button("Se connecter")
@@ -29,7 +29,7 @@ RSpec.describe "Invitations", type: :system do
     create(:plant, :watered, household:, name: "Ficus")
     sign_in("quentin@example.com")
 
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Membres du foyer"
     click_on "Inviter quelqu'un"
     fill_in "E-mail", with: "lea@example.com"
@@ -53,11 +53,10 @@ RSpec.describe "Invitations", type: :system do
     click_on "Créer mon compte et rejoindre Maison"
 
     expect(page).to have_content("Bienvenue dans Maison.")
-    go_to_tab("Maison")
-    click_on "Plantes"
+    open_section("Plantes")
     expect(page).to have_link("Ficus")
 
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Membres du foyer"
     expect(page).to have_content("Léa (toi)")
     expect(page).to have_content("Quentin")

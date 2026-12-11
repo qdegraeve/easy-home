@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-md md:mx-0 md:max-w-xl">
-  <%= back_link_to t("shared.back_to", name: @equipment.name_in_database), @equipment %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title>
-    <%= page_title t(".title", name: @equipment.name_in_database) %>
-  </h1>
+  <% page_banner(
+      t(".title", name: @equipment.name_in_database),
+      back: [ t("shared.back_to", name: @equipment.name_in_database), @equipment ]
+    ) %>
 
   <div class="mt-6">
     <%= render "form", equipment: @equipment, url: equipment_path(@equipment), method: :patch, submit: t(".submit") %>

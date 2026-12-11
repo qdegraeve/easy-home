@@ -7,7 +7,6 @@ class HouseholdInfosController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
-    @inventory = house_inventory(@household)
     infos = policy_scope(HouseholdInfo).where(household: @household).order(:created_at).to_a
     groups = Catalogue.info_kinds.map(&:group).uniq
     @groups = infos.group_by { |info| info.kind_info.group }.sort_by { |group, _| groups.index(group) }

@@ -50,10 +50,10 @@ RSpec.describe "Notification settings", type: :request do
     sign_in(user)
 
     app = "Mozilla/5.0 (Linux; Android 17) Hotwire Native Android"
-    get root_path, headers: { "User-Agent" => app }
+    get today_path, headers: { "User-Agent" => app }
     expect(response.parsed_body.at_css("[data-controller~='bridge--push'][hidden]")).to be_present
 
-    get root_path
+    get today_path
     expect(response.parsed_body.at_css("[data-controller~='bridge--push']")).to be_nil
   end
 

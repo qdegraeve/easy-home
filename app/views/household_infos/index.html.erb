@@ -2,32 +2,19 @@
   <%# A value shown by "Afficher" must not come back from a snapshot of the page (back, preview). %>
   <%= turbo_exempts_page_from_cache %>
 <% end %>
-<%= render HouseColumnsComponent.new(depth: 1, crumbs: [ [ t("house.show.title"), house_path ] ],
-                                    current: t(".title")) do |columns| %>
-  <% columns.with_aside do %>
-    <%= render "house/hub", inventory: @inventory, household: @household, current: :infos %>
-  <% end %>
-  <%= back_link_to t(".back"), house_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-  <p class="text-sm text-muted"><%= @household.name %></p>
+<% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_household_info_path) if policy(HouseholdInfo.new(household: @household)).create?) ]) %>
+<p class="text-sm text-muted"><%= @household.name %></p>
 
-  <div class="mt-6 space-y-6 lg:max-w-2xl">
-    <% if @groups.empty? %>
-      <%= render Ui::EmptyStateComponent.new(icon: :sticky_note, title: t(".empty_title"), text: t(".empty_body")) %>
-    <% end %>
-    <% @groups.each do |group, infos| %>
-      <%= render Ui::GroupComponent.new(title: infos.first.kind_info.group_name, id: "infos-#{group}") do |list| %>
-        <% infos.each do |info| %>
-          <% list.with_row { render "info", info: } %>
-        <% end %>
+<div class="mt-6 space-y-6 lg:max-w-2xl">
+  <% if @groups.empty? %>
+    <%= render Ui::EmptyStateComponent.new(icon: :sticky_note, title: t(".empty_title"), text: t(".empty_body")) %>
+  <% end %>
+  <% @groups.each do |group, infos| %>
+    <%= render Ui::GroupComponent.new(title: infos.first.kind_info.group_name, id: "infos-#{group}") do |list| %>
+      <% infos.each do |info| %>
+        <% list.with_row { render "info", info: } %>
       <% end %>
     <% end %>
+  <% end %>
 
-    <% if policy(HouseholdInfo.new(household: @household)).create? %>
-      <%# In the Android app, the floating "+" (bridge--button). %>
-      <%= link_to t(".add"), new_household_info_path, class: button_class(:secondary, block: true),
-            data: { controller: "bridge--button", bridge_title: t(".add"), bridge_label: t(".add_label"),
-                    bridge_icon: "plus" } %>
-    <% end %>
-  </div>
-<% end %>
+</div>

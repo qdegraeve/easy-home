@@ -15,7 +15,7 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     expect(page).to have_no_css("header")
     # The top bar of the app shows the title: the page keeps it for screen readers only (1 px wide).
     expect(page.evaluate_script("document.querySelector('h1').getBoundingClientRect().width")).to be <= 1
@@ -165,7 +165,7 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     visit edit_notification_settings_path
     page.execute_script(FAKE_PUSH_APP)
 
@@ -188,7 +188,7 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     page.execute_script("window.pushAllowed = true")
     page.execute_script(FAKE_PUSH_APP)
     page.document.synchronize { raise Capybara::ExpectationNotMet unless ApplicationPushDevice.count == 1 }

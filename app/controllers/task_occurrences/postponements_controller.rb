@@ -21,7 +21,7 @@ module TaskOccurrences
       result = Tasks::CancelPostponement.new.call(occurrence: find_occurrence)
 
       notice = result.success? ? t(".success") : t(".#{result.failure.first}")
-      redirect_back_or_to root_path, notice:, status: :see_other
+      redirect_back_or_to today_path, notice:, status: :see_other
     end
 
     private

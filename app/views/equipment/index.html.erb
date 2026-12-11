@@ -1,49 +1,36 @@
-<%= render HouseColumnsComponent.new(depth: 1, crumbs: [ [ t("house.show.title"), house_path ] ],
-                                    current: t(".title")) do |columns| %>
-  <% columns.with_aside do %>
-    <%= render "house/hub", inventory: @inventory, household: @household, current: :equipment %>
-  <% end %>
-  <%= back_link_to t(".back"), house_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_equipment_path) if policy(Equipment.new(household: @household)).create?) ]) %>
 
-  <div class="mt-6 space-y-6 lg:max-w-4xl">
-    <%# On a computer, a table instead of the list. %>
-    <% if @equipment.any? %>
-      <div class="hidden lg:block">
-        <%= render "equipment/table", equipment: @equipment, next_due: @next_due %>
-      </div>
-    <% end %>
-    <div class="lg:hidden">
-      <%= render Ui::GroupComponent.new(id: "equipment") do |group| %>
-        <% @equipment.each do |equipment| %>
-          <% group.with_row do %>
-            <% next_due_at = @next_due[equipment.id] %>
-            <%= link_to equipment_path(equipment),
-                  class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
-              <%= domain_tile(equipment.kind_info.icon, equipment_domain(equipment)) %>
-              <span class="min-w-0 flex-1">
-                <span class="block font-medium"><%= equipment.name %></span>
-                <% kind_name = equipment.distinct_kind_name %>
-                <span class="text-sm text-muted">
-                  <%= kind_name %>
-                  <% if next_due_at %>
-                    <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
-                  <% end %>
-                </span>
+<div class="mt-6 space-y-6 lg:max-w-4xl">
+  <%# On a computer, a table instead of the list. %>
+  <% if @equipment.any? %>
+    <div class="hidden lg:block">
+      <%= render "equipment/table", equipment: @equipment, next_due: @next_due %>
+    </div>
+  <% end %>
+  <div class="lg:hidden">
+    <%= render Ui::GroupComponent.new(id: "equipment") do |group| %>
+      <% @equipment.each do |equipment| %>
+        <% group.with_row do %>
+          <% next_due_at = @next_due[equipment.id] %>
+          <%= link_to equipment_path(equipment),
+                class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
+            <%= domain_tile(equipment.kind_info.icon, equipment_domain(equipment)) %>
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium"><%= equipment.name %></span>
+              <% kind_name = equipment.distinct_kind_name %>
+              <span class="text-sm text-muted">
+                <%= kind_name %>
+                <% if next_due_at %>
+                  <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
+                <% end %>
               </span>
-              <%= icon(:chevron_right, class: "text-muted") %>
-            <% end %>
+            </span>
+            <%= icon(:chevron_right, class: "text-muted") %>
           <% end %>
         <% end %>
-        <%= render Ui::EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
       <% end %>
-    </div>
-
-    <% if policy(Equipment.new(household: @household)).create? %>
-      <%# In the Android app, a "+" button of the native top bar (bridge--button). %>
-      <%= link_to t(".add"), new_equipment_path, class: button_class(:primary, block: true),
-            data: { controller: "bridge--button", bridge_title: t(".add"), bridge_label: t(".add_label"),
-                    bridge_icon: "plus" } %>
+      <%= render Ui::EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
     <% end %>
   </div>
-<% end %>
+
+</div>

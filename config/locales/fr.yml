@@ -295,39 +295,7 @@ fr:
     next_days:
       title: "Les prochains jours"
       nothing: "Rien de prévu"
-  house_columns:
-    breadcrumb: "Fil d'Ariane"
-    up: "Remonter d'un niveau"
-    escape_key: "Échap"
-    escape_hint: "pour remonter"
   house:
-    show:
-      title: "Maison"
-    inventory:
-      inventory: "Inventaire"
-      plants: "Plantes"
-      plants_count:
-        zero: "Aucune plante"
-        one: "%{count} plante"
-        other: "%{count} plantes"
-      to_review:
-        one: "%{count} analyse à revoir"
-        other: "%{count} analyses à revoir"
-      equipment: "Équipements"
-      equipment_count:
-        one: "%{count} équipement"
-        other: "%{count} équipements"
-      house_tasks: "Tâches de la maison"
-      house_tasks_count:
-        one: "%{count} tâche"
-        other: "%{count} tâches"
-      add: "Ajouter"
-      add_label: "Ajouter une plante, un équipement, une tâche ou une info"
-      empty: "Rien pour l'instant."
-      infos: "Infos pratiques"
-      infos_count:
-        one: "%{count} info"
-        other: "%{count} infos"
     new:
       back: "← Maison"
       title: "Ajouter"
@@ -560,7 +528,7 @@ fr:
   house_tasks:
     index:
       back: "← Maison"
-      title: "Tâches de la maison"
+      title: "Maison"
       tasks:
         zero: "À venir"
         one: "À venir · %{count}"
@@ -860,12 +828,52 @@ fr:
     none: "sans emplacement"
     sheltered: "abrité du vent"
     exposed: "exposé au vent"
-  tab_bar:
+  rail_component:
     label: "Sections"
-    tasks: "Tâches"
+  sections:
+    wall: "Le mur"
+    today: "Aujourd'hui"
+    plants: "Plantes"
     agenda: "Agenda"
     shopping: "Courses"
+    equipment: "Équipements"
     house: "Maison"
+    infos: "Infos"
+    settings: "Réglages"
+  today_poster_component:
+    water: "Arroser %{name}"
+    water_many: "Arroser %{count} plantes"
+    done: "C'est fait"
+    done_label: "C'est fait : %{title}"
+    details: "Détails"
+    stamp: "Fait"
+  wall:
+    show:
+      title: "Easy Home"
+    today:
+      add: "Ajouter"
+      more: "Encore %{count} à faire"
+      last: "C'est la dernière"
+      nothing: "Plus rien à faire"
+    plants:
+      thirsty:
+        zero: "Tout le monde a bu"
+        one: "Une plante a soif"
+        other: "%{count} plantes ont soif"
+    agenda:
+      tomorrow:
+        zero: "Rien demain"
+        one: "Une chose demain"
+        other: "%{count} choses demain"
+    shopping:
+      more:
+        one: "et un autre article"
+        other: "et %{count} autres articles"
+      empty: "Rien à acheter"
+    equipment:
+      fine: "Rien en retard"
+    infos:
+      what: "Wi-Fi, codes, contacts"
   today:
     waterings:
       show:
@@ -1167,7 +1175,7 @@ fr:
         not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
         inactive: "Cette tâche est arrêtée."
         already_done_today: "Déjà fait aujourd'hui."
-    back_house: "← Tâches de la maison"
+    back_house: "← Maison"
     rhythm:
       once: "Une fois"
       on_demand: "Quand il le faut"

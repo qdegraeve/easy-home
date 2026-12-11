@@ -1,9 +1,8 @@
 <%# Not cached by Turbo: a restored page would show the photos taken without their files. %>
 <% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
 <% photos = @plant.photos.with_attached_image.to_a %>
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t("shared.back_to", name: @plant.name), @plant %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(t(".title"), back: [ t("shared.back_to", name: @plant.name), @plant ]) %>
   <p class="mt-1 text-sm text-muted">
     <%= photos.any? ? t(".intro", max: PlantAnalysis::MAX_PHOTOS) : t(".intro_without_photo") %>
   </p>

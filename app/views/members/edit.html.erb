@@ -1,7 +1,6 @@
 <% name = @member.user&.display_name || @member.invitee_name || t("members.index.unnamed") %>
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), members_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title name %></h1>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(name, back: [ t(".back"), members_path ]) %>
   <p class="mt-1 break-words text-sm text-muted">
     <%= @member.pending? ? t(".pending") : @member.user.email %>
   </p>

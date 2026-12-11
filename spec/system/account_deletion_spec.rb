@@ -9,7 +9,7 @@ RSpec.describe "Account deletion", type: :system do
     fill_in "Ton adresse e-mail", with: "lea@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Lea"
 
     expect(page).to have_content("Tu es seul dans Maison de test : ce foyer sera supprimé")

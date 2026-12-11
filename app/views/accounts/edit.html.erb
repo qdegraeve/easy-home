@@ -1,6 +1,5 @@
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), settings_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(t(".title"), back: [ t(".back"), settings_path ]) %>
 
   <%= form_with(
     model: @user,

@@ -14,6 +14,7 @@ RSpec.describe "Plant tasks", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_section("Aujourd'hui")
     expect(page).to have_content("Rien à faire aujourd'hui.")
     open_plant("Citronnier")
     expect(page).to have_content("Aucune autre tâche")
@@ -41,7 +42,7 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Une fois · dans 4 j")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
     click_on "Marquer comme fait : Engrais (Citronnier)"
     expect(page).to have_content("Engrais noté pour « Citronnier ».")

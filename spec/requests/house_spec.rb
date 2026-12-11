@@ -77,27 +77,12 @@ RSpec.describe "My house", type: :request do
     end
   end
 
-  describe "GET /house" do
-    it "does not speak of plants without any, and lists them once there is one" do
-      sign_in(user)
-      get house_path
-      expect(response.parsed_body.at_css("main").text).not_to match(/plante/i)
-      expect(response.parsed_body.text.squish).to include("Rien pour l'instant")
+  it "leads the old address of Maison to the wall" do
+    sign_in(user)
 
-      create(:plant, :watered, household:, name: "Basilic")
-      get house_path
-      expect(response.parsed_body.text.squish).to include("Plantes 1 plante")
-      expect(response.parsed_body.text).not_to include("Rien pour l'instant")
-    end
+    get house_path
 
-    it "keeps the row when every plant is archived, to restore one" do
-      create(:plant, :watered, household:, name: "Basilic", archived_at: Time.current)
-      sign_in(user)
-
-      get house_path
-
-      expect(response.parsed_body.at_css("main a[href='#{plants_path}']").text.squish).to eq("Plantes Aucune plante")
-    end
+    expect(response).to redirect_to(root_path)
   end
 
   describe "PATCH /households/:id" do

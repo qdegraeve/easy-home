@@ -1,8 +1,7 @@
 require "rails_helper"
 
-# Critical journey: on a computer, the sections are in a sidebar that also names the app and the household and opens
-# the settings, with no header at the top; "Ajouter une tâche" is a button in the header of the page instead of the
-# floating "+" of a phone, and its form has its labels on the left and "Annuler".
+# Critical journey: on a computer, the sections are in a rail beside the page, with the wall at the top and
+# the settings at the bottom; "Ajouter une tâche" is in the banner of the page, and its form has its labels on the left and "Annuler".
 RSpec.describe "The app on a computer", type: :system do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -11,7 +10,7 @@ RSpec.describe "The app on a computer", type: :system do
   # A computer: the window is resized once the browser is up, back to the phone of the other specs afterwards.
   after { page.current_window.resize_to(390, 844) }
 
-  it "moves around from the sidebar and adds a task from the header of the page" do
+  it "moves around from the rail and adds a task from the banner of the page" do
     user = create(:user, email: "quentin@example.com", password: "passwordpassword")
     create(:household_member, user:, household: create(:household, name: "Maison du lagon"))
 
@@ -19,13 +18,14 @@ RSpec.describe "The app on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     page.current_window.resize_to(1280, 900)
 
-    expect(page).to have_no_css("header")
-    expect(page).to have_no_css("#add-task")
-    expect(page).to have_link("Easy Home", href: root_path)
-    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Tâches")
+    # The wall has the whole window; the pages, the sections beside them.
+    expect(page).to have_no_css("nav[aria-label=Sections]")
+    open_section("Aujourd'hui")
+    expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Aujourd'hui")
+    within("nav[aria-label=Sections]") { expect(page).to have_link("Le mur", href: root_path) }
 
     click_on "Ajouter une tâche"
     expect(page).to have_css("h1", text: "Ajouter une tâche")
@@ -51,7 +51,7 @@ RSpec.describe "The app on a computer", type: :system do
     expect(page).to have_css("h1", text: "Réglages")
     expect(page).to have_css("a[aria-current=page]", text: "Réglages")
 
-    click_on "Maison du lagon"
+    click_on "Mes foyers"
     expect(page).to have_css("h1", text: "Mes foyers")
   end
 
@@ -70,9 +70,10 @@ RSpec.describe "The app on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     page.current_window.resize_to(1280, 900)
 
+    open_section("Aujourd'hui")
     expect(find("section[aria-labelledby=due-today]")).to have_content("Purger les radiateurs")
     next_days = find("section[aria-labelledby=next-days]")
     # Side by side: the next days start level with the list, on its right.
@@ -81,7 +82,6 @@ RSpec.describe "The app on a computer", type: :system do
     end
     expect(right["left"]).to be > left["right"]
     expect(right["top"]).to be_within(40).of(left["top"])
-    expect(page).to have_no_css("nav[aria-label='Vues des tâches']")
 
     within(next_days) { find("a#next-day-2026-11-21", text: "Nettoyer le skimmer").click }
     within("dialog#modal-dialog[open]") { expect(page).to have_css("h1", text: "Samedi 21 novembre") }

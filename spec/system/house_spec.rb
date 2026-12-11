@@ -11,7 +11,7 @@ RSpec.describe "My house", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Adresse de la maison"
 
     fill_in "Adresse", with: "12 exemples ville"

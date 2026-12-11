@@ -10,8 +10,7 @@
 <% done_today = @last_done_at && @last_done_at.to_date == Time.zone.today %>
 <% sheet = capture do %>
   <div class="mx-auto max-w-md md:mx-0">
-    <%= task_back_link(@task.subject) %>
-    <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title @task.title %></h1>
+    <% page_banner(@task.title, back: task_back(@task.subject)) %>
     <p class="text-sm text-muted">
       <% if @task.subject %>
         <%= link_to @task.subject.name, @task.subject, class: "underline" %>
@@ -178,14 +177,10 @@
     <% end %>
   </div>
 <% end %>
-<%# A task of the house itself, on a computer: in Maison in columns, beside the other tasks of the house. %>
+<%# A task of the house itself, on a computer: beside the other tasks of the house. %>
 <% if @house_tasks %>
-  <%= render HouseColumnsComponent.new(
-        depth: 2,
-        crumbs: [ [ t("house.show.title"), house_path ], [ t("house_tasks.index.title"), house_tasks_path ] ],
-        current: @task.title
-      ) do |columns| %>
-    <% columns.with_aside do %>
+  <%= render Ui::SplitComponent.new(up_url: house_tasks_path) do |split| %>
+    <% split.with_aside do %>
       <%= render "house_tasks/column", tasks: @house_tasks, current: @task %>
     <% end %>
     <%= sheet %>

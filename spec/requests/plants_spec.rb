@@ -33,7 +33,7 @@ RSpec.describe "Plants", type: :request do
       create(:plant, :watered, household:, name: "Fougère morte", archived_at: Time.current)
       sign_in(user)
 
-      get root_path
+      get today_path
 
       expect(response.body).to include("Aujourd&#39;hui · 1", "J&#39;ai arrosé : Basilic")
       expect(response.body).not_to include("J&#39;ai arrosé : Aloe")
@@ -81,7 +81,7 @@ RSpec.describe "Plants", type: :request do
       create(:plant, :watered, household:, name: "Basilic")
       sign_in(guest)
 
-      get root_path
+      get today_path
       expect(response.body).not_to include("Basilic", "Ajouter une plante")
 
       get plants_path

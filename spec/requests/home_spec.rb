@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Home", type: :request do
-  describe "GET /" do
+  describe "GET /today" do
     it "redirects a visitor to the sign in form" do
-      get root_path
+      get today_path
 
       expect(response).to redirect_to(new_session_path)
     end
@@ -12,11 +12,11 @@ RSpec.describe "Home", type: :request do
       user = create(:user, :with_household)
       post session_path, params: { email: user.email, password: "passwordpassword" }
 
-      get root_path
+      get today_path
 
       text = response.parsed_body.text.squish
       expect(text).to include("Rien de prévu pour l'instant")
-      expect(text).not_to match(/plante/i)
+      expect(response.parsed_body.at_css("main").text).not_to match(/plante/i)
       expect(response.parsed_body.at_css("main a[href='#{new_house_item_path}']")).to be_present
     end
 
@@ -24,34 +24,23 @@ RSpec.describe "Home", type: :request do
       user = create(:user, :with_household)
       post session_path, params: { email: user.email, password: "passwordpassword" }
 
-      get root_path
+      get today_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Maison de test", "Aujourd&#39;hui", "Réglages")
+      expect(response.body).to include("Aujourd&#39;hui", "Réglages")
     end
 
     it "sends a user without household to the household form" do
       user = create(:user)
       post session_path, params: { email: user.email, password: "passwordpassword" }
 
-      get root_path
+      get today_path
 
       expect(response).to redirect_to(new_household_path)
     end
-
-    it "shows the first household by name when none is selected" do
-      user = create(:user)
-      create(:household_member, user:, household: create(:household, name: "Zébu"))
-      create(:household_member, user:, household: create(:household, name: "Appartement"))
-      post session_path, params: { email: user.email, password: "passwordpassword" }
-
-      get root_path
-
-      expect(response.body).to include("Appartement")
-    end
   end
 
-  describe "GET / with nothing to do today" do
+  describe "GET /today with nothing to do today" do
     include ActiveSupport::Testing::TimeHelpers
 
     around { |example| travel_to(Time.zone.parse("2026-11-16 18:30")) { example.run } }
@@ -70,7 +59,7 @@ RSpec.describe "Home", type: :request do
         last_watered_at: Time.zone.parse("2026-11-10 08:00")
       )
 
-      get root_path
+      get today_path
 
       text = response.parsed_body.text.squish
       expect(text).to include("Rien à faire aujourd'hui.", "Prochaine tâche : Arroser Cactus, dans 8 j")
@@ -86,7 +75,7 @@ RSpec.describe "Home", type: :request do
       )
       Tasks::Complete.new.call(occurrence: plant.watering_task.pending_occurrence, user:)
 
-      get root_path
+      get today_path
 
       text = response.parsed_body.text.squish
       expect(text).to include("Rien à faire aujourd'hui.", "Fait aujourd'hui · 1")
@@ -94,7 +83,7 @@ RSpec.describe "Home", type: :request do
     end
   end
 
-  describe "GET / done today" do
+  describe "GET /today done today" do
     include ActiveSupport::Testing::TimeHelpers
 
     around { |example| travel_to(Time.zone.parse("2026-11-16 18:30")) { example.run } }
@@ -114,7 +103,7 @@ RSpec.describe "Home", type: :request do
       done.call("Voisin", by: user, at: "2026-11-16 09:00", home: create(:household))
       post session_path, params: { email: user.email, password: "passwordpassword" }
 
-      get root_path
+      get today_path
 
       section = response.parsed_body.at_css("section[aria-labelledby=done-today]").text.squish
       expect(section).to include("Fait aujourd'hui · 2", "Citronnier U Arrosé · par toi · 9 h 15",
@@ -123,7 +112,7 @@ RSpec.describe "Home", type: :request do
     end
   end
 
-  describe "GET / after rain" do
+  describe "GET /today after rain" do
     include ActiveSupport::Testing::TimeHelpers
 
     let(:user) { create(:user, :with_household) }
@@ -148,18 +137,18 @@ RSpec.describe "Home", type: :request do
     it "says the next day that a shower postponed the waterings of the plants it names, then no more" do
       rain(6.4, at: "2026-11-16 22:00")
 
-      travel_to(Time.zone.parse("2026-11-17 07:00")) { get root_path }
+      travel_to(Time.zone.parse("2026-11-17 07:00")) { get today_path }
       expect(response.parsed_body.text.squish)
         .to include("Petite pluie hier : arrosage reporté pour Basilic et Citronnier.")
 
-      travel_to(Time.zone.parse("2026-11-18 07:00")) { get root_path }
+      travel_to(Time.zone.parse("2026-11-18 07:00")) { get today_path }
       expect(response.body).not_to include("Petite pluie")
     end
 
     it "says it the same evening, after the job" do
       rain(14, at: "2026-11-16 22:00")
 
-      travel_to(Time.zone.parse("2026-11-16 22:30")) { get root_path }
+      travel_to(Time.zone.parse("2026-11-16 22:30")) { get today_path }
 
       expect(response.parsed_body.text.squish)
         .to include("Pluie aujourd'hui : elle compte comme un arrosage pour Basilic et Citronnier.")
@@ -168,7 +157,7 @@ RSpec.describe "Home", type: :request do
     it "says nothing for a drizzle" do
       rain(1, at: "2026-11-16 22:00")
 
-      travel_to(Time.zone.parse("2026-11-17 07:00")) { get root_path }
+      travel_to(Time.zone.parse("2026-11-17 07:00")) { get today_path }
 
       expect(response.body).not_to include("Pluie", "Petite pluie")
     end
@@ -188,14 +177,14 @@ RSpec.describe "Home", type: :request do
       end
 
       rain(14, at: "2026-11-16 22:00")
-      travel_to(Time.zone.parse("2026-11-17 07:00")) { get root_path }
+      travel_to(Time.zone.parse("2026-11-17 07:00")) { get today_path }
 
       expect(TaskOccurrence.by_rain.done.count).to eq(2)
       expect(response.parsed_body.text.squish).to include("Pluie hier : elle compte comme un arrosage pour Citronnier.")
     end
   end
 
-  describe "GET / today, apart from the agenda" do
+  describe "GET /today today, apart from the agenda" do
     include ActiveSupport::Testing::TimeHelpers
 
     # Wednesday November 18th 2026.
@@ -214,14 +203,14 @@ RSpec.describe "Home", type: :request do
       post session_path, params: { email: as.email, password: "passwordpassword" }
     end
 
-    it "says hello and how much is left today, then what is late and today, in the Tâches tab" do
+    it "says hello and how much is left today, then what is late and today, lit in the sections" do
       task("Mesurer le pH", "2026-11-16")
       task("Purger les radiateurs", "2026-11-14")
       task("Changer les draps", "2026-11-18")
       task("Nettoyer le skimmer", "2026-11-21")
       sign_in
 
-      get root_path
+      get today_path
 
       page = response.parsed_body
       expect(page.at_css("h1").text).to eq("Aujourd'hui")
@@ -236,11 +225,11 @@ RSpec.describe "Home", type: :request do
         .not_to include("Nettoyer le skimmer")
       # The week and the views of the agenda are in the agenda, a tab of its own.
       expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"]")).to be_nil
-      expect(page.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish }).to eq(%w[Tâches Agenda Courses Maison])
-      expect(page.at_css("nav[aria-label=Sections] a[aria-current=page]").text.squish).to eq("Tâches")
+      expect(page.css("nav[aria-label=Sections] a[aria-current=page]").map { |link| link.text.squish })
+        .to eq([ "Aujourd'hui" ])
       views = page.css("nav[aria-label='Vues des tâches'] a")
       expect(views.map { |view| [ view.text, view["href"], view["aria-current"], view["data-turbo-action"] ] })
-        .to eq([ [ "Aujourd'hui", root_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
+        .to eq([ [ "Aujourd'hui", today_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
     end
 
     it "shows the next 5 days beside the list, each with its tasks and opening itself, never in the Android app" do
@@ -249,7 +238,7 @@ RSpec.describe "Home", type: :request do
       task("Purger les radiateurs", "2026-11-25")
       sign_in
 
-      get root_path
+      get today_path
 
       days = response.parsed_body.css("section[aria-labelledby=next-days] li a")
       expect(days.map { |day| day.text.squish }).to eq(
@@ -260,7 +249,7 @@ RSpec.describe "Home", type: :request do
       expect(days[2]["data-controller"]).to eq("modal-link")
       expect(days[2]["aria-label"]).to eq("samedi 21 novembre, 1 chose prévue")
 
-      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+      get today_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
 
       expect(response.parsed_body.at_css("section[aria-labelledby=next-days]")).to be_nil
     end
@@ -268,7 +257,7 @@ RSpec.describe "Home", type: :request do
     it "pushes the history above today in the Android app, so that today stays the start page of the tab" do
       sign_in
 
-      get root_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+      get today_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
 
       views = response.parsed_body.css("nav[aria-label='Vues des tâches'] a")
       expect(views.map { |view| view["data-turbo-action"] }).to eq([ nil, nil ])
@@ -283,7 +272,7 @@ RSpec.describe "Home", type: :request do
                     recurrence_config: {}, active: false)
       sign_in
 
-      get root_path
+      get today_path
 
       section = response.parsed_body.at_css("section[aria-labelledby=on-demand]")
       expect(section.at_css("h2").text.squish).to eq("Quand il le faut")
@@ -297,7 +286,7 @@ RSpec.describe "Home", type: :request do
                                                   completed_at: Time.zone.parse("2026-11-17 18:00"))
       sign_in
 
-      get root_path
+      get today_path
 
       page = response.parsed_body
       expect(page.at_css("section[aria-labelledby=late]")).to be_nil
@@ -320,7 +309,7 @@ RSpec.describe "Home", type: :request do
       late.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
       sign_in(guest.user)
 
-      get root_path
+      get today_path
 
       page = response.parsed_body
       expect(page.text).to include("Tailler le ficus")

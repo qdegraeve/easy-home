@@ -11,7 +11,7 @@ describe("agenda panel controller", () => {
   const start = async (closeUrl) => {
     document.body.innerHTML = `
       <div data-controller="agenda-panel" ${closeUrl ? `data-agenda-panel-close-url-value="${closeUrl}"` : ""}
-           data-action="turbo:before-render@document->agenda-panel#prepare click@document->agenda-panel#closeOutside
+           data-action="click@document->agenda-panel#closeOutside
                         keydown.esc@window->agenda-panel#close">
         <h2 id="title">Du 16 nov. au 22 nov.</h2>
         <a id="day" href="#day-2026-11-18">18</a>
@@ -31,7 +31,6 @@ describe("agenda panel controller", () => {
   afterEach(() => {
     application.stop()
     vi.mocked(Turbo.visit).mockClear()
-    delete document.documentElement.dataset.houseMove
   })
 
   it("closes on a click beside the panel, as a dialog", async () => {
@@ -63,15 +62,12 @@ describe("agenda panel controller", () => {
     expect(Turbo.visit).toHaveBeenCalledWith("/agenda?week=2026-11-16", { action: "replace" })
   })
 
-  it("does nothing without a panel, and clears a move of Maison before a page is drawn", async () => {
+  it("does nothing without a panel", async () => {
     await start(null)
-    document.documentElement.dataset.houseMove = "none"
 
     click("title")
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
-    document.dispatchEvent(new CustomEvent("turbo:before-render"))
 
     expect(Turbo.visit).not.toHaveBeenCalled()
-    expect(document.documentElement.dataset.houseMove).toBeUndefined()
   })
 })

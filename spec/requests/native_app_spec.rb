@@ -8,20 +8,12 @@ RSpec.describe "Pages in the Android app", type: :request do
 
   before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
-  it "hides the web header in the app, whose native top bar has the settings (WebFragment)" do
-    get root_path, headers: in_app
+  it "leads to the wall from the banner, in the browser only" do
+    get today_path, headers: in_app
+    expect(response.parsed_body.at_css("header a[aria-label='Le mur']")).to be_nil
 
-    page = response.parsed_body
-    expect(page.at_css("header")).to be_nil
-    expect(page.at_css("a[href='#{settings_path}']")).to be_nil
-  end
-
-  it "keeps the web header, with the settings, in the browser" do
-    get root_path
-
-    page = response.parsed_body
-    expect(page.at_css("header a[aria-label='Réglages']")["href"]).to eq(settings_path)
-    expect(page.at_css("main a[aria-label='Réglages']")).to be_nil
+    get today_path
+    expect(response.parsed_body.at_css("header a[aria-label='Le mur']")["href"]).to eq(root_path)
   end
 
   it "hides the back links in the app only" do
@@ -29,7 +21,6 @@ RSpec.describe "Pages in the Android app", type: :request do
       plant_path(plant) => "← Plantes",
       new_plant_path => "← Plantes",
       edit_plant_path(plant) => "← Citronnier",
-      plants_path => "← Maison",
       new_plant_task_path(plant) => "← Citronnier",
       edit_notification_settings_path => "← Réglages",
       edit_household_path(user.households.sole) => "← Réglages",

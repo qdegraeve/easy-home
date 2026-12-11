@@ -145,7 +145,7 @@ RSpec.describe "Shopping items", type: :request do
     expect(response.parsed_body.at_css("main").text.squish).to include("Réservée au foyer")
     expect(response.parsed_body.at_css("main").text).not_to include("Lait")
     expect(response.parsed_body.css("nav[aria-label=Sections] a").map { |tab| tab.text.squish })
-      .to eq(%w[Tâches Agenda Maison])
+      .not_to include("Courses")
     post shopping_items_path, params: { shopping_item: { name: "Bière" } }
     expect(response).to have_http_status(:forbidden)
     post shopping_item_check_path(milk)

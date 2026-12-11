@@ -1,7 +1,6 @@
 <%# "Magasins": the stores of the shopping list, renamed or deleted (their articles go "N'importe où"). %>
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("shopping_items.back"), shopping_items_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: [ t("shopping_items.back"), shopping_items_path ]) %>
 
   <div class="mt-6 space-y-6">
     <% if @stores.empty? %>

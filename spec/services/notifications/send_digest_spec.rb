@@ -30,7 +30,7 @@ RSpec.describe Notifications::SendDigest do
           kind: :digest,
           title: "3 tâches aujourd'hui",
           body: "Arroser 2 plantes, Pailler le pied (Citronnier)",
-          path: "/",
+          path: "/today",
           thread: "digest"
         ),
         device

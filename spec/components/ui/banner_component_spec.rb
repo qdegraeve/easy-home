@@ -15,7 +15,7 @@ RSpec.describe Ui::BannerComponent, type: :component do
     render_inline(described_class.new(title: "Ficus", ink: :green, home_url: "/", home_label: "Le mur",
                                       back_url: "/plants", back_label: "Plantes"))
 
-    expect(page).to have_css("a[href='/plants'][aria-label=Plantes]")
+    expect(page).to have_link("Plantes", href: "/plants")
     expect(page).to have_no_css("a[href='/']")
   end
 end

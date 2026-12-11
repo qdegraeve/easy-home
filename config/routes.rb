@@ -46,15 +46,17 @@ Rails.application.routes.draw do
   end
   resources :locations, only: [ :index, :edit, :update, :destroy ]
   resources :address_suggestions, only: :index
-  # The sections of the app (UX review): Tâches (root, then the history), the agenda (below), Maison; the settings.
-  get "house", to: "house#show", as: :house
-  # The agenda's week view (?week=2026-12-07): today's list is the root, apart from the agenda.
+  # The sections of the app (Section), opened from the wall: today first.
+  get "today", to: "home#show", as: :today
+  # What was the page of Maison, now the wall: the tab of an older Android app still asks for it.
+  get "house", to: redirect("/", status: 302), as: :house
+  # The agenda's week view (?week=2026-12-07): today's list is /today, apart from the agenda.
   get "agenda", to: "agenda_weeks#show", as: :agenda
   # The agenda's month view (?month=2026-12), a day of the agenda and what is late (modals in the Android app).
   get "agenda/month", to: "agenda_months#show", as: :agenda_month
   get "agenda/days/:date", to: "agenda_days#show", as: :agenda_day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   get "agenda/late", to: "agenda_late#show", as: :agenda_late
-  # "Que voulez-vous ajouter ?" (the + of Maison), and the tasks of the house itself (bins…).
+  # "Que voulez-vous ajouter ?" (the + of the wall), and the tasks of the house itself (bins…).
   get "house/new", to: "house#new", as: :new_house_item
   get "house/tasks", to: "house_tasks#index", as: :house_tasks
   # The history (one line per task) replaces the journal; the old address still leads there (Android tab, links).
@@ -135,5 +137,6 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  root "home#show"
+  # The wall: a poster per section (docs/conception/affiches-composants.md).
+  root "wall#show"
 end

@@ -10,7 +10,7 @@ RSpec.describe "Sponsorships", type: :system do
     fill_in "Ton adresse e-mail", with: "lea@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Administration"
     click_on "Inviter quelqu'un"
     fill_in "E-mail", with: "marc@example.com"
@@ -32,8 +32,8 @@ RSpec.describe "Sponsorships", type: :system do
     expect(page).to have_content("Bienvenue ! Crée ton foyer pour commencer.")
     fill_in "Nom du foyer", with: "Chez Marc"
     click_on "Créer le foyer"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
-    click_on "Réglages"
+    expect(page).to have_css("#wall")
+    visit settings_path # the toast is over its poster for a moment
     click_on "Mes foyers"
     expect(page).to have_content("Chez Marc")
     expect(page).to have_no_content(admin.household_members.sole.household.name)
@@ -46,13 +46,13 @@ RSpec.describe "Sponsorships", type: :system do
     fill_in "Ton adresse e-mail", with: "lea@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Administration"
     click_on marc.email
     accept_confirm { click_on "Désactiver" }
     expect(page).to have_content("Compte désactivé : il ne peut plus se connecter.")
     click_on "Retour à l'application"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 

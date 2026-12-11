@@ -1,6 +1,5 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("plants.photos.edit.back"), plant_photo_path(@plant, @photo) %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: [ t("plants.photos.edit.back"), plant_photo_path(@plant, @photo) ]) %>
 
   <%= form_with model: @photo, url: plant_photo_path(@plant, @photo), method: :patch, class: "mt-6 space-y-4" do |f| %>
     <%= render "shared/errors", record: @photo %>

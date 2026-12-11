@@ -4,16 +4,13 @@
          px-3 py-2 text-(--ink-text) md:min-h-22 md:gap-4 md:px-8"
 >
   <% if back_url %>
-    <%= link_to render(IconComponent.new(:chevron_left, size: 28)), back_url, title: back_label,
-          aria: { label: back_label }, class: "grid size-12 shrink-0 place-items-center rounded-full" %>
+    <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full" do %>
+      <%= render IconComponent.new(:chevron_left, size: 28) %><span class="sr-only"><%= back_label %></span>
+    <% end %>
   <% elsif home_url %>
     <%= link_to home_url, title: home_label, aria: { label: home_label },
           class: "grid size-12 shrink-0 place-items-center rounded-xl bg-[#16247a] md:hidden" do %>
-      <svg viewBox="0 0 35 35" class="size-8" aria-hidden="true">
-        <% squares.each_with_index do |color, index| %>
-          <rect x="<%= (index % 3) * 13 %>" y="<%= (index / 3) * 13 %>" width="9" height="9" fill="<%= color %>" />
-        <% end %>
-      </svg>
+      <%= render Ui::WallMarkComponent.new(class: "size-8") %>
     <% end %>
   <% end %>
   <h1

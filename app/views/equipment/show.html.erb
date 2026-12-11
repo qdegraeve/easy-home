@@ -2,15 +2,11 @@
   <%# A comment added or deleted refreshes the page in place (ADR 0026). %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<%= render HouseColumnsComponent.new(
-      depth: 2,
-      crumbs: [ [ t("house.show.title"), house_path ], [ t("equipment.index.title"), equipment_index_path ] ],
-      current: @equipment.name
-    ) do |columns| %>
-  <% columns.with_aside do %>
+<% page_banner(@equipment.name, back: [ t("equipment.back"), equipment_index_path ]) %>
+<%= render Ui::SplitComponent.new(up_url: equipment_index_path) do |split| %>
+  <% split.with_aside do %>
     <%= render "equipment/column", equipment: @equipment_list, next_due: @next_due, current: @equipment %>
   <% end %>
-  <%= back_link_to t("equipment.back"), equipment_index_path %>
 
   <%# Who it is: the icon of its kind, its name and its kind when it differs. %>
   <div class="mt-2 flex items-center gap-4">
@@ -25,7 +21,6 @@
       </span>
     <% end %>
     <div class="min-w-0">
-      <h1 class="text-2xl font-bold"><%= page_title @equipment.name %></h1>
       <% if (kind_name = @equipment.distinct_kind_name) %><p class="text-muted"><%= kind_name %></p><% end %>
     </div>
   </div>

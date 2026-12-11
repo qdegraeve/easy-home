@@ -25,7 +25,7 @@ RSpec.describe "Task importance", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Traitement » ajoutée.")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     within("section[aria-labelledby=due-today]") do
       expect(page.all("li").first).to have_text("Traitement")
       expect(page).to have_css(".text-alert", text: "aujourd'hui")
@@ -35,7 +35,7 @@ RSpec.describe "Task importance", type: :system do
     # was due on 16 November and is missed on the 19th, then still to do, showing how late it is.
     travel_to(Time.zone.parse("2026-11-19 01:05"))
     Tasks::MarkMissed.new.call
-    visit root_path
+    visit today_path
     expect(page).to have_no_content("Traitement")
     within("section[aria-labelledby=late]") { expect(page).to have_content("Arrosage · prévu il y a 3 j") }
 
@@ -59,6 +59,7 @@ RSpec.describe "Task importance", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
 
     # Tapped by mistake: undone from the toast.
@@ -80,7 +81,7 @@ RSpec.describe "Task importance", type: :system do
     expect(page).to have_content("Arrosage : échéance reportée")
 
     travel_to(Time.zone.parse("2026-11-17 09:00"))
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
     expect(page).to have_button("J'ai arrosé : Citronnier")
   end
