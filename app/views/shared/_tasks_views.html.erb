@@ -1,10 +1,8 @@
 <%# locals: (current:) %>
-<%# The views of the section, Aujourd'hui | Historique (UX review v3, "Organisation en trois onglets"). In the browser
-    each view replaces the other in its history. In the Android app, Historique is pushed above Aujourd'hui, which stays
-    the start page of the tab (where a notification, a second tap on the tab and "back" lead). %>
+<%# The views of the section, Aujourd'hui | Historique: each replaces the other in the history. %>
 <%= render Ui::SegmentsComponent.new(label: t(".label")) do |segments| %>
   <% { today: today_path, history: history_path }.each do |view, path| %>
     <% segments.with_segment(text: t(".#{view}"), href: path, current: view == current,
-                             data: { turbo_action: ("replace" unless hotwire_native_app?) }) %>
+                             data: { turbo_action: "replace" }) %>
   <% end %>
 <% end %>

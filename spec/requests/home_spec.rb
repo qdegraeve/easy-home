@@ -319,13 +319,13 @@ RSpec.describe "Home", type: :request do
       expect(response.parsed_body.at_css("section[aria-labelledby=next-days]")).to be_nil
     end
 
-    it "pushes the history above today in the Android app, so that today stays the start page of the tab" do
+    it "replaces today by the history, and the other way round" do
       sign_in
 
-      get today_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+      get today_path
 
       views = response.parsed_body.css("nav[aria-label='Vues des tâches'] a")
-      expect(views.map { |view| view["data-turbo-action"] }).to eq([ nil, nil ])
+      expect(views.map { |view| view["data-turbo-action"] }).to eq([ "replace", "replace" ])
     end
 
     it "lists the tasks done when needed last, with their Fait and their last time" do

@@ -37,7 +37,7 @@ RSpec.describe "Sheets", type: :request do
     expect(response.parsed_body.at_css("aside")).to be_nil
   end
 
-  it "has all the parts of a sheet for a computer, the other tabs hidden on a phone; only the tab in the Android app" do
+  it "has all the parts of a sheet for a computer, the other tabs hidden on a phone" do
     dishwasher = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
     sign_in
 
@@ -50,10 +50,5 @@ RSpec.describe "Sheets", type: :request do
     expect(tabs["class"]).to include("lg:hidden")
     expect(tabs.css("a").map { |tab| tab.text.squish }).to eq([ "Entretien", "Photos", "Échanges", "Historique" ])
     expect(tabs.at_css("a[aria-current=page]").text.squish).to eq("Historique")
-
-    get equipment_path(dishwasher, tab: "history"),
-        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-    page = response.parsed_body
-    expect([ "#care", "#photos", "#comments", "#history" ].select { |id| page.at_css(id) }).to eq([ "#history" ])
   end
 end

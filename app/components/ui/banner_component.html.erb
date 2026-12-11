@@ -4,7 +4,8 @@
          px-3 py-2 text-(--ink-text) md:min-h-22 md:gap-4 md:px-8"
 >
   <% if back_url %>
-    <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full" do %>
+    <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full",
+          data: { controller: "bridge--back", action: "bridge--back#back" } do %>
       <%= render IconComponent.new(:chevron_left, size: 28) %><span class="sr-only"><%= back_label %></span>
     <% end %>
   <% elsif home_url %>
@@ -17,7 +18,6 @@
   <h1
     class="<%= class_names("mr-auto min-w-0 truncate leading-tight font-extrabold tracking-tighter md:text-5xl",
                            title.length > 16 ? "text-2xl" : "text-3xl") %>"
-    data-screen-title
   ><%= title %></h1>
   <% if actions? %>
     <div class="flex shrink-0 items-center gap-2"><%= safe_join(actions) %></div>

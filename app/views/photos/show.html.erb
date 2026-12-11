@@ -1,6 +1,6 @@
 <%# The photo viewer, the same for a plant, an equipment or a task: its photos side by side on a dark background, the
     oldest on the left as on a timeline. The finger scrolls from one to the other (native scroll, snapped on each
-    photo), without loading another page: in the Android app, the screen and its top bar stay. The date, the position,
+    photo), without loading another page: in the Android app, the screen stays. The date, the position,
     the arrows, the actions and the address follow the photo shown (photo_viewer_controller.js). %>
 <% name = photo_subject_name(@subject) %>
 <% content_for(:body_class, "bg-dark text-white") %>
@@ -15,9 +15,9 @@
 
 <div class="mx-auto max-w-3xl" data-controller="photo-viewer" data-photo-viewer-index-value="<%= @index %>"
      data-action="keydown@window->photo-viewer#key resize@window->photo-viewer#realign">
-  <% if (back = back_link_to(t("shared.back_to", name:), photos_home_path(@subject))) %>
-    <p class="[&_a]:text-white/70 [&_a]:focus-visible:outline-white"><%= back %></p>
-  <% end %>
+  <%= link_to t("shared.back_to", name:), photos_home_path(@subject),
+        class: "text-white/70 underline focus-visible:outline-white",
+        data: { controller: "bridge--back", action: "bridge--back#back" } %>
 
   <div class="relative mt-3">
     <div class="relative">

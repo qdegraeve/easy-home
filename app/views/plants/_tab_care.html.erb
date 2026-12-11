@@ -28,11 +28,8 @@
     <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_analysis")) %>
   <% end %>
   <% if !latest&.pending? && policy(PlantAnalysis.new(plant: @plant)).create? %>
-    <%# In the Android app, the small floating button above "+" (bridge--button, order 2). %>
     <%= link_to t("plants.show.new_analysis"), new_plant_analysis_path(@plant),
-          class: button_class(:secondary, block: true),
-          data: { controller: "bridge--button", bridge_title: t("plants.show.new_analysis"), bridge_icon: "analysis",
-                  bridge_label: t("plants.show.new_analysis_label"), bridge_order: 2 } %>
+          class: button_class(:secondary, block: true) %>
   <% end %>
 </section>
 <% end %>
@@ -57,10 +54,7 @@
     <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_tasks")) %>
   <% end %>
   <% if policy(Task.new(household: @plant.household, subject: @plant)).create? %>
-    <%# In the Android app, the main floating "+" (bridge--button). %>
     <%= link_to t("plants.show.add_task"), new_plant_task_path(@plant),
-          class: "mt-3 #{button_class(:secondary, block: true)}",
-          data: { controller: "bridge--button", bridge_title: t("plants.show.add_task"), bridge_icon: "plus",
-                  bridge_label: t("plants.show.add_task_label") } %>
+          class: "mt-3 #{button_class(:secondary, block: true)}" %>
   <% end %>
 </div>

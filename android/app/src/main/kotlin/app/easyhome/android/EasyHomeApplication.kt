@@ -1,8 +1,7 @@
 package app.easyhome.android
 
 import android.app.Application
-import app.easyhome.android.bridge.ButtonComponent
-import app.easyhome.android.bridge.MenuComponent
+import app.easyhome.android.bridge.BackComponent
 import app.easyhome.android.bridge.PushComponent
 import dev.hotwire.core.bridge.BridgeComponentFactory
 import dev.hotwire.core.config.Hotwire
@@ -17,13 +16,12 @@ class EasyHomeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Our web screen (settings button in the top bar) instead of Hotwire's default one.
+        // Our web screen (no top bar) instead of Hotwire's default one.
         Hotwire.defaultFragmentDestination = WebFragment::class
         Hotwire.registerFragmentDestinations(WebFragment::class)
         // Native parts of the pages, driven by the web (app/javascript/controllers/bridge/).
         Hotwire.registerBridgeComponents(
-            BridgeComponentFactory("button", ::ButtonComponent),
-            BridgeComponentFactory("menu", ::MenuComponent),
+            BridgeComponentFactory("back", ::BackComponent),
             BridgeComponentFactory("push", ::PushComponent)
         )
         PushNotifications.createChannel(this)

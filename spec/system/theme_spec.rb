@@ -13,16 +13,18 @@ RSpec.describe "Theme", type: :system do
     )
   end
 
+  after { phone_prefers("") }
+
   it "follows the phone as long as nothing is chosen" do
+    phone_prefers("light")
     visit new_session_path
     expect(background).to eq("rgb(255, 248, 232)")
     phone_prefers("dark")
     expect(background).to eq("rgb(15, 18, 56)")
-  ensure
-    phone_prefers("")
   end
 
   it "goes dark at once, stays so on the other pages, then comes back to the day" do
+    phone_prefers("light")
     create(:user, :with_household, email: "theme@example.com", password: "passwordpassword")
     visit root_path
     fill_in "Ton adresse e-mail", with: "theme@example.com"

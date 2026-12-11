@@ -22,11 +22,8 @@ application.register("background-submit", BackgroundSubmitController)
 import BasketController from "./basket_controller"
 application.register("basket", BasketController)
 
-import Bridge__ButtonController from "./bridge/button_controller"
-application.register("bridge--button", Bridge__ButtonController)
-
-import Bridge__MenuController from "./bridge/menu_controller"
-application.register("bridge--menu", Bridge__MenuController)
+import Bridge__BackController from "./bridge/back_controller"
+application.register("bridge--back", Bridge__BackController)
 
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)

@@ -11,7 +11,7 @@ module ApplicationHelper
     THEMES.find { |name| name == cookies[:theme] } || THEMES.first
   end
 
-  # Sets the page <title>, which the Hotwire Native shell shows in its top bar, and returns the text for the <h1>.
+  # Sets the page <title> and returns the text for the <h1>.
   def page_title(text)
     content_for(:title, text)
     text
@@ -226,18 +226,6 @@ module ApplicationHelper
       "flex min-h-14 items-center gap-3 px-3 py-2",
       "bg-subtle shadow-[inset_4px_0_0_var(--color-ink)]": current
     )
-  end
-
-  # The parts of a sheet to render: in the Android app, only that of the current tab, as a hidden part would still
-  # send its native buttons (bridge--button); in a browser, all of them, a computer showing them together.
-  def sheet_parts(parts, current)
-    hotwire_native_app? ? [ current ] : parts
-  end
-
-  # "← …" link at the top of a page, for the browser only: in the Android app, the native top bar and the system
-  # back already go back, and a web link would push a new screen instead of going back.
-  def back_link_to(text, url)
-    link_to(text, url, class: "text-sm text-muted underline") unless hotwire_native_app?
   end
 
   # Form data for a confirmed action: the message, the label of the confirm button (the action itself, not
