@@ -52,8 +52,27 @@ RSpec.describe "Subject photos", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include("Supprimer la photo", "Modifier la date", "photo de couverture")
+    get edit_equipment_photo_path(equipment, photo)
+    expect(response).to have_http_status(:forbidden)
+    patch equipment_photo_path(equipment, photo), params: { photo: { taken_at: "2026-11-01" } }
+    expect(response).to have_http_status(:forbidden)
     delete equipment_photo_path(equipment, photo)
     expect(response).to have_http_status(:forbidden)
+    expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 16))
+  end
+
+  it "changes nothing to the photos of a task set up from its subject (the watering of a plant)" do
+    watering = create(:plant, :watered, household:).watering_task
+    photo = create(:photo, plant: nil, subject: watering)
+    sign_in(user)
+
+    get edit_task_photo_path(watering, photo)
+    expect(response).to have_http_status(:forbidden)
+    patch task_photo_path(watering, photo), params: { photo: { taken_at: "2026-11-01" } }
+    expect(response).to have_http_status(:forbidden)
+    delete task_photo_path(watering, photo)
+    expect(response).to have_http_status(:forbidden)
+    expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 16))
   end
 
   it "adds a photo to an equipment, shows it as its face and in its Photos tab, then deletes it" do

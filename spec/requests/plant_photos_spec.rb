@@ -69,6 +69,17 @@ RSpec.describe "Plant photos", type: :request do
     expect(plant.photos).to be_empty
   end
 
+  it "still dates and deletes the photos of an archived plant" do
+    photo = add_photo
+    plant.update!(archived_at: Time.current)
+    sign_in(user)
+
+    patch plant_photo_path(plant, photo), params: { photo: { taken_at: "2026-11-02" } }
+    expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 2))
+    delete plant_photo_path(plant, photo)
+    expect(plant.photos.count).to eq(0)
+  end
+
   describe "cover photo" do
     it "makes a photo the face of the plant, until it is deleted" do
       older, newer = add_photo, add_photo

@@ -43,7 +43,7 @@
       </ul>
 
       <%# The actions of the photo shown, swapped when another one is shown; in the page in the Android app too. %>
-      <div class="absolute bottom-3 right-3 flex gap-2" data-photo-viewer-target="menu">
+      <div class="absolute bottom-3 right-3 flex gap-2 transition-opacity inert:opacity-30" data-photo-viewer-target="menu">
         <%= render "actions", subject: @subject, photo: @photo, can_update:, can_destroy: %>
       </div>
     </div>

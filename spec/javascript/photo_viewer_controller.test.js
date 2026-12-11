@@ -63,6 +63,18 @@ describe("photo viewer controller", () => {
     expect(strip.scrollLeft).toBe(WIDTH)
   })
 
+  it("keeps the actions out of reach between two photos, until the strip stops", async () => {
+    await mount(0)
+    const menu = document.querySelector("[data-photo-viewer-target=menu]")
+
+    strip.scrollLeft = WIDTH / 2
+    controller().scrolled()
+    expect(menu.inert).toBe(true)
+
+    stopAt(0) // back on the same photo
+    expect(menu.inert).toBe(false)
+  })
+
   it("follows the photo the strip stops on: date, position, cover, arrows, actions and address", async () => {
     await mount(0)
     const replaceState = vi.spyOn(window.history, "replaceState")
