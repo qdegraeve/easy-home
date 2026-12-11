@@ -11,7 +11,7 @@ module Ui
     end
 
     def call
-      render(ClickableComponent.new(**attributes, **@clickable)) { content }
+      render(ClickableComponent.new(own: attributes, **@clickable)) { content }
     end
 
     private

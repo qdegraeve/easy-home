@@ -5,7 +5,7 @@ module Ui
   #
   # state: :planned (in its ink), :probable (dashed), :late (red), :done (struck through).
   class TagComponent < ApplicationComponent
-    BASE = "line-clamp-2 block border-2 px-2 py-1 text-[15px] leading-tight font-extrabold wrap-anywhere".freeze
+    BASE = "line-clamp-2 border-2 px-2 py-1 text-[15px] leading-tight font-extrabold wrap-anywhere".freeze
     STATES = {
       planned: "border-(--ink-edge) bg-(--ink-background) text-(--ink-text)",
       probable: "border-dashed border-current text-ink",

@@ -4,7 +4,8 @@ module Ui
   #
   #   render Ui::IconButtonComponent.new(icon: :pencil, label: t(".edit"), href: edit_plant_path(plant))
   #
-  # variant: :plain in a row, :floating on a photo or a poster. selected: the icon is filled (the favorite photo).
+  # variant: :plain in a row, :floating on a photo or a poster. selected: the icon is filled (the favorite photo),
+  # and the label has to say so too.
   class IconButtonComponent < ApplicationComponent
     BASE = "grid size-12 shrink-0 place-items-center rounded-full active:opacity-80 disabled:opacity-50".freeze
     VARIANTS = {
@@ -23,7 +24,7 @@ module Ui
     end
 
     def call
-      render(ClickableComponent.new(**attributes, **@clickable)) do
+      render(ClickableComponent.new(own: attributes, **@clickable)) do
         render(IconComponent.new(@icon, size: 24, class: class_names("fill-current": @selected)))
       end
     end

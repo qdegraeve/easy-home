@@ -10,6 +10,7 @@ RSpec.describe Drawings::Dictionary do
   it "does not take a word for another" do
     expect(described_class.find("Nourrir le chat")).to eq(:cat)
     expect(described_class.find("Faire les achats")).to eq(:cart)
+    expect(described_class.find("Détailler le menu")).to be_nil
     expect(described_class.find("Trier les papiers")).to be_nil
   end
 

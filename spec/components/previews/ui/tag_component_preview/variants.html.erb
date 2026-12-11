@@ -2,6 +2,7 @@
   <% Ui::Inks::NAMES.each do |ink| %>
     <%= render(Ui::TagComponent.new(ink:)) { "Sortir la poubelle jaune" } %>
   <% end %>
+  <%= render(Ui::TagComponent.new(ink: :pink)) { "Vérifier les joints de la cuisine et de la salle de bain. " * 3 } %>
   <% [ :probable, :late, :done ].each do |state| %>
     <%= render(Ui::TagComponent.new(state:)) { "Mettre du chlore" } %>
   <% end %>

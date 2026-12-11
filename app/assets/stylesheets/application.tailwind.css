@@ -356,6 +356,8 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
 [data-theme="posters-night"] [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
 [data-theme="posters-night"] [data-ink="navy"] { --ink-text: #8fd0ef; }
 
+[data-ink] :focus-visible { outline-color: var(--ink-text); }
+
 /* The shapes of a drawing (app/assets/images/drawings, Drawings::Pattern). */
 .ink-a { fill: var(--ink-a); }
 .ink-b { fill: var(--ink-b); }

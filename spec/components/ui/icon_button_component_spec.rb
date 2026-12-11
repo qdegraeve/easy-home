@@ -13,6 +13,12 @@ RSpec.describe Ui::IconButtonComponent, type: :component do
     expect { described_class.new(icon: :pencil, label: "") }.to raise_error(ArgumentError, /needs a label/)
   end
 
+  it "keeps its name and its size when the page adds attributes" do
+    render_inline(described_class.new(icon: :pencil, label: "Modifier", class: "ml-1", aria: { expanded: false }))
+
+    expect(page).to have_css("button.size-12.ml-1[aria-label=Modifier][aria-expanded=false]")
+  end
+
   it "fills the icon of what is selected" do
     render_inline(described_class.new(icon: :star, label: "Couverture", selected: true))
 

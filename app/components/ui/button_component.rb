@@ -21,7 +21,8 @@ module Ui
     end
 
     def call
-      render(ClickableComponent.new(class: class_names(BASE, @variant_class, "w-full": @block), **@clickable)) { content }
+      own = { class: class_names(BASE, @variant_class, "w-full": @block) }
+      render(ClickableComponent.new(own:, **@clickable)) { content }
     end
   end
 end
