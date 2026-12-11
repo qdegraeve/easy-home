@@ -15,7 +15,7 @@ Nouvelle identité de l'app, plus marquée que le Lagon (ADR 0022). Pour parcour
 
 | Date | Version | Ce qui change | Décision |
 |---|---|---|---|
-| | | Aucune pour l'instant, départ du sondage version 3 | |
+| 2026-12-11 | [Affiches 01](affiches-01.html) | Le mur seul, réécrit proprement : toutes les rubriques, fiche plante, courses, nuit. Plein écran sur téléphone. Le bouton rond s'efface quand on descend. | - |
 
 ## Retours du sondage
 
