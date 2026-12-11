@@ -20,6 +20,14 @@ RSpec.describe "Sessions", type: :request do
       expect(user.sessions.count).to eq(1)
     end
 
+    it "leads to the page asked for when signed out, not to one only prefetched" do
+      get settings_path
+      get edit_account_path, headers: { "X-Sec-Purpose" => "prefetch" }
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+
+      expect(response).to redirect_to(settings_url)
+    end
+
     it "redirects back with a French alert on invalid credentials" do
       post session_path, params: { email: user.email, password: "wrong" }
 
