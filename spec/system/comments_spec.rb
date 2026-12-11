@@ -35,7 +35,7 @@ RSpec.describe "Comments", type: :system do
 
     travel 2.hours
     click_link "Citronnier"
-    click_on "Historique"
+    click_on "Échanges"
     within("section[aria-labelledby=comments]") do
       expect(page).to have_content("Léa · il y a environ 2 heures · via Tailler")
       expect(page).to have_content("Vu des cochenilles sous les feuilles.")
@@ -49,7 +49,7 @@ RSpec.describe "Comments", type: :system do
     click_on "Photos"
     expect(page).to have_css("img[alt^='Photo du']", count: 1)
 
-    click_on "Historique"
+    click_on "Échanges"
     within("section[aria-labelledby=comments]") { click_on "Supprimer" }
     within("dialog", text: "Supprimer ce commentaire ?") { click_on "Supprimer" }
     expect(page).to have_content("Commentaire supprimé.")

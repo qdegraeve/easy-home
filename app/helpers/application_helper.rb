@@ -205,12 +205,6 @@ module ApplicationHelper
     )
   end
 
-  # A part of a sheet (plant, equipment): on a phone, only that of the current tab; on a computer, which has no
-  # tabs, all of them.
-  def sheet_part_class(current)
-    class_names("space-y-6", "hidden lg:block": !current)
-  end
-
   # The parts of a sheet to render: in the Android app, only that of the current tab, as a hidden part would still
   # send its native buttons (bridge--button); in a browser, all of them, a computer showing them together.
   def sheet_parts(parts, current)

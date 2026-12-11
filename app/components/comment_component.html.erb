@@ -1,13 +1,13 @@
 <%= helpers.turbo_frame_tag comment, target: "_top" do %>
-  <article class="flex gap-3 px-3 py-3" aria-label="<%= t(".label", author: author_name) %>">
+  <article class="flex gap-3 py-3" aria-label="<%= t(".label", author: author_name) %>">
     <% if comment.author %>
       <%= helpers.avatar(comment.author, size: :sm) %>
     <% else %>
       <span class="size-6 shrink-0 rounded-full bg-subtle" aria-hidden="true"></span>
     <% end %>
     <div class="min-w-0 flex-1">
-      <p class="text-[13px] text-muted">
-        <span class="font-semibold text-ink"><%= author_name %></span>
+      <p class="text-[15px] text-muted">
+        <span class="font-extrabold text-ink"><%= author_name %></span>
         · <time datetime="<%= comment.created_at.iso8601 %>" title="<%= l(comment.created_at, format: :long) %>">
           <%= written_at %></time>
         <% if (task = via_task) %>
@@ -16,27 +16,29 @@
         <% if edited? %>· <%= t(".edited") %><% end %>
       </p>
       <%# Text of the user: escaped, line breaks kept. %>
-      <div class="mt-1 space-y-2 break-words text-sm"><%= simple_format(h(comment.body)) %></div>
+      <div class="mt-1 space-y-2 break-words"><%= simple_format(h(comment.body)) %></div>
       <% if comment.photo %>
         <%= link_to photo_path, class: "mt-2 inline-block" do %>
           <%= image_tag comment.photo.image.variant(:thumb), width: 80, height: 80, loading: "lazy",
                 alt: t(".photo_alt", author: author_name),
-                class: "size-20 rounded-xl bg-subtle object-cover" %>
+                class: "size-20 bg-subtle object-cover" %>
         <% end %>
       <% end %>
-      <% if editable? || deletable? %>
-        <div class="-ml-2 mt-1 flex flex-wrap items-center">
-          <% if editable? %>
-            <%= link_to t(".edit"), helpers.edit_comment_path(comment, return_to:),
-                  data: { turbo_frame: helpers.dom_id(comment) }, class: helpers.small_action_class %>
-          <% end %>
-          <% if deletable? %>
-            <%= button_to t(".destroy"), helpers.comment_path(comment), method: :delete, params: { return_to: },
-                  form: { data: helpers.confirm_data(t(".destroy_confirm"), button: t(".destroy"), danger: true) },
-                  class: helpers.small_action_class(:danger) %>
-          <% end %>
-        </div>
-      <% end %>
     </div>
+    <% if editable || deletable %>
+      <div class="-mt-2 -mr-2 flex shrink-0">
+        <% if editable %>
+          <%= render Ui::IconButtonComponent.new(icon: :pencil, label: t(".edit"),
+                                                 href: helpers.edit_comment_path(comment, return_to:),
+                                                 data: { turbo_frame: helpers.dom_id(comment) }) %>
+        <% end %>
+        <% if deletable %>
+          <% confirm = helpers.confirm_data(t(".destroy_confirm"), button: t(".destroy"), danger: true) %>
+          <%= render Ui::IconButtonComponent.new(icon: :trash_2, label: t(".destroy"),
+                                                 href: helpers.comment_path(comment), method: :delete,
+                                                 params: { return_to: }, form: { data: confirm }) %>
+        <% end %>
+      </div>
+    <% end %>
   </article>
 <% end %>

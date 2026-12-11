@@ -3,6 +3,11 @@
 class TodayPosterComponent < ApplicationComponent
   INKS = [ :yellow, :pink, :orange ].freeze
 
+  # The ink of a text: the same one always has the same.
+  def self.ink(text)
+    INKS[Zlib.crc32(text) % INKS.size]
+  end
+
   # details: also "Reporter" and "Détails", for Aujourd'hui. attributes: those of the section (its place on the wall).
   def initialize(item:, can_do:, href: nil, label: nil, details: false, **attributes)
     @item = item
@@ -25,7 +30,7 @@ class TodayPosterComponent < ApplicationComponent
   end
 
   def ink
-    INKS[Zlib.crc32(title) % INKS.size]
+    self.class.ink(title)
   end
 
   # The size of the title, in hundredths of its box: its longest word fits the width, the whole text the height.

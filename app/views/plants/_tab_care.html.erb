@@ -1,8 +1,8 @@
-<%# "Soins" tab: the state of the plant (last analysis), then its other tasks. %>
+<%# "Soins": the state of the plant (last analysis), then its other tasks. %>
 <%# A guest sees the plant, not its analyses (ADR 0019). %>
 <% if policy(PlantAnalysis.new(plant: @plant)).show? %>
 <section aria-labelledby="analysis" class="space-y-3">
-  <h2 id="analysis" class="font-semibold"><%= heading_with_icon(:activity, t("plants.show.analysis")) %></h2>
+  <h3 id="analysis" class="text-xl font-extrabold"><%= t("plants.show.analysis") %></h3>
   <%# Not while an analysis runs (the restart itself), nor for an archived plant (nothing to offer). %>
   <% change = @plant.place_change_since_analysis unless @plant.archived? || @analyses.first&.pending? %>
   <% if change %>
@@ -38,7 +38,7 @@
 <% end %>
 
 <div>
-  <%= render Ui::GroupComponent.new(title: t("plants.show.tasks"), id: "tasks", icon: :list_todo) do |group| %>
+  <%= render Ui::GroupComponent.new(title: t("plants.show.tasks"), id: "tasks", heading: :h3) do |group| %>
     <% @other_tasks.each do |task| %>
       <% group.with_row do %>
         <%# The row opens the task sheet (how to do it), which leads to its edit screen. %>

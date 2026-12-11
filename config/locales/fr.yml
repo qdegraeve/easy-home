@@ -463,9 +463,8 @@ fr:
       tabs:
         care: "Entretien"
         photos: "Photos"
+        comments: "Échanges"
         history: "Historique"
-      photos: "Photos"
-      no_photos: "Pas encore de photo."
       face_alt: "Photo de %{name}"
       tasks: "Entretien"
       no_tasks: "Aucune tâche d'entretien pour l'instant."
@@ -491,6 +490,8 @@ fr:
     destroy:
       success: "Équipement « %{name} » supprimé."
   photos:
+    gallery:
+      empty: "Aucune photo pour l'instant."
     create:
       success: "Photo ajoutée."
       subject_archived: "C'est archivé : pas de nouvelle photo."
@@ -948,6 +949,7 @@ fr:
       label: "Parties de la fiche"
       care: "Soins"
       photos: "Photos"
+      comments: "Échanges"
       history: "Historique"
     index:
       back: "← Maison"
@@ -984,6 +986,8 @@ fr:
     edit:
       title: "Modifier « %{name} »"
       submit: "Enregistrer"
+      archive: "Archiver"
+      archive_confirm: "Archiver cette plante ? Les rappels s'arrêtent, l'historique est conservé."
     update:
       success: "Plante enregistrée."
     destroy:
@@ -1003,7 +1007,6 @@ fr:
       watered_today: "Arrosée aujourd'hui"
       done_today: "Fait aujourd'hui"
       tasks: "Autres tâches"
-      photos: "Suivi photo"
       analysis: "Analyse"
       face_alt: "Photo de %{name}"
       analyses: "Analyses"
@@ -1015,10 +1018,6 @@ fr:
       no_analysis: "Pas encore d'analyse : ajoute une photo, puis lance une analyse."
       new_analysis: "Nouvelle analyse"
       new_analysis_label: "Analyse"
-      no_photos: "Aucune photo pour l'instant."
-      photos_count:
-        one: "1 photo"
-        other: "%{count} photos"
       no_tasks: "Aucune autre tâche."
       add_task: "Ajouter une tâche"
       add_task_label: "Tâche"
@@ -1037,8 +1036,6 @@ fr:
       keep: "Garder"
       archived_on: "Archivée le %{date} : plus de rappel, l'historique reste consultable."
       edit: "Modifier"
-      archive: "Archiver"
-      archive_confirm: "Archiver cette plante ? Les rappels s'arrêtent, l'historique est conservé."
       restore: "Restaurer"
       destroy: "Supprimer"
       destroy_confirm: "Supprimer définitivement cette plante et tout son historique ?"

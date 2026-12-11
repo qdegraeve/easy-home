@@ -9,7 +9,7 @@ module Ui
   class GroupComponent < ApplicationComponent
     renders_many :rows
 
-    HEADINGS = { h2: "mb-1 text-2xl font-extrabold tracking-tight", h3: "mb-1 mt-3 font-extrabold" }.freeze
+    HEADINGS = { h2: "mb-1 text-2xl font-extrabold tracking-tight", h3: "mb-1 text-xl font-extrabold" }.freeze
 
     def initialize(title: nil, id: nil, icon: nil, icon_class: "text-muted", heading: :h2)
       @title = title

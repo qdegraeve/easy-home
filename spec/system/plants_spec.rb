@@ -77,6 +77,7 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_content("Prochain arrosage : dans 3 j")
 
     # Archiving: no more reminders, the log remains.
+    click_on "Modifier"
     click_on "Archiver"
     within("dialog") { click_on "Revenir" }
     expect(page).to have_no_css("dialog[open]")

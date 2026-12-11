@@ -187,11 +187,11 @@ RSpec.describe "Tasks", type: :request do
       other = Tasks::Add.new.call(household:, params: { title: "Aérer", due_on: "2026-11-16" }).value!
       sign_in(user)
 
-      [ task_path(task), edit_task_path(task) ].each do |path|
-        get path
-        expect(response.parsed_body.at_css("form[action='#{task_path(task)}'][data-turbo-action=replace] button").text)
-          .to eq("Supprimer la tâche")
-      end
+      delete_form = "form[action='#{task_path(task)}'][data-turbo-action=replace]"
+      get task_path(task)
+      expect(response.parsed_body.at_css("#{delete_form} button[aria-label='Supprimer la tâche']")).to be_present
+      get edit_task_path(task)
+      expect(response.parsed_body.at_css("#{delete_form} button").text).to eq("Supprimer la tâche")
       delete task_path(task), params: { from: "sheet" }
       expect(response).to redirect_to(house_tasks_path)
       expect(Task.exists?(task.id)).to be(false)
@@ -248,7 +248,8 @@ RSpec.describe "Tasks", type: :request do
 
       Plants::Archive.new.call(plant:)
       get task_path(pruning)
-      expect(response.parsed_body.text.squish).to include("Plus d'échéance.", "Supprimer la tâche")
+      expect(response.parsed_body.text.squish).to include("Plus d'échéance.")
+      expect(response.parsed_body.at_css("button[aria-label='Supprimer la tâche']")).to be_present
       expect(response.body).not_to include("Modifier")
     end
   end

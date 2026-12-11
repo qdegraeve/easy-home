@@ -60,7 +60,7 @@ class CommentsController < ApplicationController
     policy_scope(Comment).find(params[:id]).tap { |comment| authorize comment, query }
   end
 
-  # The page the comment was written from, else the comments of its task, plant (Historique) or equipment.
+  # The page the comment was written from, else the comments of its task, plant (Échanges) or equipment.
   def back_path(record)
     helpers.safe_return_path(params[:return_to]) || helpers.comments_home_path(record)
   end

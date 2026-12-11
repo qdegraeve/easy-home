@@ -1,0 +1,47 @@
+<header data-ink="<%= ink %>" class="contents">
+  <% if back_url %>
+    <div class="sticky top-0 z-20 flex h-17 items-center gap-2 bg-(--ink-background) px-3 text-(--ink-text) md:px-8">
+      <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full" do %>
+        <%= render IconComponent.new(:chevron_left, size: 28) %><span class="sr-only"><%= back_label %></span>
+      <% end %>
+      <span class="sheet-title min-w-0 truncate text-2xl font-extrabold tracking-tight" aria-hidden="true">
+        <%= title %>
+      </span>
+    </div>
+  <% end %>
+  <div class="poster relative isolate flex min-h-42 items-end gap-4 overflow-hidden bg-(--ink-background) px-4 pt-3 pb-4
+              text-(--ink-text) md:min-h-44 md:px-8">
+    <% if drawing.any? && !photo? %>
+      <div class="pointer-events-none absolute right-1 bottom-14 -z-10 w-30 md:right-40 md:bottom-[-1.5rem] md:w-56">
+        <%= render Ui::DrawingComponent.new(
+          **drawing,
+          class: "poster-ghost absolute inset-0 translate-x-[-4%] translate-y-[3%]"
+        ) %>
+        <%= render Ui::DrawingComponent.new(**drawing, class: "relative w-full") %>
+      </div>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-4xl leading-[.9] font-extrabold tracking-tighter text-balance wrap-anywhere md:text-6xl">
+        <%= title %>
+      </h1>
+      <% if subtitle.present? %><p class="mt-2 font-bold"><%= subtitle %></p><% end %>
+    </div>
+    <% if photo? || actions? %>
+      <div class="flex shrink-0 flex-col items-end gap-3 md:flex-row md:gap-8">
+        <% if photo? %>
+          <div class="h-21 w-27 rotate-3 overflow-hidden border-[5px] border-paper [&_img]:size-full [&_img]:object-cover
+                      md:h-33 md:w-48"><%= photo %></div>
+        <% end %>
+        <% if actions? %><div class="flex gap-2"><%= safe_join(actions) %></div><% end %>
+      </div>
+    <% end %>
+  </div>
+</header>
+<% if bar? %>
+  <div data-ink="navy" class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 bg-(--ink-background) px-4 py-3
+                              text-(--ink-text) md:justify-start md:px-8"><%= bar %></div>
+<% end %>
+<% if tabs? %>
+  <nav data-ink="navy" aria-label="<%= tabs_label %>"
+       class="flex items-end bg-(--ink-background) px-2 pt-2 lg:hidden"><%= safe_join(tabs) %></nav>
+<% end %>

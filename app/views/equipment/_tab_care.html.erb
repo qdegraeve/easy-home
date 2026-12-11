@@ -1,0 +1,42 @@
+<%# "Entretien": its tasks, and what is good to know. %>
+<%= render Ui::GroupComponent.new do |group| %>
+  <% @tasks.each do |task| %>
+    <% group.with_row do %>
+      <%= render TaskRowComponent.new(occurrence: task.pending_occurrence, title: task.title,
+                                      href: task_path(task), detail: rhythm_label(task)) %>
+    <% end %>
+  <% end %>
+  <% @on_demand_tasks.each do |task| %>
+    <% group.with_row do %>
+      <%= render OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id]) %>
+    <% end %>
+  <% end %>
+  <% if @tasks.empty? && @on_demand_tasks.empty? %>
+    <%= render Ui::EmptyStateComponent.new(text: t("equipment.show.no_tasks")) %>
+  <% end %>
+<% end %>
+<% if policy(@equipment).update? %>
+  <%# In the Android app, the floating "+" (bridge--button). %>
+  <%= link_to t("equipment.show.add_task"), new_equipment_task_path(@equipment),
+        class: button_class(:secondary, block: true),
+        data: { controller: "bridge--button", bridge_title: t("equipment.show.add_task"), bridge_icon: "plus",
+                bridge_label: t("equipment.show.add_task_label") } %>
+<% end %>
+
+<section aria-labelledby="notes">
+  <h3 id="notes" class="text-xl font-extrabold">
+    <%= Equipment.human_attribute_name(:notes) %>
+  </h3>
+  <% if @equipment.notes.present? %>
+    <%# Text of the user: escaped, line breaks kept. %>
+    <div class="mt-1 space-y-2"><%= simple_format(h(@equipment.notes)) %></div>
+  <% else %>
+    <p class="mt-1 text-muted">
+      <%= t("equipment.show.no_notes") %>
+      <% if policy(@equipment).update? %>
+        <%= link_to t("equipment.show.add_notes"), edit_equipment_path(@equipment),
+              class: "font-extrabold text-ink underline" %>
+      <% end %>
+    </p>
+  <% end %>
+</section>

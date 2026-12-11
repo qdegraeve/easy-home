@@ -20,7 +20,7 @@ class PlantsController < ApplicationController
     @archived_plants = plants.archived
   end
 
-  TABS = %w[care photos history].freeze
+  TABS = [ "care", "photos", "comments", "history" ].freeze
 
   def show
     @plant = find_plant

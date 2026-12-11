@@ -19,8 +19,8 @@ RSpec.describe "Sheets", type: :system do
     click_on "Monstera"
     expect(page).to have_css("h1", text: "Monstera")
     expect(page).to have_css("aside a[aria-current=page]", text: "Monstera")
-    expect(page).to have_css("h2", text: "Journal")
-    expect(page).to have_css("h2", text: "Suivi photo")
+    expect(page).to have_css("h3", text: "Journal")
+    expect(page).to have_css("h2", text: "Photos")
     expect(page).to have_no_css("nav[aria-label='Parties de la fiche']")
 
     within("aside") { click_on "Basilic" }
@@ -32,9 +32,9 @@ RSpec.describe "Sheets", type: :system do
     click_on "Monstera"
     expect(page).to have_css("nav[aria-label='Parties de la fiche']")
     expect(page).to have_no_css("aside")
-    expect(page).to have_no_css("h2", text: "Journal")
+    expect(page).to have_no_css("h3", text: "Journal")
     click_on "Historique"
-    expect(page).to have_css("h2", text: "Journal")
+    expect(page).to have_css("h3", text: "Journal")
     click_on "← Plantes"
     expect(page).to have_css("h1", text: "Plantes")
   end
