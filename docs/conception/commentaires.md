@@ -16,7 +16,8 @@ au démarrage de la pompe ») là où on le voit, et chacun du foyer le retrouve
 
 - **Fiche d'une plante ou d'un équipement** : la section Commentaires ouvre l'onglet **Historique**, au-dessus du
   journal. Le téléphone garde trois onglets (un quatrième, « Commentaires », ne tient pas en 390 px) ; un commentaire
-  est un fait daté, comme les lignes du journal. Sur ordinateur, sans onglets, la section est visible avec le reste.
+  est un fait daté, comme les lignes du journal.
+  Depuis les affiches (ADR 0027), les commentaires ont leur propre onglet, **Échanges**, partout.
 - **Feuille de la tâche** (modale dans l'app) : une section Commentaires sous le Comment faire, avant les passages.
 - **Fil chronologique, le plus récent en haut**, sous le formulaire : comme le journal et l'historique, on lit d'abord
   ce qui vient de se passer, et le formulaire reste à portée du pouce sans faire défiler tout le fil.

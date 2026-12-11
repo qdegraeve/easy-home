@@ -1,4 +1,4 @@
-<%= render Ui::SheetComponent.new do |sheet| %>
-  <% sheet.with_part(title: "Soins", id: "care", ink: :yellow, current: true) { "Arroser" } %>
-  <% sheet.with_part(title: "Photos", id: "photos", ink: :pink, current: false) { "Une photo" } %>
+<%= render Ui::SheetComponent.new(title: "Soins", id: "care") do %>
+  <%= render(Ui::BlockComponent.new(title: "Analyse", id: "analysis", ink: :yellow)) { "En forme" } %>
+  <%= render(Ui::BlockComponent.new(title: "Autres tâches", id: "tasks", ink: :yellow)) { "Aucune" } %>
 <% end %>

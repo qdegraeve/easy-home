@@ -22,7 +22,8 @@ class PosterComponent(
     override fun onReceive(message: Message) {
         val root = delegate.destination.fragment.activity?.findViewById<ViewGroup>(R.id.root) ?: return
         when (message.event) {
-            "open" -> grow(root, JSONObject(message.jsonData))
+            // Nothing grows rather than a crash, should the page send something else one day.
+            "open" -> runCatching { grow(root, JSONObject(message.jsonData)) }
             "shown" -> sheet(root)?.let { whenGrown(it) { fade(it) } }
         }
     }
@@ -61,6 +62,7 @@ class PosterComponent(
     }
 
     private fun fade(sheet: View) {
+        sheet.isClickable = false
         sheet.animate().alpha(0f).setDuration(FADE_MS)
             .withEndAction { (sheet.parent as? ViewGroup)?.removeView(sheet) }
     }

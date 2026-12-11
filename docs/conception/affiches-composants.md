@@ -54,7 +54,8 @@ espace) et c'est tout. Une spec la fait respecter (voir plus bas).
 | `GroupComponent` | titre et lignes | |
 | `BannerComponent` | titre, slot `actions` | encre, collant sur téléphone |
 | `PosterComponent` | slots `art`, `action`, `tools` | grande, petite, haut de fiche |
-| `SheetComponent` | un `Poster`, slots `bar` et `tabs` | onglets sur téléphone, colonnes sur ordinateur |
+| `SheetComponent` | la partie de la fiche sous l'onglet ouvert, en blocs | une colonne, ou deux s'il y a la place |
+| `BlockComponent` | un sujet d'une fiche, encadré, son titre sur une bande d'encre | avec ou sans titre |
 | `PanelComponent` | contenu, croix collante | côté, plein écran |
 | `EmptyStateComponent`, `NoteComponent`, `ToastComponent`, `ConfirmComponent` | texte, action | |
 
@@ -166,7 +167,9 @@ dans la colonne, et la vignette touchée devient la photo de la fiche (View Tran
 demande moins de mouvement.
 
 **Colonne** (retour du propriétaire) : des icônes seules, chacune dans son encre ; au survol ou au clavier, elle
-s'étire pour montrer son nom. **Courses** : chaque magasin est une affiche entière, de jour comme de nuit.
+s'étire pour montrer son nom. **Fiches** (retour du
+propriétaire, « beaucoup d'infos assez mal délimitées ») : des onglets sur ordinateur aussi, et un bloc encadré par
+sujet. **Courses** : chaque magasin est une affiche entière, de jour comme de nuit.
 
 ## Ce qui garde l'uniformité
 

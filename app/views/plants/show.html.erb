@@ -45,14 +45,8 @@
       </div>
     <% end %>
 
-    <%= render Ui::SheetComponent.new do |sheet| %>
-      <% parts = PlantsController::TABS %>
-      <% PlantsController::TABS.zip(SheetsHelper::PART_INKS).each do |part, ink| %>
-        <% next unless parts.include?(part) %>
-        <% sheet.with_part(title: t("plants.tabs.#{part}"), id: part, ink:, current: part == @tab) do %>
-          <%= render "plants/tab_#{part}" %>
-        <% end %>
-      <% end %>
+    <%= render Ui::SheetComponent.new(title: t("plants.tabs.#{@tab}"), id: @tab) do %>
+      <%= render "plants/tab_#{@tab}", ink: part_ink(PlantsController::TABS, @tab) %>
     <% end %>
   </div>
 <% end %>

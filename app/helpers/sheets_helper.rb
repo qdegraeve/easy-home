@@ -3,6 +3,11 @@ module SheetsHelper
   # The inks of the tabs of a sheet, in order.
   PART_INKS = [ :yellow, :pink, :sky, :lilac ].freeze
 
+  # The ink of the open tab, which its blocks take.
+  def part_ink(tabs, tab)
+    PART_INKS.fetch(tabs.index(tab))
+  end
+
   # The head of a sheet, with the slots of Ui::SheetHeadComponent; back: [ "← Plantes", plants_path ].
   def sheet_head(title, back:, **options, &block)
     back_label, back_url = back

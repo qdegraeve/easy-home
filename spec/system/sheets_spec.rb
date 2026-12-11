@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# Critical journey: on a computer, a sheet opens beside its list, with all its parts; Escape leads back to the list. A
-# phone shows the sheet alone, one part at a time.
+# Critical journey: on a computer, a sheet opens beside its list, one part at a time; Escape leads back to the list. A
+# phone shows the sheet alone.
 RSpec.describe "Sheets", type: :system do
   after { page.current_window.resize_to(390, 844) }
 
@@ -19,9 +19,10 @@ RSpec.describe "Sheets", type: :system do
     click_on "Monstera"
     expect(page).to have_css("h1", text: "Monstera")
     expect(page).to have_css("aside a[aria-current=page]", text: "Monstera")
+    expect(page).to have_css("h3", text: "Autres tâches")
+    expect(page).to have_no_css("h3", text: "Journal")
+    open_plant_tab("Historique")
     expect(page).to have_css("h3", text: "Journal")
-    expect(page).to have_css("h2", text: "Photos")
-    expect(page).to have_no_css("nav[aria-label='Parties de la fiche']")
 
     within("aside") { click_on "Basilic" }
     expect(page).to have_css("h1", text: "Basilic")
