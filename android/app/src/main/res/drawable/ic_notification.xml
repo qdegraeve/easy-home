@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small icon of the notifications: the Easy Home mark (roof and check, ic_launcher_foreground.xml) on a 24dp grid.
+<!-- Small icon of the notifications: the Easy Home mark (roof and check, ic_launcher_monochrome.xml) on a 24dp grid.
      Android only uses its shape (alpha) and tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"

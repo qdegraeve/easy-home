@@ -25,6 +25,9 @@ application.register("basket", BasketController)
 import Bridge__BackController from "./bridge/back_controller"
 application.register("bridge--back", Bridge__BackController)
 
+import Bridge__PosterController from "./bridge/poster_controller"
+application.register("bridge--poster", Bridge__PosterController)
+
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)
 

@@ -2,6 +2,7 @@ package app.easyhome.android
 
 import android.app.Application
 import app.easyhome.android.bridge.BackComponent
+import app.easyhome.android.bridge.PosterComponent
 import app.easyhome.android.bridge.PushComponent
 import dev.hotwire.core.bridge.BridgeComponentFactory
 import dev.hotwire.core.config.Hotwire
@@ -22,6 +23,7 @@ class EasyHomeApplication : Application() {
         // Native parts of the pages, driven by the web (app/javascript/controllers/bridge/).
         Hotwire.registerBridgeComponents(
             BridgeComponentFactory("back", ::BackComponent),
+            BridgeComponentFactory("poster", ::PosterComponent),
             BridgeComponentFactory("push", ::PushComponent)
         )
         PushNotifications.createChannel(this)
