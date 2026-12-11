@@ -385,7 +385,6 @@ fr:
         zero: "Aucun article à acheter"
         one: "%{count} article à acheter"
         other: "%{count} articles à acheter"
-      edit: "Modifier"
       edit_label: "Modifier « %{name} »"
       add: "Ajouter un magasin"
     form:

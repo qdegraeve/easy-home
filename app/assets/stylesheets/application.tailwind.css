@@ -62,7 +62,14 @@
    focus ring, Turbo's progress bar, placeholders. The grey flash of a tap in Android webviews gives way to a calm
    pressed state: the `active:` utilities of the buttons and rows, and a light background for any other link or
    summary (base layer: an element's own background utility wins). */
+/* A screen high enough for something to stay in sight while scrolling, under the banner. */
+@custom-variant tall (@media (min-height: 30rem));
+
 @layer base {
+  /* What gets the focus is never left under the banner, nor under the field of the shopping list. */
+  html { scroll-padding-top: 6rem; }
+  html:has([data-controller~="shopping-autocomplete"]) { scroll-padding-top: 9.5rem; }
+
   :root {
     accent-color: var(--color-action);
     -webkit-tap-highlight-color: transparent;

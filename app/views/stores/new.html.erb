@@ -1,7 +1,7 @@
 <%# A new store, from the "+" chip of the list: a name, Enter, and the list shows it chosen. %>
 <div class="mx-auto max-w-md md:mx-0">
   <% page_banner(t(".title"), back: [ t("shopping_items.back"), shopping_items_path ]) %>
-  <div class="mt-6">
+  <div>
     <%= render "form", store: @store, url: stores_path, method: :post, submit: t(".submit") %>
   </div>
 </div>

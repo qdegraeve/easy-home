@@ -8,11 +8,11 @@
     aria-label="<%= t(item.checked? ? ".uncheck" : ".check", name: item.name) %>"
     data-label-pressed="<%= t(".uncheck", name: item.name) %>"
     data-label-unpressed="<%= t(".check", name: item.name) %>"
-    class="group grid size-11 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-paper"
+    class="group grid size-12 shrink-0 place-items-center rounded-full text-transparent aria-pressed:text-paper"
   >
     <span
-      class="grid size-8 place-items-center rounded-full border-2 border-field bg-paper
-             group-aria-pressed:border-action group-aria-pressed:bg-action"
+      class="grid size-9 place-items-center rounded-full border-[3px] border-ink
+             group-aria-pressed:bg-ink"
     ><%= icon(:check, size: 18) %></span>
   </button>
 <% end %>
