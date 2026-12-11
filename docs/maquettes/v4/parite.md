@@ -42,8 +42,8 @@ sans être notée ici comme une concession, à valider.
 ## À décider avant de coder
 
 - **Android, bouton « + »** : décidé, celui du bandeau remplace le bouton natif.
-- **Android, menu « ⋮ »** : proposé, le supprimer. Ses actions (modifier, archiver, supprimer, photo de couverture) sont
-  déjà dans les pages. À la fabrication, revoir l'ADR 0014.
+- **Android, menu « ⋮ »** : décidé, il disparaît. Ses actions deviennent des icônes sur l'affiche ou la photo.
+  Archiver, moins parlant en icône, reste en toutes lettres dans le formulaire. À la fabrication, revoir l'ADR 0014.
 - **Android, notifications refusées** : l'écran reste à dessiner.
-- **Écrans de taille moyenne** (tablette, téléphone à l'horizontale) : seulement si le foyer s'en sert.
+- **Tablette** : décidé, pas de version, personne ne s'en sert.
 - **Cuisine** : l'esquisse sert à éprouver le système, son contenu reste à définir.

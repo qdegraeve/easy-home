@@ -48,6 +48,8 @@ identifient une rubrique, jamais la couleur seule. **Le rouge est réservé au r
 | Groupe | Un titre et des lignes |
 | Fiche à onglets | Plante, équipement : onglets sur téléphone, deux colonnes sur ordinateur |
 | Affiche de fiche | Haut d'une tâche, d'une recette |
+| Icône seule | Modifier, supprimer, favori, date, copier, afficher, appeler. 48 px, nom lu par les lecteurs d'écran. Sinon, du texte |
+| Icônes de fiche | En bas à droite de l'affiche ou de la photo. Supprimer demande confirmation ou propose Annuler |
 | Volet | À droite sur ordinateur, plein écran sur téléphone |
 | Formulaire | Libellé, champ, aide, erreur sous le champ |
 | Commentaires et photos | Les mêmes partout |

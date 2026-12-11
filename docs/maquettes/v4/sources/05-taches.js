@@ -36,11 +36,11 @@ function taskHtml(id) {
     <section class="grp"><h3>Comment faire</h3>${t.instr ? `<p>${esc(t.instr)}</p>` : `<button class="lk" data-form='{"id":${t.id}}'>Ajouter des consignes</button>`}</section>
     <section class="grp"><h3>Photos</h3>${photosHtml("t" + t.id)}</section><section class="grp"><h3>À acheter pour cette tâche</h3><form class="addf" data-sub="tshop"><input class="sin" aria-label="Article" value="${esc(t.title)}"><button class="btn o">Ajouter</button></form></section></div>
     <div><section class="grp"><h3>Commentaires</h3>${comHtml("t" + t.id)}</section>${grp("Les dernières fois", last.slice(0, 5).map((l) => `<div class="rw" style="min-height:50px"><span class="go" style="flex:1">${up(short(l.d))}</span><b>${l.k === "done" ? `Fait, ${l.who === "Toi" ? "toi" : l.who}` : '<span class="lt">Manqué</span>'}</b></div>`))}
-    <div class="go2" style="display:flex;gap:10px"><button class="btn o" data-form='{"id":${t.id}}'>Modifier</button><button class="btn o" data-del="${t.id}">Supprimer</button></div></div></div></div></div>`;
+</div></div></div></div>`;
 }
 
 VOLETS.form = { form: true, html: formHtml, after: () => updateForm() };
-VOLETS.task = { html: (o) => taskHtml(o.id) };
+VOLETS.task = { del: (o) => `data-del="${o.id}"`, edit: (o) => `data-form='{"id":${o.id}}'`, html: (o) => taskHtml(o.id) };
 VOLETS.day = { side: true, html: (o) => side(dayTitle(o.d), dayBody(o.d), relative(o.d)) };
 VOLETS.late = { side: true, html: () => side("En retard", items().filter((x) => x.late).map(itemRow).join("") || "<p>Plus rien en retard.</p>") };
 VOLETS.add = { side: true, html: () => side("Que veux-tu ajouter ?", `<div class="adds"><button class="yellow" data-form="{}">Une tâche<small>Poubelles, ménage, entretien</small></button>${RUB.filter((r) => r.ajout).map((r) => `<button class="${r.c}" ${r.ajout[2]}>${r.ajout[0]}<small>${r.ajout[1]}</small></button>`).join("")}</div>`) };
@@ -52,7 +52,7 @@ Object.assign(ACT, {
   day: (v) => { if (open === "agenda") { ag.sel = v; if (ag.view === "month" && dev === "phone") { if (v.slice(0, 7) !== ag.ref.slice(0, 7)) ag.ref = v; paint(); return; } paint(); } if (OV.at(-1)?.type === "day") OV.pop(); push("day", { d: v }); }, late: () => push("late"),
   task: (v) => push("task", { id: +v }), form: (v) => { if (OV.at(-1)?.type === "add") OV.pop(); push("form", JSON.parse(v)); }, add: () => push("add"), close: () => leave(), v: (v, b) => { if (OV.at(-1)?.type === "add") OV.pop(); push(v, { arg: b.dataset.arg }); }, no: () => unask(), yes: () => { unask(); YES(); }, say: (v) => toast(v),
   sug: (v) => { const f = $(".fm form"), [t, k, n, u] = SUG[DOM[f.elements.subj.value] || "plants"][v]; f.elements.title.value = t; f.kind.value = k; if (n) { f.n.value = n; f.unit.value = u; } $(".err", f).hidden = true; updateForm(); },
-  del: (v) => ask(`Supprimer « ${full(taskOf(v))} » ?`, "Supprimer", () => { settle(); TASKS = TASKS.filter((t) => t.id !== +v); LOG = LOG.filter((l) => l.t.id !== +v); OV.pop(); refresh(); paintOv(); toast("Tâche supprimée"); }, "Son historique disparaît aussi.")
+  del: (v) => ask(`Supprimer « ${full(taskOf(v))} » ?`, "Supprimer", () => { settle(); TASKS = TASKS.filter((t) => t.id !== +v); LOG = LOG.filter((l) => l.t.id !== +v); popSheet(); toast("Tâche supprimée"); }, "Son historique disparaît aussi.")
 });
 Object.assign(SUB, {
   task: (f, o) => { const t = readForm(), noT = !t.title, noD = t.kind !== "on_demand" && !t.next; $(".err", f).hidden = !noT; $(".fld", f).classList.toggle("bad", noT); $(".de", f).hidden = !noD; if (noT || noD) { (noT ? f.elements.title : f.elements.on).focus(); return; }
