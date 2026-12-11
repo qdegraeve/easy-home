@@ -14,7 +14,7 @@ export default class extends BridgeComponent {
 
   open(event) {
     const poster = event.target.closest("[data-section]")
-    if (!this.enabled || !poster || event.target.closest("a")?.parentElement !== poster) return
+    if (!this.enabled || event.defaultPrevented || !poster || event.target.closest("a")?.parentElement !== poster) return
 
     const { left, top, width, height } = poster.getBoundingClientRect()
     const color = getComputedStyle(poster).backgroundColor

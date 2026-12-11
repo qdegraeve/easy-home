@@ -8,6 +8,7 @@
                            "tracking-tight text-(--ink-text)") %>
   <% end %>
   <%# The lines of a list stop at the frame, which closes it. %>
-  <div class="space-y-3 p-4 [&>section>ul]:-my-2 [&>section>ul]:border-y-0 [&>ul]:-my-2 [&>ul]:border-y-0"><%= content %></div>
+  <div class="space-y-3 p-4 [&>section>ul]:-my-2 [&>section>ul]:border-y-0
+              [&>ul]:-my-2 [&>ul]:border-y-0"><%= content %></div>
   <% if foot? %><div class="px-4 pb-4"><%= foot %></div><% end %>
 </section>

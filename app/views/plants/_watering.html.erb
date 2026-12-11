@@ -4,7 +4,8 @@
   <% if (occurrence = @watering_task.pending_occurrence) %>
     <p class="text-xl leading-tight font-extrabold">
       <span class="block text-base"><%= t("plants.show.next") %></span>
-      <span class="<%= class_names("text-2xl", "bg-danger px-1.5 text-white": occurrence.due_at.to_date < Time.zone.today) %>">
+      <span class="<%= class_names("text-2xl",
+                                           "bg-danger px-1.5 text-white": occurrence.due_at.to_date < Time.zone.today) %>">
         <%= render DueLabelComponent.new(due_at: occurrence.due_at, plain: true) %></span>
     </p>
   <% end %>

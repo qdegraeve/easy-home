@@ -2,38 +2,38 @@
 <%# "Soins": the state of the plant (last analysis), then its other tasks. %>
 <%# A guest sees the plant, not its analyses (ADR 0019). %>
 <% if policy(PlantAnalysis.new(plant: @plant)).show? %>
-<%= render Ui::BlockComponent.new(title: t("plants.show.analysis"), id: "analysis", ink:) do |block| %>
-  <%# Not while an analysis runs (the restart itself), nor for an archived plant (nothing to offer). %>
-  <% change = @plant.place_change_since_analysis unless @plant.archived? || @analyses.first&.pending? %>
-  <% if change %>
-    <%# The place changed since the last analysis: its advice may be wrong. Offered, never run by itself. %>
-    <div role="note" class="bg-warn-soft p-4">
-      <% places = { before: place_label(change.first), after: place_label(change.last) } %>
-      <p class="font-extrabold">
-        <%= heading_with_icon(:map_pin, t("plants.show.place_changed"), icon_class: "text-warn") %>
-      </p>
-      <p class="mt-1"><%= t("plants.show.place_changed_detail", **places) %></p>
-      <% if policy(PlantAnalysis.new(plant: @plant)).create? %>
-        <%= link_to t("plants.show.reanalyse"),
-              new_plant_analysis_path(@plant, note: t("plants.show.reanalyse_note", **places)),
-              class: "mt-3 #{button_class(:secondary)}" %>
+  <%= render Ui::BlockComponent.new(title: t("plants.show.analysis"), id: "analysis", ink:) do |block| %>
+    <%# Not while an analysis runs (the restart itself), nor for an archived plant (nothing to offer). %>
+    <% change = @plant.place_change_since_analysis unless @plant.archived? || @analyses.first&.pending? %>
+    <% if change %>
+      <%# The place changed since the last analysis: its advice may be wrong. Offered, never run by itself. %>
+      <div role="note" class="bg-warn-soft p-4">
+        <% places = { before: place_label(change.first), after: place_label(change.last) } %>
+        <p class="font-extrabold">
+          <%= heading_with_icon(:map_pin, t("plants.show.place_changed"), icon_class: "text-warn") %>
+        </p>
+        <p class="mt-1"><%= t("plants.show.place_changed_detail", **places) %></p>
+        <% if policy(PlantAnalysis.new(plant: @plant)).create? %>
+          <%= link_to t("plants.show.reanalyse"),
+                new_plant_analysis_path(@plant, note: t("plants.show.reanalyse_note", **places)),
+                class: "mt-3 #{button_class(:secondary)}" %>
+        <% end %>
+      </div>
+    <% end %>
+    <% latest = @analyses.first %>
+    <% if latest %>
+      <%= render "plants/analyses/summary", analysis: latest,
+            restart: latest.failed? && policy(PlantAnalysis.new(plant: @plant)).create? %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_analysis")) %>
+    <% end %>
+    <% if !latest&.pending? && policy(PlantAnalysis.new(plant: @plant)).create? %>
+      <% block.with_foot do %>
+        <%= link_to t("plants.show.new_analysis"), new_plant_analysis_path(@plant),
+              class: button_class(:secondary, block: true) %>
       <% end %>
-    </div>
-  <% end %>
-  <% latest = @analyses.first %>
-  <% if latest %>
-    <%= render "plants/analyses/summary", analysis: latest,
-          restart: latest.failed? && policy(PlantAnalysis.new(plant: @plant)).create? %>
-  <% else %>
-    <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_analysis")) %>
-  <% end %>
-  <% if !latest&.pending? && policy(PlantAnalysis.new(plant: @plant)).create? %>
-    <% block.with_foot do %>
-      <%= link_to t("plants.show.new_analysis"), new_plant_analysis_path(@plant),
-            class: button_class(:secondary, block: true) %>
     <% end %>
   <% end %>
-<% end %>
 <% end %>
 
 <%= render Ui::BlockComponent.new(title: t("plants.show.tasks"), id: "tasks", ink:) do |block| %>
@@ -57,7 +57,8 @@
   <% end %>
   <% if policy(Task.new(household: @plant.household, subject: @plant)).create? %>
     <% block.with_foot do %>
-      <%= link_to t("plants.show.add_task"), new_plant_task_path(@plant), class: button_class(:secondary, block: true) %>
+      <%= link_to t("plants.show.add_task"), new_plant_task_path(@plant),
+            class: button_class(:secondary, block: true) %>
     <% end %>
   <% end %>
 <% end %>
