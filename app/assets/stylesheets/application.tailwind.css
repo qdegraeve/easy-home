@@ -120,19 +120,6 @@
   background-color: var(--color-action);
 }
 
-/* In the Android app, the screen title is in the native top bar: the page keeps it for screen readers only. */
-[data-native-app] [data-screen-title] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 /* Turbo disables the submit button while its form is sent (no double tap): make it visible. */
 @layer base {
   form[aria-busy="true"] :is(button, input[type="submit"]):disabled {
@@ -141,25 +128,6 @@
   }
 }
 
-/* In the Android app, the elements handled by a native bridge component (floating button, "⋮" menu) are hidden
-   from the page: the app shows them. The bridge marks <html> with the components the app supports. Outside any
-   layer, so that it wins over the display utilities of the element (inline-flex…). */
-[data-bridge-components~="button"] [data-controller~="bridge--button"],
-[data-bridge-components~="menu"] [data-controller~="bridge--menu"] {
-  display: none;
-}
-
-/* The toasts stay above the floating button of the app (56 dp and its 16 dp margin), on the pages that have one:
-   native (bridge "button") or drawn by the page (data-floating-action). */
-html[data-bridge-components~="button"]:has([data-controller~="bridge--button"]) #toasts,
-html:has([data-floating-action]) #toasts {
-  padding-bottom: 5.5rem;
-}
-
-/* Two floating buttons (main + second, "Tâche" and "Analyse"): above both. */
-html[data-bridge-components~="button"]:has([data-controller~="bridge--button"][data-bridge-order="2"]) #toasts {
-  padding-bottom: 9.5rem;
-}
 /* Push notifications (bridge "push", push_controller.js): the button that registers this phone only in an app that
    knows the component; an older app shows the line asking for an update instead. */
 [data-push-supported],

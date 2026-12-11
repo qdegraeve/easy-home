@@ -12,8 +12,8 @@ Les décisions et la feuille de route restent dans `docs/hotwire-native.md` ; ic
 ┌──────────────── Téléphone ────────────────┐            ┌──────── Mac (ou serveur) ────────┐
 │  App Android « Easy Home »                │            │                                  │
 │  ┌─────────────────────────────────────┐  │            │  Rails (bin/dev, port 3000)      │
-│  │ Barre native (titre, flèche retour) │  │            │                                  │
-│  ├─────────────────────────────────────┤  │   HTTP     │  - pages HTML habituelles        │
+│  │                                     │  │            │                                  │
+│  │                                     │  │   HTTP     │  - pages HTML habituelles        │
 │  │                                     │  │ ─────────► │  - Turbo, Stimulus               │
 │  │  WebView : l'app Rails, telle que   │  │ ◄───────── │  - /configurations/android_v1    │
 │  │  dans Chrome                        │  │            │    (règles de navigation)        │
@@ -25,7 +25,7 @@ Les décisions et la feuille de route restent dans `docs/hotwire-native.md` ; ic
 - L'app Android n'a **aucun écran métier**. Tous les écrans (plantes, tâches, analyses) sont les pages Rails.
 - Une **WebView** est un mini-Chrome intégré dans une app. Elle affiche les pages Rails.
 - **Hotwire Native** est la bibliothèque qui fait passer cette WebView pour une app native. Chaque page devient un
-  « écran » Android, avec une vraie barre en haut, la flèche retour du téléphone, des transitions et des modals.
+  « écran » Android, avec le retour du téléphone, des transitions et des modals ; la page occupe tout l'écran (ADR 0014).
 - Conséquence pratique : **on modifie l'app en déployant Rails**. On ne republie l'app Android que pour changer la
   coque elle-même (notifications, nouveaux composants natifs…).
 
@@ -63,7 +63,6 @@ android/
         │   ├── kotlin/app/easyhome/android/
         │   │   ├── EasyHomeApplication.kt
         │   │   ├── MainActivity.kt
-        │   │   ├── MainTabs.kt
         │   │   └── WebFragment.kt
         │   ├── assets/json/path-configuration.json
         │   └── res/             ← ressources : écrans XML, textes, couleurs, thème, icône
@@ -100,7 +99,7 @@ est intégré au plugin, donc pas de plugin Kotlin à déclarer.
 - `dependencies` : les « gems ».
   - `dev.hotwire:core` : la WebView pilotée par Turbo, le chargement des règles et le sélecteur de fichiers ;
   - `dev.hotwire:navigation-fragments` : les écrans, la pile de navigation et les modals ;
-  - `com.google.android.material` : les composants visuels Material (barre du haut, thème).
+  - `com.google.android.material` : les composants visuels Material (thème).
 
 **`gradlew` et `gradle/wrapper/`** : ils garantissent que tout le monde (toi, la CI, Android Studio) utilise la même
 version de Gradle, téléchargée automatiquement au premier lancement. Le `.jar` est un petit lanceur, pas du code à
@@ -138,24 +137,21 @@ Gradle fusionne ces fichiers avec ceux de `main`, **seulement en debug**, comme 
 - `webViewDebuggingEnabled` : en debug, la WebView s'inspecte depuis Chrome sur le Mac (`chrome://inspect`).
 - `applicationUserAgentPrefix = "EasyHome Android;"` : début du user agent envoyé à Rails. Hotwire y ajoute
   « Hotwire Native Android », ce qui permet à Rails de reconnaître l'app avec `hotwire_native_app?` (fourni par
-  `turbo-rails`), par exemple pour masquer l'en-tête web.
+  `turbo-rails`), par exemple pour enregistrer le téléphone.
 - `logger.logLevel` : journaux détaillés en debug, aucun en release.
 - `Hotwire.loadPathConfiguration(…)` : charge les règles de navigation (section 4.3).
 
 **`MainActivity.kt`**, le conteneur de tous les écrans :
 
 - `HotwireActivity` : la classe de Hotwire dont on hérite. Elle sait gérer la pile d'écrans, le bouton retour, etc.
-- `setContentView(R.layout.activity_main)` : affiche le layout XML : trois conteneurs de navigateur superposés et la
-  barre d'onglets du bas (`BottomNavigationView`).
-- `enableEdgeToEdge()` et `applyDefaultImeWindowInsets()` : l'app dessine jusqu'aux bords de l'écran, sans passer sous
-  la barre d'état ni sous le clavier.
-- `HotwireBottomNavigationController` (Hotwire Native) relie la barre d'onglets aux navigateurs : un appui change
-  d'onglet, un second appui sur l'onglet actif revient à sa page de départ ; la barre se masque dans une modal et quand
-  le clavier est ouvert. `lazyLoadTabs` : un onglet ne charge sa page qu'au premier appui.
-- `navigatorConfigurations()` : déclare **quatre navigateurs**, un par onglet (`MainTabs.kt`) : `tasks` sur `/`
-  (Tâches : Aujourd'hui, puis Historique), `agenda` sur `/agenda`, `shopping` sur `/courses` (la liste de courses),
-  `house` sur `/house`. Chacun a **sa propre pile** :
-  on peut ouvrir une plante dans Maison, passer dans l'Agenda, puis revenir dans Maison sur la même plante.
+- `setContentView(R.layout.activity_main)` : affiche le layout XML, une seule zone où Hotwire place les écrans.
+- `enableEdgeToEdge()` et `applyInsets()` : les pages s'écartent des barres du téléphone, de la caméra et du clavier ;
+  derrière les barres, le bleu marine de la fenêtre, de jour comme de nuit.
+- `navigatorConfigurations()` : déclare **un navigateur**, donc une pile, qui part du mur (`/`). Le mur et les bandeaux
+  des pages mènent partout : ni onglets, ni barre du haut.
+
+**`WebFragment.kt`** : un écran, c'est-à-dire une page. Il reprend celui de Hotwire sans sa barre du haut
+(`res/layout/fragment_web.xml`).
 
 Note sur `R.layout.activity_main` : `R` est une classe générée par le build qui donne un identifiant à chaque
 ressource. C'est un peu l'équivalent des helpers de routes générés par Rails (`plants_path`).
@@ -165,8 +161,8 @@ ressource. C'est un peu l'équivalent des helpers de routes générés par Rails
 L'équivalent combiné de `app/views`, `config/locales` et `app/assets`.
 
 - `layout/activity_main.xml` : un seul élément, `NavigatorHost`, la zone où Hotwire affiche les écrans.
-- `values/strings.xml` : les textes de la coque, ici seulement le nom « Easy Home ». C'est le `fr.yml` d'Android.
-- `values/colors.xml` et `values/themes.xml` : couleurs (le vert emerald-700 de l'app web) et thème Material.
+- `values/strings.xml` : les textes de la coque, le nom de l'app et les notifications. C'est le `fr.yml` d'Android.
+- `values/colors.xml` et `values/themes.xml` : couleurs des affiches et thème Material ; la nuit dans `values-night/`.
 - `drawable/ic_launcher_foreground.xml` et `mipmap-anydpi/ic_launcher.xml` : l'icône (une feuille blanche sur fond
   vert), dessinée en vectoriel pour s'adapter à toutes les formes d'icônes des fabricants.
 
@@ -222,38 +218,17 @@ plante), que Rails ne connaît pas. « Fait », « Reporter » et « Supprimer �
 (`TaskSheetReturn`) : la modal se ferme, rien de plus, et l'écran d'en dessous se recharge avec le message. `recede`
 reste juste pour un écran **empilé**, comme une photo qu'on supprime (`SubjectPhotosController`).
 
-Dans l'app, l'en-tête web et les liens « ← … » sont masqués (`hotwire_native_app?`, helper `back_link_to`) : la barre
-native et le retour du téléphone font ce travail, et un lien web empilerait un écran au lieu de revenir. Les réglages
-(notifications, foyers, déconnexion) s'ouvrent depuis l'icône de la barre native du haut, sur chaque écran
-(`WebFragment`, sauf sur les réglages, la connexion et dans une modal) ; le premier formulaire de
-foyer garde ses liens de compte (`shared/_account_nav`). La barre d'onglets web n'est pas affichée dans l'app (helper
-`show_tabs?`) : les onglets y sont natifs.
+Dans l'app, les pages gardent leur bandeau : le carré coloré ramène au mur, la flèche fait le geste « retour » du
+téléphone (composant `back`, 4.7). Sans lui, un lien web empilerait un écran au lieu de revenir.
 
-Comportements propres aux onglets (`MainActivity`) :
-
-- **Retour à jour** : revenir sur un onglet rafraîchit sa page (un arrosage fait dans Tâches apparaît dans
-  l'Agenda, un changement de foyer dans Maison).
-- **Retour du téléphone** : dans un onglet, il remonte sa pile ; à la page de départ de l'Agenda ou de Maison, il
-  ramène à Tâches ; à la page de départ de Tâches, il quitte l'app.
-- **Déconnexion** : sur les pages de connexion, la barre d'onglets est masquée ; on se reconnecte dans l'onglet où l'on
-  était. Une fois reconnecté, la barre revient et **tous** les onglets repartent de leur page de départ pour la
-  nouvelle session (sinon, se reconnecter depuis Maison y mettait l'accueil à la place de Maison). Seule la page
-  affichée compte : les autres onglets chargent des pages en arrière-plan (leur page de départ, une redirection vers
-  la connexion) qui ne disent rien de la connexion de l'utilisateur ; les prendre en compte faisait réapparaître les
-  onglets sur la connexion et laissait des onglets vides. Vérifié sur le téléphone (onglets de la v0.2) : déconnexion depuis
-  Maison, Journal et Aujourd'hui, puis reconnexion, et relance de l'app déconnectée.
-- **Insets** : la barre d'onglets se place au-dessus de la barre système ; masquée (modal, clavier), ce sont les pages
-  qui prennent cette marge, pour que leur bas (toasts, boutons) reste visible.
-- **Supprimer une plante** (`data-turbo-action="replace"`) : la fiche quitte la pile. Depuis Maison > Plantes, on
-  revient à la liste à jour (sans le message de confirmation, que la coque ne rejoue pas) ; depuis Aujourd'hui, la
-  liste des plantes remplace la fiche.
+- **Supprimer une plante** (`data-turbo-action="replace"`) : la fiche quitte la pile.
+- **À jour au retour** : un formulaire envoyé vide le cache de Turbo ; l'écran où l'on revient se recharge.
 
 Limite connue : si la session a expiré sur une page qui s'ouvre en modal (un formulaire, « Mes foyers »), la
 reconnexion ramène à cette page en modal par-dessus l'écran de connexion ; fermer la modal ramène à cet écran.
 
-La coque est en **thème clair fixe** (`themes.xml`, `MainActivity`) tant que le web n'a pas de thème sombre : avec un
-téléphone en mode sombre, le thème `DayNight` donnait une barre sombre dont la flèche retour se voyait mal, et des
-icônes système claires sur fond clair.
+La coque suit le **jour et la nuit du téléphone** (thème `DayNight`) : c'est ce qui fait répondre la WebView à
+`prefers-color-scheme`, donc l'affichage « Automatique » des réglages.
 
 ### 4.3 La path configuration (règles de navigation)
 
@@ -264,7 +239,6 @@ Un fichier JSON qui dit, pour chaque motif d'URL, comment afficher l'écran. Les
 |---|---|
 | `.*` (tout) | Écran normal empilé ; tirer vers le bas pour rafraîchir |
 | `/new($\|\?)`, `/edit($\|\?)` | Formulaire en **modal** plein écran, sans tirer pour rafraîchir |
-| `/households($\|\?)` | Choix du foyer en **modal** ; le choix redirige vers l'accueil, qui remplace la pile |
 | `^/tasks/\d+($\|\?)` | Feuille d'une tâche en **modal**, par-dessus n'importe quel écran |
 | `/today/watering($\|\?)` | Détail de l'arrosage du jour en **modal** ; la validation ramène à l'accueil |
 | `^/($\|\?)`, `/session/new…`, `/passwords/new…` | Écran normal qui **remplace toute la pile** |
@@ -276,7 +250,7 @@ Ce qu'il faut savoir :
 - Les motifs sont des expressions régulières cherchées dans **le chemin et la query string** (`/plants/new?x=1`).
   D'où `($|\?)` plutôt que `$` pour dire « le chemin s'arrête là ».
 - Les propriétés principales :
-  - `context` vaut `default` (pile principale) ou `modal` (par-dessus, se ferme avec la croix ou retour) ;
+  - `context` vaut `default` (pile principale) ou `modal` (par-dessus, se ferme avec retour) ;
   - `presentation` vaut par exemple `push` (empiler, par défaut), `replace` (remplacer l'écran courant),
     `replace_root` (vider la pile et repartir de cet écran), `pop`, `refresh`, `clear_all` ou `none` ;
   - `uri` indique quel type d'écran natif utiliser : `hotwire://fragment/web` pour un écran web, ou plus tard un
@@ -286,8 +260,8 @@ Ce qu'il faut savoir :
   modal se refermait sur une page qui n'existait plus, et l'app restait figée. Avec `replace_root`, la connexion et
   l'accueil repartent d'une pile vide, et le bouton retour ne ramène jamais à l'écran de connexion.
 - La visionneuse photo (`/plants/:id/photos/:id`) n'a pas « tirer pour rafraîchir » : le geste gênerait le défilement
-  d'une photo à l'autre. Ce défilement reste dans la page : changer de page à chaque photo remplaçait l'écran natif
-  et sa barre du haut, ce qui saccadait. Sa date se modifie dans une page `/edit`, donc en modal.
+  d'une photo à l'autre. Ce défilement reste dans la page : changer de page à chaque photo remplaçait l'écran natif,
+  ce qui saccadait. Sa date se modifie dans une page `/edit`, donc en modal.
 - **D'où viennent les règles** : l'app charge d'abord la copie embarquée, puis la dernière version mise en cache, puis
   télécharge celle du serveur en arrière-plan (`GET /configurations/android_v1`) et la met en cache. On change donc la
   navigation **sans republier l'app**. Le `v1` dans l'URL ne change jamais de sens : un changement incompatible
@@ -314,31 +288,18 @@ fonctionne donc sans rien changer, et reste valable d'un lancement à l'autre. U
 
 ### 4.7 Les bridge components
 
-Le pont permet à une page web de demander quelque chose au natif, par exemple « affiche un bouton + flottant ». Il a
-deux moitiés, qui s'échangent des messages JSON (ADR 0014) :
+Le pont permet à une page web de demander quelque chose au natif, par exemple « reviens à l'écran d'avant ». Il a deux
+moitiés, qui s'échangent des messages JSON (ADR 0014) :
 
 - un **contrôleur Stimulus** côté Rails (`app/javascript/controllers/bridge/`, bibliothèque
   `@hotwired/hotwire-native-bridge`) ;
 - un **composant Kotlin** (`android/…/bridge/`), enregistré dans `EasyHomeApplication`.
 
-Trois composants pour l'instant :
+Deux composants :
 
-- **`button`** : côté page, `data-controller="bridge--button"` avec `data-bridge-title`, `data-bridge-icon`,
-  `data-bridge-label` (le mot sur le bouton, « Tâche ») et `data-bridge-order` (1 par défaut) sur un lien ; côté app,
-  un **bouton flottant avec libellé** en bas à droite, au-dessus des onglets (convention Android : il sert à créer ; la
-  barre du haut garde la navigation, les Réglages et le menu ⋮), dont l'appui clique le lien. Une page peut en
-  déclarer deux : l'ordre 1 est le principal (`main_action`), l'ordre 2 s'empile au-dessus en couleur douce
-  (`second_action`). Chaque bouton a une clé (son titre) : quand l'élément quitte la page (autre onglet, morph qui ne
-  l'a plus), le contrôleur envoie `disconnect` et l'app retire ce bouton. Utilisé pour le « + » de la page Plantes,
-  « Tâche » et « Analyse » dans l'onglet Soins de la fiche. Il suit la page à l'écran : `MainActivity` appelle
-  `ButtonComponent.showFor()` après chaque navigation et changement d'onglet, et une page qui n'en déclare pas n'en a
-  pas.
-- **Exception, le « + Photo »** de l'onglet Photos est dessiné par la page (`data-floating-action`, même aspect) et
-  non par l'app : la WebView n'ouvre le sélecteur de fichiers que sur un vrai geste de l'utilisateur dans la page, pas
-  sur un clic déclenché depuis Kotlin.
-- **`menu`** : côté page, `data-controller="bridge--menu"` et des cibles `item` ; côté app, les entrées du menu ⋮,
-  dont le choix clique l'élément (sa confirmation s'affiche comme d'habitude). Plus utilisé depuis la refonte
-  « affiches » (ADR 0027), où les actions sont dans la page ; il sera retiré avec la barre native.
+- **`back`** : la flèche du bandeau d'une page (`data-controller="bridge--back"`). Côté app, `BackComponent` dépile
+  l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, la flèche reste
+  un lien.
 - **`push`** : les notifications (ADR 0012). Côté page, `data-controller="bridge--push"`, caché dans le layout de
   l'app et autour de la section « Téléphones » de la page Notifications. Côté app, `PushComponent` répond au message
   `token` par le jeton Firebase (sans jamais demander la permission), à `enable` après avoir demandé la permission
@@ -350,14 +311,8 @@ Trois composants pour l'instant :
   appel de l'API sans ouvrir l'app).
 
 L'app annonce ses composants dans son user agent ; la bibliothèque le lit et marque `<html>` avec
-`data-bridge-components="button menu"`. Une règle CSS (`application.tailwind.css`) masque alors les éléments web pris
-en charge par la barre native. Dans le navigateur, rien ne change : les éléments restent dans la page. Pour ajouter un
-bouton ailleurs, il suffit des attributs dans la vue (et d'une icône dans `ICONS` de `ButtonComponent` si elle est
-nouvelle).
-
-Le menu ⋮ est renvoyé dès que les actions de la page changent. Une page rechargée de zéro
-(`WebFragment.onColdBootPageStarted`) oublie son bouton et son menu, qu'elle redéclare si elle en a encore. Testé dans
-un vrai navigateur qui joue le rôle de l'app (`spec/system/native_app_spec.rb`).
+`data-bridge-components="back push"`. `spec/android/shell_spec.rb` vérifie que chaque contrôleur a son composant, et
+qu'aucun élément natif (onglets, barre, bouton flottant) ne revient.
 
 ## 5. Côté Rails
 
@@ -391,8 +346,7 @@ Chrome : chrome://inspect  ◄────────────────�
 Ce qui se passe au lancement, d'après les journaux :
 
 1. Android crée `EasyHomeApplication` : configuration et chargement des règles.
-2. Android ouvre `MainActivity` : le navigateur de l'onglet Tâches visite `BASE_URL` (`/`) ; l'Agenda et Maison
-   attendent leur premier appui.
+2. Android ouvre `MainActivity` : son navigateur visite `BASE_URL` (`/`).
 3. Rails redirige vers `/session/new` si tu n'es pas connecté ; la règle `replace_root` s'applique.
 4. La page est chargée à froid (*cold boot*) : HTML, CSS et JavaScript complets, une seule fois.
 5. Turbo signale qu'il est prêt (`turboIsReady`) ; les visites suivantes passent par Turbo, sans rechargement complet.
@@ -448,7 +402,7 @@ dépendances Gradle chaque semaine.
 | Activity | Une fenêtre Android ; ici `MainActivity`, la seule |
 | adb | Outil en ligne de commande pour piloter un téléphone branché |
 | AGP | Android Gradle Plugin, le plugin qui construit les apps Android |
-| Bridge component | Paire Stimulus + Kotlin pour qu'une page demande un élément natif |
+| Bridge component | Paire Stimulus + Kotlin pour qu'une page demande quelque chose au natif |
 | BuildConfig | Constantes générées au build (`BASE_URL`, `DEBUG`) |
 | Cold boot | Premier chargement complet d'une page dans la WebView |
 | Context (`default`, `modal`) | Pile principale ou écran par-dessus |
@@ -467,10 +421,6 @@ dépendances Gradle chaque semaine.
 
 Les questions qui se poseront, dans l'ordre probable :
 
-- **Navigation plus naturelle** :
-  - donner à chaque page un `<title>` précis (la barre native l'affiche) ;
-  - masquer l'en-tête web et les liens « ← » web dans l'app, grâce à `hotwire_native_app?` ;
-  - placer la déconnexion dans un menu natif (bridge component).
 - **Notifications push** : projet Firebase, modèle `Device` et jeton d'API, réception dans la coque, action « Fait »
   depuis la notification.
 - **Déploiement** : URL https de production dans la release, clé de signature, installation sur le téléphone.

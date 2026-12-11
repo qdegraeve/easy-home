@@ -6,7 +6,7 @@
 
 ## Objectifs
 
-- Une app Android qui affiche l'app Rails dans une webview Hotwire Native, avec quelques éléments natifs.
+- Une app Android qui affiche l'app Rails dans une webview Hotwire Native, sans élément natif visible (ADR 0014).
 - Apprendre Hotwire Native et mesurer sa complexité réelle (développement **et** déploiement), en vue d'un autre projet en webview.
 
 ## Organisation
@@ -17,18 +17,18 @@
   (« Easy Home (dev) », icône grise) : les deux s'installent côte à côte. Neutre, aucun vrai domaine.
 - Build : Android Gradle Plugin 9.4 (Kotlin intégré), Gradle 9.9 (wrapper versionné), compileSdk et targetSdk 37,
   minSdk 28, Java 17. La CI construit l'APK de debug (job « Android ») ; Dependabot suit les dépendances Gradle.
-- Code : `EasyHomeApplication` (configuration Hotwire, chargement de la path configuration), `MainActivity` et
-  `MainTabs` (quatre onglets natifs, Tâches · Agenda · Courses · Maison, un navigateur chacun ; voir `docs/android-coque.md`).
+- Code : `EasyHomeApplication` (configuration Hotwire, chargement de la path configuration), `MainActivity` (une pile de
+  pages) et `WebFragment` (une page sur tout l'écran).
 - **Le Kotlin reste de la plomberie** : navigation, notifications, stockage sécurisé, bridge. Toute logique métier vit dans Rails.
 
 ## Ce qui est web et ce qui est natif
 
 | Web (Rails, dans la webview) | Natif (Kotlin) |
 |---|---|
-| Tous les écrans métier : tâches, journal, éléments, foyer, réglages | Coque de navigation (barre, onglets éventuels) |
+| Tous les écrans métier : tâches, journal, éléments, foyer, réglages | Pile d'écrans, transitions, modals |
 | Formulaires | Réception des notifications push et bouton d'action « Fait » |
 | | Stockage sécurisé du jeton d'API |
-| | Bridge components : boutons de barre d'outils, menus, plus tard appareil photo |
+| | Bridge components : retour, notifications |
 
 ## Path configuration
 
@@ -79,7 +79,7 @@ passe oublié). L'adresse ne va jamais dans le dépôt.
 
 ## Côté Rails
 
-- `hotwire_native_app?` (fourni par `turbo-rails`) pour adapter le rendu : masquer la navigation web, par exemple.
+- `hotwire_native_app?` (fourni par `turbo-rails`) pour adapter le rendu, le moins possible : les pages sont les mêmes que dans un navigateur.
 - Pas de dépendance à `hover` ; cibles tactiles d'au moins 44 px ; pas de `target="_blank"`.
 - Les bridge components ont une partie Stimulus (`app/javascript/controllers/bridge/`), basée sur `@hotwired/hotwire-native-bridge`.
 
@@ -113,7 +113,7 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
   `dismiss` qui n'affiche rien.
 - Enregistrement : `POST /push_devices` (jeton Firebase), appelé dans la session de l'utilisateur ; l'appareil
   appartient à cette session.
-- Réglages : page « Notifications » (🔔 dans l'en-tête), avec un bouton « M'envoyer une notification de test ».
+- Réglages : page « Notifications » (Réglages), avec un bouton « M'envoyer une notification de test ».
 
 **Côté Android** :
 
@@ -130,7 +130,7 @@ Décision : ADR 0012 (résumé du matin, gem `action_push_native`, appareil ratt
   droit retiré, jeton expiré) : « Pas pu la marquer comme faite », qui ouvre la tâche.
 - Un message à l'ancien format (serveur pas encore à jour) s'affiche encore : l'app peut être installée avant le
   déploiement.
-- Toucher la notification ouvre son `data.path` dans l'onglet Tâches (dont la page de départ est Aujourd'hui).
+- Toucher la notification ouvre son `data.path` au-dessus du mur.
 
 **Configuration** :
 

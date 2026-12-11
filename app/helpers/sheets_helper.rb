@@ -5,8 +5,7 @@ module SheetsHelper
 
   # The head of a sheet, with the slots of Ui::SheetHeadComponent; back: [ "← Plantes", plants_path ].
   def sheet_head(title, back:, **options, &block)
-    # In the Android app, its own bar leads back for now.
-    back_label, back_url = back unless hotwire_native_app?
+    back_label, back_url = back
     content_for(:banner) do
       render(Ui::SheetHeadComponent.new(title: page_title(title), back_label:, back_url:, **options), &block)
     end

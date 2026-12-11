@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme only for now: the web pages have no dark theme yet (UX review, change 53). With DayNight, a phone in
-         dark mode got a dark top bar whose back arrow was hard to see, above light pages. -->
-    <style name="Theme.EasyHome" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/brand</item>
+    <!-- Day and night as the phone, so that the pages whose theme is "Automatique" follow it (prefers-color-scheme). -->
+    <style name="Theme.EasyHome" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ink</item>
         <item name="colorSurface">@color/background</item>
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorOnSurfaceVariant">@color/ink</item>
-        <item name="android:windowBackground">@color/background</item>
-    </style>
-
-    <!-- Pill behind the selected tab, as the web tab bar (action-soft). -->
-    <style name="Widget.EasyHome.TabIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/action_soft</item>
+        <item name="android:windowBackground">@color/brand</item>
     </style>
 </resources>

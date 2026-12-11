@@ -46,7 +46,7 @@
     <% end %>
 
     <%= render Ui::SheetComponent.new do |sheet| %>
-      <% parts = sheet_parts(PlantsController::TABS, @tab) %>
+      <% parts = PlantsController::TABS %>
       <% PlantsController::TABS.zip(SheetsHelper::PART_INKS).each do |part, ink| %>
         <% next unless parts.include?(part) %>
         <% sheet.with_part(title: t("plants.tabs.#{part}"), id: part, ink:, current: part == @tab) do %>

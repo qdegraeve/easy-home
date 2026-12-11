@@ -54,8 +54,6 @@ module SectionsHelper
   # The banner at the top of the page, in the ink of its section: its title (also the <title>), the page above it
   # (back: [ "← Plantes", plants_path ]), the buttons on the right (actions: pieces of HTML).
   def page_banner(title, back: nil, actions: [])
-    # In the Android app, its own bar leads back for now.
-    back = nil if hotwire_native_app?
     content_for(:banner) do
       render(
         Ui::BannerComponent.new(
@@ -93,7 +91,7 @@ module SectionsHelper
   end
 
   def show_rail?
-    !wall? && !hotwire_native_app? && authenticated? && current_household.present?
+    !wall? && authenticated? && current_household.present?
   end
 
   # The "+" of a banner: the plus alone on a phone, with its text on a computer.

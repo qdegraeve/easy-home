@@ -7,6 +7,6 @@
     <%= render Ui::EmptyStateComponent.new(text: t("photos.gallery.empty"), icon: :camera) %>
   <% end %>
   <% if policy(Photo.new(subject:)).create? %>
-    <%= render "photos/picker", url: polymorphic_path([ subject, :photos ]), floating: !subject.is_a?(Task) %>
+    <%= render "photos/picker", url: polymorphic_path([ subject, :photos ]) %>
   <% end %>
 </div>

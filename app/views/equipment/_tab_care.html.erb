@@ -16,11 +16,8 @@
   <% end %>
 <% end %>
 <% if policy(@equipment).update? %>
-  <%# In the Android app, the floating "+" (bridge--button). %>
   <%= link_to t("equipment.show.add_task"), new_equipment_task_path(@equipment),
-        class: button_class(:secondary, block: true),
-        data: { controller: "bridge--button", bridge_title: t("equipment.show.add_task"), bridge_icon: "plus",
-                bridge_label: t("equipment.show.add_task_label") } %>
+        class: button_class(:secondary, block: true) %>
 <% end %>
 
 <section aria-labelledby="notes">

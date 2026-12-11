@@ -29,7 +29,7 @@ RSpec.describe "Configurations", type: :request do
       .reduce({}) { |properties, rule| properties.merge(rule["properties"]) }
   end
 
-  it "opens the forms and the household choice as modals, and the home page in place of the whole stack" do
+  it "opens the forms as modals, and the home page in place of the whole stack" do
     get android_v1_configuration_path
 
     expect(properties_for("/plants/12")).to include("context" => "default")
@@ -39,7 +39,7 @@ RSpec.describe "Configurations", type: :request do
       expect(properties_for(photo)).to include("context" => "default", "pull_to_refresh_enabled" => false)
     end
     expect(properties_for("/house/tasks")).to include("context" => "default")
-    # The agenda is a tab of its own, its views replace each other; a day and what is late are modals.
+    # The views of the agenda replace each other; a day and what is late are modals.
     %w[/agenda /agenda?week=2026-12-07 /agenda/month?month=2026-12].each do |agenda|
       expect(properties_for(agenda)).to include("context" => "default")
       expect(properties_for(agenda)).not_to have_key("presentation")
@@ -47,14 +47,11 @@ RSpec.describe "Configurations", type: :request do
     %w[/agenda/days/2026-12-12 /agenda/late].each do |modal|
       expect(properties_for(modal)).to include("context" => "modal")
     end
-    expect(properties_for("/households")).to include("context" => "modal")
+    expect(properties_for("/households")).to include("context" => "default")
     expect(properties_for("/households/new")).to include("context" => "modal")
     expect(properties_for("/households/3/edit")).to include("context" => "modal")
     expect(properties_for("/")).to include("context" => "default", "presentation" => "replace_root")
     expect(properties_for("/?notice=1")).to include("presentation" => "replace_root")
-    # The start pages of Agenda and Maison: "back" there returns to Tâches (MainActivity), never replace_root.
-    expect(properties_for("/house")).not_to have_key("presentation")
-    expect(properties_for("/journal")).not_to have_key("presentation") # the history (the tab of the app 0.2)
     expect(properties_for("/history")).to include("context" => "default")
     expect(properties_for("/history")).not_to have_key("presentation")
     expect(properties_for("/settings")).to include("context" => "default")

@@ -1,7 +1,8 @@
 <header data-ink="<%= ink %>" class="contents">
   <% if back_url %>
     <div class="sticky top-0 z-20 flex h-17 items-center gap-2 bg-(--ink-background) px-3 text-(--ink-text) md:px-8">
-      <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full" do %>
+      <%= link_to back_url, title: back_label, class: "grid size-12 shrink-0 place-items-center rounded-full",
+            data: { controller: "bridge--back", action: "bridge--back#back" } do %>
         <%= render IconComponent.new(:chevron_left, size: 28) %><span class="sr-only"><%= back_label %></span>
       <% end %>
       <span class="sheet-title min-w-0 truncate text-2xl font-extrabold tracking-tight" aria-hidden="true">

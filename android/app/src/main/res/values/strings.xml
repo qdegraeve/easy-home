@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Easy Home</string>
-    <string name="tab_tasks">Tâches</string>
-    <string name="tab_agenda">Agenda</string>
-    <string name="tab_shopping">Courses</string>
-    <string name="tab_house">Maison</string>
-    <string name="settings">Réglages</string>
     <string name="notification_channel_reminders">Rappels</string>
     <string name="notification_channel_reminders_description">Le résumé du matin et les rappels des tâches</string>
     <string name="notification_done">Fait</string>

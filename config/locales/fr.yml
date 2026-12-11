@@ -519,7 +519,6 @@ fr:
     picker:
       new_photo: "Nouvelle photo"
       add_photo: "Ajouter une photo"
-      add_photo_label: "Photo"
       sending: "Envoi de la photo…"
       failed: "La photo n'est pas partie : vérifie le réseau et réessaie."
   equipments:
@@ -666,6 +665,7 @@ fr:
       rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
   privacy:
     show:
+      back: "← Retour"
       title: "Confidentialité"
       intro: >-
         Easy Home est une application privée, faite pour un foyer et ses proches. Elle n'affiche aucune publicité et
