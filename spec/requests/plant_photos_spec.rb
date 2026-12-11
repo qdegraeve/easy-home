@@ -21,25 +21,9 @@ RSpec.describe "Plant photos", type: :request do
     Photos::Add.new.call(subject: plant, file: picture).value!
   end
 
-  it "adds a photo and shows it in the photos of the plant" do
-    sign_in(user)
-
-    post plant_photos_path(plant), params: { photo: { file: picture } }
-
-    expect(response).to redirect_to(plant_path(plant, tab: "photos"))
-    follow_redirect!
-    expect(response.body).to include("Photo ajoutée.", "Photo du ")
-    expect(plant.photos.count).to eq(1)
-  end
-
-  it "explains why a file is refused" do
-    sign_in(user)
-
-    post plant_photos_path(plant), params: { photo: { file: picture("not_an_image.jpg") } }
-
-    expect(response).to redirect_to(plant_path(plant, tab: "photos"))
-    expect(flash[:alert]).to eq("Photo n'est pas une image JPEG, PNG ou WebP lisible")
-    expect(plant.photos).to be_empty
+  it_behaves_like "a photo gallery" do
+    let(:subject_record) { plant }
+    let(:home_path) { plant_path(plant, tab: "photos") }
   end
 
   it "re-renders the new plant form when its photo is refused" do
@@ -75,55 +59,6 @@ RSpec.describe "Plant photos", type: :request do
     expect(response.body).not_to include("Nouvelle photo")
   end
 
-  it "shows a photo in large, then deletes it" do
-    photo = add_photo
-    sign_in(user)
-
-    get plant_photo_path(plant, photo)
-    expect(response.body).to include("Photo du 16 novembre 2026", "Supprimer la photo")
-
-    delete plant_photo_path(plant, photo)
-    expect(response).to redirect_to(plant_path(plant, tab: "photos"))
-    expect(Photo.exists?(photo.id)).to be(false)
-  end
-
-  it "changes the date of a photo, and refuses a date in the future" do
-    photo = add_photo
-    sign_in(user)
-
-    patch plant_photo_path(plant, photo), params: { photo: { taken_at: "2026-11-02" } }
-    expect(response).to redirect_to(plant_photo_path(plant, photo))
-    expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 2))
-
-    get edit_plant_photo_path(plant, photo)
-    expect(response.body).to include("Date de la photo", "2026-11-02")
-
-    patch plant_photo_path(plant, photo), params: { photo: { taken_at: "2026-12-01" } }
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(response.body).to include("Date de la photo ne peut pas être dans le futur")
-    expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 2))
-  end
-
-  it "goes on to the next photo after a deletion: the newer one, else the older one" do
-    oldest, middle, newest = add_photo, add_photo, add_photo
-    oldest.update!(taken_at: 3.days.ago)
-    middle.update!(taken_at: 2.days.ago)
-    sign_in(user)
-
-    get plant_photo_path(plant, middle)
-    expect(response.body).to include("2 / 3")
-    # Every photo in the strip, the oldest first, opened on the one asked for.
-    page = response.parsed_body
-    urls = page.css("[data-photo-viewer-target=slide]").map { |slide| slide["data-url"] }
-    expect(urls).to eq([ oldest, middle, newest ].map { |photo| plant_photo_path(plant, photo) })
-    expect(page.at_css("[data-controller=photo-viewer]")["data-photo-viewer-index-value"]).to eq("1")
-
-    delete plant_photo_path(plant, middle)
-    expect(response).to redirect_to(plant_photo_path(plant, newest))
-    delete plant_photo_path(plant, newest)
-    expect(response).to redirect_to(plant_photo_path(plant, oldest))
-  end
-
   it "forbids adding a photo to an archived plant" do
     plant.update!(archived_at: Time.current)
     sign_in(user)
@@ -132,48 +67,6 @@ RSpec.describe "Plant photos", type: :request do
 
     expect(response).to have_http_status(:forbidden)
     expect(plant.photos).to be_empty
-  end
-
-  it "does not find the photo of another plant through this plant's URL" do
-    photo = add_photo
-    other_plant = create(:plant, :watered, household:)
-    sign_in(user)
-
-    get plant_photo_path(other_plant, photo)
-
-    expect(response).to have_http_status(:not_found)
-  end
-
-  describe "access denied" do
-    {
-      "a guest of the household" => -> { create(:household_member, household:, role: :guest).user },
-      "a user of another household" => -> { create(:user, :with_household) }
-    }.each do |intruder_label, intruder|
-      it "answers 404 to #{intruder_label} on create" do
-        sign_in(instance_exec(&intruder))
-
-        post plant_photos_path(plant), params: { photo: { file: picture } }
-
-        expect(response).to have_http_status(:not_found)
-        expect(plant.photos).to be_empty
-      end
-
-      it "answers 404 to #{intruder_label} on show, edit, update and destroy" do
-        photo = add_photo
-        sign_in(instance_exec(&intruder))
-
-        get plant_photo_path(plant, photo)
-        expect(response).to have_http_status(:not_found)
-        get edit_plant_photo_path(plant, photo)
-        expect(response).to have_http_status(:not_found)
-        patch plant_photo_path(plant, photo), params: { photo: { taken_at: "2026-11-01" } }
-        expect(response).to have_http_status(:not_found)
-        expect(photo.reload.taken_at.to_date).to eq(Date.new(2026, 11, 16))
-        delete plant_photo_path(plant, photo)
-        expect(response).to have_http_status(:not_found)
-        expect(Photo.exists?(photo.id)).to be(true)
-      end
-    end
   end
 
   describe "cover photo" do

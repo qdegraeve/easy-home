@@ -1,0 +1,26 @@
+<%# Actions on one photo of the viewer, as icons at the bottom right of the photo. The date is changed in a dialog of
+    the page, not on the /edit page: in the Android app, that page would open as a native modal, which comes back to
+    the photo the screen was opened on, not to the one shown. Every action replaces the page: "back" never comes back
+    to a deleted photo, and the app screen takes the address of the photo. Only a plant has a cover photo. %>
+<% if can_update %>
+  <% if subject.is_a?(Plant) %>
+    <% if photo.id == subject.cover_photo_id %>
+      <%= render Ui::IconButtonComponent.new(icon: :star, selected: true, label: t("photos.show.cover"),
+                                             variant: :floating, disabled: true, class: "disabled:opacity-100!") %>
+    <% else %>
+      <%= render Ui::IconButtonComponent.new(icon: :star, label: t("photos.show.make_cover"), variant: :floating,
+                                             href: plant_photo_cover_path(subject, photo), method: :post,
+                                             form: { data: { turbo_action: "replace" } }) %>
+    <% end %>
+  <% end %>
+  <%= render Ui::IconButtonComponent.new(icon: :calendar_days, label: t("photos.show.edit_date"), variant: :floating,
+                                         href: polymorphic_path([ :edit, subject, photo ]),
+                                         data: { action: "photo-viewer#editDate" }) %>
+<% end %>
+<% if can_destroy %>
+  <% label = t("photos.show.destroy") %>
+  <% confirm = confirm_data(t("photos.show.destroy_confirm"), button: label, danger: true) %>
+  <%= render Ui::IconButtonComponent.new(icon: :trash_2, label:, variant: :floating,
+                                         href: polymorphic_path([ subject, photo ]), method: :delete,
+                                         form: { data: { turbo_action: "replace", **confirm } }) %>
+<% end %>

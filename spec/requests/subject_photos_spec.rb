@@ -19,6 +19,43 @@ RSpec.describe "Subject photos", type: :request do
     Rack::Test::UploadedFile.new(file_fixture(name))
   end
 
+  describe "of an equipment" do
+    it_behaves_like "a photo gallery" do
+      let(:subject_record) { equipment }
+      let(:home_path) { equipment_path(equipment, tab: "photos") }
+    end
+  end
+
+  describe "of a task" do
+    it_behaves_like "a photo gallery" do
+      let(:subject_record) { task }
+      let(:home_path) { task_path(task) }
+    end
+  end
+
+  it "goes back to the sheet of the task in the app, once its last photo is deleted" do
+    photo = Photos::Add.new.call(subject: task, file: picture).value!
+    sign_in(user)
+
+    delete task_photo_path(task, photo), headers: { "User-Agent" => "Hotwire Native Android" }
+
+    expect(response).to redirect_to("/recede_historical_location")
+  end
+
+  it "shows its photos to the guest an equipment is opened to, without any action" do
+    photo = Photos::Add.new.call(subject: equipment, file: picture).value!
+    guest = create(:household_member, household:, role: :guest)
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{equipment.id}" ] })
+    sign_in(guest.user)
+
+    get equipment_photo_path(equipment, photo)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("Supprimer la photo", "Modifier la date", "photo de couverture")
+    delete equipment_photo_path(equipment, photo)
+    expect(response).to have_http_status(:forbidden)
+  end
+
   it "adds a photo to an equipment, shows it as its face and in its Photos tab, then deletes it" do
     sign_in(user)
 
@@ -58,36 +95,5 @@ RSpec.describe "Subject photos", type: :request do
     post task_photos_path(task), params: { photo: { file: picture } }
     expect(response).to have_http_status(:forbidden)
     expect(Photo.count).to eq(0)
-  end
-
-  it "never shows nor deletes a photo through another subject's URL" do
-    other = create(:equipment, household:)
-    photo = Photos::Add.new.call(subject: equipment, file: picture).value!
-    sign_in(user)
-
-    get equipment_photo_path(other, photo)
-    expect(response).to have_http_status(:not_found)
-    delete task_photo_path(task, photo)
-    expect(response).to have_http_status(:not_found)
-    expect(Photo.exists?(photo.id)).to be(true)
-  end
-
-  {
-    "a guest of the household" => ->(household) { create(:household_member, household:, role: :guest).user },
-    "a user of another household" => ->(_household) { create(:user, :with_household) }
-  }.each do |label, intruder|
-    it "answers 404 to #{label}, adding, showing and deleting nothing" do
-      photo = Photos::Add.new.call(subject: equipment, file: picture).value!
-      task_photo = Photos::Add.new.call(subject: task, file: picture).value!
-      sign_in(instance_exec(household, &intruder))
-
-      post equipment_photos_path(equipment), params: { photo: { file: picture } }
-      expect(response).to have_http_status(:not_found)
-      get equipment_photo_path(equipment, photo)
-      expect(response).to have_http_status(:not_found)
-      delete task_photo_path(task, task_photo)
-      expect(response).to have_http_status(:not_found)
-      expect(Photo.count).to eq(2)
-    end
   end
 end
