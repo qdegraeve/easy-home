@@ -111,6 +111,9 @@ RSpec.describe "In the Android app", type: :system do
     visit settings_path
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+    # The page itself, not the copy Turbo may show first: what is typed in it would be lost.
+    expect(page).to have_button("Se connecter")
+    expect(page).to have_no_css("html[data-turbo-preview], html[aria-busy]")
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
