@@ -115,7 +115,7 @@ export default class extends Controller {
     option.className = "flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 " +
       "aria-selected:bg-action-soft hover:bg-subtle"
     const name = document.createElement("span")
-    name.className = "font-medium"
+    name.className = "font-extrabold"
     name.textContent = product.name
     const where = document.createElement("span")
     where.className = "shrink-0 text-sm text-muted"

@@ -6,7 +6,7 @@ RSpec.describe ShoppingHelper, type: :helper do
 
     expect(stores.map { |store| helper.store_tint_class(store, stores) })
       .to eq([ "bg-store-1", "bg-store-2", "bg-store-1", "bg-store-3", "bg-store-4", "bg-store-5", "bg-store-6" ])
-    expect(helper.store_tint_class(nil, stores)).to eq("bg-surface")
+    expect(helper.store_tint_class(nil, stores)).to eq("bg-subtle")
   end
 
   it "shows every store without a chip chosen, else that store and N'importe où" do

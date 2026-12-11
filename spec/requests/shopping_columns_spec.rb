@@ -22,9 +22,9 @@ RSpec.describe "Shopping list columns", type: :request do
     sign_in
 
     get shopping_items_path(store: "all")
-    expect(section("store-#{pharmacy.id}")["class"]).to include("bg-store-1")
-    expect(section("store-#{leclerc.id}")["class"]).to include("bg-store-2")
-    expect(section("store-anywhere")["class"]).to include("bg-surface")
+    expect(section("store-#{pharmacy.id}").at_css("h2")["class"]).to include("bg-store-1")
+    expect(section("store-#{leclerc.id}").at_css("h2")["class"]).to include("bg-store-2")
+    expect(section("store-anywhere").at_css("h2")["class"]).to include("bg-subtle")
     expect(section("store-#{pharmacy.id}").parent["class"]).to eq("hidden lg:block")
     expect(section("store-#{pharmacy.id}").text).to include("Rien à acheter ici.")
     expect(section("store-#{leclerc.id}").at_css("input[placeholder='Ajouter chez Leclerc…']")).to be_present
