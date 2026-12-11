@@ -110,7 +110,7 @@ RSpec.describe "Agenda, week view", type: :request do
     expect(chips(page, "2026-11-19", computer: true).map(&:first)).to eq(%w[Ficus Basilic])
   end
 
-  it "shows on a computer the chosen day in a panel over the week, closed by default" do
+  it "shows on a computer the chosen day in a panel over the week, closed by default, never in the Android app" do
     task("Changer les draps", "2026-11-20")
     sign_in
 
@@ -140,6 +140,10 @@ RSpec.describe "Agenda, week view", type: :request do
 
     # A day out of the week: no panel.
     get agenda_path(week: "2026-11-25", day: "2026-11-20")
+    expect(response.parsed_body.at_css("section#selected-day")).to be_nil
+
+    get agenda_path(week: "2026-11-20", day: "2026-11-20"),
+        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
     expect(response.parsed_body.at_css("section#selected-day")).to be_nil
   end
 
