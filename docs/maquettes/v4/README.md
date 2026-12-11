@@ -13,12 +13,15 @@ Nouvelle identité de l'app, plus marquée que le Lagon (ADR 0022). Pour parcour
 
 ## Affiches
 
-Ce que l'app sait faire et qui reste à dessiner : [`parite.md`](parite.md).
+Ce que l'app sait faire et qui reste à dessiner : [`parite.md`](parite.md). Les règles du système,
+et comment ajouter une rubrique : [`systeme.md`](systeme.md). Depuis la 03, les sources sont dans
+[`sources/`](sources/) : `sources/construire.sh 03` assemble la page.
 
 | Date | Version | Ce qui change | Décision |
 |---|---|---|---|
 | 2026-12-11 | [Affiches 01](affiches-01.html) | Le mur seul, réécrit proprement : toutes les rubriques, fiche plante, courses, nuit. Plein écran sur téléphone. Le bouton rond s'efface quand on descend. | Ne pas sacrifier l'usage au style : garder semaine et mois dans l'agenda, lisibles. |
 | 2026-12-11 | [Affiches 02](affiches-02.html) | Agenda (semaine, mois, jour), aujourd'hui et historique, créer et modifier une tâche, fiche de tâche. | - |
+| 2026-12-11 | [Affiches 03](affiches-03.html) | Toute l'app : courses, plantes, équipements, infos, réglages, membres, connexion. Mur à arranger soi-même, esquisse de la cuisine. Relue par un designer UX / UI. | - |
 
 ## Retours du sondage
 
