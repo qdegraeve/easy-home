@@ -264,16 +264,16 @@ RSpec.describe "Plants", type: :request do
       sign_in(user)
 
       get plant_path(plant)
-      expect(watering_button["class"]).to include("bg-action-soft")
+      expect(watering_button["class"]).not_to include("bg-ink")
 
       plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-16 00:00"))
       get plant_path(plant)
-      expect(watering_button["class"]).not_to include("bg-action-soft")
+      expect(watering_button["class"]).to include("bg-ink")
       expect(watering_button.text).to include("J'ai arrosé")
 
       plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-15 00:00"))
       get plant_path(plant)
-      expect(watering_button["class"]).not_to include("bg-action-soft")
+      expect(watering_button["class"]).to include("bg-ink")
     end
 
     it "tells in the history what the rain did: a watering, then a watering moved by a day" do

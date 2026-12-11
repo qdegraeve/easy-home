@@ -25,7 +25,7 @@
     <%= render "plants/analyses/summary", analysis: latest,
           restart: latest.failed? && policy(PlantAnalysis.new(plant: @plant)).create? %>
   <% else %>
-    <%= render EmptyStateComponent.new(text: t("plants.show.no_analysis")) %>
+    <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_analysis")) %>
   <% end %>
   <% if !latest&.pending? && policy(PlantAnalysis.new(plant: @plant)).create? %>
     <%# In the Android app, the small floating button above "+" (bridge--button, order 2). %>
@@ -38,7 +38,7 @@
 <% end %>
 
 <div>
-  <%= render ListGroupComponent.new(title: t("plants.show.tasks"), id: "tasks", icon: :list_todo) do |group| %>
+  <%= render Ui::GroupComponent.new(title: t("plants.show.tasks"), id: "tasks", icon: :list_todo) do |group| %>
     <% @other_tasks.each do |task| %>
       <% group.with_row do %>
         <%# The row opens the task sheet (how to do it), which leads to its edit screen. %>
@@ -54,7 +54,7 @@
     <% @on_demand_tasks.each do |task| %>
       <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
     <% end %>
-    <%= render EmptyStateComponent.new(text: t("plants.show.no_tasks")) %>
+    <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_tasks")) %>
   <% end %>
   <% if policy(Task.new(household: @plant.household, subject: @plant)).create? %>
     <%# In the Android app, the main floating "+" (bridge--button). %>

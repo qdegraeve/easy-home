@@ -4,12 +4,14 @@ module Ui
   #
   #   render Ui::IconButtonComponent.new(icon: :pencil, label: t(".edit"), href: edit_plant_path(plant))
   #
-  # variant: :plain in a row, :floating on a photo or a poster. selected: the icon is filled (the favorite photo),
+  # variant: :plain in a row, :outline for the main action of a row (done), :floating on a photo or a poster. selected: the icon is filled (the favorite photo),
   # and the label has to say so too.
   class IconButtonComponent < ApplicationComponent
     BASE = "grid size-12 shrink-0 place-items-center rounded-full active:opacity-80 disabled:opacity-50".freeze
     VARIANTS = {
       plain: "text-ink hover:bg-subtle",
+      outline: "border-[3px] border-current text-ink hover:bg-ink hover:text-paper active:bg-ink active:text-paper " \
+               "disabled:bg-ink disabled:text-paper",
       floating: "bg-paper text-ink ring-2 ring-ink hover:bg-subtle"
     }.freeze
 

@@ -1,0 +1,13 @@
+<%= render Ui::RowComponent.new(title: "Arroser le ficus", detail: "Chaque semaine", href: "#") do |row| %>
+  <% row.with_tile { render Ui::TileComponent.new(ink: :green, text: "Arroser") } %>
+  <% row.with_action { render Ui::IconButtonComponent.new(icon: :check, label: "Fait", variant: :outline) } %>
+<% end %>
+<%= render Ui::RowComponent.new(title: "Sortir la poubelle jaune", detail: "Non fait, prévu hier", muted: true) do |row| %>
+  <% row.with_tile { render Ui::TileComponent.new(ink: :lilac, text: "Poubelle") } %>
+<% end %>
+<%= render Ui::RowComponent.new(title: "Une ligne très longue, pour voir comment elle passe sur un petit téléphone") do |row| %>
+  <% row.with_detail_content { tag.em("Sans dessin") } %>
+  <% row.with_below { "Dessous" } %>
+  <% row.with_action { render Ui::IconButtonComponent.new(icon: :pencil, label: "Modifier") } %>
+  <% row.with_action { render Ui::IconButtonComponent.new(icon: :trash_2, label: "Supprimer") } %>
+<% end %>

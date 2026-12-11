@@ -18,7 +18,7 @@
         <%= t("home.show.guest_nothing", household: @household.name) %>
       </p>
     <% else %>
-      <%= render EmptyStateComponent.new(icon: :history, text: t(".empty")) %>
+      <%= render Ui::EmptyStateComponent.new(icon: :history, text: t(".empty")) %>
     <% end %>
   <% else %>
     <%# The search filters the lines in place, as one types: every task is on the page. %>
@@ -33,7 +33,7 @@
        data-default="<%= t(".order") %>" data-results-one="<%= t(".results.one") %>"
        data-results-other="<%= t(".results.other") %>"><%= t(".order") %></p>
 
-    <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface" id="history">
+    <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line" id="history">
       <% @items.each do |item| %>
         <% if item.is_a?(TaskHistoryQuery::Waterings) %>
           <%# The waterings on one line; a search shows the plant's own instead. %>

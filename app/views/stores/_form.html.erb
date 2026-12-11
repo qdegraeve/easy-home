@@ -2,10 +2,10 @@
 <%= form_with model: store, url:, method:, class: "space-y-4" do |f| %>
   <%= render "shared/errors", record: store %>
   <div>
-    <%= f.label :name, class: "block text-sm font-semibold" %>
+    <%= f.label :name, class: "block font-extrabold" %>
     <%= f.text_field :name, required: true, maxlength: Store::NAME_MAX, autocomplete: "off", autofocus: true,
           placeholder: t("stores.form.placeholder"),
-          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+          class: "mt-1 w-full " %>
   </div>
   <%= f.submit submit, class: button_class(:primary, block: true) %>
 <% end %>

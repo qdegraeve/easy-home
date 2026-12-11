@@ -5,7 +5,7 @@
   <p class="text-sm text-muted"><%= t(".intro", name: @equipment.name) %></p>
 
   <%= form_with url: equipment_suggestions_path(@equipment), class: "mt-6 space-y-4" do |f| %>
-    <%= render ListGroupComponent.new(id: "suggestions") do |group| %>
+    <%= render Ui::GroupComponent.new(id: "suggestions") do |group| %>
       <% @suggestions.each do |suggestion| %>
         <% form = TaskForm.from_suggestion(suggestion) %>
         <% rule = Task.new(form.task_attributes.slice(:recurrence_type, :recurrence_config)) %>

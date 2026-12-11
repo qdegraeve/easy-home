@@ -14,13 +14,13 @@
       <%= render "comments/form", form: CommentForm.new, url: comments_url_for(target), return_to: %>
     <% end %>
     <% if comments.any? %>
-      <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+      <ul class="divide-y-2 divide-line border-y-2 border-line">
         <% comments.each do |each_comment| %>
           <li><%= render CommentComponent.new(comment: each_comment, return_to:, via_task: !target.is_a?(Task)) %></li>
         <% end %>
       </ul>
     <% else %>
-      <%= render EmptyStateComponent.new(text: t("comments.section.empty")) %>
+      <%= render Ui::EmptyStateComponent.new(text: t("comments.section.empty")) %>
     <% end %>
   </section>
 <% end %>

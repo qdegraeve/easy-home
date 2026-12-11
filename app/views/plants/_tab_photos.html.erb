@@ -9,7 +9,7 @@
   <% if @photos.any? %>
     <%= render PhotoGridComponent.new(subject: @plant, photos: @photos) %>
   <% else %>
-    <div class="mt-2"><%= render EmptyStateComponent.new(text: t("plants.show.no_photos"), icon: :camera) %></div>
+    <div class="mt-2"><%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_photos"), icon: :camera) %></div>
   <% end %>
   <% if policy(Photo.new(subject: @plant)).create? %>
     <%= render "photos/picker", url: plant_photos_path(@plant), floating: true %>

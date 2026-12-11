@@ -30,13 +30,13 @@
       ) do %>
   <% if week %>
     <span class="<%= class_names("mb-0.5 self-start rounded-full px-2 text-sm font-semibold leading-6",
-                                 "bg-action text-white md:bg-sun-soft md:text-ink": day == today) %>"
+                                 "bg-action text-paper md:bg-sun-soft md:text-ink": day == today) %>"
           aria-hidden="true">
       <%= l(day, format: "%a %-d") %>
     </span>
   <% else %>
     <span class="<%= class_names("mx-auto grid size-6 place-items-center rounded-full font-title text-xs font-bold",
-                                 "bg-action text-white": day == today) %>" aria-hidden="true"><%= day.day %></span>
+                                 "bg-action text-paper": day == today) %>" aria-hidden="true"><%= day.day %></span>
   <% end %>
   <% if week %>
     <%# Grouped waterings on a phone, one chip a plant on a computer: two lists, one shown at a time. %>

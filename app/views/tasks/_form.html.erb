@@ -49,7 +49,7 @@
         <% TaskForm::KINDS.each do |kind| %>
           <label
             class="inline-flex min-h-11 items-center rounded-full border border-field bg-paper px-4 text-sm
-                   font-semibold has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white
+                   font-semibold has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-paper
                    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2
                    has-[:focus-visible]:outline-action"
           >
@@ -114,7 +114,7 @@
               <% name = I18n.t("date.day_names")[day % 7] %>
               <label
                 class="grid size-11 cursor-pointer place-items-center rounded-full border border-field bg-paper
-                       font-semibold has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-white
+                       font-semibold has-[:checked]:border-action has-[:checked]:bg-action has-[:checked]:text-paper
                        has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2
                        has-[:focus-visible]:outline-action"
               >

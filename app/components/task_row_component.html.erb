@@ -1,47 +1,37 @@
-<div class="flex items-center gap-3 px-3 py-2">
-  <%= helpers.task_tile(task) %>
-  <div class="min-w-0 flex-1 py-1">
-    <%# Title and detail are one touch target (44 px together), not a 44 px title above its detail: a shorter row. %>
-    <%= content_tag(
-      href ? :a : :div,
-      href:,
-      class: class_names("block min-h-11", "-mx-1 rounded-xl px-1 active:bg-subtle": href)
-    ) do %>
-      <span class="block font-medium">
-        <%= title %>
-        <% if task.instructions.present? %>
-          <%= helpers.icon(:book_open, size: 16, label: t(".has_instructions"), class: "ml-1 text-muted") %>
-        <% end %>
-      </span>
-      <span class="block text-sm text-muted">
-        <%= safe_join([ detail.presence,
-                        render(DueLabelComponent.new(due_at: occurrence.due_at, critical: task.critical?)) ].compact,
-                      " · ") %>
-      </span>
+<%= render Ui::RowComponent.new(href:) do |row| %>
+  <% row.with_tile { helpers.task_tile(task) } %>
+  <% row.with_title_content do %>
+    <%= title %>
+    <% if task.instructions.present? %>
+      <%= helpers.icon(:book_open, size: 16, label: t(".has_instructions"), class: "ml-1 text-muted") %>
     <% end %>
-    <%# Under the text, not beside the round button: on a narrow phone the title keeps its width. %>
-    <% if actions? || postpone? %>
-      <div class="flex gap-1">
+  <% end %>
+  <% row.with_detail_content do %>
+    <%= safe_join([ detail.presence,
+                    render(DueLabelComponent.new(due_at: occurrence.due_at, critical: task.critical?)) ].compact,
+                  " · ") %>
+  <% end %>
+  <%# Under the text, not beside the round button: on a narrow phone the title keeps its width. %>
+  <% if actions? || postpone? %>
+    <% row.with_below do %>
+      <div class="flex gap-3">
         <%= actions %>
         <% if postpone? %>
-          <%= button_to task_occurrence_postponement_path(occurrence), aria: { label: postpone_label },
-                class: helpers.chip_class do %>
-            <span class="<%= helpers.chip_inner_class %>">
-              <%= helpers.icon(:redo_2, size: 16) %><%= t(".postpone_button") %>
-            </span>
-          <% end %>
+          <%= button_to t(".postpone_button"), task_occurrence_postponement_path(occurrence),
+                aria: { label: postpone_label }, class: helpers.small_action_class %>
         <% end %>
       </div>
     <% end %>
-  </div>
+  <% end %>
   <% if done_today %>
-    <span class="inline-flex shrink-0 items-center gap-1 text-sm text-muted">
-      <%= helpers.icon(:check, size: 16) %><%= done_today_label %>
-    </span>
+    <% row.with_action do %>
+      <span class="inline-flex items-center gap-1 text-sm text-muted">
+        <%= helpers.icon(:check, size: 16) %><%= done_today_label %>
+      </span>
+    <% end %>
   <% elsif can_do? %>
-    <%= button_to task_occurrence_completion_path(occurrence), aria: { label: done_label },
-          class: helpers.done_button_class do %>
-      <%= helpers.icon(:check, size: 22) %>
+    <% row.with_action do %>
+      <%= render CompleteButtonComponent.new(url: task_occurrence_completion_path(occurrence), label: done_label) %>
     <% end %>
   <% end %>
-</div>
+<% end %>

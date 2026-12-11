@@ -13,10 +13,10 @@
 
   <div class="mt-6 space-y-6 lg:max-w-2xl">
     <% if @groups.empty? %>
-      <%= render EmptyStateComponent.new(icon: :sticky_note, title: t(".empty_title"), text: t(".empty_body")) %>
+      <%= render Ui::EmptyStateComponent.new(icon: :sticky_note, title: t(".empty_title"), text: t(".empty_body")) %>
     <% end %>
     <% @groups.each do |group, infos| %>
-      <%= render ListGroupComponent.new(title: infos.first.kind_info.group_name, id: "infos-#{group}") do |list| %>
+      <%= render Ui::GroupComponent.new(title: infos.first.kind_info.group_name, id: "infos-#{group}") do |list| %>
         <% infos.each do |info| %>
           <% list.with_row { render "info", info: } %>
         <% end %>

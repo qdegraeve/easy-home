@@ -1,0 +1,4 @@
+<%= render Ui::EmptyStateComponent.new(title: "Rien à acheter", text: "Ajoute un premier article.") do %>
+  <%= render(Ui::ButtonComponent.new) { "Ajouter" } %>
+<% end %>
+<%= render Ui::EmptyStateComponent.new(icon: :sprout, text: "Aucune plante pour l'instant.") %>

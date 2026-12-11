@@ -11,7 +11,7 @@
     <label class="<%= class_names("mt-6 block", form_row_class(first: true), "md:border-b md:border-line") %>">
       <span class="<%= form_label_class %>"><%= t(".for") %></span>
       <select data-controller="navigate-select" data-action="navigate-select#visit" id="task-for"
-              class="mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3 md:mt-0 md:py-2">
+              class="mt-1 w-full  md:mt-0 md:py-2">
         <% current = new_task_path_for(@subject, **keep) %>
         <%= grouped_options_for_select(choices, current) %>
       </select>

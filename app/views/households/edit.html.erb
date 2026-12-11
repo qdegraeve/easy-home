@@ -16,12 +16,12 @@
           <%= render "shared/errors", record: @household %>
 
           <div class="relative">
-            <%= form.label :address, class: "block text-sm font-semibold" %>
+            <%= form.label :address, class: "block font-extrabold" %>
             <%= form.text_field(
               :address,
               autocomplete: "off",
               placeholder: t(".address_placeholder"),
-              class: "mt-1 w-full rounded-xl border border-field px-3 py-3",
+              class: "mt-1 w-full ",
               data: { address_autocomplete_target: "input", action: "input->address-autocomplete#search" }
             ) %>
             <div data-address-autocomplete-target="results"></div>
@@ -30,11 +30,11 @@
           <%= form.hidden_field :longitude, data: { address_autocomplete_target: "longitude" } %>
 
           <div>
-            <%= form.label :altitude_m, class: "block text-sm font-semibold" %>
+            <%= form.label :altitude_m, class: "block font-extrabold" %>
             <div class="mt-1 flex items-center gap-2">
               <%= form.number_field(
                 :altitude_m,
-                class: "w-28 rounded-xl border border-field px-3 py-3",
+                class: "w-28 ",
                 data: { address_autocomplete_target: "altitude" }
               ) %>
               <span class="text-sm"><%= t(".meters") %></span>
@@ -44,7 +44,7 @@
             </p>
           </div>
 
-          <%= form.submit t(".save"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
+          <%= form.submit t(".save"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
         <% end %>
       <% else %>
         <p class="font-medium"><%= @household.address.presence || t(".no_address") %></p>

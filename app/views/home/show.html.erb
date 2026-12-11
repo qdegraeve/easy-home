@@ -83,7 +83,7 @@
         </section>
       <% end %>
     <% else %>
-      <%= render EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
+      <%= render Ui::EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
         <% if policy(Task.new(household: @household)).create? %>
           <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary) %>
         <% end %>
@@ -100,7 +100,7 @@
       <%# Done today stays in view, with who did it and "Annuler": a task gone from the list is found again here. %>
       <% if @done_today.any? %>
         <% done_title = t(".done_today_list", count: @done_today.size) %>
-        <%= render ListGroupComponent.new(title: done_title, id: "done-today") do |group| %>
+        <%= render Ui::GroupComponent.new(title: done_title, id: "done-today") do |group| %>
           <% @done_today.each do |entry| %>
             <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
           <% end %>
@@ -109,7 +109,7 @@
 
       <%# Done when needed: no date, so neither late nor due; "Fait" records it, the last time says when. %>
       <% if @on_demand_tasks.any? %>
-        <%= render ListGroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
+        <%= render Ui::GroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
           <% @on_demand_tasks.each do |task| %>
             <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
           <% end %>

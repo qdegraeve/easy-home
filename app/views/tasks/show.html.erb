@@ -97,7 +97,7 @@
         <h2 id="task-passages" class="text-[13px] font-semibold text-muted">
           <%= t(".passages", count: @passages.size) %>
         </h2>
-        <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+        <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line">
           <% @passages.each do |passage| %>
             <% late = passage.done? && days_late(passage).positive? %>
             <li class="flex min-h-12 items-center gap-3 px-3 py-2">
@@ -150,7 +150,7 @@
             <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
             <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
                   maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
-                  class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-3" %>
+                  class: "min-h-12 min-w-0 flex-1 " %>
             <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
               <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
             </button>

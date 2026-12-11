@@ -6,7 +6,7 @@
 <% if policy(Task.new(household: @household)).create? %>
   <%= link_to new_task_path(return_to:), id: "add-task", aria: { label: t("shared.add_task.title") },
         class: "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 grid size-14 place-items-center " \
-               "rounded-2xl bg-action text-white shadow-lg hover:bg-action-strong md:hidden",
+               "rounded-2xl bg-action text-paper shadow-lg hover:bg-action-strong md:hidden",
         data: { floating_action: true, controller: "bridge--button", bridge_title: t("shared.add_task.title"),
                 bridge_icon: "plus", bridge_compact: true } do %>
     <%= icon(:plus, size: 26) %>

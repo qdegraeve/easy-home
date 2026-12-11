@@ -57,7 +57,7 @@
       <div class="lg:grid lg:items-start lg:gap-8 @min-[45rem]:grid-cols-[3fr_2fr]">
         <% if parts.include?("care") %>
           <%= tag.div class: sheet_part_class(@tab == "care") do %>
-            <%= render ListGroupComponent.new(title: t(".tasks"), id: "tasks") do |group| %>
+            <%= render Ui::GroupComponent.new(title: t(".tasks"), id: "tasks") do |group| %>
               <% @tasks.each do |task| %>
                 <% group.with_row do %>
                   <%= render TaskRowComponent.new(occurrence: task.pending_occurrence, title: task.title,
@@ -69,7 +69,7 @@
                   <%= render OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id]) %>
                 <% end %>
               <% end %>
-              <%= render EmptyStateComponent.new(text: t(".no_tasks")) if @tasks.empty? && @on_demand_tasks.empty? %>
+              <%= render Ui::EmptyStateComponent.new(text: t(".no_tasks")) if @tasks.empty? && @on_demand_tasks.empty? %>
             <% end %>
             <% if policy(@equipment).update? %>
               <%# In the Android app, the floating "+" (bridge--button). %>
@@ -102,11 +102,11 @@
           <%= tag.div class: sheet_part_class(@tab == "history") do %>
             <%= render "comments/section", comments: @comments, target: @equipment, return_to: request.fullpath,
                                            comment: Comment.new(household: @equipment.household, subject: @equipment) %>
-            <%= render ListGroupComponent.new(title: t(".history"), id: "history") do |group| %>
+            <%= render Ui::GroupComponent.new(title: t(".history"), id: "history") do |group| %>
               <% @history.each do |entry| %>
                 <% group.with_row { render(JournalEntryComponent.new(entry:, user: Current.user)) } %>
               <% end %>
-              <%= render EmptyStateComponent.new(text: t(".no_history")) if @history.empty? %>
+              <%= render Ui::EmptyStateComponent.new(text: t(".no_history")) if @history.empty? %>
             <% end %>
           <% end %>
         <% end %>
@@ -117,7 +117,7 @@
               <% if @photos.any? %>
                 <%= render PhotoGridComponent.new(subject: @equipment, photos: @photos) %>
               <% else %>
-                <div class="mt-2"><%= render EmptyStateComponent.new(text: t(".no_photos"), icon: :camera) %></div>
+                <div class="mt-2"><%= render Ui::EmptyStateComponent.new(text: t(".no_photos"), icon: :camera) %></div>
               <% end %>
               <% if policy(Photo.new(subject: @equipment)).create? %>
                 <%= render "photos/picker", url: equipment_photos_path(@equipment), floating: true %>

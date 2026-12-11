@@ -1,0 +1,24 @@
+<header
+  data-ink="<%= ink %>"
+  class="sticky top-0 z-20 flex min-h-17 items-center gap-2 border-b-2 border-(--ink-edge) bg-(--ink-background) px-3 py-2
+         text-(--ink-text) md:min-h-22 md:gap-4 md:px-8"
+>
+  <% if back_url %>
+    <%= link_to render(IconComponent.new(:chevron_left, size: 28)), back_url, title: back_label,
+          aria: { label: back_label }, class: "grid size-12 shrink-0 place-items-center rounded-full" %>
+  <% elsif home_url %>
+    <%= link_to home_url, title: home_label, aria: { label: home_label },
+          class: "grid size-12 shrink-0 place-items-center rounded-xl bg-[#16247a] md:hidden" do %>
+      <svg viewBox="0 0 35 35" class="size-8" aria-hidden="true">
+        <% squares.each_with_index do |color, index| %>
+          <rect x="<%= (index % 3) * 13 %>" y="<%= (index / 3) * 13 %>" width="9" height="9" fill="<%= color %>" />
+        <% end %>
+      </svg>
+    <% end %>
+  <% end %>
+  <h1 class="mr-auto min-w-0 truncate text-3xl leading-tight font-extrabold tracking-tighter md:text-5xl" data-screen-title
+  ><%= title %></h1>
+  <% if actions? %>
+    <div class="flex shrink-0 items-center gap-2"><%= safe_join(actions) %></div>
+  <% end %>
+</header>

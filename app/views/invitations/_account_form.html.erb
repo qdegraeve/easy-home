@@ -18,11 +18,11 @@
     [ :password_confirmation, :password_field, { autocomplete: "new-password", required: true, maxlength: 72 } ]
   ].each do |field, type, options| %>
     <div>
-      <%= form.label field, class: "block text-sm font-semibold" %>
+      <%= form.label field, class: "block font-extrabold" %>
       <%= form.public_send(
         type,
         field,
-        class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3",
+        class: "mt-1 w-full ",
         **options
       ) %>
       <% if field == :password %>

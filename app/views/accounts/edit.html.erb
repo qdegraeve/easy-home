@@ -11,11 +11,11 @@
     <%= render "shared/errors", record: @user %>
 
     <div>
-      <%= form.label :name, class: "block text-sm font-semibold" %>
+      <%= form.label :name, class: "block font-extrabold" %>
       <%= form.text_field(
         :name,
         autocomplete: "given-name",
-        class: "mt-1 w-full rounded-xl border border-field px-3 py-3"
+        class: "mt-1 w-full "
       ) %>
       <p class="mt-1 text-[13px] text-muted"><%= t(".name_help") %></p>
     </div>
@@ -57,13 +57,13 @@
         data: confirm_data(t(".delete_confirm"), button: t(".delete"), danger: true)
       ) do |form| %>
         <div>
-          <%= form.label :password, t(".password"), class: "block text-sm font-semibold" %>
+          <%= form.label :password, t(".password"), class: "block font-extrabold" %>
           <%= form.password_field(
             :password,
             required: true,
             autocomplete: "current-password",
             maxlength: 72,
-            class: "mt-1 w-full rounded-xl border border-field px-3 py-3"
+            class: "mt-1 w-full "
           ) %>
         </div>
         <%= form.submit t(".delete"), class: button_class(:danger, block: true) %>

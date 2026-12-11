@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe ListGroupComponent, type: :component do
+RSpec.describe Ui::GroupComponent, type: :component do
   it "names the section by its heading and lists the rows" do
     render_inline(described_class.new(title: "Journal", id: "journal", icon: :history)) do |group|
       group.with_row { "Arrosée" }

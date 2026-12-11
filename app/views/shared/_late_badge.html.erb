@@ -2,8 +2,8 @@
     app. Nothing when nothing is late. Locals: count. %>
 <% if count.positive? %>
   <%= link_to agenda_late_path, id: "late-badge", data: modal_link_data,
-        class: "inline-flex min-h-11 items-center gap-1 rounded-full bg-alert px-3 text-sm font-semibold " \
-               "text-white" do %>
+        class: "inline-flex min-h-11 items-center gap-1 rounded-full bg-danger px-3 text-sm font-semibold " \
+               "text-paper" do %>
     <%= icon(:triangle_alert, size: 16) %><%= t("agenda.late_badge", count:) %>
   <% end %>
 <% end %>

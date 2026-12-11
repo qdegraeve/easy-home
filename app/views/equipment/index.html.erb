@@ -14,7 +14,7 @@
       </div>
     <% end %>
     <div class="lg:hidden">
-      <%= render ListGroupComponent.new(id: "equipment") do |group| %>
+      <%= render Ui::GroupComponent.new(id: "equipment") do |group| %>
         <% @equipment.each do |equipment| %>
           <% group.with_row do %>
             <% next_due_at = @next_due[equipment.id] %>
@@ -35,7 +35,7 @@
             <% end %>
           <% end %>
         <% end %>
-        <%= render EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
+        <%= render Ui::EmptyStateComponent.new(text: t(".empty")) if @equipment.empty? %>
       <% end %>
     </div>
 

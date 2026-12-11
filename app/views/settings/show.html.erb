@@ -2,7 +2,7 @@
   <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
   <div class="mt-6 space-y-6">
-    <%= render ListGroupComponent.new(title: t(".account"), id: "account") do |group| %>
+    <%= render Ui::GroupComponent.new(title: t(".account"), id: "account") do |group| %>
       <% group.with_row do %>
         <%= link_to edit_account_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
           <%= avatar(Current.user) %>
@@ -15,7 +15,7 @@
       <% end %>
     <% end %>
 
-    <%= render ListGroupComponent.new(title: t(".preferences"), id: "preferences") do |group| %>
+    <%= render Ui::GroupComponent.new(title: t(".preferences"), id: "preferences") do |group| %>
       <% [
         ([ :map_pin, t(".address"), edit_household_path(@household) ] if @address_visible),
         ([ :users, t(".members"), members_path ] if @members_visible),
