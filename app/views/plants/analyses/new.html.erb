@@ -47,7 +47,8 @@
                       ring-action ring-offset-2">
             <%= button_tag type: "button", aria: { label: t(".remove_new_photo") },
                   data: { action: "analysis-photos#remove" },
-                  class: "absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-ink/60 text-white" do %>
+                  class: "absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-dark/60 " \
+                         "text-white" do %>
               <%= icon(:x, size: 18) %>
             <% end %>
             <span class="mt-1 block text-center text-[15px] text-muted"><%= t(".new_photo_date") %></span>
@@ -67,7 +68,7 @@
                            "peer-checked:ring-2 peer-focus-visible:outline-2 " \
                            "peer-focus-visible:outline-offset-4 peer-focus-visible:outline-action" %>
               <span class="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-white
-                           bg-ink/30 text-white peer-checked:bg-action">
+                           bg-dark/30 text-white peer-checked:bg-dark">
                 <%= icon(:check, size: 16, class: "opacity-0 group-has-[:checked]/photo:opacity-100") %>
               </span>
               <span class="mt-1 block text-center text-[15px] text-muted"><%= date %></span>

@@ -70,6 +70,9 @@ application.register("shopping-autocomplete", ShoppingAutocompleteController)
 import StoreFilterController from "./store_filter_controller"
 application.register("store-filter", StoreFilterController)
 
+import ThemeController from "./theme_controller"
+application.register("theme", ThemeController)
+
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
 

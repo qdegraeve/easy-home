@@ -1,19 +1,19 @@
-<div class="<%= class_names("flex min-h-16 items-center gap-3 py-2", "text-muted": muted) %>">
+<div class="<%= class_names("relative flex min-h-16 items-center gap-3 py-2", "text-muted": muted) %>">
   <%= tile %>
   <div class="min-w-0 flex-1">
     <%= content_tag(
       href ? :a : :div,
       href:,
-      class: class_names("flex min-h-12 flex-col justify-center", "hover:underline": href)
+      class: class_names("flex min-h-12 flex-col justify-center", "after:absolute after:inset-0 hover:underline": href)
     ) do %>
       <span class="block text-lg leading-tight font-extrabold wrap-anywhere"><%= title_content || title %></span>
       <% if detail_content? || detail.present? %>
         <span class="mt-0.5 block text-[15px] leading-snug"><%= detail_content || detail %></span>
       <% end %>
     <% end %>
-    <%= below %>
+    <% if below? %><div class="<%= ABOVE_LINK %>"><%= below %></div><% end %>
   </div>
   <% if actions? %>
-    <div class="flex shrink-0 items-center gap-1"><%= safe_join(actions) %></div>
+    <div class="<%= class_names("flex shrink-0 items-center gap-1", ABOVE_LINK) %>"><%= safe_join(actions) %></div>
   <% end %>
 </div>

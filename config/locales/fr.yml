@@ -827,13 +827,21 @@ fr:
   settings:
     show:
       title: "Réglages"
-      account: "Compte"
-      preferences: "Préférences"
+      personal: "Pour toi"
+      theme: "Affichage"
+      themes:
+        auto: "Automatique"
+        day: "Jour"
+        night: "Nuit"
       notifications: "Notifications"
+      notifications_detail: "Le résumé du matin, et sur quels téléphones"
       households: "Mes foyers"
+      households_detail: "Changer de foyer, en créer un"
       admin: "Administration"
       members: "Membres du foyer"
+      members_detail: "Les membres, les invités et ce qu'ils voient"
       address: "Adresse de la maison"
+      address_detail: "Pour la pluie et l'ensoleillement"
   places:
     none: "sans emplacement"
     sheltered: "abrité du vent"
@@ -1319,6 +1327,7 @@ fr:
     update:
       success: "Adresse enregistrée."
     index:
+      back: "← Réglages"
       roles:
         manager: "Gestionnaire"
         member: "Membre"
@@ -1331,6 +1340,7 @@ fr:
       leave_confirm: "Quitter %{name} ? Tu n'y auras plus accès, sauf nouvelle invitation."
       new: "+ Nouveau foyer"
     new:
+      back: "← Mes foyers"
       title: "Créer un foyer"
       intro: "Un foyer regroupe une maison, ses plantes et ses tâches."
       name_placeholder: "Ex. Maison de la plage"

@@ -26,7 +26,7 @@ RSpec.describe "Members", type: :system do
     choose "Gestionnaire"
     click_on "Enregistrer le rôle"
     expect(page).to have_content("Rôle de Léa enregistré.")
-    expect(page).to have_content("Gestionnaire · #{lea.email}")
+    expect(page).to have_content(/Gestionnaire\s+#{Regexp.escape(lea.email)}/)
 
     click_on "Gérer Léa"
     click_on "Retirer du foyer"

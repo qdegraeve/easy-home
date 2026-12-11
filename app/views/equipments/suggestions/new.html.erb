@@ -1,8 +1,8 @@
 <%# "Ajouter des tâches d'entretien ?": the suggestions of the kind, unchecked (offered, not imposed), each with its
     rhythm and first date, so that nothing floods "Aujourd'hui" the day the equipment is added. %>
-<div class="mx-auto max-w-md md:mx-0">
+<div class="max-w-2xl">
   <% page_banner(t(".title")) %>
-  <p class="text-sm text-muted"><%= t(".intro", name: @equipment.name) %></p>
+  <p class="text-muted"><%= t(".intro", name: @equipment.name) %></p>
 
   <%= form_with url: equipment_suggestions_path(@equipment), class: "mt-6 space-y-4" do |f| %>
     <%= render Ui::GroupComponent.new(id: "suggestions") do |group| %>
@@ -12,10 +12,10 @@
         <% group.with_row do %>
           <label class="flex min-h-14 cursor-pointer items-start gap-3 px-3 py-3">
             <%= check_box_tag "keys[]", suggestion.key, false, id: "suggestion_#{suggestion.key.tr('.', '_')}",
-                  class: "mt-1 h-5 w-5" %>
+                  class: "size-6 shrink-0" %>
             <span class="min-w-0">
-              <span class="block font-medium"><%= suggestion.title %></span>
-              <span class="block text-sm text-muted">
+              <span class="block text-lg leading-tight font-extrabold"><%= suggestion.title %></span>
+              <span class="block text-[15px] text-muted">
                 <%= rhythm_label(rule) %>
                 <% if form.due_on %>
                   · <%= t(".first_time", date: l(form.due_on, format: :day)) %>

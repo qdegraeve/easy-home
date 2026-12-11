@@ -3,7 +3,7 @@
     photo), without loading another page: in the Android app, the screen and its top bar stay. The date, the position,
     the arrows, the actions and the address follow the photo shown (photo_viewer_controller.js). %>
 <% name = photo_subject_name(@subject) %>
-<% content_for(:body_class, "bg-ink text-white") %>
+<% content_for(:body_class, "bg-dark text-white") %>
 <% content_for(:title, t(".page_title", name:)) %>
 <%# Not in the Turbo cache: its snapshot would be saved under the address of the first photo, with another one shown. %>
 <% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
@@ -34,7 +34,7 @@
               data-cover="<%= cover_photo?(@subject, photo) %>">
             <%= image_tag photo.image.variant(:large), alt: t(".alt", name:, date:), draggable: false,
                   loading: ((index - @index).abs <= 1 ? "eager" : "lazy"), decoding: "async",
-                  class: "max-h-full max-w-full select-none object-contain sm:rounded-xl" %>
+                  class: "max-h-full max-w-full select-none object-contain" %>
             <template data-photo-viewer-target="actions">
               <%= render "actions", subject: @subject, photo:, can_update:, can_destroy: %>
             </template>
@@ -58,14 +58,14 @@
       <% end %>
 
       <div class="min-w-0 flex-1 text-center" aria-live="polite">
-        <h1 class="truncate text-base font-semibold" data-photo-viewer-target="title">
+        <h1 class="truncate text-lg font-extrabold" data-photo-viewer-target="title">
           <%= t(".title", date: l(@photo.taken_at.to_date, format: :long)) %>
         </h1>
         <p class="text-sm tabular-nums text-white/70">
           <span data-photo-viewer-target="position">
             <%= t(".position", position: @index + 1, count: @photos.size) %>
           </span>
-          <span class="ml-2 inline-flex items-center gap-1 font-semibold text-action-soft"
+          <span class="ml-2 inline-flex items-center gap-1 font-extrabold text-white"
                 data-photo-viewer-target="cover" <%= "hidden" unless cover_photo?(@subject, @photo) %>>
             <%= icon(:check, size: 16) %><%= t(".cover") %>
           </span>
@@ -82,8 +82,8 @@
 
   <% if can_update %>
     <dialog aria-label="<%= t("photos.edit.title") %>" data-photo-viewer-target="dateDialog"
-            class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-surface p-5 text-ink shadow-xl
-                   backdrop:bg-ink/60">
+            class="m-auto w-[calc(100%-2rem)] max-w-sm border-[3px] border-line bg-paper p-5 text-ink
+                   backdrop:bg-dark/60">
       <%= form_with model: @photo, url: polymorphic_path([ @subject, @photo ]), method: :patch, class: "space-y-4",
                     data: { turbo_action: "replace", photo_viewer_target: "dateForm" } do |f| %>
         <div>

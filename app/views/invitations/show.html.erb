@@ -1,30 +1,27 @@
-<div class="mx-auto max-w-sm pt-10">
-  <p class="text-xs font-semibold uppercase tracking-wide text-action"><%= t("layouts.application.app_name") %></p>
-  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title", name: @household.name) %></h1>
-  <p class="mt-2 text-muted">
-    <%= t(
-      ".intro",
-      inviter: @invitation.created_by&.display_name || t(".someone"),
-      role: member_role_label(@invitation.household_member).downcase
-    ) %>
-  </p>
+<% intro = t(
+  ".intro",
+  inviter: @invitation.created_by&.display_name || t(".someone"),
+  role: member_role_label(@invitation.household_member).downcase
+) %>
+<% sheet_head(t(".title", name: @household.name), back: nil, ink: :green, drawing: :house, subtitle: intro) %>
 
+<div class="mx-auto max-w-sm md:mx-0">
   <% if @other_account %>
-    <p class="mt-6"><%= t(".other_account", email: @invitation.email) %></p>
+    <p><%= t(".other_account", email: @invitation.email) %></p>
     <%= button_to t("layouts.application.sign_out"), session_path, method: :delete,
           params: { return_to: invitation_path(params[:token] || params[:invitation_token]) },
           class: "mt-4 #{button_class(:secondary, block: true)}" %>
   <% elsif @already_member %>
-    <p class="mt-6"><%= t(".already_member") %></p>
+    <p><%= t(".already_member") %></p>
     <%= link_to t(".open"), root_path, class: "mt-4 #{button_class(:primary, block: true)}" %>
   <% elsif authenticated? %>
     <%= button_to(
       t(".join", name: @household.name),
       invitation_acceptance_path(params[:token] || params[:invitation_token]),
-      class: "mt-6 #{button_class(:primary, block: true)}"
+      class: button_class(:primary, block: true)
     ) %>
   <% else %>
-    <h2 class="mt-8 font-semibold"><%= t(".create_account") %></h2>
+    <h2 class="text-2xl"><%= t(".create_account") %></h2>
     <%= render(
       "invitations/account_form",
       user: @user,
@@ -32,9 +29,9 @@
       submit: t(".submit", name: @household.name)
     ) %>
 
-    <p class="mt-6 text-center text-sm">
+    <p class="mt-6 text-center md:text-left">
       <%= t(".have_account") %>
-      <%= link_to t(".sign_in"), new_session_path, class: "font-semibold text-action underline" %>
+      <%= link_to t(".sign_in"), new_session_path, class: "font-extrabold underline underline-offset-4" %>
     </p>
   <% end %>
 </div>
