@@ -5,7 +5,7 @@ module Ui
   #   render Ui::MarkComponent.new(ink: :green, state: :probable)
   class MarkComponent < ApplicationComponent
     STATES = {
-      planned: "size-3 bg-(--ink-background) ring-1 ring-ink",
+      planned: "size-3 bg-(--ink-mark) ring-1 ring-ink",
       probable: "size-3 border-2 border-dashed border-ink",
       late: "size-3 bg-danger",
       done: "m-0.5 size-2 rounded-full bg-ink"

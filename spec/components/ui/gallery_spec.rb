@@ -16,10 +16,10 @@ RSpec.describe "Component gallery", type: :request do
       it "shows #{preview.preview_name}/#{example}, by day and by night" do
         get "/rails/view_components/#{preview.preview_name}/#{example}"
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('data-theme="posters"')
+        expect(response.body).to include('data-theme="day"')
 
-        get "/rails/view_components/#{preview.preview_name}/#{example}", params: { theme: "posters-night" }
-        expect(response.body).to include('data-theme="posters-night"')
+        get "/rails/view_components/#{preview.preview_name}/#{example}", params: { theme: "night" }
+        expect(response.body).to include('data-theme="night"')
       end
     end
   end

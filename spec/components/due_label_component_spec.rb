@@ -24,7 +24,7 @@ RSpec.describe DueLabelComponent, type: :component do
     expect(page).to have_no_css("span.text-alert")
 
     render_inline(described_class.new(due_at: Time.zone.parse("2026-11-16 00:00")))
-    expect(page).to have_css("span.font-semibold", text: "aujourd'hui")
+    expect(page).to have_css("span.font-extrabold", text: "aujourd'hui")
   end
 
   it "shows in red, on its day and once late, a task that must not be missed" do

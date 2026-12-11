@@ -12,14 +12,11 @@
     <legend class="font-extrabold"><%= Plant.human_attribute_name(:new_location_exposure) %></legend>
     <div class="mt-1 flex flex-wrap gap-2">
       <% Location.exposures.each_key do |exposure| %>
-        <label
-          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-subtle px-4 font-extrabold has-[:checked]:bg-ink
-                 has-[:checked]:text-paper has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2"
-        >
+        <%= render Ui::ChoiceComponent.new do %>
           <%= f.radio_button :new_location_exposure, exposure, class: "sr-only",
                 data: { required_with_target: "field" } %>
           <%= exposure_label(exposure) %>
-        </label>
+        <% end %>
       <% end %>
     </div>
   </fieldset>

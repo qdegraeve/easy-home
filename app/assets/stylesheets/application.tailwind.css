@@ -24,6 +24,8 @@
   --color-sun-soft: #ffe100;
   --color-alert: #d1142a;
   --color-alert-soft: #ffdfd6;
+  /* Dark by day and by night: the rail, the photo viewer, what veils a page or a photo. */
+  --color-dark: #16247a;
   /* The background of what is late or dangerous, under white text, by day and by night. */
   --color-danger: #d1142a;
   --color-warn: #7a4300;
@@ -223,36 +225,8 @@ html[data-bridge-components~="push"] [data-push-supported] {
   src: url("bricolage-grotesque.woff2") format("woff2");
 }
 
-/* The night: the same tokens with other values, on <html> or on a part of a page. */
-[data-theme="posters-night"] {
-  color-scheme: dark;
-  color: var(--color-ink);
-  --color-paper: #0f1238;
-  --color-surface: #0f1238;
-  --color-sheet: #1c2154;
-  --color-subtle: #1c2154;
-  --color-line: #f7f1e3;
-  --color-field: #f7f1e3;
-  --color-ink: #f7f1e3;
-  --color-muted: #c9c6dd;
-  --color-action: #f7f1e3;
-  --color-action-strong: #f7f1e3;
-  --color-action-soft: #1c2154;
-  --color-sun-soft: #1c2154;
-  --color-alert: #ff8b96;
-  --color-alert-soft: #3d1533;
-  --color-warn: #ffc48a;
-  --color-warn-soft: #3a2a3f;
-  --color-store-1: #1c2154;
-  --color-store-2: #1c2154;
-  --color-store-3: #1c2154;
-  --color-store-4: #1c2154;
-  --color-store-5: #1c2154;
-  --color-store-6: #1c2154;
-}
-
-/* An ink: a background, a text, an edge, the two colors of a drawing (Ui::Inks). */
-[data-ink] { --ink-edge: var(--ink-background); }
+/* An ink: a background, a text, an edge, a mark (a dot), the two colors of a drawing (Ui::Inks). */
+[data-ink] { --ink-edge: var(--ink-background); --ink-mark: var(--ink-background); }
 [data-ink="yellow"] { --ink-background: #ffe100; --ink-text: #16247a; --ink-a: #ff48b0; --ink-b: #1d3bd1; }
 [data-ink="blue"] { --ink-background: #1d3bd1; --ink-text: #fff3d1; --ink-a: #ff48b0; --ink-b: #ffe100; }
 [data-ink="pink"] { --ink-background: #ff7cc4; --ink-text: #141f6b; --ink-a: #fff3d1; --ink-b: #1d3bd1; }
@@ -263,17 +237,69 @@ html[data-bridge-components~="push"] [data-push-supported] {
 [data-ink="lilac"] { --ink-background: #c9bdf0; --ink-text: #16247a; --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
 [data-ink="navy"] { --ink-background: #16247a; --ink-text: #fff3d1; --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
 
-/* At night, every background goes dark and the ink moves to the text and the edges. */
-[data-theme="posters-night"] [data-ink] { --ink-background: #0f1238; --ink-edge: var(--ink-text); }
-[data-theme="posters-night"] [data-ink="yellow"] { --ink-text: #ffe100; --ink-b: #8fa4ff; }
-[data-theme="posters-night"] [data-ink="blue"] { --ink-text: #9db4ff; }
-[data-theme="posters-night"] [data-ink="pink"] { --ink-text: #ff7cc4; --ink-b: #8fa4ff; }
-[data-theme="posters-night"] [data-ink="green"] { --ink-text: #35c781; }
-[data-theme="posters-night"] [data-ink="orange"] { --ink-text: #ff8a3d; --ink-b: #8fa4ff; }
-[data-theme="posters-night"] [data-ink="cream"] { --ink-text: #f7f1e3; --ink-b: #8fa4ff; }
-[data-theme="posters-night"] [data-ink="sky"] { --ink-text: #8fd0ef; }
-[data-theme="posters-night"] [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
-[data-theme="posters-night"] [data-ink="navy"] { --ink-text: #8fd0ef; }
+/* The night: the same tokens and inks with other values, on <html> (the theme chosen in the settings: day, night, or
+   auto, that of the phone) or on a part of a page. */
+@custom-variant night {
+  &[data-theme="night"] { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &[data-theme="auto"] { @slot; }
+  }
+}
+
+[data-theme] {
+  @variant night {
+    color-scheme: dark;
+    color: var(--color-ink);
+    --color-paper: #0f1238;
+    --color-surface: #0f1238;
+    --color-sheet: #1c2154;
+    --color-subtle: #1c2154;
+    --color-line: #f7f1e3;
+    --color-field: #f7f1e3;
+    --color-ink: #f7f1e3;
+    --color-muted: #c9c6dd;
+    --color-action: #f7f1e3;
+    --color-action-strong: #f7f1e3;
+    --color-action-soft: #1c2154;
+    --color-sun: #ffe100;
+    --color-sun-soft: #1c2154;
+    --color-dark: #0a0c26;
+    --color-plants: #35c781;
+    --color-plants-soft: #1c2154;
+    --color-waste: #c9bdf0;
+    --color-waste-soft: #1c2154;
+    --color-pool: #8fd0ef;
+    --color-pool-soft: #1c2154;
+    --color-pets: #c9bdf0;
+    --color-pets-soft: #1c2154;
+    --color-gear: #8fd0ef;
+    --color-gear-soft: #1c2154;
+    --color-infos: #ff7cc4;
+    --color-infos-soft: #1c2154;
+    --color-alert: #ff8b96;
+    --color-alert-soft: #3d1533;
+    --color-warn: #ffc48a;
+    --color-warn-soft: #3a2a3f;
+    --color-store-1: #1c2154;
+    --color-store-2: #1c2154;
+    --color-store-3: #1c2154;
+    --color-store-4: #1c2154;
+    --color-store-5: #1c2154;
+    --color-store-6: #1c2154;
+
+    /* Every background goes dark and the ink moves to the text and the edges. */
+    [data-ink] { --ink-background: #0f1238; --ink-edge: var(--ink-text); --ink-mark: var(--ink-text); }
+    [data-ink="yellow"] { --ink-text: #ffe100; --ink-b: #8fa4ff; }
+    [data-ink="blue"] { --ink-text: #9db4ff; }
+    [data-ink="pink"] { --ink-text: #ff7cc4; --ink-b: #8fa4ff; }
+    [data-ink="green"] { --ink-text: #35c781; }
+    [data-ink="orange"] { --ink-text: #ff8a3d; --ink-b: #8fa4ff; }
+    [data-ink="cream"] { --ink-text: #f7f1e3; --ink-b: #8fa4ff; }
+    [data-ink="sky"] { --ink-text: #8fd0ef; }
+    [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
+    [data-ink="navy"] { --ink-text: #8fd0ef; }
+  }
+}
 
 /* A poster: dots fading in from a corner, as a riso print, under its text and its drawing. */
 .poster::before {

@@ -4,6 +4,13 @@ module ApplicationHelper
     render(IconComponent.new(name, **options))
   end
 
+  THEMES = [ "auto", "day", "night" ].freeze
+
+  # Day or night, as chosen on this phone in the settings (theme_controller.js writes the cookie).
+  def theme
+    THEMES.find { |name| name == cookies[:theme] } || THEMES.first
+  end
+
   # Sets the page <title>, which the Hotwire Native shell shows in its top bar, and returns the text for the <h1>.
   def page_title(text)
     content_for(:title, text)
@@ -66,7 +73,8 @@ module ApplicationHelper
       user.display_name.first.upcase,
       class: [
         size == :sm ? "size-6 text-xs" : "size-10 text-base",
-        "grid shrink-0 place-items-center rounded-full bg-(--ink-background) font-title font-extrabold text-(--ink-text)"
+        "grid shrink-0 place-items-center rounded-full border-2 border-(--ink-edge) bg-(--ink-background) " \
+        "font-title font-extrabold text-(--ink-text)"
       ],
       data: { ink: AVATAR_INKS[user.id % AVATAR_INKS.size] },
       aria: { hidden: true }
@@ -144,6 +152,12 @@ module ApplicationHelper
       BUTTON_VARIANTS.fetch(variant),
       "w-full md:w-auto md:self-start": block
     )
+  end
+
+  # "Annuler" in a toast.
+  def undo_class
+    "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-full px-3 font-extrabold underline " \
+      "underline-offset-4 hover:bg-current/10"
   end
 
   # Small secondary action next to a row (edit, delete, cancel): small text, but a 44 px touch target.

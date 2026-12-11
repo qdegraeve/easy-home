@@ -20,7 +20,7 @@
       </div>
       <%# A browser never fills a file field again: after a refused form, the photo has to be chosen again. %>
       <% if form.photo.present? %>
-        <p class="mt-1 text-sm font-semibold text-warn"><%= t("plants.form.photo_again") %></p>
+        <p class="mt-1 font-extrabold text-warn"><%= t("plants.form.photo_again") %></p>
       <% end %>
       <p class="mt-1 text-[15px] text-muted"><%= t("plants.form.photo_help") %></p>
     </div>

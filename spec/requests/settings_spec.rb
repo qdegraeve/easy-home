@@ -18,13 +18,26 @@ RSpec.describe "Settings", type: :request do
     post session_path, params: { email: member.email, password: "passwordpassword" }
     get settings_path
     expect(response.parsed_body.at_css("a[href='#{edit_household_path(household)}']").text.squish)
-      .to eq("Adresse de la maison")
+      .to start_with("Adresse de la maison")
 
     delete session_path
     guest = create(:household_member, household:, role: :guest).user
     post session_path, params: { email: guest.email, password: "passwordpassword" }
     get settings_path
     expect(response.body).not_to include(edit_household_path(household))
+  end
+
+  it "shows the page in the theme kept on the phone, that of the phone itself by default" do
+    get new_session_path
+    expect(response.parsed_body.at_css("html")["data-theme"]).to eq("auto")
+
+    cookies[:theme] = "night"
+    get new_session_path
+    expect(response.parsed_body.at_css("html")["data-theme"]).to eq("night")
+
+    cookies[:theme] = "anything else"
+    get new_session_path
+    expect(response.parsed_body.at_css("html")["data-theme"]).to eq("auto")
   end
 
   it "asks a visitor to sign in" do

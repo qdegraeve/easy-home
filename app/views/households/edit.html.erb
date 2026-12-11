@@ -1,15 +1,15 @@
 <div class="mx-auto max-w-2xl md:mx-0">
   <% page_banner(t(".title"), back: [ t(".back"), settings_path ]) %>
 
-  <div class="mt-6">
-    <section class="space-y-3 rounded-2xl bg-surface p-4">
-      <h2 class="font-semibold"><%= heading_with_icon(:map_pin, t(".situation")) %></h2>
-      <p class="text-sm text-muted"><%= t(".situation_help") %></p>
+  <div>
+    <section class="space-y-4">
+      <h2 class="text-2xl"><%= t(".situation") %></h2>
+      <p class="text-muted"><%= t(".situation_help") %></p>
 
       <% if policy(@household).update? %>
         <%= form_with(
           model: @household,
-          class: "space-y-3",
+          class: "space-y-4",
           data: { controller: "address-autocomplete", address_autocomplete_url_value: address_suggestions_path }
         ) do |form| %>
           <%= render "shared/errors", record: @household %>
@@ -36,18 +36,18 @@
                 class: "w-28",
                 data: { address_autocomplete_target: "altitude" }
               ) %>
-              <span class="text-sm"><%= t(".meters") %></span>
+              <span><%= t(".meters") %></span>
             </div>
-            <p class="mt-1 text-[13px] text-muted">
+            <p class="mt-1 text-[15px] text-muted">
               <%= @household.located? && @household.altitude_m.nil? ? t(".altitude_unknown") : t(".altitude_help") %>
             </p>
           </div>
 
-          <%= form.submit t(".save"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
+          <%= form.submit t(".save"), class: button_class(:primary, block: true) %>
         <% end %>
       <% else %>
-        <p class="font-medium"><%= @household.address.presence || t(".no_address") %></p>
-        <p class="text-sm text-muted"><%= t(".address_by_managers") %></p>
+        <p class="text-lg font-extrabold"><%= @household.address.presence || t(".no_address") %></p>
+        <p class="text-muted"><%= t(".address_by_managers") %></p>
       <% end %>
     </section>
   </div>

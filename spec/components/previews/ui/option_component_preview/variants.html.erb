@@ -1,0 +1,5 @@
+<% { "Gestionnaire" => "Gère tout, y compris les membres.", "Membre" => nil }.each do |title, help| %>
+  <%= render Ui::OptionComponent.new(title:, help:) do %>
+    <%= radio_button_tag :role, title, help.nil? %>
+  <% end %>
+<% end %>

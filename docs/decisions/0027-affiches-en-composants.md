@@ -16,6 +16,8 @@ Conception : `docs/conception/affiches-composants.md`.
   remplissent ses slots. Les classes d'apparence ne s'écrivent que dans `Ui::`.
 - **Des encres** (`Ui::Inks`) plutôt que des couleurs : un composant reçoit `ink: :pink`, posé en `data-ink`. La nuit ne
   change que la valeur des encres. Le rouge n'est pas une encre : il dit « en retard » ou « dangereux ».
+- **La nuit** se choisit dans les réglages (automatique, jour, nuit) et se garde sur le téléphone, dans le cookie `theme`
+  posé en `data-theme` sur `<html>` ; automatique suit le téléphone (`prefers-color-scheme`).
 - **Une même chose s'ouvre, se parcourt et se ferme partout de la même façon**, prouvé par des exemples RSpec partagés.
 - **Des dessins en SVG** dans le dépôt, choisis d'après le texte (`Drawings::Dictionary`), ou un motif calculé, toujours
   le même pour le même texte (`Drawings::Pattern`).

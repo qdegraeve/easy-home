@@ -2,7 +2,7 @@
 <div class="mx-auto max-w-md md:mx-0 md:max-w-[760px]">
   <% page_banner(t(".title", title: @task.title), back: task_back(@task.subject)) %>
 
-  <div class="mt-6 md:mt-2">
+  <div class="md:mt-2">
     <%= render "form", form: @form, url: task_path(@task), method: :patch, adding: false, house: @task.subject.nil?,
           submit: t(".submit"), task: @task, cancel_url: @task.subject || house_tasks_path %>
   </div>

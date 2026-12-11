@@ -161,7 +161,7 @@
                     <% if passage.done? %><span class="text-sm text-muted"><%= done_by(passage) %></span><% end %>
                   </span>
                   <span class="<%= class_names("shrink-0 text-sm",
-                                               "font-semibold text-alert": late || passage.missed?,
+                                               "font-extrabold text-alert": late || passage.missed?,
                                                "text-muted": !late && !passage.missed?) %>">
                     <%= passage_outcome(passage) %>
                   </span>

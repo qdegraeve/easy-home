@@ -1,7 +1,7 @@
 <%# Used by app/javascript/lib/confirm_dialog.js for data-turbo-confirm forms (see ApplicationHelper#confirm_data). %>
 <%# Permanent: a morph refresh (plant page, ADR 0008) must not close or reset an open confirmation. %>
 <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-message" data-turbo-permanent
-        class="m-auto w-[calc(100%-2rem)] max-w-sm border-[3px] border-line bg-paper p-5 text-ink backdrop:bg-ink/40">
+        class="m-auto w-[calc(100%-2rem)] max-w-sm border-[3px] border-line bg-paper p-5 text-ink backdrop:bg-dark/60">
   <form method="dialog" class="space-y-4">
     <p id="confirm-dialog-message" data-confirm-message class="text-lg"></p>
     <div class="flex justify-end gap-2">

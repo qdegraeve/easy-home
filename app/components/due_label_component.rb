@@ -23,9 +23,9 @@ class DueLabelComponent < ApplicationComponent
 
   def tone
     return if @plain
-    return "font-semibold text-alert" if critical && days <= 0
+    return "font-extrabold text-alert" if critical && days <= 0
 
-    "font-semibold text-ink" if days.zero?
+    "font-extrabold text-ink" if days.zero?
   end
 
   def label

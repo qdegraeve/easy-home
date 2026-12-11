@@ -1,13 +1,13 @@
 <% if @suggestions.any? %>
   <ul
-    class="absolute left-0 right-0 z-10 mt-1 divide-y divide-line rounded-xl border border-line bg-surface text-sm
-           shadow-lg"
+    class="absolute left-0 right-0 z-10 mt-1 divide-y-2 divide-subtle border-[3px] border-line
+           bg-sheet"
   >
     <% @suggestions.each do |suggestion| %>
       <li>
         <button
           type="button"
-          class="w-full px-3 py-3 text-left hover:bg-subtle"
+          class="w-full min-h-12 px-3 py-3 text-left font-bold hover:bg-subtle"
           data-action="address-autocomplete#select"
           data-label="<%= suggestion.label %>"
           data-latitude="<%= suggestion.latitude %>"

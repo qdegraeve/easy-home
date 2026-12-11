@@ -7,7 +7,7 @@
 ) do |form| %>
   <%= render "shared/errors", record: user %>
   <div>
-    <p class="text-sm font-semibold"><%= User.human_attribute_name(:email) %></p>
+    <p class="font-extrabold"><%= User.human_attribute_name(:email) %></p>
     <p class="mt-1 break-words"><%= invitation.email %></p>
     <%# For the password managers: the account they save. %>
     <%= hidden_field_tag :username, invitation.email, autocomplete: "username", id: nil %>
@@ -26,7 +26,7 @@
         **options
       ) %>
       <% if field == :password %>
-        <p class="mt-1 text-[13px] text-muted"><%= t("passwords.rule") %></p>
+        <p class="mt-1 text-[15px] text-muted"><%= t("passwords.rule") %></p>
       <% end %>
     </div>
   <% end %>
