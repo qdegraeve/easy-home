@@ -43,6 +43,7 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_section("Aujourd'hui")
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
     open_agenda
 

@@ -117,8 +117,7 @@ RSpec.describe "Plant photos", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    open_house
-    click_on "Ajouter"
+    open_add_menu
     click_on "Une plante"
     fill_in "Nom", with: "Citronnier"
     attach_file "Photo", original

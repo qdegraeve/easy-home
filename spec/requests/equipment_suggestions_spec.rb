@@ -31,7 +31,7 @@ RSpec.describe "Equipment suggestions", type: :request do
     expect(flash[:notice]).to eq("2 tâches d'entretien ajoutées.")
     expect(equipment.tasks.pluck(:title)).to contain_exactly("Nettoyer le filtre", "Remettre du sel")
 
-    get root_path
+    get today_path
     expect(response.parsed_body.text.squish) # nothing due the day it is added
       .to include("Rien à faire aujourd'hui.", "Prochaine tâche : Nettoyer le filtre, dans 30 j")
   end

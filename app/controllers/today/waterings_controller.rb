@@ -4,7 +4,7 @@ module Today
   class WateringsController < ApplicationController
     def show
       @household = current_household
-      return redirect_to(root_path) unless @household
+      return redirect_to(today_path) unless @household
 
       authorize @household, :show?
       @occurrences = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
@@ -12,7 +12,7 @@ module Today
         .includes(task: { subject: :location }).order(:due_at, :id)
       @occurrences = @occurrences.where(id: Array(params[:ids])) if params[:ids].present?
       @occurrences = @occurrences.to_a
-      return redirect_to(root_path, notice: t(".nothing")) if @occurrences.empty?
+      return redirect_to(today_path, notice: t(".nothing")) if @occurrences.empty?
 
       @by_location = @occurrences.group_by { |occurrence| occurrence.task.subject.location }
         .sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }

@@ -161,7 +161,7 @@ RSpec.describe "Plant tasks", type: :request do
       sign_in(user)
       post household_selection_path(household)
 
-      get root_path
+      get today_path
 
       expect(response.body).not_to include("Ailleurs", "Arrêtée")
     end
@@ -172,7 +172,7 @@ RSpec.describe "Plant tasks", type: :request do
       plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-16 00:00"))
       sign_in(user)
 
-      get root_path
+      get today_path
 
       expect(response.body).to include("En retard · 1", "Aujourd&#39;hui · 1", "Engrais")
       expect(response.body).not_to include("Rempoter")

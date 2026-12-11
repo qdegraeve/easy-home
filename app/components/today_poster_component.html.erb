@@ -1,0 +1,42 @@
+<%= render Ui::PosterComponent.new(
+      ink:,
+      drawing_text: title,
+      drawing_class: "right-[-5%] bottom-[-6%] h-[62%] aspect-square",
+      href:,
+      label:,
+      **attributes
+    ) do |poster| %>
+  <div class="flex h-full flex-col gap-1" data-controller="stamp">
+    <p class="<%= class_names("self-start text-base md:text-2xl", "bg-danger px-3 text-white": item.late?) %>">
+      <%= render DueLabelComponent.new(due_at: item.due_on, plain: true) %>
+    </p>
+    <div class="min-h-0 w-[72%] flex-1 md:w-[85%] [container-type:size]">
+      <p class="leading-[.86] tracking-tighter text-balance" style="<%= title_style %>"><%= title %></p>
+    </div>
+    <% if can_do %>
+      <div class="relative z-10 flex flex-wrap items-center gap-x-4">
+        <%= render Ui::ButtonComponent.new(
+          variant: :on_ink,
+          href: done_url,
+          method: :post,
+          params: done_params,
+          aria: { label: t(".done_label", title:) },
+          form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
+        ) do %>
+          <%= t(".done") %>
+        <% end %>
+        <% if details %>
+          <% if item.occurrences.one? %>
+            <%= button_to t("task_row_component.postpone_button"),
+                  helpers.task_occurrence_postponement_path(item.occurrence),
+                  class: "min-h-12 underline underline-offset-4" %>
+          <% end %>
+          <%= link_to t(".details"), details_url,
+                class: "inline-flex min-h-12 items-center underline underline-offset-4" %>
+        <% end %>
+      </div>
+    <% end %>
+    <%= content %>
+    <span data-stamp-target="stamp" hidden aria-hidden="true" class="stamp"><%= t(".stamp") %></span>
+  </div>
+<% end %>

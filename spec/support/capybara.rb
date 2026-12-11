@@ -24,7 +24,7 @@ RSpec.configure do |config|
     )
     # Chrome's start, out of the budget: timed here, before the command below starts it (spec/support/time_budget.rb).
     TimeBudget.time_browser_boot { page.driver.browser }
-    # Reduced motion: Turbo then starts no View Transition (Maison in columns, HouseColumnsComponent), whose frozen
+    # Reduced motion: Turbo then starts no View Transition (the day panel of the agenda), whose frozen
     # pictures would catch a click made while they play.
     page.driver.browser.page.command(
       "Emulation.setEmulatedMedia",

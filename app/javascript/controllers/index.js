@@ -34,11 +34,11 @@ application.register("bridge--push", Bridge__PushController)
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
+import EscapeController from "./escape_controller"
+application.register("escape", EscapeController)
+
 import HistorySearchController from "./history_search_controller"
 application.register("history-search", HistorySearchController)
-
-import HouseColumnsController from "./house_columns_controller"
-application.register("house-columns", HouseColumnsController)
 
 import ModalController from "./modal_controller"
 application.register("modal", ModalController)
@@ -72,3 +72,6 @@ application.register("store-filter", StoreFilterController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
+
+import StampController from "./stamp_controller"
+application.register("stamp", StampController)

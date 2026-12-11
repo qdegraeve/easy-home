@@ -32,13 +32,13 @@ RSpec.describe "Shopping list from a task, and for a guest", type: :system do
     using_session(:guest) do
       TimeBudget.time_browser_boot { page.driver.browser } # a second Chrome, out of the budget
       sign_in(guest.user.email)
-      go_to_tab("Courses")
+      open_section("Courses")
       expect(page).to have_css("li", text: "Sel lave-vaisselle")
       expect(page).to have_no_link("Nouveau magasin")
       find_field("Ajouter un article…").send_keys("compote", :enter)
       expect(page).to have_css("li", text: "Compote")
     end
-    go_to_tab("Courses")
+    open_section("Courses")
     expect(page).to have_css("li", text: /Compote\s+ajouté par Mamie/)
   end
 end

@@ -32,6 +32,8 @@ RSpec.describe "Today", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
+    open_section("Aujourd'hui")
+
     # Nothing today; the three waterings late, first on the page, on one line, where they are.
     expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
     expect(page).to have_content("En retard · 3")

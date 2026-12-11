@@ -41,7 +41,7 @@ RSpec.describe "Tasks", type: :request do
 
     task = household.tasks.sole
     expect(task.reminder_minute).to eq(19 * 60)
-    get root_path
+    get today_path
     expect(response.parsed_body.text.squish).to include("Sortir la poubelle jaune ce soir 19 h · aujourd'hui")
     get task_path(task)
     expect(response.parsed_body.text.squish).to include("Rappel le jour même à 19 h")
@@ -118,15 +118,8 @@ RSpec.describe "Tasks", type: :request do
     expect(text).not_to include("Tailler", "Aérer la cave", "Voisin")
   end
 
-  it "shows the house tasks on Maison once there is one, and offers what to add" do
+  it "offers what to add" do
     sign_in(user)
-    get house_path
-    expect(response.body).not_to include("Tâches de la maison")
-
-    bins
-    get house_path
-    expect(response.parsed_body.text.squish).to include("Tâches de la maison 1 tâche")
-
     get new_house_item_path
     expect(response.parsed_body.text.squish).to include("Une plante", "Une tâche de la maison")
   end
@@ -154,13 +147,11 @@ RSpec.describe "Tasks", type: :request do
     expect(other_plant.tasks.count).to eq(1)
   end
 
-  it "hides the house tasks from Maison and the list once the only one, a one-off, is done" do
+  it "hides the house tasks from the list once the only one, a one-off, is done" do
     task = bins
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
     sign_in(user)
 
-    get house_path
-    expect(response.body).not_to include("Tâches de la maison")
     get house_tasks_path
     expect(response.parsed_body.text.squish).to include("Aucune tâche de la maison pour l'instant.")
   end

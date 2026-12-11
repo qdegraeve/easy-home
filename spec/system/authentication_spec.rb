@@ -11,9 +11,9 @@ RSpec.describe "Authentication", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
 
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 

@@ -1,0 +1,24 @@
+# The sections of the app, in the order of the wall and of the rail on a computer: adding one is a line here, its name
+# (sections.* in the locales), its address (SectionsHelper) and its poster (app/views/wall). Réglages stays last.
+#
+# ink: its color (Ui::Inks). drawing: its drawing. size: the place of its poster on the wall, in cells (Wall::Layout).
+Section = Data.define(:key, :ink, :drawing, :size) do
+  def self.all
+    self::ALL
+  end
+
+  def self.find(key)
+    all.find { |section| section.key == key }
+  end
+end
+
+Section::ALL = [
+  Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 3 ]),
+  Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 2 ]),
+  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 2 ]),
+  Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
+  Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
+  Section.new(key: :house, ink: :lilac, drawing: :house, size: [ 2, 1 ]),
+  Section.new(key: :infos, ink: :cream, drawing: :note, size: [ 2, 1 ]),
+  Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 2, 1 ])
+].freeze

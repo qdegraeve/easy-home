@@ -35,7 +35,7 @@ RSpec.describe "Rain", type: :system do
     RecordRainJob.perform_now
 
     travel_to(Time.zone.parse("2026-11-17 07:30"))
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Pluie hier : elle compte comme un arrosage pour Citronnier.")
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
@@ -46,7 +46,7 @@ RSpec.describe "Rain", type: :system do
     within("dialog", text: "Retirer « Arrosage · Citronnier »") { click_on "Retirer" }
     expect(page).to have_no_content("par la pluie")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_no_content("Pluie hier")
     expect(page).to have_css("section[aria-labelledby=late]", text: "Citronnier")
   end

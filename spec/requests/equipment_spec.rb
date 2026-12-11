@@ -47,7 +47,7 @@ RSpec.describe "Equipment", type: :request do
 
     follow_redirect!
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Tous les mois · aujourd'hui")
-    get root_path
+    get today_path
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · aujourd'hui")
 
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
@@ -55,14 +55,12 @@ RSpec.describe "Equipment", type: :request do
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par toi")
   end
 
-  it "lists the equipment of the household on Maison and on its page, not another household's" do
+  it "lists the equipment of the household not another household's" do
     pool = create(:equipment, household:, name: "Piscine")
     Tasks::Add.new.call(subject: pool, params: { title: "pH", due_on: "2026-11-19" })
     create(:equipment, name: "Voisin")
     sign_in(user)
 
-    get house_path
-    expect(response.parsed_body.text.squish).to include("Équipements 1 équipement")
     get equipment_index_path
     expect(response.parsed_body.text.squish).to include("Piscine Lave-vaisselle · dans 3 j")
     expect(response.body).not_to include("Voisin")
@@ -104,7 +102,7 @@ RSpec.describe "Equipment", type: :request do
     Tasks::Add.new.call(subject: equipment, params: { title: "Ramoner", due_on: "2026-11-16" })
     sign_in(user)
 
-    get root_path
+    get today_path
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.text.squish).to include("Ramoner Vieux poêle · aujourd'hui")
     get equipment_index_path

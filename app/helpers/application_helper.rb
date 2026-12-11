@@ -183,26 +183,6 @@ module ApplicationHelper
       "text-paper"
   end
 
-  SECTIONS = {
-    tasks: %w[home today/waterings history],
-    agenda: %w[agenda_weeks agenda_months agenda_days agenda_late],
-    shopping: %w[
-      shopping_items shopping_items/checks shopping_items/placements shopping_items/quantities shopping_clearances stores
-    ],
-    house: %w[
-      house house_tasks tasks equipment equipments/suggestions plants plants/photos plants/analyses
-      plants/analysis_questions households locations household_infos subject_photos
-    ]
-  }.freeze
-
-  # The web tab bar is shown once signed in with a household (not on the sign-in pages, nor on the first household
-  # form), in the browser only: the Android app has native tabs (MainTabs.kt).
-  def show_tabs?
-    return @show_tabs if defined?(@show_tabs)
-
-    @show_tabs = !hotwire_native_app? && authenticated? && Current.user.present? && policy_scope(Household).exists?
-  end
-
   # A row of a form (desktop mockups): the label above its field on a phone; on a computer, the label in a column of
   # its own on the left and the rest (field, help) in one element on the right, rows separated by a hairline. A
   # fieldset works too: its legend floats (form_label_class), which makes it a row's first cell.
@@ -217,7 +197,7 @@ module ApplicationHelper
     "block font-extrabold md:float-left md:pt-2.5"
   end
 
-  # A row of the Maison inventory (house/inventory): on a computer, the one whose list is open beside it is marked.
+  # A row of the list beside a sheet, on a computer (Ui::SplitComponent): the one shown is marked.
   def inventory_row_class(current)
     class_names(
       "flex min-h-14 items-center gap-3 px-3 py-2",
@@ -237,35 +217,10 @@ module ApplicationHelper
     hotwire_native_app? ? [ current ] : parts
   end
 
-  # A link of the tab bar: a tab at the bottom of a phone, a row of the sidebar on a computer.
-  def tab_link_class(current)
-    class_names(
-      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs md:min-h-11 md:flex-none md:flex-row",
-      "md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-sm",
-      "font-semibold text-action md:bg-action-soft md:text-action-strong": current,
-      "text-muted hover:text-ink md:hover:bg-subtle": !current
-    )
-  end
-
-  # Section of the tab bar the current page belongs to (nil for the settings, lit in the sidebar on a computer).
-  def current_tab
-    return if controller_path == "households" && action_name.in?(%w[index new create])
-
-    SECTIONS.find { |_, paths| paths.include?(controller_path) }&.first
-  end
-
   # "← …" link at the top of a page, for the browser only: in the Android app, the native top bar and the system
   # back already go back, and a web link would push a new screen instead of going back.
-  # "← Citronnier" to the subject of a task, or "← Tâches de la maison" for a task of the house (web only).
-  def task_back_link(subject)
-    return back_link_to(t("shared.back_to", name: subject.name), subject) if subject
-
-    back_link_to(t("tasks.back_house"), house_tasks_path)
-  end
-
   def back_link_to(text, url)
-    # data-back-link: hidden in Maison in columns, where the breadcrumb leads back (application.tailwind.css).
-    link_to(text, url, class: "text-sm text-muted underline", data: { "back-link": true }) unless hotwire_native_app?
+    link_to(text, url, class: "text-sm text-muted underline") unless hotwire_native_app?
   end
 
   # Form data for a confirmed action: the message, the label of the confirm button (the action itself, not

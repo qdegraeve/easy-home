@@ -17,8 +17,7 @@ RSpec.describe "Equipment", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    click_on "Ajouter"
+    open_add_menu
     click_on "Un équipement"
     find("label", text: "Climatisation").click
     fill_in "Nom", with: "Clim de la chambre"
@@ -35,7 +34,7 @@ RSpec.describe "Equipment", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Nettoyer le filtre » ajoutée.")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content(/Nettoyer le filtre\s+Clim de la chambre · aujourd'hui/)
     click_link "Nettoyer le filtre"
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")
@@ -53,8 +52,7 @@ RSpec.describe "Equipment", type: :system do
     click_on "Marquer comme fait : Nettoyer le filtre"
     expect(page).to have_content("Nettoyer le filtre noté pour « Clim de la chambre ».")
 
-    go_to_tab("Maison")
-    click_on "Équipements"
+    open_section("Équipements")
     click_on "Clim de la chambre"
     click_on "Photos"
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s

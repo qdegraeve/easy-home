@@ -1,6 +1,5 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("household_infos.back"), household_infos_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: [ t("household_infos.back"), household_infos_path ]) %>
 
   <div class="mt-6">
     <% if Catalogue.info_kind(@info.kind) %>

@@ -16,8 +16,7 @@ RSpec.describe "Bins", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    click_on "Ajouter"
+    open_add_menu
     click_on "Une tâche de la maison"
     click_on "Sortir la poubelle jaune"
     expect(page).to have_field("Tâche", with: "Sortir la poubelle jaune")
@@ -30,12 +29,11 @@ RSpec.describe "Bins", type: :system do
     expect(page).to have_content("Toutes les 2 semaines, le mardi · aujourd'hui")
 
     # Done on its evening: the next one two weeks later, the suggestion no longer offered.
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("ce soir 19 h · aujourd'hui")
     click_on "Marquer comme fait : Sortir la poubelle jaune"
     expect(page).to have_content("Sortir la poubelle jaune noté.")
-    go_to_tab("Maison")
-    click_on "Tâches de la maison"
+    open_section("Maison")
     expect(page).to have_content("Toutes les 2 semaines, le mardi · dans 14 j")
     click_on "Ajouter une tâche"
     expect(page).to have_link("Sortir la poubelle grise")
@@ -46,8 +44,7 @@ RSpec.describe "Bins", type: :system do
     Tasks::MarkMissed.new.call
     visit agenda_day_path("2026-12-15")
     expect(page).to have_content("Non fait, prévu le mar 15 déc.")
-    go_to_tab("Maison")
-    click_on "Tâches de la maison"
+    open_section("Maison")
     expect(page).to have_content("Toutes les 2 semaines, le mardi · dans 13 j")
   end
 
@@ -70,11 +67,10 @@ RSpec.describe "Bins", type: :system do
     # Forgotten past its 3 days of tolerance: missed once, still to do; done, back on December 3rd.
     travel_to(Time.zone.parse("2026-12-08 02:00"))
     Tasks::MarkMissed.new.call
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     click_on "Marquer comme fait : Préparer la saison cyclonique"
     expect(page).to have_content("Préparer la saison cyclonique noté.")
-    go_to_tab("Maison")
-    click_on "Tâches de la maison"
+    open_section("Maison")
     expect(page).to have_content("Chaque année, le 3 décembre · dans 12 mois")
     visit agenda_day_path("2026-12-03")
     expect(page).to have_content("Non fait, prévu le jeu 3 déc.")

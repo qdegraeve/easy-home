@@ -17,7 +17,7 @@ RSpec.describe "Shopping list in columns on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Courses")
+    open_section("Courses")
     expect(page).to have_no_css("nav[aria-label=Magasins]")
 
     within("section[aria-labelledby=store-#{pharmacy.id}]") do

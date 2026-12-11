@@ -25,7 +25,7 @@ RSpec.describe "Agenda on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     visit agenda_month_path
     page.current_window.resize_to(1280, 900)
     within("a#day-2026-11-20") { expect(page).to have_content("Changer les draps") }
@@ -67,9 +67,9 @@ RSpec.describe "Agenda on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     page.current_window.resize_to(1280, 900)
-    go_to_tab("Agenda")
+    open_section("Agenda")
     expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
     expect(page).to have_no_css("#selected-day")
 

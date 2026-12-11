@@ -17,19 +17,16 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     post session_path, params: { email: as.email, password: "passwordpassword" }
   end
 
-  it "offers a floating + on Tâches, the history and the agenda, coming back there, compact in the app too" do
+  it "offers a + in the banner of Aujourd'hui, the history and the agenda, coming back there" do
     sign_in
 
-    { root_path => root_path, history_path => history_path, agenda_path => agenda_path,
+    { today_path => today_path, history_path => history_path, agenda_path => agenda_path,
       agenda_month_path(month: "2026-12") => agenda_month_path(month: "2026-12") }.each do |page_path, back|
       get page_path
 
       link = response.parsed_body.at_css("a#add-task")
       expect(link["href"]).to eq(new_task_path(return_to: back)), page_path
-      expect(link["data-controller"]).to eq("bridge--button")
-      # A "+" alone, said in full to screen readers; compact in the app too.
-      expect([ link.text.squish, link["aria-label"], link["data-bridge-compact"] ])
-        .to eq([ "", "Ajouter une tâche", "true" ])
+      expect(link["aria-label"]).to eq("Ajouter une tâche")
     end
   end
 
@@ -37,7 +34,7 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     guest = create(:household_member, household:, role: :guest)
     sign_in(guest.user)
 
-    [ root_path, agenda_path, agenda_day_path("2026-12-12") ].each do |page_path|
+    [ today_path, agenda_path, agenda_day_path("2026-12-12") ].each do |page_path|
       get page_path
 
       expect(response.parsed_body.at_css("a#add-task, a#add-on-day")).to be_nil, page_path
@@ -72,7 +69,8 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     page = response.parsed_body
     expect(page.at_css("input[name='task[due_on]']")["value"]).to eq("2026-12-12")
     expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_path(week: "2026-12-12"))
-    expect(page.at_css("main a", text: "← Retour")["href"]).to eq(agenda_path(week: "2026-12-12"))
+    back = page.css("header a").find { |link| link.text.include?("← Retour") }
+    expect(back["href"]).to eq(agenda_path(week: "2026-12-12"))
     expect(page.css("select#task-for optgroup").map { |group| group["label"] })
       .to eq([ "La maison", "Équipements", "Plantes" ])
     options = page.css("select#task-for option").map { |option| [ option.text, option["value"], option["selected"] ] }

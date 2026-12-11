@@ -12,7 +12,7 @@ RSpec.describe "Notification settings", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Notifications"
     expect(page).to have_checked_field("Recevoir le résumé du matin")
     # Saved on each change, no button to forget: a toast says it.

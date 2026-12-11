@@ -3,16 +3,12 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 <%= turbo_stream_from @plant %>
-<%= render HouseColumnsComponent.new(
-      depth: 2,
-      crumbs: [ [ t("house.show.title"), house_path ], [ t("plants.index.title"), plants_path ] ],
-      current: @plant.name
-    ) do |columns| %>
-  <% columns.with_aside do %>
+<% page_banner(@plant.name, back: [ t("plants.back"), plants_path ]) %>
+<%= render Ui::SplitComponent.new(up_url: plants_path) do |split| %>
+  <% split.with_aside do %>
     <%= render "plants/column", plants: @plants, current: @plant %>
   <% end %>
 
-  <%= back_link_to t("plants.back"), plants_path %>
 
   <%# Who the plant is: its face (the cover photo, or the latest), name, species and place. %>
   <div class="mt-2 flex items-center gap-4">
@@ -27,7 +23,6 @@
       </span>
     <% end %>
     <div class="min-w-0">
-      <h1 class="text-2xl font-bold"><%= page_title @plant.name %></h1>
       <% if @plant.species %>
         <p class="italic text-muted"><%= @plant.species %></p>
       <% end %>

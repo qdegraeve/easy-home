@@ -42,7 +42,7 @@ module Notifications
         kind: :digest,
         title: I18n.t("notifications.digest.title", count: occurrences.size),
         body: items(occurrences).join(", ").upcase_first.truncate(MAX_BODY_LENGTH),
-        path: "/",
+        path: "/today",
         thread: "digest"
       )
     end

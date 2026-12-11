@@ -23,7 +23,7 @@ RSpec.describe "Tasks done when needed", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content(/Remettre du sel\s+Quand il le faut · jamais fait/)
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     within("section[aria-labelledby=on-demand]") { click_on "Marquer comme fait : Remettre du sel (Lave-vaisselle)" }
     expect(page).to have_content("Remettre du sel noté pour « Lave-vaisselle ».")
     within("section[aria-labelledby=done-today]") do
@@ -37,7 +37,7 @@ RSpec.describe "Tasks done when needed", type: :system do
     expect(page).to have_content("Remettre du sel noté pour « Lave-vaisselle ».")
     expect(page).to have_content("dernière fois : lun 16 nov.")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     click_on "Annuler « Remettre du sel · Lave-vaisselle » du lun 16 nov."
     within("dialog", text: "de l'historique ?") { click_on "Retirer" }
     expect(page).to have_content("Remettre du sel annulé")

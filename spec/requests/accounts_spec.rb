@@ -50,7 +50,7 @@ RSpec.describe "My account", type: :request do
     delete account_path, params: { password: "passwordpassword" }
     expect(response).to redirect_to(new_session_path)
     expect(User.exists?(user.id)).to be(false)
-    get root_path
+    get today_path
     expect(response).to redirect_to(new_session_path)
   end
 

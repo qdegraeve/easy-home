@@ -11,7 +11,7 @@ module TaskSheetReturn
     if from_task_sheet?
       close_task_sheet(task_path(task), notice)
     else
-      redirect_back_or_to root_path, notice:, status: :see_other
+      redirect_back_or_to today_path, notice:, status: :see_other
     end
   end
 

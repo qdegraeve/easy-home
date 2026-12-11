@@ -7,11 +7,6 @@ export default class extends Controller {
   static targets = ["panel"]
   static values = { closeUrl: String }
 
-  // The panel moves by itself (application.tailwind.css): no move of Maison in columns left over from a page before.
-  prepare() {
-    delete document.documentElement.dataset.houseMove
-  }
-
   closeOutside(event) {
     if (!this.hasPanelTarget || event.button !== 0 || event.defaultPrevented) return
     if (!(event.target instanceof Element) || this.panelTarget.contains(event.target)) return

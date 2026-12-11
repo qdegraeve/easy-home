@@ -1,0 +1,7 @@
+<%# locals: (section:, poster:) %>
+<%= render Ui::PosterComponent.new(ink: section.ink, **poster) do %>
+  <%= render "wall/title", section: %>
+  <p class="poster-number absolute -right-2 -bottom-4 -z-10 text-[7rem] leading-none tracking-tighter md:text-[15rem]"
+     aria-hidden="true"><%= @today.day %></p>
+  <p class="mt-1 max-w-[60%] text-sm leading-tight md:text-lg"><%= t(".tomorrow", count: @tomorrow_count) %></p>
+<% end %>

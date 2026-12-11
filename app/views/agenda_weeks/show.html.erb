@@ -11,7 +11,7 @@
 <%# On the whole width on a computer, with the chosen day in a panel over it. %>
 <%= tag.div class: "mt-6", data: {
       controller: "agenda-panel",
-      action: "turbo:before-render@document->agenda-panel#prepare click@document->agenda-panel#closeOutside " \
+      action: "click@document->agenda-panel#closeOutside " \
               "keydown.esc@window->agenda-panel#close",
       "agenda-panel-close-url-value": (agenda_path(week: @week.first.iso8601) if @selected_day)
     }.compact do %>

@@ -1,8 +1,6 @@
 <%# A readable column aligned on the title on a computer, its labels on the left (desktop mockups). %>
 <div class="mx-auto max-w-md md:mx-0 md:max-w-[760px]">
-  <%# Back where it was opened from (Tâches, the agenda), else to its subject. %>
-  <%= @return_to ? back_link_to(t(".back"), @return_to) : task_back_link(@subject) %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: @return_to ? [ t(".back"), @return_to ] : task_back(@subject)) %>
 
   <% keep = { on: @on&.iso8601, return_to: @return_to }.compact %>
   <% choices = task_subject_choices(@household, **keep) %>

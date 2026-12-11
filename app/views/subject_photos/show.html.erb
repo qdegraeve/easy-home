@@ -1,9 +1,9 @@
 <%# A photo of an equipment or a task, in large, with its date; deleted behind a confirmation. %>
-<div class="mx-auto max-w-3xl">
-  <%= back_link_to t("shared.back_to", name: photo_subject_name(@subject)), photos_home_path(@subject) %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title>
-    <%= page_title t(".title", date: l(@photo.taken_at.to_date, format: :long)) %>
-  </h1>
+<div class="mx-auto max-w-3xl md:mx-0">
+  <% page_banner(
+      t(".title", date: l(@photo.taken_at.to_date, format: :long)),
+      back: [ t("shared.back_to", name: photo_subject_name(@subject)), photos_home_path(@subject) ]
+    ) %>
 
   <%# A box of fixed height, as in the plant photo viewer: the button below never moves when the photo arrives (a tap
       aimed at it would otherwise land elsewhere). %>

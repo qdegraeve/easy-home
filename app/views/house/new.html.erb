@@ -1,6 +1,5 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t(".back"), house_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title")) %>
 
   <div class="mt-6">
     <%= render Ui::GroupComponent.new(title: t(".choose"), id: "add") do |group| %>

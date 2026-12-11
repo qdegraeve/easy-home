@@ -17,9 +17,8 @@ RSpec.describe "Change of a location", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    expect(page).to have_no_content("analyse à revoir")
-    click_on "Plantes"
+    open_section("Plantes")
+    expect(page).to have_no_content("nalyse à revoir")
     click_on "Gérer les emplacements"
     click_on "Modifier l'emplacement « Terrasse »"
     expect(page).to have_content("signalera l'analyse de sa plante à revoir")
@@ -28,9 +27,7 @@ RSpec.describe "Change of a location", type: :system do
     click_on "Enregistrer"
     expect(page).to have_content("Emplacement « Terrasse » modifié.")
 
-    go_to_tab("Maison")
-    expect(page).to have_content("1 analyse à revoir")
-    click_on "Plantes"
+    open_section("Plantes")
     expect(page).to have_content("Analyse à revoir : le lieu a changé")
     click_on "Citronnier"
     expect(page).to have_content(

@@ -31,7 +31,7 @@ RSpec.describe "Batch completions", type: :request do
 
     post task_occurrences_batch_completion_path, params: { occurrence_ids: [ lemon.id, basil.id ] }
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(today_path)
     expect([ lemon.reload, basil.reload ].map(&:status)).to eq(%w[done done])
     expect(flash[:notice]).to eq("2 arrosages notés.")
     expect(flash[:undo_ids]).to contain_exactly(lemon.id, basil.id)

@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# The section lit in the tab bar (a sidebar on a computer): the one a page belongs to, Réglages for the settings and
+# The section lit in the rail of a computer: the one a page belongs to, Réglages for the settings and
 # the pages opened from them.
-RSpec.describe "Tab bar", type: :request do
+RSpec.describe "Sections", type: :request do
   let(:user) { create(:user, :with_household) }
 
   before { post session_path, params: { email: user.email, password: "passwordpassword" } }
@@ -13,10 +13,18 @@ RSpec.describe "Tab bar", type: :request do
       .map { |link| [ link.text.squish, link["aria-current"] ] }
   end
 
-  it "lights Maison on the practical information of the house" do
+  it "lights a section on its page, and a plant in Plantes" do
     get household_infos_path
 
-    expect(lit_links).to eq([ [ "Maison", "true" ] ])
+    expect(lit_links).to eq([ [ "Infos", "page" ] ])
+
+    get task_path(create(:plant, :watered, household: user.households.sole).watering_task)
+    expect(lit_links).to eq([ [ "Plantes", "true" ] ])
+
+    task = create(:task, household: user.households.sole, subject: create(:equipment, household: user.households.sole))
+    photo = create(:photo, plant: nil, subject: task)
+    get task_photo_path(task, photo)
+    expect(lit_links).to eq([ [ "Équipements", "true" ] ])
   end
 
   it "lights Courses on the shopping list and on the sheet of an article" do

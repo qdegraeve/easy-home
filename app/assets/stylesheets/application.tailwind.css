@@ -162,117 +162,20 @@ html[data-bridge-components~="push"] [data-push-supported] {
   display: block;
 }
 
-/* Maison in columns on a computer (HouseColumnsComponent): the breadcrumb leads back, not the link of the page. */
-@media (width >= 64rem) {
-  [data-house-columns] [data-back-link] {
-    display: none;
-  }
-}
-
-/* Moving between the columns of Maison: View Transitions, which Turbo starts between two pages that ask for them
-   (meta view-transition). Only the columns of a computer are named (lg:[view-transition-name:…]); the rest of the
-   page does not move. house_columns_controller.js says how the page moves (html[data-house-move]):
-   - a column that stays (same name) slides to its new place; its new picture simply replaces the old one, so that a
-     mere change of selection does not blink (the columns are opaque);
-   - a column whose content changes (the sheet) fades out, then the new one fades in: never the same text twice;
-   - one that comes in slides from the side it comes from, one that leaves slides out; two levels at once fade. */
-:root {
-  --house-move: 220ms;
-  --house-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* The pages that ask for View Transitions (meta view-transition) move only what they name: here, the day panel. */
 ::view-transition-old(root),
-::view-transition-new(root),
-html[data-house-move="none"]::view-transition-group(*),
-html[data-house-move="none"]::view-transition-old(*),
-html[data-house-move="none"]::view-transition-new(*) {
+::view-transition-new(root) {
   animation: none;
 }
-::view-transition-group(*) {
-  animation-duration: var(--house-move);
-  animation-timing-function: var(--house-ease);
-}
-::view-transition-old(*),
-::view-transition-new(*) {
-  height: 100%;
-  object-fit: none;
-  object-position: left top;
-  animation-timing-function: var(--house-ease);
-  animation-fill-mode: both;
-}
-::view-transition-old(*) {
-  animation-name: house-fade-out;
-  animation-duration: calc(var(--house-move) * 0.35);
-}
-::view-transition-new(*) {
-  animation-name: house-fade-in;
-  animation-duration: calc(var(--house-move) * 0.8);
-  animation-delay: calc(var(--house-move) * 0.2);
-}
-::view-transition-new(*):only-child {
-  animation-name: house-in-from-right;
-  animation-duration: var(--house-move);
-  animation-delay: 0s;
-}
-::view-transition-old(*):only-child {
-  animation-name: house-out-to-right;
-  animation-duration: calc(var(--house-move) * 0.6);
-  opacity: 1;
-}
-html[data-house-move="forward"]::view-transition-old(*):only-child {
-  animation-name: house-out-to-left;
-}
-html[data-house-move="back"]::view-transition-new(*):only-child {
-  animation-name: house-in-from-left;
-}
-html[data-house-move="back"]::view-transition-new(house-list):only-child {
-  animation-name: house-in-from-right;
-}
-html[data-house-move="jump"]::view-transition-old(*):only-child {
-  animation-name: house-fade-out;
-}
-html[data-house-move="jump"]::view-transition-new(*):only-child {
-  animation-name: house-fade-in;
-}
-::view-transition-old(house-hub),
-::view-transition-old(house-list) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(house-hub),
-::view-transition-new(house-list) {
-  animation: none;
-}
-/* The list is drawn over the column it replaces. */
-::view-transition-group(house-list) {
-  z-index: 2;
-}
-@keyframes house-fade-out {
-  to { opacity: 0; }
-}
-@keyframes house-fade-in {
-  from { opacity: 0; }
-}
-@keyframes house-in-from-right {
-  from { transform: translateX(4rem); opacity: 0; }
-}
-@keyframes house-in-from-left {
-  from { transform: translateX(-4rem); opacity: 0; }
-}
-@keyframes house-out-to-left {
-  to { transform: translateX(-4rem); opacity: 0; }
-}
-@keyframes house-out-to-right {
-  to { transform: translateX(4rem); opacity: 0; }
-}
-/* The day panel of the agenda (agenda_weeks/show), with the same View Transitions: it slides in from the right over
+/* The day panel of the agenda (agenda_weeks/show); it slides in from the right over
    the week, which does not move, and slides out the same way; another day replaces it in place, without blinking. */
 ::view-transition-new(day-panel):only-child {
   animation-name: day-panel-in;
-  animation-duration: var(--house-move);
+  animation-duration: 220ms;
 }
 ::view-transition-old(day-panel):only-child {
   animation-name: day-panel-out;
-  animation-duration: var(--house-move);
+  animation-duration: 220ms;
 }
 ::view-transition-old(day-panel) {
   animation: none;
@@ -364,6 +267,45 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
 [data-theme="posters-night"] [data-ink="sky"] { --ink-text: #8fd0ef; }
 [data-theme="posters-night"] [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
 [data-theme="posters-night"] [data-ink="navy"] { --ink-text: #8fd0ef; }
+
+/* A poster: dots fading in from a corner, as a riso print, under its text and its drawing. */
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  background: radial-gradient(currentColor 1.7px, transparent 2.1px) 0 0 / 10px 10px;
+  opacity: 0.2;
+  mask: linear-gradient(200deg, transparent 40%, #000);
+}
+.poster-ghost { --ink-a: var(--ink-b); opacity: 0.45; }
+.poster-number { color: #ff48b0; text-shadow: -0.03em 0.03em 0 color-mix(in srgb, #ffe100 50%, transparent); }
+
+/* "Fait", stamped on the poster of a task done (stamp_controller.js). */
+.stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  translate: -50% -50%;
+  rotate: -12deg;
+  padding: 0 1.25rem 0.5rem;
+  border: 9px solid;
+  border-radius: 1rem;
+  background: #fff8e8;
+  color: #d1142a;
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  animation: stamp 220ms cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+.stamp[hidden] { display: none; }
+@keyframes stamp {
+  from { rotate: 6deg; scale: 2.6; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp { animation: none; }
+}
 
 [data-ink] :focus-visible { outline-color: var(--ink-text); }
 

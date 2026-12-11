@@ -43,7 +43,7 @@ RSpec.describe "Watering of the day", type: :request do
 
     get today_watering_path
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(today_path)
     expect(flash[:notice]).to eq("Rien à arroser aujourd'hui.")
   end
 
@@ -53,7 +53,7 @@ RSpec.describe "Watering of the day", type: :request do
 
     get today_watering_path
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(today_path)
   end
 
   it "sends a user without household to the home page" do
@@ -61,6 +61,6 @@ RSpec.describe "Watering of the day", type: :request do
 
     get today_watering_path
 
-    expect(response).to redirect_to(root_path)
+    expect(response).to redirect_to(today_path)
   end
 end

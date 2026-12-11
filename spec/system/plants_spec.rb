@@ -38,14 +38,15 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_content(/Terrasse ·\s+Mi-ombre/)
 
     # Watering from the home page, once a day.
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
     click_on "J'ai arrosé : Basilic"
     expect(page).to have_content("Arrosage noté pour « Basilic ».")
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
     # Back to the home page: the message of the watering is not shown again from Turbo's cache.
-    go_to_tab("Maison")
+    click_link "Le mur"
+    expect(page).to have_css("#wall")
     page.go_back
     expect(page).to have_content("Rien à faire aujourd'hui.")
     expect(page).to have_no_content("Arrosage noté pour « Basilic ».")

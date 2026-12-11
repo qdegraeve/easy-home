@@ -21,9 +21,5 @@ module Ui
     private
 
     attr_reader :title, :ink, :home_url, :home_label, :back_url, :back_label
-
-    def squares
-      [ "#ffe100", "#ff7cc4", "#35c781", "#ff7cc4", "#ffe100", "#ff7cc4", "#35c781", "#ff7cc4", "#ffe100" ]
-    end
   end
 end
