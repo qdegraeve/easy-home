@@ -73,4 +73,27 @@ RSpec.describe "Today", type: :system do
     expect(page).to have_css("section[aria-labelledby=done-today]", text: "Fait aujourd'hui · 1")
     expect(page).to have_content("En retard · 2")
   end
+
+  it "does what is to do from its posters, one after the other, until there is nothing left" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    household = user.households.sole
+    [ "Purger les radiateurs", "Changer les draps" ].each do |title|
+      create(:task_occurrence, task: create(:task, household:, title:, template_key: nil),
+                               due_at: Time.zone.parse("2026-11-16"))
+    end
+
+    visit today_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+
+    posters = "ul[aria-label=\"À faire aujourd'hui\"]"
+    expect(page).to have_css("#{posters} > li", count: 2)
+    within(posters) { click_on "Reporter : Purger les radiateurs" }
+    expect(page).to have_css("#{posters} > li", count: 1)
+    within(posters) { click_on "C'est fait : Changer les draps" }
+    expect(page).to have_content("Changer les draps noté.")
+    expect(page).to have_css("h2#due-today", text: "Rien à faire aujourd'hui.")
+    expect(page).to have_no_css(posters)
+  end
 end

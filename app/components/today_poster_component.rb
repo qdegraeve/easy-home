@@ -8,19 +8,22 @@ class TodayPosterComponent < ApplicationComponent
     INKS[Zlib.crc32(text) % INKS.size]
   end
 
-  # details: also "Reporter" and "Détails", for Aujourd'hui. attributes: those of the section (its place on the wall).
-  def initialize(item:, can_do:, href: nil, label: nil, details: false, **attributes)
+  # details: also "Reporter" and "Détails", for Aujourd'hui. index, count: its place among the posters. attributes:
+  # those of the section (its place on the wall).
+  def initialize(item:, can_do:, href: nil, label: nil, details: false, index: 0, count: 1, **attributes)
     @item = item
     @can_do = can_do
     @href = href
     @label = label
     @details = details
+    @index = index
+    @count = count
     @attributes = attributes
   end
 
   private
 
-  attr_reader :item, :can_do, :href, :label, :details, :attributes
+  attr_reader :item, :can_do, :href, :label, :details, :index, :count, :attributes
 
   def title
     return item.task.title unless item.waterings?

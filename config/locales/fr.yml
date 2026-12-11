@@ -274,6 +274,7 @@ fr:
       guest_over: "Ton accès à %{household} s'est terminé le %{date}."
       guest_nothing: "Rien ne t'est encore confié dans %{household}."
       title: "Aujourd'hui"
+      posters: "À faire aujourd'hui"
       late: "En retard · %{count}"
       on_demand: "Quand il le faut"
       hello: "Bonjour %{name}."
@@ -855,6 +856,8 @@ fr:
     done: "C'est fait"
     done_label: "C'est fait : %{title}"
     details: "Détails"
+    details_label: "Détails : %{title}"
+    postpone_label: "Reporter : %{title}"
     stamp: "Fait"
   wall:
     show:

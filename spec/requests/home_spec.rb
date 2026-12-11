@@ -243,6 +243,33 @@ RSpec.describe "Home", type: :request do
         .to eq([ [ "Aujourd'hui", today_path, "page", "replace" ], [ "Historique", history_path, nil, "replace" ] ])
     end
 
+    it "opens with a poster for each thing to do, what is late first, done, postponed or opened from it" do
+      late = task("Mesurer le pH", "2026-11-16")
+      draps = task("Changer les draps", "2026-11-18")
+      sign_in
+
+      get today_path
+
+      posters = response.parsed_body.css("ul[aria-label=\"À faire aujourd'hui\"] > li")
+      expect(posters.map { |poster| poster["id"] })
+        .to eq([ late, draps ].map { |occurrence| "today-#{occurrence.id}" })
+      expect(posters.first.css("button, a").map { |action| action["aria-label"] })
+        .to eq([ "C'est fait", "Reporter", "Détails" ].map { |action| "#{action} : Mesurer le pH" })
+    end
+
+    it "gives a read-only guest the details of a poster, and nothing to do it" do
+      draps = task("Changer les draps", "2026-11-18")
+      reader = create(:household_member, household:, role: :guest, guest_read_only: true,
+                                         guest_full_access: true)
+      post session_path, params: { email: reader.user.email, password: "passwordpassword" }
+
+      get today_path
+
+      poster = response.parsed_body.at_css("#today-#{draps.id}")
+      expect(poster.css("button")).to be_empty
+      expect(poster.css("a").map { |link| link["aria-label"] }).to eq([ "Détails : Changer les draps" ])
+    end
+
     it "shows the next 5 days beside the list, each with its tasks and opening itself, never in the Android app" do
       task("Nettoyer le skimmer", "2026-11-21")
       task("Changer les draps", "2026-11-24")
