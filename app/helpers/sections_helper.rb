@@ -94,12 +94,16 @@ module SectionsHelper
     !wall? && authenticated? && current_household.present?
   end
 
-  # What the movement from a page to the next reads (lib/page_transitions.js): the section of the page, or the wall.
+  # What the movement from a page to the next reads (lib/page_transitions.js; in the Android app,
+  # bridge/poster_controller.js): the section of the page, or the wall.
   def page_transition_attributes
-    return { data: { page_section: "wall" } } if wall?
-    return {} unless show_rail?
-
-    { data: { page_section: current_section.key, page_ink: current_section.ink } }
+    data = { controller: "bridge--poster", action: "click->bridge--poster#open" }
+    if wall?
+      data[:page_section] = "wall"
+    elsif show_rail?
+      data.merge!(page_section: current_section.key, page_ink: current_section.ink)
+    end
+    { data: }
   end
 
   # The "+" of a banner: the plus alone on a phone, with its text on a computer.

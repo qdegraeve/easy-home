@@ -297,6 +297,9 @@ moitiés, qui s'échangent des messages JSON (ADR 0014) :
 
 Deux composants :
 
+- **`poster`** : sur le mur, l'affiche touchée grandit jusqu'à couvrir l'écran, dans son encre, puis s'efface quand sa
+  page est là (`PosterComponent`). Le web envoie sa place et sa couleur ; dans un navigateur, ce sont les View
+  Transitions qui font ce mouvement.
 - **`back`** : la flèche du bandeau d'une page (`data-controller="bridge--back"`). Côté app, `BackComponent` dépile
   l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, la flèche reste
   un lien.
