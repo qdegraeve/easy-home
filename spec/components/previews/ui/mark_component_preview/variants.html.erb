@@ -1,0 +1,8 @@
+<div class="flex gap-2">
+  <% Ui::Inks::NAMES.each do |ink| %>
+    <%= render Ui::MarkComponent.new(ink:) %>
+  <% end %>
+  <% [ :probable, :late, :done ].each do |state| %>
+    <%= render Ui::MarkComponent.new(state:) %>
+  <% end %>
+</div>

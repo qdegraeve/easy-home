@@ -3,7 +3,7 @@
 <dialog id="modal-dialog" aria-labelledby="modal-title" data-controller="modal"
         data-action="turbo:frame-load->modal#open turbo:frame-missing->modal#missing click->modal#clickOutside
                      close->modal#clear"
-        class="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl bg-paper p-0 shadow-xl
+        class="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border-[3px] border-line bg-paper p-0 text-ink
                backdrop:bg-ink/40">
   <%# The padding is inside: a click in it is a click in the dialog, never outside. %>
   <div class="p-6">

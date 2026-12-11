@@ -1,0 +1,28 @@
+<%= link_to href, id: "day-#{day.iso8601}", data: { ink: :pink, **data }, class: css_class,
+      aria: { current: ("date" if today?), label: } do %>
+  <span class="<%= class_names("leading-6 font-extrabold", "self-start" => week?, "md:self-start" => !week?,
+                               "rounded-full bg-ink px-2 text-paper" => today?) %>" aria-hidden="true">
+    <%= number %>
+  </span>
+  <span class="<%= class_names("md:hidden", week? ? "grid gap-1" : "flex flex-wrap justify-center gap-1") %>"
+        aria-hidden="true">
+    <% phone_chips.first(phone_limit).each do |chip| %>
+      <% if week? %>
+        <%= render(Ui::TagComponent.new(ink: chip.ink, state: chip.state, size: :sm)) { chip.label } %>
+      <% else %>
+        <%= render Ui::MarkComponent.new(ink: chip.ink, state: chip.state) %>
+      <% end %>
+    <% end %>
+    <% if week? && phone_chips.size > phone_limit %>
+      <span class="text-sm font-extrabold">+<%= phone_chips.size - phone_limit %></span>
+    <% end %>
+  </span>
+  <span class="hidden gap-1 md:grid" aria-hidden="true">
+    <% computer_chips.first(computer_limit).each do |chip| %>
+      <%= render(Ui::TagComponent.new(ink: chip.ink, state: chip.state, size: week? ? :md : :sm)) { chip.label } %>
+    <% end %>
+    <% if computer_chips.size > computer_limit %>
+      <span class="text-sm font-extrabold">+<%= computer_chips.size - computer_limit %></span>
+    <% end %>
+  </span>
+<% end %>

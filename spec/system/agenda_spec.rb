@@ -29,7 +29,7 @@ RSpec.describe "Agenda", type: :system do
     within("section[aria-labelledby=day-due]") { expect(page).to have_content("Purger les radiateurs") }
     expect(page).to have_no_css("section[aria-labelledby=day-done]")
     click_on "← Agenda"
-    expect(page).to have_css("#late-badge", text: "1 en retard")
+    expect(page).to have_css("#late-badge", text: "1")
   end
 
   it "reads the week in chips apart from today, goes to the next week, then switches to the month and back" do
@@ -76,9 +76,11 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#month-title", text: "Décembre 2026")
     find("a#day-2026-12-08").click
 
-    expect(page).to have_css("h1", text: "Mardi 8 décembre")
+    # Read under the month, still in sight.
+    expect(page).to have_css("#selected-day h2", text: "Mardi 8 décembre")
+    expect(page).to have_css("#month-title", text: "Décembre 2026")
     expect(page).to have_content("Dans 20 jours")
-    within("section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
+    within("#selected-day section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
     expect(page).to have_css("h1", text: "Sortir la poubelle")
   end
 end

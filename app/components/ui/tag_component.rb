@@ -3,9 +3,11 @@ module Ui
   #
   #   render(Ui::TagComponent.new(ink: :green)) { "Arroser le ficus" }
   #
+  # size: :sm on one line (a day of the month).
   # state: :planned (in its ink), :probable (dashed), :late (red), :done (struck through).
   class TagComponent < ApplicationComponent
-    BASE = "line-clamp-2 border-2 px-2 py-1 text-[15px] leading-tight font-extrabold wrap-anywhere".freeze
+    BASE = "border-2 leading-tight font-extrabold wrap-anywhere".freeze
+    SIZES = { sm: "line-clamp-1 px-1 text-sm", md: "line-clamp-2 px-2 py-1 text-[15px]" }.freeze
     STATES = {
       planned: "border-(--ink-edge) bg-(--ink-background) text-(--ink-text)",
       probable: "border-dashed border-current text-ink",
@@ -13,13 +15,14 @@ module Ui
       done: "border-transparent text-ink line-through"
     }.freeze
 
-    def initialize(ink: :cream, state: :planned)
+    def initialize(ink: :cream, state: :planned, size: :md)
       @ink = Inks.fetch(ink)
       @state_class = STATES.fetch(state)
+      @size_class = SIZES.fetch(size)
     end
 
     def call
-      tag.span(content, class: class_names(BASE, @state_class), data: { ink: @ink })
+      tag.span(content, class: class_names(BASE, @size_class, @state_class), data: { ink: @ink })
     end
   end
 end
