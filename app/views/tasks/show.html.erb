@@ -8,173 +8,170 @@
 <%# A read-only guest sees when, not "Fait" nor "Reporter" (ADR 0024). %>
 <% can_do = policy(@task).record_done? %>
 <% done_today = @last_done_at && @last_done_at.to_date == Time.zone.today %>
+<% subtitle = capture do %>
+  <% if @task.subject %>
+    <%= link_to @task.subject.name, @task.subject, class: "underline underline-offset-4" %>
+  <% else %>
+    <%= t(".house") %>
+  <% end %>
+  · <%= rhythm_label(@task) %>
+<% end %>
+<%# The colors and the drawing of its poster in Aujourd'hui. %>
+<% sheet_head(@task.title, ink: TodayPosterComponent.ink(@task.title), subtitle:, drawing_text: @task.title,
+              back: task_back(@task.subject)) do |head| %>
+  <% if editable %>
+    <% head.with_action { sheet_edit_action(edit_task_path(@task), label: t(".edit")) } %>
+  <% end %>
+  <% if policy(@task).destroy? %>
+    <% head.with_action do %>
+      <%= sheet_destroy_action(task_path(@task), label: t("tasks.edit.destroy"), params: { from: "sheet" },
+                               confirm: t("tasks.edit.destroy_confirm", title: @task.title)) %>
+    <% end %>
+  <% end %>
+<% end %>
 <% sheet = capture do %>
-  <div class="mx-auto max-w-md md:mx-0">
-    <% page_banner(@task.title, back: task_back(@task.subject)) %>
-    <p class="text-sm text-muted">
-      <% if @task.subject %>
-        <%= link_to @task.subject.name, @task.subject, class: "underline" %>
-      <% else %>
-        <%= t(".house") %>
-      <% end %>
-      · <%= rhythm_label(@task) %>
-    </p>
-
-    <section class="mt-6 space-y-3 rounded-2xl bg-surface p-4" aria-labelledby="task-when">
-      <h2 id="task-when" class="sr-only"><%= t(".when") %></h2>
-      <% if done_today %>
-        <p class="inline-flex items-center gap-1 text-muted"><%= icon(:check, size: 16) %><%= t(".done_today") %></p>
-      <% end %>
-      <% if @occurrence && !done_today && can_do %>
-        <p>
-          <%= t(".next") %>
-          <%= render DueLabelComponent.new(due_at: @occurrence.due_at, critical: @task.critical?) %>
-        </p>
-        <div class="flex flex-wrap items-center gap-2">
-          <%= button_to task_occurrence_completion_path(@occurrence),
-                aria: { label: t(".done_label", title: @task.title) },
-                params: { from: "sheet" },
-                class: button_class(@occurrence.due_by? ? :primary : :secondary) do %>
-            <%= icon(:check) %><%= t(".done") %>
+  <div class="@container">
+    <div class="space-y-8 @min-[45rem]:grid @min-[45rem]:grid-cols-2 @min-[45rem]:gap-10 @min-[45rem]:space-y-0">
+      <div class="min-w-0 space-y-8">
+        <section class="space-y-3 border-[3px] border-ink p-5" aria-labelledby="task-when">
+          <h2 id="task-when" class="sr-only"><%= t(".when") %></h2>
+          <% if done_today %>
+            <p class="inline-flex items-center gap-1 text-muted">
+              <%= icon(:check, size: 16) %><%= t(".done_today") %>
+            </p>
           <% end %>
-          <% if @occurrence.due_by? %>
-            <%= button_to task_occurrence_postponement_path(@occurrence), params: { from: "sheet" },
-                  aria: { label: t("task_row_component.postpone", title: @task.title) }, class: chip_class do %>
-              <span class="<%= chip_inner_class %>">
-                <%= icon(:redo_2, size: 16) %><%= t("task_row_component.postpone_button") %>
-              </span>
-            <% end %>
-          <% end %>
-        </div>
-      <% elsif @task.on_demand? && @task.active? && !done_today && can_do %>
-        <%# Done when needed: no due date, "Fait" records it. %>
-        <%= button_to task_completion_path(@task), params: { from: "sheet" },
-              aria: { label: t(".done_label", title: @task.title) }, class: button_class(:primary) do %>
-          <%= icon(:check) %><%= t(".done") %>
-        <% end %>
-      <% elsif @occurrence %>
-        <p class="text-sm text-muted">
-          <%= t(".next") %> <%= render DueLabelComponent.new(due_at: @occurrence.due_at) %>
-        </p>
-      <% elsif !done_today %>
-        <p class="text-muted"><%= t(".none") %></p>
-      <% end %>
-      <% if @task.reminder_minute %>
-        <p class="text-sm text-muted">
-          <%= heading_with_icon(:bell, t(".reminder", time: ReminderTime.clock(@task.reminder_minute))) %>
-        </p>
-      <% end %>
-      <% if @last_done_at %>
-        <p class="text-sm text-muted"><%= t(".last_done", date: l(@last_done_at.to_date, format: :day)) %></p>
-      <% end %>
-    </section>
-
-    <section class="mt-6" aria-labelledby="task-how">
-      <h2 id="task-how" class="text-[13px] font-semibold text-muted"><%= t(".instructions") %></h2>
-      <% if @task.instructions.present? %>
-        <div class="mt-2 space-y-2 rounded-2xl bg-surface p-4"><%= simple_format(h(@task.instructions)) %></div>
-      <% else %>
-        <p class="mt-2 text-sm text-muted">
-          <%= t(".no_instructions") %>
-          <% if editable %>
-            <%= link_to t(".add_instructions"), edit_task_path(@task), class: "font-semibold text-action underline" %>
-          <% end %>
-        </p>
-      <% end %>
-    </section>
-
-    <%# Its comments (ADR 0026): on a task of an element, they also show on the element. %>
-    <div class="mt-6">
-      <% subject = @task.subject || @task %>
-      <%= render "comments/section", comments: @comments, target: @task, return_to: request.fullpath, compact: true,
-                                     comment: Comment.new(household: @task.household, subject:, task: @task) %>
-    </div>
-
-    <%# Its passages: who, when, on time or how late (the history of the household opens this sheet). %>
-    <% if @passages.any? %>
-      <section class="mt-6" aria-labelledby="task-passages">
-        <h2 id="task-passages" class="text-[13px] font-semibold text-muted">
-          <%= t(".passages", count: @passages.size) %>
-        </h2>
-        <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line">
-          <% @passages.each do |passage| %>
-            <% late = passage.done? && days_late(passage).positive? %>
-            <li class="flex min-h-12 items-center gap-3 px-3 py-2">
-              <% if passage.done? && passage.completed_by && !passage.by_rain? %>
-                <%= avatar(passage.completed_by, size: :sm) %>
-              <% else %>
-                <span class="size-6 shrink-0" aria-hidden="true"></span>
+          <% if @occurrence && !done_today && can_do %>
+            <p>
+              <%= t(".next") %>
+              <%= render DueLabelComponent.new(due_at: @occurrence.due_at, critical: @task.critical?) %>
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <%= button_to task_occurrence_completion_path(@occurrence),
+                    aria: { label: t(".done_label", title: @task.title) },
+                    params: { from: "sheet" },
+                    class: button_class(@occurrence.due_by? ? :primary : :secondary) do %>
+                <%= icon(:check) %><%= t(".done") %>
               <% end %>
-              <span class="min-w-0 flex-1">
-                <%= l((passage.done? ? passage.completed_at : passage.due_at).to_date, format: :day) %>
-                <% if passage.done? %><span class="text-sm text-muted"><%= done_by(passage) %></span><% end %>
-              </span>
-              <span class="<%= class_names("shrink-0 text-sm",
-                                           "font-semibold text-alert": late || passage.missed?,
-                                           "text-muted": !late && !passage.missed?) %>">
-                <%= passage_outcome(passage) %>
-              </span>
-            </li>
+              <% if @occurrence.due_by? %>
+                <%= button_to task_occurrence_postponement_path(@occurrence), params: { from: "sheet" },
+                      aria: { label: t("task_row_component.postpone", title: @task.title) }, class: chip_class do %>
+                  <span class="<%= chip_inner_class %>">
+                    <%= icon(:redo_2, size: 16) %><%= t("task_row_component.postpone_button") %>
+                  </span>
+                <% end %>
+              <% end %>
+            </div>
+          <% elsif @task.on_demand? && @task.active? && !done_today && can_do %>
+            <%# Done when needed: no due date, "Fait" records it. %>
+            <%= button_to task_completion_path(@task), params: { from: "sheet" },
+                  aria: { label: t(".done_label", title: @task.title) }, class: button_class(:primary) do %>
+              <%= icon(:check) %><%= t(".done") %>
+            <% end %>
+          <% elsif @occurrence %>
+            <p class="text-sm text-muted">
+              <%= t(".next") %> <%= render DueLabelComponent.new(due_at: @occurrence.due_at) %>
+            </p>
+          <% elsif !done_today %>
+            <p class="text-muted"><%= t(".none") %></p>
           <% end %>
-        </ul>
-      </section>
-    <% end %>
-
-    <%# Its photos (the filter to unscrew), with how to do it. %>
-    <% photo_allowed = policy(Photo.new(subject: @task)).create? %>
-    <% if @photos.any? || photo_allowed %>
-      <section class="mt-6" aria-labelledby="task-photos">
-        <h2 id="task-photos" class="text-[13px] font-semibold text-muted"><%= t(".photos") %></h2>
-        <% if @photos.any? %>
-          <%= render PhotoGridComponent.new(subject: @task, photos: @photos) %>
-        <% end %>
-        <% if photo_allowed %>
-          <%= render "photos/picker", url: task_photos_path(@task), floating: false %>
-        <% end %>
-      </section>
-    <% end %>
-
-    <%# What the task needs, on the shopping list (the salt of the dishwasher): a section of its own, the field opened
-        by a tap only, since most tasks need nothing; the name of the task by default, to change. The list is the
-        current household's: shown only for a task of that household. %>
-    <% if @task.household == current_household && policy(ShoppingItem.new(household: @task.household)).create? %>
-      <section class="mt-6" aria-labelledby="task-shopping">
-        <h2 id="task-shopping" class="text-[13px] font-semibold text-muted"><%= t(".shopping") %></h2>
-        <details class="group mt-2">
-          <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold
-                          text-action hover:underline group-open:hidden [&::-webkit-details-marker]:hidden">
-            <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_label") %>
-          </summary>
-          <%= form_with url: shopping_items_path, class: "flex gap-2", aria: { label: t(".shopping_label") } do %>
-            <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
-            <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
-                  maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
-                  class: "min-h-12 min-w-0 flex-1" %>
-            <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
-              <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
-            </button>
+          <% if @task.reminder_minute %>
+            <p class="text-sm text-muted">
+              <%= heading_with_icon(:bell, t(".reminder", time: ReminderTime.clock(@task.reminder_minute))) %>
+            </p>
           <% end %>
-        </details>
-      </section>
-    <% end %>
+          <% if @last_done_at %>
+            <p class="text-sm text-muted"><%= t(".last_done", date: l(@last_done_at.to_date, format: :day)) %></p>
+          <% end %>
+        </section>
 
-    <% if editable %>
-      <%= link_to t(".edit"), edit_task_path(@task), class: "mt-6 #{button_class(:secondary, block: true)}" %>
-    <% end %>
-    <%# Deleted from here too, without going through its edit screen; "back" never shows the deleted task again. %>
-    <% if policy(@task).destroy? %>
-      <%= button_to t("tasks.edit.destroy"), task_path(@task), method: :delete, params: { from: "sheet" },
-            form: {
-              class: "mt-6 flex justify-center",
-              data: {
-                turbo_action: "replace",
-                **confirm_data(
-                  t("tasks.edit.destroy_confirm", title: @task.title), button: t("tasks.edit.destroy"), danger: true
-                )
-              }
-            },
-            class: small_action_class(:danger) %>
-    <% end %>
+        <section aria-labelledby="task-how">
+          <h2 id="task-how" class="text-2xl"><%= t(".instructions") %></h2>
+          <% if @task.instructions.present? %>
+            <div class="mt-1 space-y-2"><%= simple_format(h(@task.instructions)) %></div>
+          <% else %>
+            <p class="mt-1 text-muted">
+              <%= t(".no_instructions") %>
+              <% if editable %>
+                <%= link_to t(".add_instructions"), edit_task_path(@task), class: "font-extrabold text-ink underline" %>
+              <% end %>
+            </p>
+          <% end %>
+        </section>
+
+        <%# Its photos (the filter to unscrew), with how to do it. %>
+        <% if @photos.any? || policy(Photo.new(subject: @task)).create? %>
+          <section aria-labelledby="task-photos">
+            <h2 id="task-photos" class="mb-2 text-2xl"><%= t(".photos") %></h2>
+            <%= render "photos/gallery", subject: @task, photos: @photos %>
+          </section>
+        <% end %>
+
+        <%# What the task needs, on the shopping list (the salt of the dishwasher): a section of its own, the field
+            opened by a tap only, since most tasks need nothing; the name of the task by default, to change. The list
+            is the current household's: shown only for a task of that household. %>
+        <% if @task.household == current_household && policy(ShoppingItem.new(household: @task.household)).create? %>
+          <section aria-labelledby="task-shopping">
+            <h2 id="task-shopping" class="text-2xl"><%= t(".shopping") %></h2>
+            <details class="group mt-2">
+              <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-extrabold
+                              text-ink hover:underline group-open:hidden [&::-webkit-details-marker]:hidden">
+                <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_label") %>
+              </summary>
+              <%= form_with url: shopping_items_path, class: "flex gap-2", aria: { label: t(".shopping_label") } do %>
+                <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
+                <%= text_field_tag "shopping_item[name]", @task.title, id: "task_shopping_name", required: true,
+                      maxlength: ShoppingItem::NAME_MAX, autocomplete: "off", aria: { label: t(".shopping_name") },
+                      class: "min-h-12 min-w-0 flex-1" %>
+                <button type="submit" class="<%= button_class(:secondary) %> shrink-0">
+                  <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_add") %>
+                </button>
+              <% end %>
+            </details>
+          </section>
+        <% end %>
+      </div>
+
+      <div class="min-w-0 space-y-8">
+        <%# Its comments (ADR 0026): on a task of an element, they also show on the element. %>
+        <% comment = Comment.new(household: @task.household, subject: @task.subject || @task, task: @task) %>
+        <% if @comments.any? || policy(comment).create? %>
+          <section aria-labelledby="comments">
+            <h2 id="comments" class="mb-2 text-2xl"><%= t("comments.section.title") %></h2>
+            <%= render "comments/thread", comments: @comments, target: @task, return_to: request.fullpath, comment: %>
+          </section>
+        <% end %>
+
+        <%# Its passages: who, when, on time or how late (the history of the household opens this sheet). %>
+        <% if @passages.any? %>
+          <section aria-labelledby="task-passages">
+            <h2 id="task-passages" class="text-2xl">
+              <%= t(".passages", count: @passages.size) %>
+            </h2>
+            <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line">
+              <% @passages.each do |passage| %>
+                <% late = passage.done? && days_late(passage).positive? %>
+                <li class="flex min-h-12 items-center gap-3 px-3 py-2">
+                  <% if passage.done? && passage.completed_by && !passage.by_rain? %>
+                    <%= avatar(passage.completed_by, size: :sm) %>
+                  <% else %>
+                    <span class="size-6 shrink-0" aria-hidden="true"></span>
+                  <% end %>
+                  <span class="min-w-0 flex-1">
+                    <%= l((passage.done? ? passage.completed_at : passage.due_at).to_date, format: :day) %>
+                    <% if passage.done? %><span class="text-sm text-muted"><%= done_by(passage) %></span><% end %>
+                  </span>
+                  <span class="<%= class_names("shrink-0 text-sm",
+                                               "font-semibold text-alert": late || passage.missed?,
+                                               "text-muted": !late && !passage.missed?) %>">
+                    <%= passage_outcome(passage) %>
+                  </span>
+                </li>
+              <% end %>
+            </ul>
+          </section>
+        <% end %>
+      </div>
+    </div>
   </div>
 <% end %>
 <%# A task of the house itself, on a computer: beside the other tasks of the house. %>

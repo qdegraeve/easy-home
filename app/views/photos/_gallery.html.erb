@@ -1,0 +1,12 @@
+<%# locals: (subject:, photos:) %>
+<%# The photos of a plant, an equipment or a task, and the button to add one. %>
+<div class="space-y-3">
+  <% if photos.any? %>
+    <%= render PhotoGridComponent.new(subject:, photos:) %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(text: t("photos.gallery.empty"), icon: :camera) %>
+  <% end %>
+  <% if policy(Photo.new(subject:)).create? %>
+    <%= render "photos/picker", url: polymorphic_path([ subject, :photos ]), floating: !subject.is_a?(Task) %>
+  <% end %>
+</div>

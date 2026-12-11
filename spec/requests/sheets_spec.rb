@@ -42,22 +42,18 @@ RSpec.describe "Sheets", type: :request do
     sign_in
 
     get equipment_path(dishwasher, tab: "history")
-    page = Nokogiri::HTML(response.body)
-    aggregate_failures do
-      parts = [ "#tasks", "#history", "#photos" ].to_h do |id|
-        [ id, page.at_css(id).ancestors("div").find { |div| div["class"].to_s.include?("space-y-6") }["class"] ]
-      end
-      expect(parts).to eq(
-        "#tasks" => "space-y-6 hidden lg:block",
-        "#history" => "space-y-6",
-        "#photos" => "space-y-6 hidden lg:block lg:col-span-full"
-      )
-      expect(page.at_css("nav[aria-label='Parties de l\\'équipement']").parent["class"]).to eq("lg:hidden")
-    end
+    page = response.parsed_body
+    parts = [ "#care", "#photos", "#comments", "#history" ].to_h { |id| [ id, page.at_css(id).parent["class"] ] }
+    expect(parts.transform_values { |classes| classes.include?("hidden lg:block") })
+      .to eq("#care" => true, "#photos" => true, "#comments" => true, "#history" => false)
+    tabs = page.at_css("nav[aria-label='Parties de l\\'équipement']")
+    expect(tabs["class"]).to include("lg:hidden")
+    expect(tabs.css("a").map { |tab| tab.text.squish }).to eq([ "Entretien", "Photos", "Échanges", "Historique" ])
+    expect(tabs.at_css("a[aria-current=page]").text.squish).to eq("Historique")
 
     get equipment_path(dishwasher, tab: "history"),
         headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-    page = Nokogiri::HTML(response.body)
-    expect([ "#tasks", "#history", "#photos" ].select { |id| page.at_css(id) }).to eq([ "#history" ])
+    page = response.parsed_body
+    expect([ "#care", "#photos", "#comments", "#history" ].select { |id| page.at_css(id) }).to eq([ "#history" ])
   end
 end

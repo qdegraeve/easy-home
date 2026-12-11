@@ -79,6 +79,6 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("h1", text: "Mardi 8 décembre")
     expect(page).to have_content("Dans 20 jours")
     within("section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
-    expect(page).to have_css("[data-screen-title]", text: "Sortir la poubelle")
+    expect(page).to have_css("h1", text: "Sortir la poubelle")
   end
 end

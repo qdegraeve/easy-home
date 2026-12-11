@@ -1,8 +1,8 @@
-# Where the comments of a record are shown (ADR 0026): the sheet of a task, the Historique tab of a plant or an
+# Where the comments of a record are shown (ADR 0026): the sheet of a task, the Échanges tab of a plant or an
 # equipment.
 module CommentsHelper
   def comments_home_path(record)
-    record.is_a?(Task) ? task_path(record) : polymorphic_path(record, tab: "history")
+    record.is_a?(Task) ? task_path(record) : polymorphic_path(record, tab: "comments")
   end
 
   # The comments of a record, where they are written: those of a plant or an equipment, or those written from a task.

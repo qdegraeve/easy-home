@@ -1,0 +1,8 @@
+<%= render Ui::SheetHeadComponent.new(title: "Monstera", ink: :green, subtitle: "Salon · Mi-ombre", drawing: :monstera,
+                                      back_url: "#", back_label: "← Plantes", tabs_label: "Parties") do |head| %>
+  <% head.with_action { render(Ui::IconButtonComponent.new(icon: :pencil, label: "Modifier", variant: :floating)) } %>
+  <% head.with_action { render(Ui::IconButtonComponent.new(icon: :trash_2, label: "Supprimer", variant: :floating)) } %>
+  <% head.with_bar { "Prochain arrosage : demain" } %>
+  <% head.with_tab(label: "Soins", href: "#", ink: :yellow, current: true) %>
+  <% head.with_tab(label: "Photos", href: "#", ink: :pink, count: 3) %>
+<% end %>

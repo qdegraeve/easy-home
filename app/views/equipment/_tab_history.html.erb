@@ -1,0 +1,6 @@
+<%= render Ui::GroupComponent.new do |group| %>
+  <% @history.each do |entry| %>
+    <% group.with_row { render(JournalEntryComponent.new(entry:, user: Current.user)) } %>
+  <% end %>
+  <%= render Ui::EmptyStateComponent.new(text: t("equipment.show.no_history")) if @history.empty? %>
+<% end %>

@@ -148,7 +148,7 @@ RSpec.describe "Plant analyses", type: :system do
 
     # ... and show on the plant page.
     click_on "← Citronnier"
-    expect(page).to have_css("p.italic", text: "Citrus limon")
+    expect(page).to have_css("header .italic", text: "Citrus limon")
     within("section[aria-labelledby='watering']") { expect(page).to have_content("Tous les 4 jours") }
     within("section[aria-labelledby='tasks']") { expect(page).to have_content("Pailler le pied") }
     expect(page).to have_no_content("propositions à valider")

@@ -39,8 +39,8 @@ RSpec.describe "Plant photos", type: :system do
     attach_file "Nouvelle photo", picture("plant.png") # sent once chosen
     expect(page).to have_content("Photo ajoutée.")
     # A gallery: grouped by month, the date in the alternative text only.
+    expect(page).to have_css("nav[aria-label='Parties de la fiche'] a[aria-current=page]", text: /Photos\s*2/)
     within("section[aria-labelledby=photos]") do
-      expect(page).to have_content("2 photos")
       expect(page).to have_css("h3", text: "novembre 2026")
     end
 

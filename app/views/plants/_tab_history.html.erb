@@ -1,7 +1,5 @@
-<%# "Historique" tab: the comments on the plant (ADR 0026), what was done or missed for it, then its analyses. %>
-<%= render "comments/section", comments: @comments, target: @plant, return_to: request.fullpath,
-                               comment: Comment.new(household: @plant.household, subject: @plant) %>
-<%= render Ui::GroupComponent.new(title: t("plants.show.journal"), id: "journal", icon: :history) do |group| %>
+<%# "Historique": what was done or missed for the plant, then its analyses. %>
+<%= render Ui::GroupComponent.new(title: t("plants.show.journal"), id: "journal", heading: :h3) do |group| %>
   <% @journal.each do |entry| %>
     <% date = l(entry.completed_at.to_date, format: :day) %>
     <% if entry.missed? %>
@@ -58,7 +56,7 @@
 <% end %>
 
 <% if @analyses.any? && policy(@analyses.first).show? %>
-  <%= render Ui::GroupComponent.new(title: t("plants.show.analyses"), id: "analyses", icon: :activity) do |group| %>
+  <%= render Ui::GroupComponent.new(title: t("plants.show.analyses"), id: "analyses", heading: :h3) do |group| %>
     <% @analyses.each do |analysis| %>
       <% group.with_row do %>
         <% state = analysis.done? ? "health.#{analysis.health}" : "status.#{analysis.status}" %>

@@ -1,7 +1,7 @@
 # What the household maintains (ADR 0016): the list (Maison → Équipements), the page of one (its tasks and what is
 # good to know, its history), and its plain CRUD. Deleting one deletes its tasks and their history.
 class EquipmentController < ApplicationController
-  TABS = %w[care photos history].freeze
+  TABS = [ "care", "photos", "comments", "history" ].freeze
 
   def index
     @household = current_household
@@ -26,7 +26,6 @@ class EquipmentController < ApplicationController
     @history = SubjectHistoryQuery.new.call(subject: @equipment)
     @comments = comments_of(@equipment)
     @photos = @equipment.photos.with_attached_image.to_a
-    @photos_count = @equipment.photos.count
     @face = @equipment.face
   end
 

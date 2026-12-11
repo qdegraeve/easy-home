@@ -1,0 +1,22 @@
+<%# locals: (comments:, comment:, target:, return_to:) %>
+<%# The comments of a plant, an equipment or a task (ADR 0026): the form first, within reach of the thumb, then the
+    thread, newest first. On a plant or an equipment, a comment written from one of its tasks says "via" that task.
+    comment: a new one, to know whether the user may write. return_to: the page, refreshed in place after each change. %>
+<div class="space-y-4">
+  <% if policy(comment).create? %>
+    <%= render "comments/form", form: CommentForm.new, url: comments_url_for(target), return_to: %>
+  <% end %>
+  <% if comments.any? %>
+    <ul class="divide-y-2 divide-line border-y-2 border-line">
+      <% comments.each do |each_comment| %>
+        <li>
+          <%= render CommentComponent.new(comment: each_comment, return_to:, via_task: !target.is_a?(Task),
+                                          editable: policy(each_comment).update?,
+                                          deletable: policy(each_comment).destroy?) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(text: t("comments.section.empty")) %>
+  <% end %>
+</div>
