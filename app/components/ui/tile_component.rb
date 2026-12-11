@@ -15,7 +15,8 @@ module Ui
     end
 
     def call
-      tag.span(photo || render(DrawingComponent.new(**@drawing, class: "size-9")), class: BASE, data: { ink: @ink, tile: true })
+      drawing = render(DrawingComponent.new(**@drawing, class: "size-9")) unless photo
+      tag.span(photo || drawing, class: BASE, data: { ink: @ink, tile: true })
     end
   end
 end

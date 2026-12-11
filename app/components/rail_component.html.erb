@@ -7,15 +7,18 @@
         class: "group/mark grid min-h-17 shrink-0 place-items-center",
         title: t("sections.wall"),
         aria: { label: t("sections.wall") } do %>
-    <%= render Ui::WallMarkComponent.new(class: "size-10 transition-transform duration-300 group-hover/mark:rotate-90") %>
+    <%= render Ui::WallMarkComponent.new(
+          class: "size-10 transition-transform duration-300 group-hover/mark:rotate-90"
+        ) %>
   <% end %>
   <%# Its drawing alone; under the pointer or with the keyboard, it stretches over the page to show its name. %>
   <% sections.each do |section| %>
     <%= link_to helpers.section_path(section),
           data: { ink: section.ink, section: section.key },
           aria: { current: aria_current(section) },
-          class: "group/entry relative flex min-h-12 w-21 flex-1 items-center overflow-hidden border " \
+          class: "group/entry relative flex min-h-0 w-21 flex-1 items-center overflow-hidden border " \
                  "border-(--ink-edge) bg-(--ink-background) text-(--ink-text) transition-[width] duration-250 " \
+                 "motion-reduce:transition-none " \
                  "hover:z-1 hover:w-80 focus-visible:z-1 focus-visible:w-80 focus-visible:-outline-offset-4 " \
                  "active:bg-(--ink-background) aria-[current]:before:absolute aria-[current]:before:inset-y-0 " \
                  "aria-[current]:before:left-0 aria-[current]:before:w-2 aria-[current]:before:bg-(--ink-text)" do %>
