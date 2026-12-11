@@ -47,6 +47,10 @@ RSpec.describe "Equipment", type: :request do
 
     follow_redirect!
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Tous les mois · aujourd'hui")
+    # The next one in the bar of the sheet, to be done at once.
+    expect(response.parsed_body.at_css("section[aria-labelledby=next-task]").text.squish)
+      .to eq("Nettoyer le filtre aujourd'hui · Tous les mois")
+    expect(response.parsed_body.at_css("button[aria-label=\"C'est fait : Nettoyer le filtre\"]")).to be_present
     get today_path
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · aujourd'hui")
 

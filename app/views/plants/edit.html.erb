@@ -7,7 +7,13 @@
 
   <% unless @plant.archived? %>
     <%= button_to t(".archive"), plant_archive_path(@plant),
-          form: { class: "mt-6", data: confirm_data(t(".archive_confirm"), button: t(".archive")) },
+          form: {
+            class: "mt-6",
+            data: {
+              turbo_action: "replace", # "back" never comes back to this form
+              **confirm_data(t(".archive_confirm"), button: t(".archive"))
+            }
+          },
           class: button_class(:secondary, block: true) %>
   <% end %>
 </div>

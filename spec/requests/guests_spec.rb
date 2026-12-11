@@ -77,6 +77,25 @@ RSpec.describe "Guests", type: :request do
       expect(response.body).not_to include(task_occurrence_completion_path(task.pending_occurrence))
     end
 
+    it "sees the next task of an equipment in its bar, with neither its button nor the actions of the sheet" do
+      pool = create(:equipment, household:, name: "Piscine")
+      Tasks::Add.new.call(subject: pool, params: { title: "pH", due_on: 3.days.ago.to_date.iso8601 })
+      Members::SetGuestAccess.new.call(
+        member: guest,
+        params: { subjects: [ "Equipment:#{pool.id}", "Plant:#{ficus.id}" ], read_only: "1" }
+      )
+
+      [ equipment_path(pool), plant_path(ficus) ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok)
+        labels = response.parsed_body.css("[aria-label]").map { |element| element["aria-label"] }
+        expect(labels.grep(/\A(Modifier|Supprimer|C'est fait|J'ai arrosé|Marquer comme fait)/)).to be_empty, path
+      end
+      get equipment_path(pool)
+      expect(response.parsed_body.at_css("section[aria-labelledby=next-task]").text.squish)
+        .to eq("pH prévu il y a 3 j · Une fois")
+    end
+
     it "may neither do, postpone nor undo a task" do
       occurrence = ficus.tasks.sole.pending_occurrence
 

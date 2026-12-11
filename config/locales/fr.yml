@@ -466,13 +466,11 @@ fr:
         comments: "Échanges"
         history: "Historique"
       face_alt: "Photo de %{name}"
-      tasks: "Entretien"
       no_tasks: "Aucune tâche d'entretien pour l'instant."
       add_task: "Ajouter une tâche"
       add_task_label: "Tâche"
       no_notes: "Rien de noté pour l'instant."
       add_notes: "Ajouter ce qui est bon à savoir"
-      history: "Historique"
       no_history: "Rien de fait pour l'instant."
       edit: "Modifier"
     new:

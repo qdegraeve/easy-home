@@ -281,11 +281,11 @@ html[data-bridge-components~="push"] [data-push-supported] {
 .poster-ghost { --ink-a: var(--ink-b); opacity: 0.45; }
 .poster-number { color: #ff48b0; text-shadow: -0.03em 0.03em 0 color-mix(in srgb, #ffe100 50%, transparent); }
 
-/* The title next to the way back of a sheet (Ui::SheetHeadComponent): shown once its poster has scrolled away, where
-   the browser can tell. */
-.sheet-title { opacity: 0; }
+/* The title next to the way back of a sheet (Ui::SheetHeadComponent): shown once its poster has scrolled away, or
+   always where the browser cannot tell. */
 @supports (animation-timeline: scroll()) {
   .sheet-title {
+    opacity: 0;
     animation: sheet-title linear both;
     animation-timeline: scroll(root);
     animation-range: 60px 120px;

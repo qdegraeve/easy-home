@@ -337,8 +337,8 @@ Trois composants pour l'instant :
   non par l'app : la WebView n'ouvre le sélecteur de fichiers que sur un vrai geste de l'utilisateur dans la page, pas
   sur un clic déclenché depuis Kotlin.
 - **`menu`** : côté page, `data-controller="bridge--menu"` et des cibles `item` ; côté app, les entrées du menu ⋮,
-  dont le choix clique l'élément (sa confirmation s'affiche comme d'habitude). Utilisé pour Modifier, Archiver et
-  Supprimer d'une plante.
+  dont le choix clique l'élément (sa confirmation s'affiche comme d'habitude). Plus utilisé depuis la refonte
+  « affiches » (ADR 0027), où les actions sont dans la page ; il sera retiré avec la barre native.
 - **`push`** : les notifications (ADR 0012). Côté page, `data-controller="bridge--push"`, caché dans le layout de
   l'app et autour de la section « Téléphones » de la page Notifications. Côté app, `PushComponent` répond au message
   `token` par le jeton Firebase (sans jamais demander la permission), à `enable` après avoir demandé la permission
@@ -355,8 +355,7 @@ en charge par la barre native. Dans le navigateur, rien ne change : les élémen
 bouton ailleurs, il suffit des attributs dans la vue (et d'une icône dans `ICONS` de `ButtonComponent` si elle est
 nouvelle).
 
-Le menu ⋮ est renvoyé dès que les actions de la page changent ; sur la fiche plante, le bloc d'actions change d'id
-avec l'état (archivée ou non) pour qu'un rafraîchissement le remplace en entier. Une page rechargée de zéro
+Le menu ⋮ est renvoyé dès que les actions de la page changent. Une page rechargée de zéro
 (`WebFragment.onColdBootPageStarted`) oublie son bouton et son menu, qu'elle redéclare si elle en a encore. Testé dans
 un vrai navigateur qui joue le rôle de l'app (`spec/system/native_app_spec.rb`).
 

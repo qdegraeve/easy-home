@@ -52,7 +52,7 @@ module Ui
             "text-(--ink-text) active:bg-(--ink-background)",
             @current ? "h-14 text-lg tracking-tight" : "h-12 text-base"
           )
-        ) { safe_join([ @label, (tag.span(@count, class: "text-[13px]") if @count.positive?) ].compact) }
+        ) { safe_join([ @label, (tag.span(@count, class: "text-[13px]") if @count.positive?) ].compact, " ") }
       end
     end
   end

@@ -13,7 +13,7 @@ RSpec.describe Ui::SheetHeadComponent, type: :component do
     expect(page).to have_link("← Plantes", href: "/plants")
     expect(page).to have_content("Prochain arrosage : demain")
     expect(page).to have_css("nav[aria-label='Parties de la fiche'] a[aria-current=page]", text: "Soins")
-    expect(page).to have_css("nav a[data-turbo-action=replace]", text: "Photos3")
+    expect(page).to have_css("nav a[data-turbo-action=replace]", text: "Photos 3")
   end
 
   it "shows the photo in place of the drawing, and neither bar nor tabs without any" do
