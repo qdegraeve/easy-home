@@ -8,7 +8,9 @@
     ) do %>
   <%= render "wall/title", section: %>
   <% if late %>
-    <p class="mt-1 inline-block max-w-full truncate bg-danger px-2 text-sm text-white md:text-lg"><%= late.task.subject.name %></p>
+    <p class="mt-1 inline-block max-w-full truncate bg-danger px-2 text-sm text-white md:text-lg">
+      <%= late.task.subject.name %>
+    </p>
   <% else %>
     <p class="mt-1 text-sm md:text-lg"><%= t(".fine") %></p>
   <% end %>

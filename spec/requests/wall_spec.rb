@@ -75,6 +75,13 @@ RSpec.describe "Wall", type: :request do
     form = today.at_css("form[action='#{task_occurrences_batch_completion_path}']")
     expect(form.css("input[name='occurrence_ids[]']").map { |input| input["value"].to_i })
       .to match_array(TaskOccurrence.pending.ids)
+
+    # Back on the wall, where it was done.
+    fields = form.css("input[type=hidden]").each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |input, params|
+      params[input["name"].delete_suffix("[]")] << input["value"]
+    end
+    post form["action"], params: { occurrence_ids: fields["occurrence_ids"], return_to: fields["return_to"].first }
+    expect(response).to redirect_to(root_path)
   end
 
   it "says when nothing is left, tomorrow's tasks, the next of the house and what to buy" do
@@ -105,5 +112,18 @@ RSpec.describe "Wall", type: :request do
     expect(links).not_to include("Courses", "Infos", "Ajouter")
     expect(wall.text.squish).to include("Changer les draps")
     expect(wall.css("form")).to be_empty
+  end
+
+  it "shows nothing of another household" do
+    other = create(:household)
+    [ "2026-11-18", "2026-11-19" ].each do |date|
+      task = create(:task, household: other, title: "Tondre", template_key: nil)
+      task.occurrences.create!(due_at: Date.parse(date).in_time_zone)
+    end
+    create(:shopping_item, household: other, name: "Lait")
+    sign_in
+
+    expect(wall.text.squish).to include("Plus rien à faire", "Rien demain", "Rien à acheter")
+    expect(wall.text).not_to match(/Tondre|Lait/)
   end
 end

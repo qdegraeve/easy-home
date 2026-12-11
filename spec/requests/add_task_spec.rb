@@ -69,7 +69,8 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     page = response.parsed_body
     expect(page.at_css("input[name='task[due_on]']")["value"]).to eq("2026-12-12")
     expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_path(week: "2026-12-12"))
-    expect(page.css("header a").find { |link| link.text.include?("← Retour") }["href"]).to eq(agenda_path(week: "2026-12-12"))
+    back = page.css("header a").find { |link| link.text.include?("← Retour") }
+    expect(back["href"]).to eq(agenda_path(week: "2026-12-12"))
     expect(page.css("select#task-for optgroup").map { |group| group["label"] })
       .to eq([ "La maison", "Équipements", "Plantes" ])
     options = page.css("select#task-for option").map { |option| [ option.text, option["value"], option["selected"] ] }

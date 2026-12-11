@@ -25,7 +25,8 @@ RSpec.describe "Sheets", type: :request do
     vacuum, dishwasher = [ "Aspirateur", "Lave-vaisselle" ].map { |name| create(:equipment, household:, name:) }
     bins = create(:task, household:, title: "Sortir la poubelle jaune", template_key: nil)
     create(:task_occurrence, task: bins)
-    salt = create(:task, household:, title: "Sel", template_key: nil, recurrence_type: :on_demand, recurrence_config: {})
+    salt = create(:task, household:, title: "Sel", template_key: nil, recurrence_type: :on_demand,
+                         recurrence_config: {})
     sign_in
 
     expect_list_beside(plant_path(monstera), [ plant_path(aloe), plant_path(monstera) ])

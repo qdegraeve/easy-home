@@ -15,7 +15,7 @@ describe("stamp", () => {
   beforeEach(async () => {
     document.body.innerHTML = `
       <div data-controller="stamp">
-        <form data-action="turbo:before-fetch-request->stamp#hold"></form>
+        <form data-action="turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle"></form>
         <span data-stamp-target="stamp" hidden>Fait</span>
       </div>`
     application = Application.start()
@@ -38,6 +38,20 @@ describe("stamp", () => {
     expect(resume).not.toHaveBeenCalled()
     vi.advanceTimersByTime(STAMP_DURATION)
     expect(resume).toHaveBeenCalledOnce()
+  })
+
+  it("takes the stamp off when it could not be done", () => {
+    reduceMotion(true)
+    const end = (success) => {
+      const event = new CustomEvent("turbo:submit-end", { detail: { success } })
+      document.querySelector("form").dispatchEvent(event)
+    }
+
+    send(vi.fn())
+    end(true)
+    expect(document.querySelector("span").hidden).toBe(false)
+    end(false)
+    expect(document.querySelector("span").hidden).toBe(true)
   })
 
   it("does not wait when less motion is asked for", () => {

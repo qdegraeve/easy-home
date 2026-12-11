@@ -20,6 +20,11 @@ RSpec.describe "Sections", type: :request do
 
     get task_path(create(:plant, :watered, household: user.households.sole).watering_task)
     expect(lit_links).to eq([ [ "Plantes", "true" ] ])
+
+    task = create(:task, household: user.households.sole, subject: create(:equipment, household: user.households.sole))
+    photo = create(:photo, plant: nil, subject: task)
+    get task_photo_path(task, photo)
+    expect(lit_links).to eq([ [ "Équipements", "true" ] ])
   end
 
   it "lights Courses on the shopping list and on the sheet of an article" do

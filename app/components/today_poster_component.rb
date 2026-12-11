@@ -42,7 +42,9 @@ class TodayPosterComponent < ApplicationComponent
   end
 
   def done_params
-    item.occurrences.one? ? {} : { occurrence_ids: item.occurrences.map(&:id) }
+    return {} if item.occurrences.one?
+
+    { occurrence_ids: item.occurrences.map(&:id), return_to: helpers.request.fullpath }
   end
 
   def details_url

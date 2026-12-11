@@ -26,7 +26,7 @@ RSpec.describe TodayItem do
   end
 
   it "is due on the day of its oldest watering" do
-    late = [ occurrence("Basilic", due_at: 1.day.ago, watering: true), occurrence("Ail", due_at: 3.days.ago, watering: true) ]
+    late = [ 1, 3 ].map { |days| occurrence("Basilic", due_at: days.days.ago, watering: true) }
 
     expect(described_class.list(late).sole.due_on).to eq(3.days.ago.to_date)
   end

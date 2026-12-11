@@ -30,6 +30,17 @@ RSpec.describe "Home", type: :request do
       expect(response.body).to include("Aujourd&#39;hui", "Réglages")
     end
 
+    it "names the household of whom has several" do
+      user = create(:user, :with_household)
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+      get today_path
+      expect(response.parsed_body.at_css("main a[href='#{households_path}']")).to be_nil
+
+      create(:household_member, user:, household: create(:household, name: "Appartement"))
+      get today_path
+      expect(response.parsed_body.at_css("main a[href='#{households_path}']").text).to eq("Appartement")
+    end
+
     it "sends a user without household to the household form" do
       user = create(:user)
       post session_path, params: { email: user.email, password: "passwordpassword" }

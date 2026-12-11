@@ -21,7 +21,7 @@
           method: :post,
           params: done_params,
           aria: { label: t(".done_label", title:) },
-          form: { data: { action: "turbo:before-fetch-request->stamp#hold" } }
+          form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
         ) do %>
           <%= t(".done") %>
         <% end %>

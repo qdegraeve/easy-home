@@ -297,7 +297,6 @@ fr:
       nothing: "Rien de prévu"
   house:
     new:
-      back: "← Maison"
       title: "Ajouter"
       choose: "Que veux-tu ajouter ?"
       plant: "Une plante"
@@ -416,7 +415,6 @@ fr:
       empty_title: "Aucune info pour l'instant"
       empty_body: "Le Wi-Fi, le code du portail, le compteur d'eau."
       add: "Ajouter une info"
-      add_label: "Info"
     info:
       show: "Afficher"
       hide: "Masquer"
@@ -456,7 +454,6 @@ fr:
       title: "Équipements"
       empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
-      add_label: "Équipement"
     table:
       equipment: "Équipement"
       kind: "Type"
@@ -535,7 +532,6 @@ fr:
         other: "À venir · %{count}"
       empty: "Aucune tâche de la maison pour l'instant."
       add: "Ajouter une tâche"
-      add_label: "Tâche"
   history:
     show:
       title: "Historique"
@@ -949,7 +945,6 @@ fr:
       empty: "Aucune plante pour l'instant."
       no_location: "Sans emplacement"
       add: "Ajouter une plante"
-      add_label: "Plante"
       archived: "Plantes archivées · %{count}"
       locations: "Gérer les emplacements"
       to_review: "Analyse à revoir : le lieu a changé"

@@ -30,7 +30,7 @@ describe("escape", () => {
 
   it("leads one level up", () => {
     escape(document.body)
-    expect(Turbo.visit).toHaveBeenCalledWith("/plants")
+    expect(Turbo.visit).toHaveBeenCalledWith("/plants", { action: "replace" })
   })
 
   it("leaves Escape to a field and to an open dialog", () => {

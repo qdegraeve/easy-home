@@ -14,4 +14,9 @@ export default class extends Controller {
     event.preventDefault()
     setTimeout(() => event.detail.resume(), STAMP_DURATION)
   }
+
+  // Not done after all (no network): the poster stays, without its stamp.
+  settle(event) {
+    if (!event.detail.success) this.stampTarget.hidden = true
+  }
 }

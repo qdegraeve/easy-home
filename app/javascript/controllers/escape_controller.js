@@ -10,6 +10,6 @@ export default class extends Controller {
     if (document.querySelector("dialog[open]")) return
     if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return
 
-    Turbo.visit(this.urlValue)
+    Turbo.visit(this.urlValue, { action: "replace" })
   }
 }

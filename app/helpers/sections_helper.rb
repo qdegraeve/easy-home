@@ -42,7 +42,8 @@ module SectionsHelper
 
   # A task, its photos and its comments belong to the section of what they are about.
   def current_section
-    subject = @task&.subject || @subject
+    subject = @task || @subject
+    subject = subject.subject if subject.is_a?(Task)
     return Section.find(:plants) if subject.is_a?(Plant)
     return Section.find(:equipment) if subject.is_a?(Equipment)
 

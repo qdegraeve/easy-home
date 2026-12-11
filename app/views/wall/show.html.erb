@@ -2,7 +2,6 @@
   <%# "C'est fait" comes back here: morph the page. %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<% content_for(:wall, "true") %>
 <h1 class="sr-only"><%= page_title t(".title") %></h1>
 
 <%# 4 columns on a phone, 8 on a computer; the posters fill the screen, then scroll (Wall::Layout). %>
