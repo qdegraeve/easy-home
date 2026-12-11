@@ -1,37 +1,50 @@
 <%= render Ui::PosterComponent.new(
       ink:,
       drawing_text: title,
-      drawing_class: "right-[-5%] bottom-[-6%] h-[62%] aspect-square",
+      drawing_class: class_names("bottom-[-6%] aspect-square",
+                                 details ? "right-[-8%] h-1/2 max-[359px]:right-[-18%] md:right-[2%] md:h-4/5" : "right-[-5%] h-[62%]"),
       href:,
       label:,
       **attributes
     ) do |poster| %>
   <div class="flex h-full flex-col gap-1" data-controller="stamp">
+    <% if count.between?(2, TodayPosterComponent::MAX_PIPS) %>
+      <%# Where this poster is among the others, on a phone (the list under them says the same). %>
+      <div class="mb-1 flex gap-1.5 lg:hidden" aria-hidden="true">
+        <% count.times do |position| %>
+          <span class="<%= class_names("h-2.5 rounded-full border-2 border-current",
+                                       position == index ? "w-7" : "w-2.5") %>"></span>
+        <% end %>
+      </div>
+    <% end %>
     <p class="<%= class_names("self-start text-base md:text-2xl", "bg-danger px-3 text-white": item.late?) %>">
       <%= render DueLabelComponent.new(due_at: item.due_on, plain: true) %>
     </p>
-    <div class="min-h-0 w-[72%] flex-1 md:w-[85%] [container-type:size]">
+    <div class="<%= details ? "min-h-20" : "min-h-0" %> w-[72%] flex-1 md:w-[85%] [container-type:size]">
       <p class="leading-[.86] tracking-tighter text-balance" style="<%= title_style %>"><%= title %></p>
     </div>
-    <% if can_do %>
+    <% if can_do || details %>
       <div class="relative z-10 flex flex-wrap items-center gap-x-4">
-        <%= render Ui::ButtonComponent.new(
-          variant: :on_ink,
-          href: done_url,
-          method: :post,
-          params: done_params,
-          aria: { label: t(".done_label", title:) },
-          form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
-        ) do %>
-          <%= t(".done") %>
+        <% if can_do %>
+          <%= render Ui::ButtonComponent.new(
+            variant: :on_ink,
+            href: done_url,
+            method: :post,
+            params: done_params,
+            aria: { label: t(".done_label", title:) },
+            form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
+          ) do %>
+            <%= t(".done") %>
+          <% end %>
         <% end %>
         <% if details %>
-          <% if item.occurrences.one? %>
+          <% if can_do && item.occurrences.one? %>
             <%= button_to t("task_row_component.postpone_button"),
                   helpers.task_occurrence_postponement_path(item.occurrence),
+                  aria: { label: t(".postpone_label", title:) },
                   class: "min-h-12 underline underline-offset-4" %>
           <% end %>
-          <%= link_to t(".details"), details_url,
+          <%= link_to t(".details"), details_url, aria: { label: t(".details_label", title:) },
                 class: "inline-flex min-h-12 items-center underline underline-offset-4" %>
         <% end %>
       </div>

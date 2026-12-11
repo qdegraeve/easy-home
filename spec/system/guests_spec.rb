@@ -95,7 +95,7 @@ RSpec.describe "Guests", type: :system do
       expect(page).to have_content("Ficus")
       expect(page).to have_no_button("J'ai arrosé : Ficus")
     end
-    click_on "Ficus"
+    within("section[aria-labelledby=due-today]") { click_on "Ficus" }
     expect(page).to have_content("Arrosage")
     expect(page).to have_no_button("J'ai arrosé")
   end

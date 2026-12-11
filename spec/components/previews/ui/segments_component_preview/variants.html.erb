@@ -1,0 +1,4 @@
+<%= render Ui::SegmentsComponent.new(label: "Vues") do |segments| %>
+  <% segments.with_segment(text: "Aujourd'hui", href: "#", current: true) %>
+  <% segments.with_segment(text: "Historique", href: "#") %>
+<% end %>

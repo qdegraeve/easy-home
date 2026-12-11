@@ -36,7 +36,7 @@ RSpec.describe "Equipment", type: :system do
 
     open_section("Aujourd'hui")
     expect(page).to have_content(/Nettoyer le filtre\s+Clim de la chambre · aujourd'hui/)
-    click_link "Nettoyer le filtre"
+    within("section[aria-labelledby=due-today]") { click_link "Nettoyer le filtre" }
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s # sent once chosen
     expect(page).to have_content("Photo ajoutée.")

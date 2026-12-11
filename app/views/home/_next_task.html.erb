@@ -1,0 +1,5 @@
+<%# locals: (occurrence:) %>
+<% task = occurrence.task %>
+<%= t("home.show.next_task",
+      what: task.watering? ? t("home.show.water_plant", name: task.subject.name) : task.title) %>
+<%= render DueLabelComponent.new(due_at: occurrence.due_at, plain: true) %>
