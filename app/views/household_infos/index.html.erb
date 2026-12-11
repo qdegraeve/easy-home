@@ -2,7 +2,8 @@
   <%# A value shown by "Afficher" must not come back from a snapshot of the page (back, preview). %>
   <%= turbo_exempts_page_from_cache %>
 <% end %>
-<% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_household_info_path) if policy(HouseholdInfo.new(household: @household)).create?) ]) %>
+<% add = add_action(t(".add"), new_household_info_path) if policy(HouseholdInfo.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
 <p class="text-sm text-muted"><%= @household.name %></p>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">

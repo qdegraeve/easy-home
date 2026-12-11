@@ -1,4 +1,5 @@
-<% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_equipment_path) if policy(Equipment.new(household: @household)).create?) ]) %>
+<% add = add_action(t(".add"), new_equipment_path) if policy(Equipment.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
 
 <div class="mt-6 space-y-6 lg:max-w-4xl">
   <%# On a computer, a table instead of the list. %>

@@ -1,5 +1,6 @@
 <div class="max-w-2xl lg:max-w-4xl">
-  <% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_plant_path) if policy(Plant.new(household: @household)).create?) ]) %>
+  <% add = add_action(t(".add"), new_plant_path) if policy(Plant.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
   <p class="text-sm text-muted"><%= t(".count", count: @plants.size) %></p>
 
   <% if @plants.empty? %>

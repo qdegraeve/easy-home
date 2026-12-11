@@ -2,7 +2,9 @@
   aria-label="<%= t(".label") %>"
   class="fixed inset-y-0 left-0 z-30 hidden w-21 flex-col overflow-y-auto bg-[#16247a] text-[#fff3d1] md:flex"
 >
-  <%= link_to helpers.root_path, class: "grid min-h-22 shrink-0 place-items-center", aria: { label: t("sections.wall") } do %>
+  <%= link_to helpers.root_path,
+        class: "grid min-h-22 shrink-0 place-items-center",
+        aria: { label: t("sections.wall") } do %>
     <%= render Ui::WallMarkComponent.new(class: "size-10") %>
   <% end %>
   <% sections.each do |section| %>

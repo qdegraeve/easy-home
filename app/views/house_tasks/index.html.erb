@@ -1,4 +1,5 @@
-<% page_banner(t(".title"), actions: [ (add_action(t(".add"), new_task_path) if policy(Task.new(household: @household)).create?) ]) %>
+<% add = add_action(t(".add"), new_task_path) if policy(Task.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
   <%= render Ui::GroupComponent.new(title: t(".tasks", count: @tasks.size), id: "house-tasks") do |group| %>
