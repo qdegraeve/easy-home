@@ -33,5 +33,5 @@ sans être notée ici comme une concession, à valider.
 
 | Version | Concession | Pourquoi | Validée |
 |---|---|---|---|
-| 02 | Sur téléphone, le mois montre des carrés de couleur au lieu de titres coupés. Le jour touché se lit en dessous. | Le texte coupé en 10 px est illisible. | non |
-| 02 | Sur téléphone, la fiche d'un jour du mois ne s'ouvre plus dans un volet. | Elle est déjà sous la grille. | non |
+| 02 | Sur téléphone, le mois montre des carrés de couleur au lieu de titres coupés. Le jour touché se lit en dessous. | Le texte coupé en 10 px est illisible. | oui |
+| 02 | Sur téléphone, la fiche d'un jour du mois ne s'ouvre plus dans un volet. | Elle est déjà sous la grille. | oui |
