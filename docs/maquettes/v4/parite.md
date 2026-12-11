@@ -37,11 +37,13 @@ sans être notée ici comme une concession, à valider.
 |---|---|---|---|
 | 02 | Sur téléphone, le mois montre des carrés de couleur au lieu de titres coupés. Le jour touché se lit en dessous. | Le texte coupé en 10 px est illisible. | oui |
 | 02 | Sur téléphone, la fiche d'un jour du mois ne s'ouvre plus dans un volet. | Elle est déjà sous la grille. | oui |
-| 03 | Sur ordinateur, au-delà de treize rubriques, les dernières ne sont que sur le mur. | Une colonne d'icônes sans nom ne se lit pas. | - |
+| 03 | Sur ordinateur, au-delà de treize rubriques, les dernières ne sont que sur le mur. | Une colonne d'icônes sans nom ne se lit pas. | oui |
 
 ## À décider avant de coder
 
-- **Android** : le bouton « + » natif disparaît au profit de celui du bandeau, ou l'inverse. Le menu « ⋮ » et l'écran des
-  notifications refusées restent à dessiner.
-- **Tablette** et téléphone couché : pas dessinés.
+- **Android, bouton « + »** : décidé, celui du bandeau remplace le bouton natif.
+- **Android, menu « ⋮ »** : proposé, le supprimer. Ses actions (modifier, archiver, supprimer, photo de couverture) sont
+  déjà dans les pages. À la fabrication, revoir l'ADR 0014.
+- **Android, notifications refusées** : l'écran reste à dessiner.
+- **Écrans de taille moyenne** (tablette, téléphone à l'horizontale) : seulement si le foyer s'en sert.
 - **Cuisine** : l'esquisse sert à éprouver le système, son contenu reste à définir.
