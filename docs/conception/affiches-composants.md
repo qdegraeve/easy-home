@@ -1,6 +1,6 @@
 # Les affiches : architecture en composants
 
-- Statut : **proposée** le 11 décembre 2026. Un ADR la remplacera au moment de coder.
+- Statut : **validée** le 11 décembre 2026 (ADR 0027).
 - Maquette : [`docs/maquettes/v4/`](../maquettes/v4/README.md), règles visuelles dans
   [`systeme.md`](../maquettes/v4/systeme.md).
 
@@ -133,6 +133,37 @@ Section.new(key: :kitchen, ink: :orange, poster: KitchenPosterComponent, size: :
 Ajouter la cuisine revient à écrire cette ligne, une affiche (qui porte son lien) et ses pages. L'arrangement de chacun se garde en base ; une
 rubrique inconnue de cet arrangement se range avant Réglages.
 
+## Une chose, un geste
+
+Retour du propriétaire : la galerie de photos n'est pas la même dans une plante et dans un équipement. La cause est
+dans le code : deux contrôleurs et deux visionneuses (`plants/photos`, `subject_photos`). Dans un équipement ou une
+tâche, on ne peut ni glisser d'une photo à l'autre, ni changer la date ; après une suppression, on ressort de la galerie
+au lieu de passer à la photo suivante.
+
+La règle : **une même chose s'ouvre, se parcourt et se ferme partout de la même façon.** Deux écrans qui montrent la même
+chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la spec.
+
+| Chose | Partout pareil |
+|---|---|
+| Photo | Grille, toucher pour agrandir, glisser pour la suivante, mêmes icônes (couverture si elle existe, date, corbeille) |
+| Ajouter une photo | Même bouton, même attente, même erreur |
+| Fiche | Affiche en haut, crayon et corbeille au même endroit, bouton d'action, onglets dans le même ordre |
+| Onglets | Même composant, l'adresse suit l'onglet, « retour » quitte la fiche et non l'onglet |
+| Commentaires | Même fil, crayon et corbeille sur les siens |
+| Ligne | Toucher la ligne ouvre, l'action est à droite |
+| Formulaire | Plein écran ou volet, « Annuler » à gauche, « Enregistrer » à droite, erreur sous le champ |
+| Supprimer | Confirmation si c'est définitif, sinon « Annuler » dans le message |
+| Revenir | La croix ou « retour » ramène exactement d'où l'on vient, à la même hauteur |
+
+Une exception demande une raison écrite ici. Aujourd'hui, une seule : une tâche et un équipement n'ont pas de photo de
+couverture choisie, donc pas d'étoile.
+
+**Preuve** : chaque chose partagée a un groupe d'exemples RSpec (`it_behaves_like "a photo gallery"`), joué pour chaque
+sujet. Une plante qui gagne un geste sans l'équipement fait échouer la CI.
+
+**Fluidité** : d'un écran à l'autre, l'affiche touchée devient l'en-tête de la page et la vignette devient la photo (View
+Transitions, déjà utilisées dans Maison). Coupées si l'appareil demande moins de mouvement.
+
 ## Ce qui garde l'uniformité
 
 - **Une galerie** : les previews de ViewComponent, déjà incluses, montrent chaque brique dans chaque variante, jour et
@@ -152,7 +183,7 @@ Une branche d'intégration `refonte/affiches`, pour que l'app ne soit jamais à 
 | 1 | Encres, police, dessins, `ApplicationComponent`, galerie, premières briques (bouton, icône, puce, vignette) |
 | 2 | Ligne, groupe, bandeau, état vide, form builder |
 | 3 | Mur, colonne, liste des rubriques, nuit |
-| 4 | Fiche, volet, affiche, photos et commentaires |
+| 4 | Fiche, volet, affiche, commentaires, **une seule galerie de photos** pour tous les sujets |
 | 5 | Aujourd'hui, tâches, historique |
 | 6 | Agenda |
 | 7 | Courses |
