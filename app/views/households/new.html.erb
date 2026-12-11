@@ -1,4 +1,10 @@
-<% sheet_head(t(".title"), back: ([ t(".back"), households_path ] if current_household), ink: :sky, drawing: :house, subtitle: t(".intro")) %>
+<% sheet_head(
+     t(".title"),
+     back: ([ t(".back"), households_path ] if current_household),
+     ink: :sky,
+     drawing: :house,
+     subtitle: t(".intro")
+   ) %>
 
 <div class="mx-auto max-w-sm md:mx-0">
   <%= form_with model: @household, class: "space-y-4" do |form| %>

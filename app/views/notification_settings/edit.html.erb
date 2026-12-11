@@ -12,9 +12,11 @@
         <%= f.check_box :digest_enabled %>
       <% end %>
       <%# A refinement of the digest. %>
-      <%= render Ui::OptionComponent.new(title: t(".critical_only"), help: t(".critical_only_help")) do %>
-        <%= f.check_box :critical_only %>
-      <% end %>
+      <div class="pl-9">
+        <%= render Ui::OptionComponent.new(title: t(".critical_only"), help: t(".critical_only_help")) do %>
+          <%= f.check_box :critical_only %>
+        <% end %>
+      </div>
     </div>
 
     <div>

@@ -22,12 +22,12 @@
   --color-action-soft: #f1e7cf;
   --color-sun: #16247a;
   --color-sun-soft: #ffe100;
-  --color-alert: #d1142a;
+  --color-alert: #c4122a;
   --color-alert-soft: #ffdfd6;
   /* Dark by day and by night: the rail, the photo viewer, what veils a page or a photo. */
   --color-dark: #16247a;
   /* The background of what is late or dangerous, under white text, by day and by night. */
-  --color-danger: #d1142a;
+  --color-danger: #c4122a;
   --color-warn: #7a4300;
   --color-warn-soft: #ffd9b0;
   --color-plants: #16247a;
@@ -340,7 +340,7 @@ html[data-bridge-components~="push"] [data-push-supported] {
   border: 9px solid;
   border-radius: 1rem;
   background: #fff8e8;
-  color: #d1142a;
+  color: #c4122a;
   font-size: clamp(3.5rem, 9vw, 7rem);
   line-height: 1;
   letter-spacing: -0.03em;

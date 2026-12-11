@@ -1,6 +1,6 @@
-<%# In the Android app, the web header is hidden: its links live here until the native tabs and menu (UX review).
+<%# Without a household yet, nothing else leads out of its form. In the Android app, the web header is hidden: its links live here until the native tabs and menu (UX review).
     Shown at the bottom of the home page, and of the first household form (no other way out of it). %>
-<% if hotwire_native_app? %>
+<% if hotwire_native_app? || current_household.nil? %>
   <nav aria-label="<%= t(".label") %>" class="mt-10 flex flex-wrap items-center gap-2 border-t-2 border-line pt-4">
     <%= link_to(
       t(".notifications"),
