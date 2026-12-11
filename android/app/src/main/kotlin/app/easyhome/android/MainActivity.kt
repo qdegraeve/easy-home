@@ -57,7 +57,11 @@ class MainActivity : HotwireActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val path = PushNotifications.pathOf(intent) ?: return
-        val navigator = delegate.currentNavigator ?: return
+        val navigator = delegate.currentNavigator
+        if (navigator == null) {
+            pendingNotificationPath = path // not ready yet: onNavigatorReady opens it
+            return
+        }
         navigator.clearAll {
             if (path == "/") {
                 navigator.currentDestination?.refresh(displayProgress = false)

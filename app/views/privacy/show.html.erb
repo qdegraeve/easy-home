@@ -1,4 +1,9 @@
-<% sheet_head(t(".title"), back: nil, ink: :cream, drawing: :note) %>
+<% sheet_head(
+     t(".title"),
+     back: [ t(".back"), authenticated? ? edit_account_path : new_session_path ],
+     ink: :cream,
+     drawing: :note
+   ) %>
 
 <div class="max-w-2xl space-y-8">
   <p><%= t(".intro") %></p>
