@@ -75,7 +75,8 @@ RSpec.describe "Plants", type: :request do
       create(:photo, plant: basilic)
       menthe = create(:plant, :watered, household:, name: "Menthe", location: terrasse)
       menthe.update!(cover_photo: create(:photo, plant: menthe))
-      create(:plant, :watered, household:, name: "Ficus", location: salon, interval_days: 3)
+      create(:plant, :watered, household:, name: "Ficus", location: salon, interval_days: 3,
+                               last_watered_at: 4.days.ago)
       create(:plant, :watered, household:, name: "Aloe")
       sign_in(user)
 
@@ -96,7 +97,8 @@ RSpec.describe "Plants", type: :request do
       expect(response.parsed_body.at_css("section li svg")).to be_present
 
       queries = count_queries { get plants_path }
-      create(:photo, plant: create(:plant, :watered, household:, name: "Lierre", location: salon))
+      due = { interval_days: 1, last_watered_at: 2.days.ago }
+      create(:photo, plant: create(:plant, :watered, household:, name: "Lierre", location: salon, **due))
       expect(count_queries { get plants_path }).to eq(queries)
     end
 

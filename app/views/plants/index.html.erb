@@ -27,7 +27,7 @@
 <% end %>
 
 <% if @archived_plants.any? %>
-  <details class="group/fold mt-8">
+  <details id="archived-plants" class="group/fold mt-8">
     <summary class="<%= summary_class %>">
       <%= t(".archived", count: @archived_plants.size) %><%= summary_chevron %>
     </summary>
