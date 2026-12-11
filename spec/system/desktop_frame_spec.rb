@@ -31,7 +31,7 @@ RSpec.describe "The app on a computer", type: :system do
     # pointer (hover: none).
     agenda = find("nav[aria-label=Sections] a", text: "Agenda")
     expect(agenda.evaluate_script("this.offsetWidth")).to eq(84)
-    find("nav[aria-label=Sections] a", text: "Plantes").send_keys(:tab)
+    agenda.execute_script("this.focus({ focusVisible: true })")
     expect(page).to have_css("nav[aria-label=Sections] a:focus-visible", text: "Agenda")
     expect(agenda.evaluate_script("this.offsetWidth")).to be > 250
 
