@@ -9,18 +9,18 @@
 
     <div>
       <%= label_tag "household_member_email", HouseholdMember.human_attribute_name(:email),
-            class: "block text-sm font-semibold" %>
+            class: "block font-extrabold" %>
       <%= email_field_tag "household_member[email]", @email, id: "household_member_email", required: true,
-            autocomplete: "off", class: "mt-1 w-full rounded-xl border border-field px-3 py-3" %>
+            autocomplete: "off", class: "mt-1 w-full" %>
       <p class="mt-1 text-[13px] text-muted"><%= t(".email_help") %></p>
     </div>
 
     <div>
-      <%= form.label :invitee_name, class: "block text-sm font-semibold" %>
+      <%= form.label :invitee_name, class: "block font-extrabold" %>
       <%= form.text_field(
         :invitee_name,
         placeholder: t(".invitee_name_placeholder"),
-        class: "mt-1 w-full rounded-xl border border-field px-3 py-3"
+        class: "mt-1 w-full"
       ) %>
       <p class="mt-1 text-[13px] text-muted"><%= t(".invitee_name_help") %></p>
     </div>

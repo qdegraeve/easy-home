@@ -1,0 +1,6 @@
+<% Ui::Inks::NAMES.each do |ink| %>
+  <%= render Ui::BannerComponent.new(title: "Équipements", ink:, home_url: "#", home_label: "Le mur") do |banner| %>
+    <% banner.with_action { render(Ui::ButtonComponent.new(variant: :on_ink)) { "+" } } %>
+  <% end %>
+<% end %>
+<%= render Ui::BannerComponent.new(title: "Monstera", ink: :green, back_url: "#", back_label: "Plantes") %>

@@ -1,6 +1,6 @@
 <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
-<%= render ListGroupComponent.new do |group| %>
+<%= render Ui::GroupComponent.new do |group| %>
   <% @households.each do |household| %>
     <% group.with_row do %>
       <div class="flex min-h-14 items-center justify-between gap-3 px-3 py-2">

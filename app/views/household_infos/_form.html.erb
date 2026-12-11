@@ -6,21 +6,21 @@
   <% if info.new_record? %><%= f.hidden_field :kind %><% end %>
 
   <div>
-    <%= f.label :title, class: "block text-sm font-semibold" %>
+    <%= f.label :title, class: "block font-extrabold" %>
     <%= f.text_field :title, required: true, maxlength: 100,
-          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+          class: "mt-1 w-full" %>
   </div>
   <% if kind.detail %>
     <div>
-      <%= f.label :detail, kind.detail_label, class: "block text-sm font-semibold" %>
+      <%= f.label :detail, kind.detail_label, class: "block font-extrabold" %>
       <%= f.text_area :detail, rows: 2, maxlength: HouseholdInfo::DETAIL_MAX,
-            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+            class: "mt-1 w-full" %>
     </div>
   <% end %>
   <div>
-    <%= f.label :value, kind.value_label, class: "block text-sm font-semibold" %>
+    <%= f.label :value, kind.value_label, class: "block font-extrabold" %>
     <%= f.text_field :value, maxlength: HouseholdInfo::VALUE_MAX, autocomplete: "off", spellcheck: false, autocapitalize: "none", autocorrect: "off",
-          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3 font-mono" %>
+          class: "mt-1 w-full font-mono" %>
   </div>
   <label class="flex items-start gap-3">
     <%= f.check_box :sensitive, class: "mt-1 size-5 accent-action", aria: { describedby: "sensitive-help" } %>

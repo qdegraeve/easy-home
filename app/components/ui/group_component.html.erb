@@ -1,0 +1,18 @@
+<section <%= tag.attributes(aria: { labelledby: id }) if title %>>
+  <% if title %>
+    <%= content_tag(heading, id:, class: HEADINGS.fetch(heading)) do %>
+      <% if icon %><%= render IconComponent.new(icon, class: icon_class) %><% end %>
+      <%= title %>
+    <% end %>
+  <% end %>
+  <% if rows? %>
+    <%# The rows reach the edges of the group, whatever they hold. %>
+    <ul class="divide-y-2 divide-line border-y-2 border-line [&>li>*]:px-0">
+      <% rows.each do |row| %>
+        <li><%= row %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= content %>
+  <% end %>
+</section>

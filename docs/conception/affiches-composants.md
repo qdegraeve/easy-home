@@ -21,7 +21,7 @@ But : poser le nouveau design une seule fois, et que tout écran, présent ou fu
 | Bloc qui en contient d'autres | **ViewComponent avec des slots** |
 | Mise en page propre à une seule page | **Partial** |
 | Réponse Turbo Stream | Le composant lui-même, rendu par le stream |
-| Champ de formulaire | **Form builder** Rails, pour garder `form_with` et les erreurs du modèle |
+| Champ de formulaire | Le champ Rails ordinaire : son apparence est posée une fois dans la feuille de style, sans classe à écrire |
 
 ViewComponent est déjà dans l'app. Par rapport à un partial, il exige ses arguments, garde les conditions en Ruby et se
 teste seul en quelques millisecondes. Un partial reste plus simple pour ce qui ne sert qu'une fois.
@@ -57,7 +57,6 @@ espace) et c'est tout. Une spec la fait respecter (voir plus bas).
 | `SheetComponent` | un `Poster`, slots `bar` et `tabs` | onglets sur téléphone, colonnes sur ordinateur |
 | `PanelComponent` | contenu, croix collante | côté, plein écran |
 | `EmptyStateComponent`, `NoteComponent`, `ToastComponent`, `ConfirmComponent` | texte, action | |
-| `FormBuilder` | libellé, champ, aide, erreur | |
 
 `IconButtonComponent` refuse de s'afficher sans libellé : l'icône seule reste lisible par un lecteur d'écran.
 
@@ -153,7 +152,7 @@ chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la
 | Onglets | Même composant, l'adresse suit l'onglet, « retour » quitte la fiche et non l'onglet |
 | Commentaires | Même fil, crayon et corbeille sur les siens |
 | Ligne | Toucher la ligne ouvre, l'action est à droite |
-| Formulaire | Plein écran ou volet, « Annuler » à gauche, « Enregistrer » à droite, erreur sous le champ |
+| Formulaire | Plein écran ou volet, « Annuler » à gauche, « Enregistrer » à droite, champ refusé encadré de rouge, message en haut |
 | Supprimer | Confirmation si c'est définitif, sinon « Annuler » dans le message |
 | Revenir | La croix ou « retour » ramène exactement d'où l'on vient, à la même hauteur |
 
@@ -183,7 +182,7 @@ Une branche d'intégration `refonte/affiches`, pour que l'app ne soit jamais à 
 | PR | Contenu |
 |---|---|
 | 1 | Encres, police, dessins, `ApplicationComponent`, galerie, premières briques (bouton, icône, puce, vignette) |
-| 2 | Ligne, groupe, bandeau, état vide, form builder |
+| 2 | Ligne, groupe, bandeau, état vide, champs, couleurs posées sur toute l'app |
 | 3 | Mur, colonne, liste des rubriques, nuit |
 | 4 | Fiche, volet, affiche, commentaires, **une seule galerie de photos** pour tous les sujets |
 | 5 | Aujourd'hui, tâches, historique |

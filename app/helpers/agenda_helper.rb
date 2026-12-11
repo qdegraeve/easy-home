@@ -35,7 +35,7 @@ module AgendaHelper
     pets: "bg-pets-soft text-pets",
     gear: "bg-gear-soft text-gear",
     probable: "border border-dashed border-field text-muted",
-    late: "bg-alert text-white",
+    late: "bg-danger text-white",
     closed: "bg-subtle text-muted line-through"
   }.freeze
   CHIP_ORDER = %i[late due planned probable missed done].freeze

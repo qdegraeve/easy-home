@@ -3,7 +3,7 @@
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
   <div class="mt-6">
-    <%= render ListGroupComponent.new(title: t(".choose"), id: "add") do |group| %>
+    <%= render Ui::GroupComponent.new(title: t(".choose"), id: "add") do |group| %>
       <% [ [ :sprout, :plants, ".plant", ".plant_hint", new_plant_path ],
            [ :wrench, :gear, ".equipment", ".equipment_hint", new_equipment_path ],
            [ :house, :house, ".task", ".task_hint", new_task_path ],

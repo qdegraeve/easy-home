@@ -1,7 +1,7 @@
 <%# locals: (equipment:, next_due:, current:) %>
 <%# The equipment as a column, on a computer, beside the sheet of one of them (current: marked). %>
 <h2 class="text-xl font-bold"><%= t("equipment.index.title") %></h2>
-<ul class="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+<ul class="mt-4 divide-y-2 divide-line border-y-2 border-line">
   <% equipment.each do |item| %>
     <li>
       <%= link_to equipment_path(item), class: inventory_row_class(item == current),

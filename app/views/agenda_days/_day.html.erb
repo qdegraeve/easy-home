@@ -19,7 +19,7 @@
   <% { done: day.done, not_done: day.not_done }.each do |kind, entries| %>
     <% next if entries.empty? %>
     <% id = "day-#{kind.to_s.dasherize}" %>
-    <%= render ListGroupComponent.new(title: t("agenda_days.show.#{kind}", count: entries.size), id:) do |group| %>
+    <%= render Ui::GroupComponent.new(title: t("agenda_days.show.#{kind}", count: entries.size), id:) do |group| %>
       <% entries.each do |entry| %>
         <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
       <% end %>
@@ -27,7 +27,7 @@
   <% end %>
 
   <% if day.planned.any? %>
-    <%= render ListGroupComponent.new(title: t("agenda_days.show.other"), id: "day-planned") do |group| %>
+    <%= render Ui::GroupComponent.new(title: t("agenda_days.show.other"), id: "day-planned") do |group| %>
       <% planned_rows(day.planned).each do |row| %>
         <% group.with_row do %>
           <%= link_to planned_row_path(row),

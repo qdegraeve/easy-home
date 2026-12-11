@@ -11,15 +11,15 @@
       </ul>
     <% end %>
 
-    <%= form.label :name, class: "block text-sm font-semibold" %>
+    <%= form.label :name, class: "block font-extrabold" %>
     <%= form.text_field(
       :name,
       required: true,
       autofocus: true,
       placeholder: t(".name_placeholder"),
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
-    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
+    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
   <% end %>
 </div>
 

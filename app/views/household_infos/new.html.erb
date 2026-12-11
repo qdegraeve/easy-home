@@ -7,7 +7,7 @@
       <%= render "form", info: @info, url: household_infos_path, method: :post, submit: t(".submit") %>
     <% else %>
       <%# Which kind first: it gives the labels of the form and whether the value is sensitive by default. %>
-      <%= render ListGroupComponent.new(title: t(".choose"), id: "info-kinds") do |group| %>
+      <%= render Ui::GroupComponent.new(title: t(".choose"), id: "info-kinds") do |group| %>
         <% Catalogue.info_kinds.each do |kind| %>
           <% group.with_row do %>
             <%= link_to new_household_info_path(kind: kind.key),

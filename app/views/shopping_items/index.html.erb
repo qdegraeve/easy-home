@@ -81,7 +81,7 @@
               action: "input->shopping-autocomplete#search keydown->shopping-autocomplete#navigate " \
                       "blur->shopping-autocomplete#close"
             },
-            class: "min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-paper px-4" %>
+            class: "min-h-12 min-w-0 flex-1" %>
       <button type="submit" class="<%= button_class(:primary) %> px-4" aria-label="<%= t(".add") %>">
         <%= icon(:plus, size: 22) %>
       </button>
@@ -100,7 +100,7 @@
      class="-mt-4 rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert-text"></p>
   <%# Checks made without network, sent when it is back: said while they wait, in view when scrolling the shop. %>
   <p role="status" hidden data-background-submit-target="waiting"
-     class="sticky top-2 z-10 mx-auto -mt-4 w-fit rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white
+     class="sticky top-2 z-10 mx-auto -mt-4 w-fit rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper
             shadow-lg"></p>
 
   <%# Shown while no store shown has an article: kept in the page, the chip chosen tells. %>
@@ -109,7 +109,7 @@
   <%# On a computer, the empty columns of the stores say it already. %>
   <%= tag.div hidden: shown.any? { |group| group.aisles.any? }, data: { store_filter_target: "empty" },
         class: { "lg:hidden": @columns.any? } do %>
-    <%= render EmptyStateComponent.new(
+    <%= render Ui::EmptyStateComponent.new(
           icon: :shopping_cart,
           title: tag.span(empty_title, data: { store_filter_target: "emptyTitle" }),
           text: t(".empty_body")
@@ -150,7 +150,7 @@
             data: { action: "basket#open", "basket-target": "button" },
             class: [
               "fixed right-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold",
-              "text-white shadow-lg lg:hidden",
+              "text-paper shadow-lg lg:hidden",
               show_tabs? ? "bottom-20" : "bottom-4"
             ] do %>
         <%= icon(:shopping_cart, size: 20) %><%= t(".basket_button") %>
@@ -216,7 +216,7 @@
       <span class="font-medium" data-name></span>
     </li>
   </template>
-  <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-surface empty:hidden"
+  <ul class="divide-y-2 divide-line border-y-2 border-line empty:hidden"
       data-background-submit-target="pendingList" aria-label="<%= t(".pending") %>"></ul>
 
   <% if @stores.any? %>

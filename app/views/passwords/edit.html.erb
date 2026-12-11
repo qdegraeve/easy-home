@@ -2,26 +2,26 @@
   <h1 class="mb-6 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
 
   <%= form_with url: password_path(params[:token]), method: :put, class: "space-y-4" do |form| %>
-    <%= form.label :password, t(".password_placeholder"), class: "block text-sm font-semibold" %>
+    <%= form.label :password, t(".password_placeholder"), class: "block font-extrabold" %>
     <%= form.password_field(
       :password,
       required: true,
       autocomplete: "new-password",
       placeholder: t(".password_placeholder"),
       maxlength: 72,
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
     <p class="text-[13px] text-muted"><%= t("passwords.rule") %></p>
     <%= form.label :password_confirmation, t(".password_confirmation_placeholder"),
-          class: "block text-sm font-semibold" %>
+          class: "block font-extrabold" %>
     <%= form.password_field(
       :password_confirmation,
       required: true,
       autocomplete: "new-password",
       placeholder: t(".password_confirmation_placeholder"),
       maxlength: 72,
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
-    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
+    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
   <% end %>
 </div>

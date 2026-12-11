@@ -1,17 +1,20 @@
-<div class="<%= class_names("flex min-h-14 items-center gap-3 pl-3", "pr-3 text-muted": !entry.done?) %>">
-  <%= helpers.task_tile(task, domain: entry.done? ? helpers.task_domain(task) : :neutral, icon_name:) %>
-  <span class="min-w-0 flex-1 py-2">
-    <span class="block font-medium"><%= title %></span>
-    <span class="flex items-center gap-1.5 text-sm <%= "text-muted" if entry.done? %>">
+<%= render Ui::RowComponent.new(title:, muted: !entry.done?) do |row| %>
+  <% row.with_tile do %>
+    <%= helpers.task_tile(task, domain: entry.done? ? helpers.task_domain(task) : :neutral, by_rain: entry.by_rain?) %>
+  <% end %>
+  <% row.with_detail_content do %>
+    <span class="flex items-center gap-1.5">
       <% if (person = avatar_of) %><%= helpers.avatar(person, size: :sm) %><% end %>
       <span><%= meta %></span>
     </span>
-  </span>
-  <% if cancel? %>
-    <%= button_to t(".cancel"), task_occurrence_completion_path(entry), method: :delete,
-          aria: { label: t(".cancel_label", what:, date: date_label) },
-          form: { data: helpers.confirm_data(confirm_message,
-                                             button: t(".cancel_confirm_button"), cancel: t(".keep")) },
-          class: "mr-1 #{helpers.small_action_class}" %>
   <% end %>
-</div>
+  <% if cancel? %>
+    <% row.with_action do %>
+      <%= button_to t(".cancel"), task_occurrence_completion_path(entry), method: :delete,
+            aria: { label: t(".cancel_label", what:, date: date_label) },
+            form: { data: helpers.confirm_data(confirm_message,
+                                               button: t(".cancel_confirm_button"), cancel: t(".keep")) },
+            class: helpers.small_action_class %>
+    <% end %>
+  <% end %>
+<% end %>

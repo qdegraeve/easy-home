@@ -1,12 +1,12 @@
 <%= form_with model: form, url: plant_analysis_questions_path(analysis.plant, analysis), class: "space-y-2" do |f| %>
   <%= render "shared/errors", record: form %>
-  <%= f.label :body, t("plants.analysis_questions.form.body"), class: "block text-sm font-semibold" %>
+  <%= f.label :body, t("plants.analysis_questions.form.body"), class: "block font-extrabold" %>
   <%= f.text_area :body, rows: 3, maxlength: 1000, required: true,
         placeholder: t("plants.analysis_questions.form.placeholder"),
-        class: "w-full rounded-xl border border-field bg-surface px-3 py-3 text-sm" %>
+        class: "w-full text-sm" %>
   <%= f.label :photo, t("plants.analysis_questions.form.photo"), class: "block text-[13px] text-muted" %>
   <%= f.file_field :photo, accept: "image/*",
         class: "block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-subtle file:px-3 file:py-2" %>
   <%= f.submit t("plants.analysis_questions.form.submit"),
-        class: "w-full rounded-full bg-action py-3 text-sm font-semibold text-white" %>
+        class: "w-full rounded-full bg-action py-3 text-sm font-semibold text-paper" %>
 <% end %>

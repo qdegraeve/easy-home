@@ -3,7 +3,7 @@
   <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", name: @household.name) %></h1>
 
   <div class="mt-6 space-y-6">
-    <%= render ListGroupComponent.new(id: "members") do |group| %>
+    <%= render Ui::GroupComponent.new(id: "members") do |group| %>
       <% @members.each do |member| %>
         <% group.with_row do %>
           <div class="flex min-h-14 items-center gap-3 px-3 py-2">
@@ -26,7 +26,7 @@
     <% end %>
 
     <% if @invited.any? %>
-      <%= render ListGroupComponent.new(title: t(".invited"), id: "invited") do |group| %>
+      <%= render Ui::GroupComponent.new(title: t(".invited"), id: "invited") do |group| %>
         <% @invited.each do |member| %>
           <% group.with_row do %>
             <div class="flex min-h-14 items-center gap-3 px-3 py-2">

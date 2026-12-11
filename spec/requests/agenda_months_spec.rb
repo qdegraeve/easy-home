@@ -79,8 +79,8 @@ RSpec.describe "Agenda, month view", type: :request do
     page = response.parsed_body
     expect(cell(page, "2026-12-07")["aria-label"]).to eq("lundi 7 décembre, tout fait")
     expect(cell(page, "2026-12-08")["aria-label"]).to eq("mardi 8 décembre, en retard ou non fait, à ne pas rater")
-    expect(chip(page, "2026-12-08", "Sortir la poubelle")).to include("bg-alert")
-    expect(chip(page, "2026-12-04", "Purger les radiateurs")).to include("bg-alert") # still late
+    expect(chip(page, "2026-12-08", "Sortir la poubelle")).to include("bg-danger")
+    expect(chip(page, "2026-12-04", "Purger les radiateurs")).to include("bg-danger") # still late
     expect(cell(page, "2026-12-02")["aria-label"]).to eq("mercredi 2 décembre, non fait")
     expect(chip(page, "2026-12-02", "Arroser")).to include("line-through")
     expect(chip(page, "2026-12-07", "Mesurer le pH")).to include("line-through") # done

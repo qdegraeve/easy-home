@@ -1,0 +1,4 @@
+<%= render Ui::GroupComponent.new(title: "En retard", id: "late") do |group| %>
+  <% group.with_row { render Ui::RowComponent.new(title: "Mettre du chlore", detail: "Piscine, 2 jours de retard") } %>
+  <% group.with_row { render Ui::RowComponent.new(title: "Sortir la poubelle jaune", href: "#") } %>
+<% end %>

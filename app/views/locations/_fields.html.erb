@@ -1,7 +1,7 @@
 <%# Name, exposure, shelter and rain of a location: the form to add one (list of locations) and to change one. %>
 <%= render "shared/errors", record: form.object %>
 
-<%= form.label :name, class: "block text-sm font-semibold" %>
+<%= form.label :name, class: "block font-extrabold" %>
 <%= form.text_field(
   :name,
   required: true,

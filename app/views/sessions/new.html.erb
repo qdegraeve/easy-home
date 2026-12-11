@@ -4,7 +4,7 @@
 
   <%# The gap is on the form: in the app, the title is hidden and its margins with it. %>
   <%= form_with url: session_path, class: "mt-6 space-y-4" do |form| %>
-    <%= form.label :email, t(".email_label"), class: "block text-sm font-semibold" %>
+    <%= form.label :email, t(".email_label"), class: "block font-extrabold" %>
     <%= form.email_field(
       :email,
       required: true,
@@ -12,18 +12,18 @@
       autocomplete: "username",
       placeholder: t(".email_placeholder"),
       value: params[:email],
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
-    <%= form.label :password, t(".password_label"), class: "block text-sm font-semibold" %>
+    <%= form.label :password, t(".password_label"), class: "block font-extrabold" %>
     <%= form.password_field(
       :password,
       required: true,
       autocomplete: "current-password",
       placeholder: t(".password_placeholder"),
       maxlength: 72,
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
-    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
+    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
   <% end %>
 
   <p class="mt-6 text-center text-sm">

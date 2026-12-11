@@ -1,7 +1,7 @@
 <%# locals: (inventory:, household:, current: nil) %>
 <%# The inventory of Maison: on its page and, on a computer, in the column beside the list it leads to (current: the
     row of that list, marked). %>
-<%= render ListGroupComponent.new(title: t(".inventory"), id: "inventory") do |group| %>
+<%= render Ui::GroupComponent.new(title: t(".inventory"), id: "inventory") do |group| %>
   <%# Plants are one subject among others: not mentioned without any (UX review v3). %>
   <% if inventory.plants_shown %>
     <% group.with_row do %>

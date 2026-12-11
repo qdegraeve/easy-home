@@ -71,7 +71,7 @@ RSpec.describe "Agenda, week view", type: :request do
 
     page = response.parsed_body
     expect(chips(page, "2026-11-16").map(&:first)).to eq([ "Mesurer le pH" ])
-    expect(chips(page, "2026-11-16").sole.last).to include("bg-alert text-white")
+    expect(chips(page, "2026-11-16").sole.last).to include("bg-danger text-white")
     expect(chips(page, "2026-11-17").sole.last).to include("line-through")
     expect(chips(page, "2026-11-18").map(&:first)).to eq([ "Changer les draps", "Laver la voiture" ])
     expect(chips(page, "2026-11-18").first.last).to include("bg-waste-soft")
