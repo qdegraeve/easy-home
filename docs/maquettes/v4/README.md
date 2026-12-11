@@ -13,9 +13,12 @@ Nouvelle identité de l'app, plus marquée que le Lagon (ADR 0022). Pour parcour
 
 ## Affiches
 
+Ce que l'app sait faire et qui reste à dessiner : [`parite.md`](parite.md).
+
 | Date | Version | Ce qui change | Décision |
 |---|---|---|---|
-| 2026-12-11 | [Affiches 01](affiches-01.html) | Le mur seul, réécrit proprement : toutes les rubriques, fiche plante, courses, nuit. Plein écran sur téléphone. Le bouton rond s'efface quand on descend. | - |
+| 2026-12-11 | [Affiches 01](affiches-01.html) | Le mur seul, réécrit proprement : toutes les rubriques, fiche plante, courses, nuit. Plein écran sur téléphone. Le bouton rond s'efface quand on descend. | Ne pas sacrifier l'usage au style : garder semaine et mois dans l'agenda, lisibles. |
+| 2026-12-11 | [Affiches 02](affiches-02.html) | Agenda (semaine, mois, jour), aujourd'hui et historique, créer et modifier une tâche, fiche de tâche. | - |
 
 ## Retours du sondage
 
