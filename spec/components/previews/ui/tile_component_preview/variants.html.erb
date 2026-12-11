@@ -1,0 +1,11 @@
+<div class="flex flex-wrap gap-2">
+  <% Ui::Inks::NAMES.each do |ink| %>
+    <%= render Ui::TileComponent.new(ink:, text: "Arroser le ficus") %>
+  <% end %>
+  <% [ "Rendre la perceuse", "Laver les vitres", "Tondre", "Poussière" ].each do |text| %>
+    <%= render Ui::TileComponent.new(ink: :lilac, text:) %>
+  <% end %>
+  <%= render(Ui::TileComponent.new(ink: :sky, name: :pool)) do |tile| %>
+    <% tile.with_photo { image_tag("/icon.png", alt: "") } %>
+  <% end %>
+</div>

@@ -5,7 +5,7 @@
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
-class JournalEntryComponent < ViewComponent::Base
+class JournalEntryComponent < ApplicationComponent
   def initialize(entry:, user:, avatar: false)
     @entry = entry
     @task = entry.task

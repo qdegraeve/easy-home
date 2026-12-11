@@ -46,7 +46,9 @@ espace) et c'est tout. Une spec la fait respecter (voir plus bas).
 |---|---|---|
 | `IconButtonComponent` | une icône, un libellé obligatoire | nue, sur photo, dans le bandeau |
 | `ButtonComponent` | texte | pleine, contour, danger |
-| `ChipComponent` | texte | choisie ou non, domaine, retard, probable, fait |
+| `ChipComponent` | un choix à toucher (magasin, vue) | choisi ou non |
+| `TagComponent` | une étiquette, qui ne se touche pas | encre, retard, probable, fait |
+| `DrawingComponent` | un dessin, trouvé d'après un texte | encre de son parent |
 | `TileComponent` | dessin ou photo | encre |
 | `RowComponent` | slots `tile`, `title`, `detail`, `actions` | faite, en retard |
 | `GroupComponent` | titre et lignes | |
@@ -71,7 +73,7 @@ Chacun est court, car il remplit des slots.
 | `PlantSheetComponent`, `EquipmentSheetComponent`, `TaskSheetComponent` | `Ui::Sheet` |
 | `PhotoViewerComponent` | `Ui::IconButton`, posés sur la photo |
 | `CommentThreadComponent`, `PhotoGridComponent` | les mêmes partout |
-| `AgendaDayComponent` | `Ui::Chip` |
+| `AgendaDayComponent` | `Ui::Tag` |
 
 ## À quoi ça ressemble
 

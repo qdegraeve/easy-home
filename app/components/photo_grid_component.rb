@@ -3,7 +3,7 @@
 # opens its photo.
 #
 #   render PhotoGridComponent.new(subject: @plant, photos: @photos)
-class PhotoGridComponent < ViewComponent::Base
+class PhotoGridComponent < ApplicationComponent
   def initialize(subject:, photos:)
     @subject = subject
     @photos = photos

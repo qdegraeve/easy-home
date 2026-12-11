@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24 22 100 14z"/>
+  <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+  <path class="ink-line" d="M100 36Q96 120 112 196"/>
+</svg>

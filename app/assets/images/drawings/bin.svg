@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path class="ink-a" d="M48 72h104l-13 108H61z"/>
+  <path class="ink-b" d="M36 44h128v20H36z" transform="rotate(-11 36 60)"/>
+  <path class="ink-line" d="M78 92l5 66M100 92v66M122 92l-5 66"/>
+  <circle class="ink-b" cx="68" cy="182" r="13"/>
+  <circle class="ink-b" cx="132" cy="182" r="13"/>
+</svg>

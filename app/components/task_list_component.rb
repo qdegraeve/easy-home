@@ -1,7 +1,7 @@
 # The open occurrences of a list (home page), one row per gesture rather than per object (UX review): all the
 # waterings of the list on a single line, "Arroser · 4", done in one tap or detailed by location; the other tasks one
 # row each. A single watering keeps its own row, with the plant's name. The tasks that must not be missed come first.
-class TaskListComponent < ViewComponent::Base
+class TaskListComponent < ApplicationComponent
   def initialize(occurrences:, title:, id:, empty: nil)
     @title = title
     @id = id

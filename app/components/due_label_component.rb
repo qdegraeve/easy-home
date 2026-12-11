@@ -2,7 +2,7 @@
 # labels from I18n).
 # Calm by design (UX review): a late task is not shown in red, it is still in the list of today. Red is kept for the
 # tasks that must not be missed (critical), on their day and once late.
-class DueLabelComponent < ViewComponent::Base
+class DueLabelComponent < ApplicationComponent
   # From two months on, the date reads in months ("dans 3 mois"), then in years ("dans 2 ans").
   LONG_DAYS = 60
 

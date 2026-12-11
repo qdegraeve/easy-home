@@ -1,0 +1,13 @@
+<div class="flex flex-wrap gap-2">
+  <%= render Ui::IconButtonComponent.new(icon: :pencil, label: "Modifier") %>
+  <%= render Ui::IconButtonComponent.new(icon: :trash_2, label: "Supprimer") %>
+  <%= render Ui::IconButtonComponent.new(icon: :copy, label: "Copier") %>
+  <%= render Ui::IconButtonComponent.new(icon: :eye, label: "Afficher") %>
+  <%= render Ui::IconButtonComponent.new(icon: :eye_off, label: "Masquer") %>
+  <%= render Ui::IconButtonComponent.new(icon: :pencil, label: "Modifier", disabled: true) %>
+</div>
+<div data-ink="green" class="mt-6 flex max-w-sm justify-end gap-2 bg-(--ink-background) p-4 pt-24">
+  <%= render Ui::IconButtonComponent.new(icon: :star, label: "Mettre en couverture", variant: :floating) %>
+  <%= render Ui::IconButtonComponent.new(icon: :star, label: "Couverture", variant: :floating, selected: true) %>
+  <%= render Ui::IconButtonComponent.new(icon: :trash_2, label: "Supprimer", variant: :floating) %>
+</div>

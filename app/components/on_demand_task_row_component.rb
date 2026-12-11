@@ -3,7 +3,7 @@
 # today, a calm "done today" instead. Under "Quand il le faut" in "Aujourd'hui", never due: it has no date.
 #
 #   render OnDemandTaskRowComponent.new(task:, last_done_at: nil)
-class OnDemandTaskRowComponent < ViewComponent::Base
+class OnDemandTaskRowComponent < ApplicationComponent
   def initialize(task:, last_done_at:)
     @task = task
     @last_done_at = last_done_at

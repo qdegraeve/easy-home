@@ -201,7 +201,7 @@ end
 ## Composants (ViewComponent)
 
 ```ruby
-class TaskCardComponent < ViewComponent::Base
+class TaskCardComponent < ApplicationComponent
   def initialize(occurrence:)
     @occurrence = occurrence
   end

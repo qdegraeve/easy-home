@@ -26,6 +26,8 @@
   --color-sun-soft: #ffe8c3;
   --color-alert: #ba3728;
   --color-alert-soft: #ffe7e2;
+  /* The background of what is late or dangerous, under white text, by day and by night. */
+  --color-danger: #d1142a;
   --color-warn: #906106;
   --color-warn-soft: #fcebc7;
   --color-plants: #3f7632;
@@ -285,3 +287,81 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
     animation: none !important;
   }
 }
+
+/* The posters (ADR 0027): the same tokens with other values, under data-theme. Not on the pages yet: the gallery of
+   the components wears it first (/rails/view_components in development). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("bricolage-grotesque.woff2") format("woff2");
+}
+
+[data-theme="posters"],
+[data-theme="posters-night"] {
+  --font-title: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: var(--font-title);
+  font-weight: 500;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+}
+
+[data-theme="posters"] {
+  color-scheme: light;
+  --color-paper: #fff8e8;
+  --color-surface: #fff8e8;
+  --color-subtle: #f1e7cf;
+  --color-line: #16247a;
+  --color-field: #16247a;
+  --color-ink: #16247a;
+  --color-muted: #3b4791;
+  --color-action: #16247a;
+  --color-alert: #d1142a;
+}
+
+[data-theme="posters-night"] {
+  color-scheme: dark;
+  --color-paper: #0f1238;
+  --color-surface: #0f1238;
+  --color-subtle: #1c2154;
+  --color-line: #f7f1e3;
+  --color-field: #f7f1e3;
+  --color-ink: #f7f1e3;
+  --color-muted: #c9c6dd;
+  --color-action: #f7f1e3;
+  --color-alert: #ff8b96;
+}
+
+/* An ink: a background, a text, an edge, the two colors of a drawing (Ui::Inks). */
+[data-ink] { --ink-edge: var(--ink-background); }
+[data-ink="yellow"] { --ink-background: #ffe100; --ink-text: #16247a; --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="blue"] { --ink-background: #1d3bd1; --ink-text: #fff3d1; --ink-a: #ff48b0; --ink-b: #ffe100; }
+[data-ink="pink"] { --ink-background: #ff7cc4; --ink-text: #141f6b; --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="green"] { --ink-background: #35c781; --ink-text: #141f6b; --ink-a: #ff48b0; --ink-b: #fff3d1; }
+[data-ink="orange"] { --ink-background: #ff8a3d; --ink-text: #141f6b; --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="cream"] { --ink-background: #f7f1e3; --ink-text: #16247a; --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="sky"] { --ink-background: #8fd0ef; --ink-text: #16247a; --ink-a: #fff8e8; --ink-b: #ff48b0; }
+[data-ink="lilac"] { --ink-background: #c9bdf0; --ink-text: #16247a; --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
+[data-ink="navy"] { --ink-background: #16247a; --ink-text: #fff3d1; --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
+
+/* At night, every background goes dark and the ink moves to the text and the edges. */
+[data-theme="posters-night"] [data-ink] { --ink-background: #0f1238; --ink-edge: var(--ink-text); }
+[data-theme="posters-night"] [data-ink="yellow"] { --ink-text: #ffe100; --ink-b: #8fa4ff; }
+[data-theme="posters-night"] [data-ink="blue"] { --ink-text: #9db4ff; }
+[data-theme="posters-night"] [data-ink="pink"] { --ink-text: #ff7cc4; --ink-b: #8fa4ff; }
+[data-theme="posters-night"] [data-ink="green"] { --ink-text: #35c781; }
+[data-theme="posters-night"] [data-ink="orange"] { --ink-text: #ff8a3d; --ink-b: #8fa4ff; }
+[data-theme="posters-night"] [data-ink="cream"] { --ink-text: #f7f1e3; --ink-b: #8fa4ff; }
+[data-theme="posters-night"] [data-ink="sky"] { --ink-text: #8fd0ef; }
+[data-theme="posters-night"] [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
+[data-theme="posters-night"] [data-ink="navy"] { --ink-text: #8fd0ef; }
+
+[data-ink] :focus-visible { outline-color: var(--ink-text); }
+
+/* The shapes of a drawing (app/assets/images/drawings, Drawings::Pattern). */
+.ink-a { fill: var(--ink-a); }
+.ink-b { fill: var(--ink-b); }
+.ink-line,
+.ink-cut { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ink-line { stroke: var(--ink-b); }
+.ink-cut { stroke: var(--ink-background); }
