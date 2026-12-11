@@ -459,10 +459,6 @@ fr:
       title: "Équipements"
       empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
-    table:
-      equipment: "Équipement"
-      kind: "Type"
-      next: "Prochain entretien"
     show:
       tabs_label: "Parties de l'équipement"
       tabs:
@@ -1350,7 +1346,6 @@ fr:
       rain_exposed: "reçoit la pluie"
       delete: "Supprimer"
       delete_label: "Supprimer l'emplacement « %{name} »"
-      edit_label: "Modifier l'emplacement « %{name} »"
       delete_confirm:
         "0": "Supprimer l'emplacement « %{name} » ?"
         one: "Supprimer l'emplacement « %{name} » ? Sa plante restera, sans emplacement."

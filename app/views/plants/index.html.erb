@@ -1,38 +1,40 @@
-<div class="max-w-2xl lg:max-w-4xl">
-  <% add = add_action(t(".add"), new_plant_path) if policy(Plant.new(household: @household)).create? %>
-  <% page_banner(t(".title"), actions: [ add ]) %>
-  <p class="text-sm text-muted"><%= t(".count", count: @plants.size) %></p>
+<% content_for :head do %>
+  <%# "J'ai arrosé" comes back here: morph the page and keep the scroll. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<% add = add_action(t(".add"), new_plant_path) if policy(Plant.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
 
-  <% if @plants.empty? %>
-    <div class="mt-6"><%= render Ui::EmptyStateComponent.new(icon: :sprout, text: t(".empty")) %></div>
-  <% else %>
-    <%# One block per location, as the stores of the shopping list: in a grid that wraps on a computer, never a
-        horizontal scroll. %>
-    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] lg:gap-5">
-      <% @plants_by_location.each do |location, plants| %>
-        <%= render "plants/location", location:, plants: %>
-      <% end %>
-    </div>
-  <% end %>
-
-  <% if policy(@household).edit? %>
-    <%= link_to locations_path, class: "mt-6 flex min-h-12 items-center gap-3 rounded-2xl bg-surface px-3 py-2" do %>
-      <%= icon(:map_pin, class: "text-muted") %>
-      <span class="flex-1 font-medium"><%= t(".locations") %></span>
-      <%= icon(:chevron_right, class: "text-muted") %>
+<% if @plants.empty? %>
+  <%= render Ui::EmptyStateComponent.new(icon: :sprout, text: t(".empty")) %>
+<% else %>
+  <p class="text-lg font-extrabold"><%= t(".count", count: @plants.size) %></p>
+  <%# One block per location, as the stores of the shopping list: in a grid that wraps on a computer, never a
+      horizontal scroll. %>
+  <div class="mt-4 grid items-start gap-8 lg:grid-cols-[repeat(auto-fill,minmax(21rem,1fr))]">
+    <% @plants_by_location.each do |location, plants| %>
+      <%= render "plants/location", location:, plants: %>
     <% end %>
-  <% end %>
+  </div>
+<% end %>
 
-  <% if @archived_plants.any? %>
-    <details class="group/fold mt-6">
-      <summary class="<%= summary_class %> text-sm text-muted">
-        <%= t(".archived", count: @archived_plants.size) %><%= summary_chevron %>
-      </summary>
-      <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line">
-        <% @archived_plants.each do |plant| %>
-          <li><%= link_to plant.name, plant, class: "flex min-h-12 items-center px-3 text-muted" %></li>
-        <% end %>
-      </ul>
-    </details>
-  <% end %>
-</div>
+<% if policy(@household).edit? %>
+  <div class="mt-8">
+    <%= render(Ui::ButtonComponent.new(variant: :outline, href: locations_path)) do %>
+      <%= icon(:map_pin) %><%= t(".locations") %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @archived_plants.any? %>
+  <details id="archived-plants" class="group/fold mt-8">
+    <summary class="<%= summary_class %>">
+      <%= t(".archived", count: @archived_plants.size) %><%= summary_chevron %>
+    </summary>
+    <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line lg:max-w-2xl">
+      <% @archived_plants.each do |plant| %>
+        <li><%= link_to plant.name, plant, class: "flex min-h-12 items-center font-extrabold hover:underline" %></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>

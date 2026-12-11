@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-md md:mx-0">
   <% page_banner(t(".title", title: @info.title), back: [ t("household_infos.back"), household_infos_path ]) %>
 
-  <div class="mt-6">
+  <div>
     <%= render "form", info: @info, url: household_info_path(@info), method: :patch, submit: t(".submit") %>
   </div>
   <%= button_to t(".destroy"), household_info_path(@info), method: :delete,

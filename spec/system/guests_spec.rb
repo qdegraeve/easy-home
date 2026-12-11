@@ -60,7 +60,7 @@ RSpec.describe "Guests", type: :system do
     open_section("Plantes")
     expect(page).to have_link("Ficus")
     expect(page).to have_no_link("Orchidée")
-    click_on "Ficus"
+    click_link "Ficus"
     expect(page).to have_no_link("Modifier")
     expect(page).to have_no_link("Ajouter une tâche")
 

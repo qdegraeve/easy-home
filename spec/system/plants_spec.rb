@@ -68,6 +68,15 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_content("Dernier arrosage : sam 14 nov.")
     expect(page).to have_button("J'ai arrosé : Basilic")
 
+    # Watered from the list of the plants too, and undone from the toast.
+    open_section("Plantes")
+    click_on "J'ai arrosé : Basilic"
+    expect(page).to have_content("Tous les 2 jours · dans 2 j")
+    expect(page).to have_no_button("J'ai arrosé : Basilic")
+    within("[data-controller=toast]") { click_on "Annuler" }
+    expect(page).to have_button("J'ai arrosé : Basilic")
+    open_plant("Basilic")
+
     # New interval: the occurrence is rescheduled from the last watering (Nov 14 + 5 days).
     click_on "Modifier"
     fill_in "Arrosage", with: "5"

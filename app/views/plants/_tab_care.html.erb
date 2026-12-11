@@ -7,9 +7,9 @@
   <% change = @plant.place_change_since_analysis unless @plant.archived? || @analyses.first&.pending? %>
   <% if change %>
     <%# The place changed since the last analysis: its advice may be wrong. Offered, never run by itself. %>
-    <div role="note" class="mt-2 rounded-2xl bg-warn-soft p-4 text-sm">
+    <div role="note" class="bg-warn-soft p-4">
       <% places = { before: place_label(change.first), after: place_label(change.last) } %>
-      <p class="font-semibold">
+      <p class="font-extrabold">
         <%= heading_with_icon(:map_pin, t("plants.show.place_changed"), icon_class: "text-warn") %>
       </p>
       <p class="mt-1"><%= t("plants.show.place_changed_detail", **places) %></p>

@@ -1,24 +1,16 @@
-<div class="mx-auto max-w-md md:mx-0">
-  <% page_banner(t(".title")) %>
-
-  <div class="mt-6">
-    <%= render Ui::GroupComponent.new(title: t(".choose"), id: "add") do |group| %>
-      <% [ [ :sprout, :plants, ".plant", ".plant_hint", new_plant_path ],
-           [ :wrench, :gear, ".equipment", ".equipment_hint", new_equipment_path ],
-           [ :house, :house, ".task", ".task_hint", new_task_path ],
-           [ :sticky_note, :infos, ".info", ".info_hint", new_household_info_path ] ]
-           .each do |icon_name, domain, label, hint, path| %>
-        <% group.with_row do %>
-          <%= link_to path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-            <%= domain_tile(icon_name, domain) %>
-            <span class="flex-1">
-              <span class="block font-medium"><%= t(label) %></span>
-              <span class="text-sm text-muted"><%= t(hint) %></span>
-            </span>
-            <%= icon(:chevron_right, class: "text-muted") %>
-          <% end %>
+<% page_banner(t(".title")) %>
+<div class="max-w-2xl">
+  <%= render Ui::GroupComponent.new(title: t(".choose"), id: "add") do |group| %>
+    <% [ [ :green, :monstera, ".plant", ".plant_hint", new_plant_path ],
+         [ :sky, :wrench, ".equipment", ".equipment_hint", new_equipment_path ],
+         [ :lilac, :house, ".task", ".task_hint", new_task_path ],
+         [ :cream, :note, ".info", ".info_hint", new_household_info_path ] ]
+         .each do |ink, drawing, label, hint, path| %>
+      <% group.with_row do %>
+        <%= render Ui::RowComponent.new(title: t(label), detail: t(hint), href: path) do |row| %>
+          <% row.with_tile { render(Ui::TileComponent.new(ink:, name: drawing)) } %>
         <% end %>
       <% end %>
     <% end %>
-  </div>
+  <% end %>
 </div>

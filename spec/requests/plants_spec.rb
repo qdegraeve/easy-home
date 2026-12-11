@@ -45,6 +45,29 @@ RSpec.describe "Plants", type: :request do
       expect(response.body).to include("Plantes archivées · 1", "Fougère morte")
     end
 
+    it "waters from Plantes a plant that is due, not one to come, nor for a read-only guest" do
+      basilic = create(:plant, :watered, household:, name: "Basilic", interval_days: 1,
+                                         last_watered_at: Time.zone.parse("2026-11-15 08:00"))
+      create(:plant, :watered, household:, name: "Aloe", interval_days: 9, last_watered_at: Time.current)
+      reader = create(:household_member, household:, role: :guest, guest_read_only: true, guest_full_access: true)
+      sign_in(user)
+
+      get plants_path
+
+      watering = basilic.watering_task.pending_occurrence
+      forms = response.parsed_body.css("main form[action*=completion]")
+      expect(forms.map { |form| form["action"] }).to eq([ task_occurrence_completion_path(watering) ])
+
+      post task_occurrence_completion_path(watering), headers: { "Referer" => plants_url }
+      expect(response).to redirect_to(plants_url)
+
+      basilic.watering_task.reload.pending_occurrence.update!(due_at: Time.current)
+      sign_in(reader.user)
+      get plants_path
+      expect(response.body).to include("Basilic")
+      expect(response.parsed_body.css("section form")).to be_empty
+    end
+
     it "shows a block per location, its plants with their cover photo, else the sprout, in a fixed number of queries" do
       terrasse = create(:location, household:, name: "Terrasse", exposure: :partial_shade)
       salon = create(:location, household:, name: "Salon", exposure: :shade)
@@ -52,14 +75,15 @@ RSpec.describe "Plants", type: :request do
       create(:photo, plant: basilic)
       menthe = create(:plant, :watered, household:, name: "Menthe", location: terrasse)
       menthe.update!(cover_photo: create(:photo, plant: menthe))
-      create(:plant, :watered, household:, name: "Ficus", location: salon, interval_days: 3)
+      create(:plant, :watered, household:, name: "Ficus", location: salon, interval_days: 3,
+                               last_watered_at: 4.days.ago)
       create(:plant, :watered, household:, name: "Aloe")
       sign_in(user)
 
       get plants_path
 
       blocks = response.parsed_body.css("section[aria-labelledby^='location-']").map do |block|
-        [ block.at_css("h2").text.squish, block.css("li").map { |row| row.at_css(".font-medium").text } ]
+        [ block.at_css("h2").text.squish, block.css("li").map { |row| row.at_css("a > span").text } ]
       end
       expect(blocks).to eq([
         [ "Salon · Ombre 1", [ "Ficus" ] ],
@@ -68,12 +92,13 @@ RSpec.describe "Plants", type: :request do
       ])
       expect(response.parsed_body.at_css("a[href='#{plant_path(basilic)}']").text.squish)
         .to include("Tous les 3 jours")
-      photo_rows = response.parsed_body.css("section li").select { |row| row.at_css("img[alt='']") }
-      expect(photo_rows.map { |row| row.at_css(".font-medium").text }).to eq([ "Basilic", "Menthe" ])
+      photo_rows = response.parsed_body.css("section li").select { |row| row.at_css("img") }
+      expect(photo_rows.map { |row| row.at_css("a > span").text }).to eq([ "Basilic", "Menthe" ])
       expect(response.parsed_body.at_css("section li svg")).to be_present
 
       queries = count_queries { get plants_path }
-      create(:photo, plant: create(:plant, :watered, household:, name: "Lierre", location: salon))
+      due = { interval_days: 1, last_watered_at: 2.days.ago }
+      create(:photo, plant: create(:plant, :watered, household:, name: "Lierre", location: salon, **due))
       expect(count_queries { get plants_path }).to eq(queries)
     end
 
