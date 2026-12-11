@@ -12,7 +12,7 @@
       <%= render "history/done", done: row.last_done, subject: (task.subject.name if task.subject && !task.watering?) %>
     <% end %>
     <% if row.often_late %>
-      <% line.with_action { render(Ui::TagComponent.new(state: :late)) { t("history.often_late") } } %>
+      <% line.with_below { render(Ui::TagComponent.new(state: :late)) { t("history.often_late") } } %>
     <% end %>
   <% end %>
 </li>

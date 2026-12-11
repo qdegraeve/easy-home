@@ -77,7 +77,7 @@ RSpec.describe "Today", type: :system do
   it "does what is to do from its posters, one after the other, until there is nothing left" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     household = user.households.sole
-    [ "Purger les radiateurs", "Changer les draps" ].each do |title|
+    [ "Purger les radiateurs", "Changer les draps", "Aérer la cave" ].each do |title|
       create(:task_occurrence, task: create(:task, household:, title:, template_key: nil),
                                due_at: Time.zone.parse("2026-11-16"))
     end
@@ -88,6 +88,8 @@ RSpec.describe "Today", type: :system do
     click_on "Se connecter"
 
     posters = "ul[aria-label=\"À faire aujourd'hui\"]"
+    expect(page).to have_css("#{posters} > li", count: 3)
+    within(posters) { click_on "C'est fait : Aérer la cave" }
     expect(page).to have_css("#{posters} > li", count: 2)
     within(posters) { click_on "Reporter : Purger les radiateurs" }
     expect(page).to have_css("#{posters} > li", count: 1)

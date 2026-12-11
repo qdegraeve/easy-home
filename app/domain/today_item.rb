@@ -25,6 +25,13 @@ TodayItem = Data.define(:occurrences) do
     task.watering?
   end
 
+  # What tells it from the others, whatever waterings it groups.
+  def key
+    return occurrence.id.to_s unless waterings?
+
+    late? ? "waterings-late" : "waterings-due"
+  end
+
   def late?
     due_on < Time.zone.today
   end

@@ -257,6 +257,33 @@ RSpec.describe "Home", type: :request do
         .to eq([ "C'est fait", "Reporter", "Détails" ].map { |action| "#{action} : Mesurer le pH" })
     end
 
+    it "says nothing more is due today, under what is late, which alone has a poster" do
+      late = task("Mesurer le pH", "2026-11-16")
+      sign_in
+
+      get today_path
+
+      page = response.parsed_body
+      expect(page.css("ul[aria-label=\"À faire aujourd'hui\"] > li").map { |poster| poster["id"] })
+        .to eq([ "today-#{late.id}" ])
+      expect(page.css("main section h2").map { |heading| heading.text.squish })
+        .to start_with("En retard · 1", "Rien à faire aujourd'hui.")
+    end
+
+    it "shows a guest the posters of what is opened to them only" do
+      task("Changer les draps", "2026-11-18")
+      ficus = create(:plant, :watered, household:, name: "Ficus", interval_days: 1, last_watered_at: 1.day.ago)
+      guest = create(:household_member, household:, role: :guest)
+      Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Plant:#{ficus.id}" ] })
+      sign_in(guest.user)
+
+      get today_path
+
+      posters = response.parsed_body.css("ul[aria-label=\"À faire aujourd'hui\"] > li")
+      expect(posters.map { |poster| poster["id"] }).to eq([ "today-waterings-due" ])
+      expect(posters.text).to include("Arroser Ficus")
+    end
+
     it "gives a read-only guest the details of a poster, and nothing to do it" do
       draps = task("Changer les draps", "2026-11-18")
       reader = create(:household_member, household:, role: :guest, guest_read_only: true,

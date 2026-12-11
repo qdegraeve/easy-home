@@ -2,6 +2,8 @@
 # and its drawing come from its text: the same task always has the same poster.
 class TodayPosterComponent < ApplicationComponent
   INKS = [ :yellow, :pink, :orange ].freeze
+  # Beyond, the pips tell nothing and would leave the poster.
+  MAX_PIPS = 8
 
   # The ink of a text: the same one always has the same.
   def self.ink(text)

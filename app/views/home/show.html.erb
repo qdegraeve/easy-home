@@ -9,22 +9,23 @@
 <% content_for(:banner) do %>
   <% if @items.any? %>
     <ul class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
-        aria-label="<%= t(".posters") %>">
+        aria-label="<%= t(".posters") %>" role="list">
       <% @items.each_with_index do |item, index| %>
-        <li class="<%= class_names("w-full shrink-0 snap-center snap-always", "lg:hidden": index.positive?) %>"
-            id="today-<%= item.occurrences.map(&:id).join("-") %>">
+        <li class="<%= class_names("grid w-full shrink-0 snap-center snap-always", "lg:hidden": index.positive?) %>"
+            id="today-<%= item.key %>">
           <%= render TodayPosterComponent.new(item:, can_do: can_do_tasks?(@household.id), details: true, index:,
-                                              count: @items.size, class: "h-59 px-4 md:h-64 md:px-8") %>
+                                              count: @items.size, class: "grid min-h-59 px-4 md:min-h-64 md:px-8") %>
         </li>
       <% end %>
     </ul>
   <% elsif @has_content %>
     <%# Nothing left today: said clearly, with what comes next, so that the screen never looks empty by mistake. %>
-    <%= render Ui::PosterComponent.new(ink: :yellow, drawing: :sun, class: "h-59 px-4 md:h-64 md:px-8",
-                                       drawing_class: "right-[-2rem] bottom-[-1rem] w-48 md:right-12 md:w-64",
+    <%= render Ui::PosterComponent.new(ink: :yellow, drawing: :sun, class: "grid min-h-59 px-4 md:min-h-64 md:px-8",
+                                       drawing_class:
+                                         "top-[-1.75rem] right-[-2rem] w-40 md:top-auto md:right-12 md:bottom-[-1rem] md:w-64",
                                        aria: { labelledby: "due-today" }) do %>
       <div class="flex h-full flex-col justify-end">
-        <h2 id="due-today" class="max-w-[70%] text-5xl leading-[.9] tracking-tighter md:text-7xl">
+        <h2 id="due-today" class="max-w-[80%] text-[2.6rem] md:max-w-[70%] leading-[.9] tracking-tighter md:text-7xl">
           <%= t(".nothing_due") %>
         </h2>
         <% if @next_occurrence %>
@@ -47,8 +48,11 @@
 </p>
 
 <%# One column on a phone; on a large screen what is to do on the left, the next days and the rest of the day on the
-    right (desktop mockups). %>
-<div class="mt-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8">
+    right (desktop mockups); one column there too once nothing is left to do. %>
+<% two_columns = @items.any? || !@has_content %>
+<div class="<%= class_names("mt-6",
+                            two_columns ? "lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8"
+                                        : "lg:max-w-3xl") %>">
   <div class="space-y-6">
     <% if @guest && (state = @guest.access_period_state) %>
       <p class="bg-subtle p-4" id="guest-period">
