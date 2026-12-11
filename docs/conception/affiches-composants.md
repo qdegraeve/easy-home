@@ -1,0 +1,174 @@
+# Les affiches : architecture en composants
+
+- Statut : **proposée** le 11 décembre 2026. Un ADR la remplacera au moment de coder.
+- Maquette : [`docs/maquettes/v4/`](../maquettes/v4/README.md), règles visuelles dans
+  [`systeme.md`](../maquettes/v4/systeme.md).
+
+But : poser le nouveau design une seule fois, et que tout écran, présent ou futur, le reprenne sans le réécrire.
+
+## Ce qui bloque aujourd'hui
+
+- Il y a 8 composants « de domaine » (ligne de tâche, commentaire...), mais presque pas de briques de base.
+- Le style des boutons, des puces et des champs vit dans onze méthodes `*_class` des helpers. Chaque vue réécrit donc le
+  HTML autour : rien ne garantit deux boutons identiques, ni la taille tactile, ni le nom lu par un lecteur d'écran.
+- Changer de design revient à toucher une soixantaine de fichiers.
+
+## ViewComponent ou partial
+
+| | Choix |
+|---|---|
+| Brique d'interface réutilisée, ou qui a des variantes | **ViewComponent** |
+| Bloc qui en contient d'autres | **ViewComponent avec des slots** |
+| Mise en page propre à une seule page | **Partial** |
+| Réponse Turbo Stream | Le composant lui-même, rendu par le stream |
+| Champ de formulaire | **Form builder** Rails, pour garder `form_with` et les erreurs du modèle |
+
+ViewComponent est déjà dans l'app. Par rapport à un partial, il exige ses arguments, garde les conditions en Ruby et se
+teste seul en quelques millisecondes. Un partial reste plus simple pour ce qui ne sert qu'une fois.
+
+## Trois étages
+
+Un étage ne connaît que ceux du dessous.
+
+```
+Pages et partials      today/index, plants/show...           assemblent
+  └─ Composants métier TaskRowComponent, PlantSheetComponent  connaissent les modèles
+       └─ Ui::         RowComponent, SheetComponent...        ne connaissent que l'apparence
+            └─ jetons  encres, papier, tailles                CSS
+```
+
+**La règle qui tient tout : les classes d'apparence ne s'écrivent que dans `Ui::`.** Une page place les blocs (grille,
+espace) et c'est tout. Une spec la fait respecter (voir plus bas).
+
+### Étage `Ui::`
+
+| Composant | Contient | Variantes |
+|---|---|---|
+| `IconButtonComponent` | une icône, un libellé obligatoire | nue, sur photo, dans le bandeau |
+| `ButtonComponent` | texte | pleine, contour, danger |
+| `ChipComponent` | texte | choisie ou non, domaine, retard, probable, fait |
+| `TileComponent` | dessin ou photo | encre |
+| `RowComponent` | slots `tile`, `title`, `detail`, `actions` | faite, en retard |
+| `GroupComponent` | titre et lignes | |
+| `BannerComponent` | titre, slot `actions` | encre, collant sur téléphone |
+| `PosterComponent` | slots `art`, `action`, `tools` | grande, petite, haut de fiche |
+| `SheetComponent` | un `Poster`, slots `bar` et `tabs` | onglets sur téléphone, colonnes sur ordinateur |
+| `PanelComponent` | contenu, croix collante | côté, plein écran |
+| `EmptyStateComponent`, `NoteComponent`, `ToastComponent`, `ConfirmComponent` | texte, action | |
+| `FormBuilder` | libellé, champ, aide, erreur | |
+
+`IconButtonComponent` refuse de s'afficher sans libellé : l'icône seule reste lisible par un lecteur d'écran.
+
+### Étage métier
+
+Chacun est court, car il remplit des slots.
+
+| Composant | S'appuie sur |
+|---|---|
+| `TaskRowComponent`, `OnDemandTaskRowComponent`, `JournalEntryComponent` | `Ui::Row` |
+| `ShoppingItemRowComponent`, `HouseholdInfoRowComponent`, `MemberRowComponent` | `Ui::Row` |
+| `TodayPosterComponent`, `SectionPosterComponent` | `Ui::Poster` |
+| `PlantSheetComponent`, `EquipmentSheetComponent`, `TaskSheetComponent` | `Ui::Sheet` |
+| `PhotoViewerComponent` | `Ui::IconButton`, posés sur la photo |
+| `CommentThreadComponent`, `PhotoGridComponent` | les mêmes partout |
+| `AgendaDayComponent` | `Ui::Chip` |
+
+## À quoi ça ressemble
+
+Une brique, avec des emplacements :
+
+```ruby
+module Ui
+  class RowComponent < ApplicationComponent
+    renders_one :tile, "Ui::TileComponent"
+    renders_many :actions
+
+    def initialize(title:, detail: nil, href: nil)
+      @title = title
+      @detail = detail
+      @href = href
+    end
+  end
+end
+```
+
+Un composant métier, qui l'habille :
+
+```erb
+<%= render Ui::RowComponent.new(title: task.title, detail: rhythm, href: task_path(task)) do |row| %>
+  <% row.with_tile(ink: :lilac, drawing: task.drawing) %>
+  <% row.with_action { render Ui::IconButtonComponent.new(icon: :check, label: t(".done")) } %>
+<% end %>
+```
+
+Une page, qui assemble :
+
+```erb
+<%= render Ui::GroupComponent.new(title: t(".late")) do %>
+  <%= render TaskRowComponent.with_collection(@late_tasks) %>
+<% end %>
+```
+
+## Quatre règles pour qu'un composant s'emboîte
+
+1. **Il ne fixe pas ses marges extérieures.** C'est le parent qui espace ses enfants.
+2. **Il s'adapte à la place qu'on lui donne, pas à l'écran** (`@container` de Tailwind 4). Une ligne de tâche est la même
+   en pleine page et dans un volet étroit sur ordinateur. La maquette a montré le problème plusieurs fois.
+3. **Sa couleur lui est donnée**, sous la forme d'une encre (`ink: :pink`). L'encre pose le fond, le texte et les deux
+   couleurs du dessin. La nuit change la valeur des encres, jamais les composants.
+4. **On lui passe ses données.** Ni requête, ni `Current`, ni droits à calculer : `can_complete: true` plutôt qu'un appel
+   à la policy. `CommentComponent` et `JournalEntryComponent` sont à reprendre sur ce point.
+
+Le comportement suit le même découpage : un composant interactif a son contrôleur Stimulus, posé sur sa racine.
+
+## Les rubriques du mur
+
+Une liste Ruby explicite remplace les quatre endroits où l'on inscrirait une rubrique (mur, colonne, menu « Ajouter »,
+droits des invités) :
+
+```ruby
+Section.new(key: :kitchen, ink: :orange, poster: KitchenPosterComponent, path: :kitchen_path, size: :large)
+```
+
+Ajouter la cuisine revient à écrire cette ligne, une affiche et ses pages. L'arrangement de chacun se garde en base ; une
+rubrique inconnue de cet arrangement se range avant Réglages.
+
+## Ce qui garde l'uniformité
+
+- **Une galerie** : les previews de ViewComponent, déjà incluses, montrent chaque brique dans chaque variante, jour et
+  nuit. Pas de gem en plus.
+- **Une spec par brique** : variantes, slots, libellé obligatoire.
+- **Une spec gardienne**, dans l'esprit de `bin/check-specs` : elle échoue si une vue écrit une couleur, un arrondi ou un
+  bouton à la main, ou si un `*_class` de style revient dans les helpers.
+- **Les parcours existants** (specs système) ne changent pas : ils prouvent que rien ne s'est perdu. Le tableau
+  [`parite.md`](../maquettes/v4/parite.md) sert de liste à cocher.
+
+## Ordre proposé
+
+Une branche d'intégration `refonte/affiches`, pour que l'app ne soit jamais à moitié repeinte en production.
+
+| PR | Contenu |
+|---|---|
+| 1 | Encres, police, dessins, `ApplicationComponent`, galerie, premières briques (bouton, icône, puce, vignette) |
+| 2 | Ligne, groupe, bandeau, état vide, form builder |
+| 3 | Mur, colonne, liste des rubriques, nuit |
+| 4 | Fiche, volet, affiche, photos et commentaires |
+| 5 | Aujourd'hui, tâches, historique |
+| 6 | Agenda |
+| 7 | Courses |
+| 8 | Plantes |
+| 9 | Équipements, maison, infos |
+| 10 | Réglages, membres, écrans hors connexion |
+| 11 | Android (plus de barre native, plus de « ⋮ »), spec gardienne, retrait de l'ancien style |
+
+« Arranger le mur » vient après, seul. La cuisine aussi : ce sera le premier test de l'architecture.
+
+Les PR 5 à 10 ne créent presque plus de style : si l'une d'elles en a besoin, c'est qu'il manque une brique.
+
+## Écarté
+
+- **Tout en partials** : arguments non vérifiés, conditions dans le HTML, pas de slots.
+- **Un composant pour tout** : une mise en page qui ne sert qu'une fois devient plus longue à lire sans rien y gagner.
+- **L'héritage entre composants** : `TaskRow` contient un `Row`, il n'en hérite pas. Une brique qui change ne casse pas
+  ses descendants de façon cachée.
+- **Des classes CSS partagées** (`.btn`, `@apply`) : elles uniformisent la couleur, mais ni le HTML, ni l'accessibilité.
