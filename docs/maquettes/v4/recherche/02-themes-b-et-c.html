@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=DM+Mono:wght@400;500&family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .card { display: flex; flex-direction: column; gap: 8px; }
+  .label { font: 600 14px var(--font-sans); color: var(--foreground); }
+  .label small { display: block; font-weight: 400; color: var(--muted-foreground); margin-top: 2px; line-height: 1.35; }
+  .phone { height: 540px; border-radius: 28px; overflow: hidden; position: relative; padding: 22px 18px; }
+  .task { cursor: pointer; user-select: none; }
+  .hint { font: 12px var(--font-sans); color: var(--muted-foreground); }
+
+  /* B2 — Pixel lisible */
+  .px { background: #1b1b3a; color: #e8e6d8; font: 13px/1.5 "DM Mono", monospace;
+    background-image: radial-gradient(#2a2a58 1px, transparent 1px); background-size: 8px 8px; }
+  .px h1, .px h2, .px .big { font-family: "Pixelify Sans"; }
+  .px h1 { font-size: 28px; line-height: 1; margin: 0 0 4px; color: #ffcc00; text-shadow: 3px 3px 0 #b8336a; }
+  .px h2 { font-size: 16px; margin: 16px 0 6px; color: #7dd3fc; }
+  .px .sprite { width: 96px; height: 96px; float: right; margin: 0 0 8px 10px; border: 3px solid #e8e6d8;
+    background: #14532d; display: grid; place-items: center; font-size: 48px; box-shadow: 4px 4px 0 #000; }
+  .px .stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; clear: both; }
+  .px .stat { height: 10px; border: 2px solid #e8e6d8; }
+  .px .stat i { display: block; height: 100%; background: #4ade80; transition: width .5s steps(5); }
+  .px .stat.water i { background: #38bdf8; }
+  .px p { margin: 0; color: #c9c7ba; }
+  .px .task { border: 3px solid #e8e6d8; padding: 8px 10px; margin-bottom: 8px; display: flex; justify-content: space-between;
+    box-shadow: inset -3px -3px 0 #3d3d6b; background: #26264d; }
+  .px .task.done { background: #14532d; animation: blink .4s steps(2) 2; }
+  .px .task.done span:last-child::after { content: " ✓"; }
+  .px .streak { font: 700 14px "Pixelify Sans"; color: #ff8a3d; }
+  .px .day { display: flex; gap: 6px; margin: 10px 0 14px; }
+  .px .day b { flex: 1; height: 20px; border: 2px solid #55557a; }
+  .px .day b.on { background: #ff8a3d; border-color: #ff8a3d; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* C2 — HUD ambre */
+  .amb { background: #140d07; color: #ffb547; font: 12px/1.5 "JetBrains Mono", monospace;
+    background-image: radial-gradient(ellipse at 50% 0%, #3a1f0a 0%, transparent 70%); }
+  .amb::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,180,70,.04) 0 1px, transparent 1px 3px); }
+  .amb h1 { font: 700 24px "Chakra Petch"; margin: 0; color: #ffd08a; text-shadow: 0 0 14px #ff8a00aa; letter-spacing: 1px; }
+  .amb .sys { font-size: 10px; letter-spacing: 3px; color: #c46d1c; }
+  .amb .frame { border: 1px solid #5a3612; margin: 14px 0; padding: 12px; position: relative; }
+  .amb .frame::before { content: attr(data-t); position: absolute; top: -8px; left: 10px; background: #140d07; padding: 0 6px;
+    font-size: 9px; letter-spacing: 2px; color: #c46d1c; }
+  .amb .gauge { display: flex; gap: 3px; margin-top: 6px; }
+  .amb .gauge b { flex: 1; height: 16px; background: #3a230d; transition: background .2s; }
+  .amb .gauge b.on { background: #ffb547; box-shadow: 0 0 6px #ff8a00; }
+  .amb p { margin: 0; color: #e8c79a; }
+  .amb .task { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #5a3612; }
+  .amb .task.done { color: #6b4a22; text-decoration: line-through; }
+
+  /* C3 — HUD clair (plan technique) */
+  .blu { background: #eef1f4; color: #0f2a44; font: 12px/1.5 "JetBrains Mono", monospace;
+    background-image: linear-gradient(#d6dde5 1px, transparent 1px), linear-gradient(90deg, #d6dde5 1px, transparent 1px);
+    background-size: 20px 20px; }
+  .blu h1 { font: 700 24px "Chakra Petch"; margin: 0; letter-spacing: 1px; }
+  .blu .sys { font-size: 10px; letter-spacing: 3px; color: #ff5a1f; }
+  .blu .ring { width: 110px; height: 110px; margin: 14px auto; border-radius: 50%; border: 1px dashed #0f2a44;
+    display: grid; place-items: center; position: relative; }
+  .blu .ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%;
+    background: conic-gradient(#ff5a1f 0 68%, transparent 68%);
+    -webkit-mask: radial-gradient(circle, transparent 41px, #000 42px); mask: radial-gradient(circle, transparent 41px, #000 42px); }
+  .blu .ring span { font: 700 24px "Chakra Petch"; }
+  .blu .task { display: flex; justify-content: space-between; padding: 8px 10px; margin-bottom: 6px; background: #fff;
+    border: 1px solid #0f2a44; position: relative; transition: transform .25s cubic-bezier(.2,.9,.3,1.2); }
+  .blu .task::after { content: ""; position: absolute; right: -1px; top: -1px; width: 8px; height: 8px; background: #0f2a44; }
+  .blu .task.late { border-color: #ff5a1f; color: #ff5a1f; }
+  .blu .task.late::after { background: #ff5a1f; }
+  .blu .task.done { background: transparent; border-style: dashed; color: #8a9bb0; transform: translateX(12px); }
+</style>
+</head>
+<body>
+<p class="hint">Cliquables aussi. Le but ici : tester B sur un écran à texte long, et C en version chaude et en version claire.</p>
+<div class="grid">
+
+  <div class="card">
+    <div class="label">B2 · Pixel lisible, fiche plante<small>Pixel réservé aux titres et chiffres (Pixelify Sans, plus lisible), texte courant en mono. Les jauges remplacent les données brutes.</small></div>
+    <div class="phone px">
+      <div class="sprite">🌿</div>
+      <h1>Monstera</h1>
+      <div>Salon · niv. 4</div>
+      <div class="stats" style="margin-top:14px">
+        <span>Eau</span><span class="stat water"><i style="width:30%"></i></span>
+        <span>Lumière</span><span class="stat"><i style="width:80%"></i></span>
+        <span>Santé</span><span class="stat"><i style="width:60%"></i></span>
+      </div>
+      <h2>▸ Analyse</h2>
+      <p>Deux feuilles jaunissent en bas. Arrosage un peu trop fréquent pour la saison : espace à 10 jours et vérifie que
+        le pot draine bien.</p>
+      <h2>▸ À faire</h2>
+      <div class="task"><span>Arroser</span><span>dans 3 j</span></div>
+      <div class="task"><span>Rempoter</span><span>mars</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">B3 · Pixel discret, aujourd'hui<small>Contre la lassitude : pas d'XP partout, juste une série de jours tenus. Le jeu reste en arrière-plan.</small></div>
+    <div class="phone px">
+      <h1>Mardi</h1>
+      <div class="streak">🔥 12 jours sans oubli</div>
+      <div class="day"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></div>
+      <div class="task"><span>🗑 Poubelle jaune</span><span>19h</span></div>
+      <div class="task"><span>🌿 Arroser monstera</span><span>auj.</span></div>
+      <div class="task"><span>🏊 Chlore piscine</span><span>+2 j</span></div>
+      <div class="task done"><span>🐈 Nourrir le chat</span><span>fait</span></div>
+      <h2>▸ Cette semaine</h2>
+      <p>Jeudi : vidange filtre clim. Samedi : tonte.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">C2 · HUD ambre, fiche plante<small>Rétro-futur années 70 (écran phosphore ambre) : même structure HUD mais chaude. Cadres titrés, jauges segmentées.</small></div>
+    <div class="phone amb">
+      <div class="sys">MODULE://FLORE/07</div>
+      <h1>MONSTERA</h1>
+      <div class="frame" data-t="HYDRATATION">
+        32 % · prochain cycle T-3J
+        <div class="gauge"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      </div>
+      <div class="frame" data-t="ANALYSE">
+        <p>Deux feuilles jaunissent en bas. Arrosage un peu trop fréquent pour la saison : espace à 10 jours et vérifie
+          que le pot draine bien.</p>
+      </div>
+      <div class="frame" data-t="PROCÉDURES">
+        <div class="task"><span>&gt; ARROSER</span><span>T-3J</span></div>
+        <div class="task"><span>&gt; REMPOTER</span><span>03/27</span></div>
+        <div class="task done"><span>&gt; DÉPOUSSIÉRER</span><span>OK</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">C3 · HUD clair, aujourd'hui<small>Variante jour : plan technique sur papier millimétré, encre bleu nuit et orange signalétique. Même ADN, utilisable en plein soleil.</small></div>
+    <div class="phone blu">
+      <div class="sys">SYS://MAISON · 08.12 · 18:42</div>
+      <h1>STATUT FOYER</h1>
+      <div class="ring"><span>68%</span></div>
+      <div class="task"><span>POUBELLE_JAUNE</span><span>T-00:18</span></div>
+      <div class="task late"><span>CHLORE_PISCINE</span><span>+2J</span></div>
+      <div class="task"><span>ARROSAGE.MONSTERA</span><span>AUJ.</span></div>
+      <div class="task done"><span>CHAT.NOURRI</span><span>OK</span></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  document.querySelectorAll(".task").forEach((task) => {
+    task.addEventListener("click", () => task.classList.toggle("done"));
+  });
+</script>
+</body>
+</html>
