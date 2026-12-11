@@ -26,14 +26,16 @@
     <% if show_rail? %>
       <%= render RailComponent.new(sections: visible_sections, current: current_section) %>
     <% end %>
-    <div class="<%= class_names("md:pl-21": show_rail?) %>">
+    <%# Read by lib/page_transitions.js; the background hides the sheet in the ink of the section that grows behind. %>
+    <%= tag.div(**page_transition_attributes,
+                class: class_names("min-h-dvh bg-inherit", "md:ml-21": show_rail?)) do %>
       <%= yield :banner %>
       <%# The wall fills the window; the other pages are a column on a phone, the width of the window on a computer. %>
       <main class="<%= "mx-auto max-w-md px-4 pt-5 pb-24 md:mx-0 md:max-w-[90rem] md:px-8 md:pt-8" unless wall? %>">
         <%= render "layouts/flash" %>
         <%= yield %>
       </main>
-    </div>
+    <% end %>
     <%= render "shared/confirm_dialog" %>
     <%= render "shared/modal" if authenticated? && !hotwire_native_app? %>
     <%# In the app, keeps this phone registered for push notifications (the Notifications page has its own). %>

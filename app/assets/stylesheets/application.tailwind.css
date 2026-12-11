@@ -42,14 +42,6 @@
   --color-gear-soft: #8fd0ef;
   --color-infos: #16247a;
   --color-infos-soft: #ffb3dc;
-  /* The tints of the stores of the shopping list, given in turn (ShoppingHelper): muted text keeps 4.5:1 on them,
-     field 3:1. */
-  --color-store-1: #ffe9a8;
-  --color-store-2: #ccefdc;
-  --color-store-3: #d5e9f6;
-  --color-store-4: #ffd6ea;
-  --color-store-5: #e5defa;
-  --color-store-6: #ffdcc2;
 
   /* Posters are cut straight: only the buttons and the fields are round. */
   --radius-2xl: 0;
@@ -139,50 +131,132 @@ html[data-bridge-components~="push"] [data-push-supported] {
   display: block;
 }
 
-/* The pages that ask for View Transitions (meta view-transition) move only what they name: here, the day panel. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* From a page to the next (lib/page_transitions.js names what moves, html[data-transition] says how). */
+:root {
+  --move: cubic-bezier(0.65, 0, 0.15, 1);
+  --land: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* From the wall or a section to another: the posters move over the page, which appears once its poster has grown. */
+.page-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink-background);
+  box-shadow: inset 0 0 0 1px var(--ink-edge);
+}
+@media (width >= 48rem) {
+  .page-sheet { left: 5.25rem; }
+}
+[data-transition="section"]::view-transition-old(root),
+[data-transition="section"]::view-transition-new(root) {
   animation: none;
+}
+[data-transition="section"]::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--move);
+  overflow: clip;
+}
+/* Its place changes, its picture is never stretched. */
+[data-transition="section"]::view-transition-old(*),
+[data-transition="section"]::view-transition-new(*) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  animation-duration: 180ms;
+  animation-delay: 200ms;
+}
+[data-transition="section"]::view-transition-group(*.closing) {
+  z-index: 1;
+}
+[data-transition="section"]::view-transition-group(*.opening) {
+  z-index: 2;
+}
+[data-transition="section"]::view-transition-old(*.opening),
+[data-transition="section"]::view-transition-new(*.opening),
+[data-transition="section"]::view-transition-old(*):only-child {
+  animation-delay: 0s;
+}
+[data-transition="section"]::view-transition-group(page-out),
+[data-transition="section"]::view-transition-group(page-in) {
+  z-index: 3;
+  animation: none;
+  overflow: visible;
+}
+[data-transition="section"]::view-transition-old(page-out) {
+  animation: page-out 120ms ease-in both;
+}
+[data-transition="section"]::view-transition-new(page-in) {
+  animation: page-in 220ms 260ms ease-out both;
+}
+/* Inside a section: the page comes from the right, goes back there. */
+[data-transition="page"]::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+[data-transition="page"]::view-transition-new(root) {
+  animation: page-in 280ms var(--land) both;
+  --page-from: 3rem;
+}
+[data-transition="page"][data-transition-back="true"]::view-transition-new(root) {
+  --page-from: -3rem;
+}
+[data-transition="page"]::view-transition-group(rail) {
+  z-index: 1;
+}
+[data-transition="page"]::view-transition-group(hero) {
+  z-index: 2;
+  animation-duration: 380ms;
+  animation-timing-function: var(--move);
+  overflow: clip;
+}
+[data-transition="page"]::view-transition-old(hero),
+[data-transition="page"]::view-transition-new(hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes page-out {
+  to { opacity: 0; }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(var(--page-from, 0)); }
 }
 /* The day panel of the agenda (agenda_weeks/show); it slides in from the right over
    the week, which does not move, and slides out the same way; another day replaces it in place, without blinking. */
-::view-transition-new(day-panel):only-child {
-  animation-name: day-panel-in;
-  animation-duration: 220ms;
-}
-::view-transition-old(day-panel):only-child {
-  animation-name: day-panel-out;
-  animation-duration: 220ms;
-}
-::view-transition-old(day-panel) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(day-panel) {
+[data-transition="panel"]::view-transition-old(root),
+[data-transition="panel"]::view-transition-new(root) {
   animation: none;
 }
-::view-transition-group(day-panel) {
-  z-index: 2;
+[data-transition="panel"]::view-transition-new(day-panel):only-child {
+  animation: panel-in 260ms var(--land);
 }
-@keyframes day-panel-in {
+[data-transition="panel"]::view-transition-old(day-panel):only-child {
+  animation: panel-in 200ms ease-in reverse both;
+}
+@keyframes panel-in {
   from { transform: translateX(100%); }
 }
-@keyframes day-panel-out {
-  to { transform: translateX(100%); }
+
+/* What opens over a page comes from below; the next poster of Aujourd'hui too; a button yields under the finger. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: rise 260ms var(--land);
+  }
+  dialog[open]::backdrop {
+    animation: page-in 200ms ease-out;
+  }
+  .poster-next > * {
+    animation: rise 400ms var(--land);
+  }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(3.75rem); }
 }
 /* The basket button of the shopping list on a phone (shopping_items/index.html.erb) sits where the toasts appear:
    while it is shown, the toasts rise above it, so that "Annuler" never hides it nor the other way round. */
 @media (width < 64rem) {
   body:has([data-basket-target="button"]:not([hidden])) #toasts {
     padding-bottom: 5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 
@@ -248,12 +322,6 @@ html[data-bridge-components~="push"] [data-push-supported] {
     --color-alert-soft: #3d1533;
     --color-warn: #ffc48a;
     --color-warn-soft: #3a2a3f;
-    --color-store-1: #1c2154;
-    --color-store-2: #1c2154;
-    --color-store-3: #1c2154;
-    --color-store-4: #1c2154;
-    --color-store-5: #1c2154;
-    --color-store-6: #1c2154;
 
     /* Every background goes dark and the ink moves to the text and the edges. */
     [data-ink] { --ink-background: #0f1238; --ink-edge: var(--ink-text); --ink-mark: var(--ink-text); }
@@ -278,6 +346,16 @@ html[data-bridge-components~="push"] [data-push-supported] {
   background: radial-gradient(currentColor 1.7px, transparent 2.1px) 0 0 / 10px 10px;
   opacity: 0.2;
   mask: linear-gradient(200deg, transparent 40%, #000);
+}
+/* A poster that is worked on (a store of the shopping list): the lists and the buttons laid on it take its ink. */
+.poster-work {
+  --color-ink: var(--ink-text);
+  --color-muted: var(--ink-text);
+  --color-line: var(--ink-text);
+  --color-field: var(--ink-text);
+  --color-paper: var(--ink-background);
+  --color-sheet: var(--ink-background);
+  --color-subtle: color-mix(in srgb, var(--ink-text) 12%, var(--ink-background));
 }
 .poster-ghost { --ink-a: var(--ink-b); opacity: 0.45; }
 .poster-number { color: #ff48b0; text-shadow: -0.03em 0.03em 0 color-mix(in srgb, #ffe100 50%, transparent); }

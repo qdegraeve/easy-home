@@ -27,6 +27,13 @@ RSpec.describe "The app on a computer", type: :system do
     expect(page).to have_css("nav[aria-label=Sections] a[aria-current=page]", text: "Aujourd'hui")
     within("nav[aria-label=Sections]") { expect(page).to have_link("Le mur", href: root_path) }
 
+    # Drawings alone, over which the name of a section shows under the pointer.
+    agenda = find("nav[aria-label=Sections] a", text: "Agenda")
+    expect(agenda.evaluate_script("this.offsetWidth")).to eq(84)
+    agenda.hover
+    expect(page).to have_css("nav[aria-label=Sections] a:hover", text: "Agenda")
+    expect(agenda).to satisfy("stretch") { |entry| entry.evaluate_script("this.offsetWidth") > 250 }
+
     click_on "Ajouter une tâche"
     expect(page).to have_css("h1", text: "Ajouter une tâche")
     # The form on one readable column, its labels on the left of their fields; "Annuler" back where it was opened.

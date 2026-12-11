@@ -15,7 +15,7 @@ module Ui
     end
 
     def call
-      tag.span(photo || render(DrawingComponent.new(**@drawing, class: "size-9")), class: BASE, data: { ink: @ink })
+      tag.span(photo || render(DrawingComponent.new(**@drawing, class: "size-9")), class: BASE, data: { ink: @ink, tile: true })
     end
   end
 end

@@ -1,14 +1,21 @@
-<%# locals: (store:, aisles:, tint:, add_here:) %>
-<%# A store of the list (store nil: "N'importe où"), its name on its tint: its articles by aisle, the titles in bold,
+<%# locals: (store:, aisles:, ink:, add_here:) %>
+<%# A store of the list (store nil: "N'importe où"), a poster in its ink: its articles by aisle, the titles in bold,
     a line between two. Without articles, it says so (a computer shows every store, to add into
     it). On a computer, a field at its foot adds into that store, hidden while a chip is chosen (add_here: none chosen
     when rendered; then the chips are hidden). %>
 <% group_id = store ? "store-#{store.id}" : "store-anywhere" %>
 <% count = aisles.sum { |_aisle, items| items.size } %>
-<%= tag.section aria: { labelledby: group_id } do %>
-  <h2 id="<%= group_id %>" class="<%= class_names("px-3 py-1.5 text-2xl", tint) %>">
+<%= render Ui::PosterComponent.new(
+      ink:,
+      drawing: (:cart unless store),
+      drawing_text: store&.name,
+      drawing_class: "top-1 right-2 size-16",
+      class: "poster-work px-4 lg:px-5",
+      "aria-labelledby": group_id
+    ) do %>
+  <h2 id="<%= group_id %>" class="mr-18 min-h-15 pt-1 text-3xl leading-none tracking-tighter wrap-break-word">
     <%= store&.name || t("shopping_items.index.anywhere") %>
-    <% if count.positive? %><span class="ml-1 text-lg"><%= count %></span><% end %>
+    <% if count.positive? %><span class="text-lg"><%= count %></span><% end %>
   </h2>
   <% aisles.each do |aisle, items| %>
     <% if aisles.size > 1 || aisle %>
@@ -21,7 +28,7 @@
     </ul>
   <% end %>
   <% if count.zero? %>
-    <p class="py-2 text-muted"><%= t("shopping_items.index.nothing_here") %></p>
+    <p class="py-2"><%= t("shopping_items.index.nothing_here") %></p>
   <% end %>
   <% if store %>
     <% placeholder = t("shopping_items.index.placeholder_store", store: store.name) %>

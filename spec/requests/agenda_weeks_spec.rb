@@ -110,7 +110,7 @@ RSpec.describe "Agenda, week view", type: :request do
     expect(chips(page, "2026-11-19", computer: true).map(&:first)).to eq(%w[Ficus Basilic])
   end
 
-  it "shows on a computer the chosen day in a panel over the week, closed by default, never in the Android app" do
+  it "shows on a computer the chosen day in a panel over the week, closed by default" do
     task("Changer les draps", "2026-11-20")
     sign_in
 
@@ -120,7 +120,6 @@ RSpec.describe "Agenda, week view", type: :request do
     aggregate_failures do
       expect(page.at_css("section#selected-day")).to be_nil
       expect(page.at_css("[data-controller=agenda-panel]")["data-agenda-panel-close-url-value"]).to be_nil
-      expect(page.at_css("meta[name=view-transition]")["content"]).to eq("same-origin")
       expect(page.at_css("a#day-2026-11-20")["data-modal-link-inline-url-value"])
         .to eq(agenda_path(week: "2026-11-20", day: "2026-11-20"))
     end
@@ -130,6 +129,7 @@ RSpec.describe "Agenda, week view", type: :request do
     page = response.parsed_body
     aggregate_failures do
       day = page.at_css("section#selected-day")
+      expect(day.key?("data-transition-panel")).to be(true)
       expect(day.at_css("h2").text.squish).to eq("Vendredi 20 novembre")
       expect(day.at_css("section[aria-labelledby=day-planned]").text).to include("Changer les draps")
       expect(day.at_css("a[aria-label=Fermer]")["href"]).to eq(agenda_path(week: "2026-11-16"))
@@ -141,11 +141,6 @@ RSpec.describe "Agenda, week view", type: :request do
     # A day out of the week: no panel.
     get agenda_path(week: "2026-11-25", day: "2026-11-20")
     expect(response.parsed_body.at_css("section#selected-day")).to be_nil
-
-    get agenda_path(week: "2026-11-20", day: "2026-11-20"),
-        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-    page = response.parsed_body
-    expect([ page.at_css("section#selected-day"), page.at_css("meta[name=view-transition]") ]).to eq([ nil, nil ])
   end
 
   it "goes from week to week, and keeps the current week for a date it cannot read" do
