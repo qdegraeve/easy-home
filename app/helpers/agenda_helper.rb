@@ -71,7 +71,8 @@ module AgendaHelper
   def modal_link_data(inline_url: nil, dialog_url: nil)
     return {} if hotwire_native_app?
 
-    { controller: "modal-link", action: "modal-link#route turbo:morph-element->modal-link#connect",
+    { controller: "modal-link",
+      action: "modal-link#route turbo:morph-element->modal-link#connect turbo:before-cache@document->modal-link#reset",
       turbo_prefetch: false,
       modal_link_inline_url_value: inline_url, modal_link_dialog_url_value: dialog_url }.compact
   end

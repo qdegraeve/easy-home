@@ -16,6 +16,14 @@ export default class extends Controller {
     this.pageAction = this.element.dataset.turboAction
   }
 
+  // Kept in the cache of Turbo as it came: the window may have been resized when it is shown again.
+  reset() {
+    this.element.setAttribute("href", this.pageUrl)
+    delete this.element.dataset.turboFrame
+    if (this.pageAction) this.element.dataset.turboAction = this.pageAction
+    else delete this.element.dataset.turboAction
+  }
+
   route() {
     const wide = window.matchMedia(WIDE).matches
     const inline = wide && this.hasInlineUrlValue

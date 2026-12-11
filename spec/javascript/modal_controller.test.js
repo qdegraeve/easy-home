@@ -12,7 +12,8 @@ describe("modal dialog over the agenda", () => {
       <a href="/agenda/days/2026-12-09" id="week-day" data-controller="modal-link" data-action="modal-link#route"
          data-modal-link-inline-url-value="/agenda?day=2026-12-09&week=2026-12-09">9</a>
       <a href="/agenda/month?day=2026-12-10" id="month-day" data-turbo-action="replace"
-         data-controller="modal-link" data-action="modal-link#route"
+         data-controller="modal-link"
+         data-action="modal-link#route turbo:before-cache@document->modal-link#reset"
          data-modal-link-dialog-url-value="/agenda/days/2026-12-10">10</a>
       <dialog id="modal-dialog" data-controller="modal"
               data-action="turbo:frame-missing->modal#missing click->modal#clickOutside close->modal#clear">
@@ -85,6 +86,19 @@ describe("modal dialog over the agenda", () => {
     expect(link.getAttribute("href")).toBe("/agenda/month?day=2026-12-10")
     expect(link.dataset.turboFrame).toBeUndefined()
     expect(link.dataset.turboAction).toBe("replace")
+  })
+
+  it("is left as it came in the cache of Turbo", () => {
+    const link = document.getElementById("month-day")
+    link.addEventListener("click", (event) => event.preventDefault())
+    wide(true)
+    link.click()
+
+    document.dispatchEvent(new Event("turbo:before-cache"))
+
+    expect(link.getAttribute("href")).toBe("/agenda/month?day=2026-12-10")
+    expect(link.dataset.turboAction).toBe("replace")
+    expect(link.dataset.turboFrame).toBeUndefined()
   })
 
   it("closes on a click outside only, then empties its frame", () => {

@@ -20,10 +20,10 @@ class AgendaMonthsController < ApplicationController
 
   private
 
-  # The day read under the month on a phone, whose days are dots: the one chosen in it, else today.
+  # The day read under the month on a phone, whose days are dots: the one chosen in it, else today in the current month.
   def load_selected_day(today)
-    day = day_param || today
-    return unless day.between?(@weeks.first.first, @weeks.last.last)
+    day = day_param || (today if today.beginning_of_month == @month)
+    return unless day&.between?(@weeks.first.first, @weeks.last.last)
 
     @selected_day = AgendaDayQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
       .call(household_ids: @household.id, day:, today:)

@@ -128,14 +128,40 @@ RSpec.describe "Agenda, month view", type: :request do
     get agenda_month_path(month: "2026-12", day: "2026-12-20")
     section = response.parsed_body.at_css("#selected-day")
     expect(section.at_css("h2").text).to eq("Dimanche 20 décembre")
-    expect(section.at_css("section[aria-labelledby=day-planned]").text).to include("Sortir la poubelle")
-    expect(section.at_css("#add-on-day")["href"])
+    expect(section.at_css("section[aria-labelledby=selected-day-planned]").text).to include("Sortir la poubelle")
+    expect(section.at_css("#selected-day-add")["href"])
       .to eq(new_task_path(on: "2026-12-20", return_to: agenda_month_path(day: "2026-12-20", month: "2026-12")))
 
     [ "2026-02-01", "demain" ].each do |day|
       get agenda_month_path(month: "2027-03", day:)
       expect(response.parsed_body.at_css("#selected-day")).to be_nil
     end
+  end
+
+  it "reads a day under the month in the Android app too, whatever its screen, and only what is opened to a guest" do
+    pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+    task("Mesurer le pH", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20", subject: pool)
+    task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
+    guest = create(:household_member, household:, role: :guest)
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{pool.id}" ] })
+    sign_in(guest.user)
+
+    get agenda_month_path(month: "2026-12", day: "2026-12-20"),
+        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+    section = response.parsed_body.at_css("#selected-day")
+    expect(section["class"]).not_to include("md:hidden")
+    expect(section.css("li").map { |row| row.text.squish }).to eq([ "Mesurer le pH Piscine · Une fois" ])
+  end
+
+  it "leads back to the current month from the next one, which shows some of its days" do
+    sign_in
+
+    get agenda_month_path(month: "2027-01")
+
+    page = response.parsed_body
+    expect(page.css("main a").map(&:text)).to include("Aujourd'hui")
+    expect(page.at_css("#selected-day")).to be_nil
   end
 
   it "goes from month to month, and ignores a month it cannot read" do

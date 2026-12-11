@@ -9,7 +9,7 @@
                   t(".previous", month: l(previous_month, format: :month_year)) ],
       following: [ agenda_month_path(month: next_month.strftime("%Y-%m")),
                    t(".next", month: l(next_month, format: :month_year)) ],
-      today: (agenda_month_path unless Time.zone.today.between?(@weeks.first.first, @weeks.last.last)) %>
+      today: (agenda_month_path unless @month == Time.zone.today.beginning_of_month) %>
 
 <table class="w-full table-fixed border-separate border-spacing-0.5 md:border-spacing-1" aria-labelledby="month-title">
   <thead>
@@ -45,11 +45,12 @@
 </table>
 <%= render "shared/agenda_key" %>
 
-<%# On a phone, the days of the month are dots: the day chosen, or today, is read under it. %>
+<%# On a phone, the days of the month are dots: the day chosen, or today, is read under it. In the Android app
+    whatever the screen: it has no dialog. %>
 <% if @selected_day %>
   <section id="selected-day" aria-labelledby="selected-day-title"
-           class="mt-5 border-t-[3px] border-line pt-4 md:hidden">
-    <h2 class="text-2xl" id="selected-day-title"><%= day_title(@selected_day.date) %></h2>
-    <%= render "agenda_days/day", day: @selected_day, return_to: request.fullpath %>
+           class="<%= class_names("mt-5 border-t-[3px] border-line pt-4", "md:hidden": !hotwire_native_app?) %>">
+    <h2 class="text-2xl" id="selected-day-title" aria-live="polite"><%= day_title(@selected_day.date) %></h2>
+    <%= render "agenda_days/day", day: @selected_day, return_to: request.fullpath, id_prefix: "selected-day" %>
   </section>
 <% end %>
