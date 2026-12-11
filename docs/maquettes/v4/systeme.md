@@ -46,7 +46,7 @@ identifient une rubrique, jamais la couleur seule. **Le rouge est réservé au r
 |---|---|
 | Ligne | Toute liste : vignette, titre, détail, action à droite |
 | Groupe | Un titre et des lignes |
-| Fiche à onglets | Plante, équipement : onglets sur téléphone, deux colonnes sur ordinateur |
+| Fiche à onglets | Plante, équipement : les mêmes onglets sur téléphone et sur ordinateur, un bloc encadré par sujet |
 | Affiche de fiche | Haut d'une tâche, d'une recette |
 | Icône seule | Modifier, supprimer, favori, date, copier, afficher, appeler. 48 px, nom lu par les lecteurs d'écran. Sinon, du texte |
 | Icônes de fiche | En bas à droite de l'affiche ou de la photo. Supprimer demande confirmation ou propose Annuler |

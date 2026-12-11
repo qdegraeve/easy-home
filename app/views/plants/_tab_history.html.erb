@@ -1,5 +1,7 @@
+<%# locals: (ink:) %>
 <%# "Historique": what was done or missed for the plant, then its analyses. %>
-<%= render Ui::GroupComponent.new(title: t("plants.show.journal"), id: "journal", heading: :h3) do |group| %>
+<%= render Ui::BlockComponent.new(title: t("plants.show.journal"), id: "journal", ink:) do %>
+<%= render Ui::GroupComponent.new do |group| %>
   <% @journal.each do |entry| %>
     <% date = l(entry.completed_at.to_date, format: :day) %>
     <% if entry.missed? %>
@@ -54,9 +56,11 @@
     <% end %>
   <% end %>
 <% end %>
+<% end %>
 
 <% if @analyses.any? && policy(@analyses.first).show? %>
-  <%= render Ui::GroupComponent.new(title: t("plants.show.analyses"), id: "analyses", heading: :h3) do |group| %>
+  <%= render Ui::BlockComponent.new(title: t("plants.show.analyses"), id: "analyses", ink:) do %>
+  <%= render Ui::GroupComponent.new do |group| %>
     <% @analyses.each do |analysis| %>
       <% group.with_row do %>
         <% state = analysis.done? ? "health.#{analysis.health}" : "status.#{analysis.status}" %>
@@ -67,5 +71,6 @@
         <% end %>
       <% end %>
     <% end %>
+  <% end %>
   <% end %>
 <% end %>

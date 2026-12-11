@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # The sheets (a plant, an equipment, a task of the house) on a computer: the list they come from beside them
-# (Ui::SplitComponent), all their parts at once.
+# (Ui::SplitComponent), one part at a time, under its tab.
 RSpec.describe "Sheets", type: :request do
   let(:user) { create(:user, :with_household) }
   let(:household) { user.households.sole }
@@ -37,17 +37,14 @@ RSpec.describe "Sheets", type: :request do
     expect(response.parsed_body.at_css("aside")).to be_nil
   end
 
-  it "has all the parts of a sheet for a computer, the other tabs hidden on a phone" do
+  it "shows the part of the open tab alone" do
     dishwasher = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
     sign_in
 
     get equipment_path(dishwasher, tab: "history")
     page = response.parsed_body
-    parts = [ "#care", "#photos", "#comments", "#history" ].to_h { |id| [ id, page.at_css(id).parent["class"] ] }
-    expect(parts.transform_values { |classes| classes.include?("hidden lg:block") })
-      .to eq("#care" => true, "#photos" => true, "#comments" => true, "#history" => false)
+    expect([ "#care", "#photos", "#comments", "#history" ].select { |id| page.at_css(id) }).to eq([ "#history" ])
     tabs = page.at_css("nav[aria-label='Parties de l\\'équipement']")
-    expect(tabs["class"]).to include("lg:hidden")
     expect(tabs.css("a").map { |tab| tab.text.squish }).to eq([ "Entretien", "Photos", "Échanges", "Historique" ])
     expect(tabs.at_css("a[aria-current=page]").text.squish).to eq("Historique")
   end

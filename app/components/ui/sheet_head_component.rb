@@ -1,7 +1,6 @@
 module Ui
   # The head of a sheet (a plant, an equipment, a task): its poster, with its photo or its drawing and its actions (edit,
-  # delete) at the bottom right; then a bar, what to do now; then its tabs, on a phone (Ui::SheetComponent shows all
-  # the parts on a computer). The way back stays in view while the page scrolls, with the title once its poster is gone.
+  # delete) at the bottom right; then a bar, what to do now; then its tabs, whose open part is below (Ui::SheetComponent). The way back stays in view while the page scrolls, with the title once its poster is gone.
   #
   #   render Ui::SheetHeadComponent.new(title: plant.name, ink: :green, back_url: plants_path, …) do |head|
   #     head.with_photo { link_to(…) { image_tag(…) } }
@@ -48,9 +47,9 @@ module Ui
           aria: { current: ("page" if @current) },
           data: { ink: @ink, turbo_action: "replace" },
           class: class_names(
-            "flex flex-1 items-center justify-center gap-1 bg-(--ink-background) px-1 font-extrabold " \
+            "flex flex-1 items-center justify-center gap-1 bg-(--ink-background) px-1 lg:min-w-40 lg:flex-none lg:px-6 font-extrabold " \
             "text-(--ink-text) active:bg-(--ink-background)",
-            @current ? "h-14 text-lg tracking-tight" : "h-12 text-base"
+            @current ? "h-14 border-2 border-b-0 border-(--ink-edge) text-lg tracking-tight" : "h-12 text-base"
           )
         ) { safe_join([ @label, (tag.span(@count, class: "text-[13px]") if @count.positive?) ].compact, " ") }
       end

@@ -1,2 +1,5 @@
-<%# "Photos": the photo follow-up. %>
-<%= render "photos/gallery", subject: @plant, photos: @photos %>
+<%# locals: (ink:) %>
+<%# On the whole width: the photos are the blocks. %>
+<div class="@min-[45rem]:col-span-full">
+  <%= render "photos/gallery", subject: @plant, photos: @photos %>
+</div>

@@ -1,0 +1,13 @@
+<section
+  <%= tag.attributes(aria: { labelledby: id }) if title %>
+  class="<%= class_names("border-2 border-line bg-sheet", "@min-[45rem]:col-span-full": wide) %>"
+>
+  <% if title %>
+    <%= content_tag(heading, title, id:, data: { ink: },
+                    class: "border-b-2 border-line bg-(--ink-background) px-4 py-2 text-xl font-extrabold " \
+                           "tracking-tight text-(--ink-text)") %>
+  <% end %>
+  <%# The lines of a list stop at the frame, which closes it. %>
+  <div class="space-y-3 p-4 [&>section>ul]:-my-2 [&>section>ul]:border-y-0 [&>ul]:-my-2 [&>ul]:border-y-0"><%= content %></div>
+  <% if foot? %><div class="px-4 pb-4"><%= foot %></div><% end %>
+</section>

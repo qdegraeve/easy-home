@@ -32,13 +32,7 @@
     <%= render "equipment/column", equipment: @equipment_list, next_due: @next_due, current: @equipment %>
   <% end %>
 
-  <%= render Ui::SheetComponent.new do |sheet| %>
-    <% parts = EquipmentController::TABS %>
-    <% EquipmentController::TABS.zip(SheetsHelper::PART_INKS).each do |part, ink| %>
-      <% next unless parts.include?(part) %>
-      <% sheet.with_part(title: t(".tabs.#{part}"), id: part, ink:, current: part == @tab) do %>
-        <%= render "equipment/tab_#{part}" %>
-      <% end %>
-    <% end %>
+  <%= render Ui::SheetComponent.new(title: t(".tabs.#{@tab}"), id: @tab) do %>
+    <%= render "equipment/tab_#{@tab}", ink: part_ink(EquipmentController::TABS, @tab) %>
   <% end %>
 <% end %>

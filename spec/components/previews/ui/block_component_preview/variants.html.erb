@@ -1,0 +1,5 @@
+<%= render Ui::BlockComponent.new(title: "À savoir", id: "notes", ink: :sky) do |block| %>
+  <% block.with_foot { render(Ui::ButtonComponent.new(variant: :outline)) { "Modifier" } } %>
+  <p>Le filtre se dévisse vers la gauche.</p>
+<% end %>
+<%= render(Ui::BlockComponent.new(ink: :pink)) { "Un cadre sans titre" } %>

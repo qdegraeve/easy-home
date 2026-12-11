@@ -1,4 +1,6 @@
+<%# locals: (ink:) %>
 <%# "Entretien": its tasks, and what is good to know. %>
+<%= render Ui::BlockComponent.new(title: t("equipment.show.tasks"), id: "tasks", ink:) do |block| %>
 <%= render Ui::GroupComponent.new do |group| %>
   <% @tasks.each do |task| %>
     <% group.with_row do %>
@@ -16,19 +18,19 @@
   <% end %>
 <% end %>
 <% if policy(@equipment).update? %>
-  <%= link_to t("equipment.show.add_task"), new_equipment_task_path(@equipment),
-        class: button_class(:secondary, block: true) %>
+  <% block.with_foot do %>
+    <%= link_to t("equipment.show.add_task"), new_equipment_task_path(@equipment),
+          class: button_class(:secondary, block: true) %>
+  <% end %>
+<% end %>
 <% end %>
 
-<section aria-labelledby="notes">
-  <h3 id="notes" class="text-xl font-extrabold">
-    <%= Equipment.human_attribute_name(:notes) %>
-  </h3>
+<%= render Ui::BlockComponent.new(title: Equipment.human_attribute_name(:notes), id: "notes", ink:) do %>
   <% if @equipment.notes.present? %>
     <%# Text of the user: escaped, line breaks kept. %>
-    <div class="mt-1 space-y-2"><%= simple_format(h(@equipment.notes)) %></div>
+    <div class="space-y-2"><%= simple_format(h(@equipment.notes)) %></div>
   <% else %>
-    <p class="mt-1 text-muted">
+    <p class="text-muted">
       <%= t("equipment.show.no_notes") %>
       <% if policy(@equipment).update? %>
         <%= link_to t("equipment.show.add_notes"), edit_equipment_path(@equipment),
@@ -36,4 +38,4 @@
       <% end %>
     </p>
   <% end %>
-</section>
+<% end %>
