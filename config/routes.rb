@@ -66,9 +66,9 @@ Rails.application.routes.draw do
   resources :plants do
     resource :archive, only: [ :create, :destroy ], module: :plants
     resources :tasks, only: [ :new, :create ]
-    resources :photos, only: [ :create, :show, :edit, :update, :destroy ], module: :plants do
+    resources :photos, only: [ :create, :show, :edit, :update, :destroy ] do
       # This photo becomes the face of the plant.
-      resource :cover, only: :create, controller: "/plants/covers"
+      resource :cover, only: :create, controller: "plants/covers"
     end
     # Comments (ADR 0026): written here, or from a task of the plant.
     resources :comments, only: :create
@@ -99,14 +99,14 @@ Rails.application.routes.draw do
     # The screen after adding one: its suggested upkeep tasks.
     resource :suggestions, only: [ :new, :create ], module: :equipments
     resources :tasks, only: [ :new, :create ]
-    resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
+    resources :photos, only: [ :create, :show, :edit, :update, :destroy ]
     resources :comments, only: :create
   end
   # The next dates of the rhythm as typed in the task form (a Turbo Frame refreshed on each change).
   resource :rhythm_preview, only: :show
   # A task without subject is created here (the house); show is the task sheet.
   resources :tasks, only: [ :new, :create, :show, :edit, :update, :destroy ] do
-    resources :photos, only: [ :create, :show, :destroy ], controller: "subject_photos"
+    resources :photos, only: [ :create, :show, :edit, :update, :destroy ]
     # "Fait" on a task done when needed (no open occurrence).
     resource :completion, only: :create, module: :tasks
     # A comment written from the sheet: it belongs to the task's element, if any (ADR 0026).

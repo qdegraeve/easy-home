@@ -136,10 +136,8 @@ rubrique inconnue de cet arrangement se range avant Réglages.
 
 ## Une chose, un geste
 
-Retour du propriétaire : la galerie de photos n'est pas la même dans une plante et dans un équipement. La cause est
-dans le code : deux contrôleurs et deux visionneuses (`plants/photos`, `subject_photos`). Dans un équipement ou une
-tâche, on ne peut ni glisser d'une photo à l'autre, ni changer la date ; après une suppression, on ressort de la galerie
-au lieu de passer à la photo suivante.
+Retour du propriétaire : la galerie de photos n'était pas la même dans une plante et dans un équipement. La cause était
+dans le code : deux contrôleurs et deux visionneuses. Il n'y en a plus qu'un (`PhotosController`, `app/views/photos`).
 
 La règle : **une même chose s'ouvre, se parcourt et se ferme partout de la même façon.** Deux écrans qui montrent la même
 chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la spec.

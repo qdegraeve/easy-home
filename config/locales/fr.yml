@@ -491,23 +491,37 @@ fr:
     destroy:
       success: "Équipement « %{name} » supprimé."
   photos:
+    create:
+      success: "Photo ajoutée."
+      subject_archived: "C'est archivé : pas de nouvelle photo."
+    show:
+      title: "Photo du %{date}"
+      page_title: "Photos de %{name}"
+      photos: "Photos de %{name}"
+      alt: "%{name}, photo du %{date}"
+      position: "%{position} / %{count}"
+      edit_date: "Modifier la date"
+      destroy: "Supprimer la photo"
+      destroy_confirm: "Supprimer cette photo ?"
+      cover: "Photo de couverture"
+      make_cover: "Utiliser comme photo de couverture"
+      browse: "Autres photos"
+      older: "Plus ancienne"
+      newer: "Plus récente"
+    edit:
+      title: "Date de la photo"
+      back: "← La photo"
+      save_date: "Enregistrer la date"
+    update:
+      success: "Date de la photo enregistrée."
+    destroy:
+      success: "Photo supprimée."
     picker:
       new_photo: "Nouvelle photo"
       add_photo: "Ajouter une photo"
       add_photo_label: "Photo"
       sending: "Envoi de la photo…"
       failed: "La photo n'est pas partie : vérifie le réseau et réessaie."
-  subject_photos:
-    create:
-      success: "Photo ajoutée."
-      subject_archived: "Cette tâche est arrêtée : pas de nouvelle photo."
-    show:
-      title: "Photo du %{date}"
-      alt: "Photo de %{name} du %{date}"
-      destroy: "Supprimer la photo"
-      destroy_confirm: "Supprimer cette photo ?"
-    destroy:
-      success: "Photo supprimée."
   equipments:
     suggestions:
       new:
@@ -1130,32 +1144,6 @@ fr:
     covers:
       create:
         success: "Photo de couverture choisie."
-    photos:
-      create:
-        success: "Photo ajoutée."
-        subject_archived: "Cette plante est archivée : restaure-la pour ajouter des photos."
-      show:
-        title: "Photo du %{date}"
-        page_title: "Photos de %{name}"
-        photos: "Photos de %{name}"
-        alt: "%{name}, photo du %{date}"
-        position: "%{position} / %{count}"
-        edit_date: "Modifier la date"
-        destroy: "Supprimer la photo"
-        destroy_confirm: "Supprimer cette photo ?"
-        cover: "Photo de couverture"
-        make_cover: "Utiliser comme photo de couverture"
-        browse: "Autres photos"
-        older: "Plus ancienne"
-        newer: "Plus récente"
-      edit:
-        title: "Date de la photo"
-        back: "← La photo"
-        save_date: "Enregistrer la date"
-      update:
-        success: "Date de la photo enregistrée."
-      destroy:
-        success: "Photo supprimée."
     archives:
       create:
         success: "Plante « %{name} » archivée."

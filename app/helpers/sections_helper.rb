@@ -4,10 +4,10 @@ module SectionsHelper
   CONTROLLERS = {
     today: [ "home", "today/waterings", "history" ],
     agenda: [ "agenda_weeks", "agenda_months", "agenda_days", "agenda_late" ],
-    plants: [ "plants", "plants/photos", "plants/analyses", "plants/analysis_questions", "locations" ],
+    plants: [ "plants", "plants/analyses", "plants/analysis_questions", "locations" ],
     shopping: [ "shopping_items", "stores" ],
     equipment: [ "equipment", "equipments/suggestions" ],
-    house: [ "house", "house_tasks", "tasks", "subject_photos", "comments" ],
+    house: [ "house", "house_tasks", "tasks", "photos", "comments" ],
     infos: [ "household_infos" ]
   }.freeze
 
