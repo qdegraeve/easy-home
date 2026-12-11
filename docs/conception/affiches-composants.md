@@ -160,8 +160,13 @@ couverture choisie, donc pas d'étoile.
 **Preuve** : chaque chose partagée a un groupe d'exemples RSpec (`it_behaves_like "a photo gallery"`), joué pour chaque
 sujet. Une plante qui gagne un geste sans l'équipement fait échouer la CI.
 
-**Fluidité** : d'un écran à l'autre, l'affiche touchée devient l'en-tête de la page et la vignette devient la photo (View
-Transitions, déjà utilisées dans Maison). Coupées si l'appareil demande moins de mouvement.
+**Fluidité** : d'un écran à l'autre, l'affiche touchée grandit jusqu'à devenir la page pendant que les autres se rangent
+dans la colonne, et la vignette touchée devient la photo de la fiche (View Transitions,
+`app/javascript/lib/page_transitions.js`). Rien ne bouge quand la page se rafraîchit sur place. Coupées si l'appareil
+demande moins de mouvement.
+
+**Colonne** (retour du propriétaire) : des icônes seules, chacune dans son encre ; au survol ou au clavier, elle
+s'étire pour montrer son nom. **Courses** : chaque magasin est une affiche entière, de jour comme de nuit.
 
 ## Ce qui garde l'uniformité
 

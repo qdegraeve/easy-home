@@ -116,7 +116,8 @@
   <%# On a computer, a column per store (wrapping, never a horizontal scroll), the basket on the right when there is
       room for it, else under the stores. %>
   <div class="grid items-start gap-6 min-[75rem]:grid-cols-[minmax(0,1fr)_18.75rem]">
-    <div class="grid items-start gap-8 lg:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] lg:gap-x-8">
+    <%# On a phone, the posters edge to edge, as on the wall. %>
+    <div class="-mx-4 grid items-start md:mx-0 md:gap-4 lg:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]">
       <% @columns.each do |group| %>
         <%= tag.div hidden: !store_shown?(group.store, @selected_store),
               class: { "hidden lg:block": group.aisles.empty? },
@@ -125,7 +126,7 @@
                 store_id: group.store&.id.to_s,
                 count: group.aisles.sum { |_aisle, items| items.size }
               } do %>
-          <%= render "store", store: group.store, aisles: group.aisles, tint: store_tint_class(group.store, @stores),
+          <%= render "store", store: group.store, aisles: group.aisles, ink: store_ink(group.store, @stores),
                 add_here: @selected_store.nil? %>
         <% end %>
       <% end %>

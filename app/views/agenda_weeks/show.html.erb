@@ -1,8 +1,6 @@
 <% content_for :head do %>
   <%# "Fait" in the day panel comes back here: morph the page and keep the scroll. %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
-  <%# The day panel slides in and out (View Transitions), never in the Android app, which has no panel. %>
-  <%= tag.meta(name: "view-transition", content: "same-origin") unless hotwire_native_app? %>
 <% end %>
 <%= render "shared/agenda_header", current: :week, title_id: "week-title",
       title: t(".range", from: l(@week.first, format: "%-d %b"), to: l(@week.last, format: "%-d %b")),
@@ -38,7 +36,8 @@
       view. A click beside it closes it, as a dialog, except on another day, which it shows instead; so do its X and
       Escape. On a phone the day opens on its own page. %>
   <% if @selected_day %>
-    <section id="selected-day" aria-labelledby="selected-day-title" data-agenda-panel-target="panel"
+    <section id="selected-day" aria-labelledby="selected-day-title"
+             data-agenda-panel-target="panel" data-transition-panel
              class="fixed inset-y-0 right-0 z-30 hidden w-[26rem] max-w-full overflow-y-auto border-l-[3px]
                     border-line bg-paper px-6 pt-5 pb-8 md:block [view-transition-name:day-panel]">
       <div class="flex items-start justify-between gap-2">

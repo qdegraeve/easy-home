@@ -6,7 +6,7 @@ module Ui
   # variant: :primary, :outline, :danger, or :on_ink (in the colors of the poster or the banner it stands on).
   class ButtonComponent < ApplicationComponent
     BASE = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-extrabold " \
-           "active:opacity-80 disabled:opacity-50".freeze
+           "transition-transform active:scale-95 active:opacity-80 disabled:opacity-50".freeze
     VARIANTS = {
       primary: "bg-ink text-paper",
       outline: "border-[2.5px] border-current",

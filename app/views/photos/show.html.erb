@@ -33,6 +33,7 @@
                                                                                count: @photos.size) %>"
               data-cover="<%= cover_photo?(@subject, photo) %>">
             <%= image_tag photo.image.variant(:large), alt: t(".alt", name:, date:), draggable: false,
+                  data: { hero: polymorphic_path([ @subject, photo ]) },
                   loading: ((index - @index).abs <= 1 ? "eager" : "lazy"), decoding: "async",
                   class: "max-h-full max-w-full select-none object-contain" %>
             <template data-photo-viewer-target="actions">

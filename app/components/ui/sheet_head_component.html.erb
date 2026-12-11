@@ -13,7 +13,8 @@
   <div class="poster relative isolate flex min-h-42 items-end gap-4 overflow-hidden bg-(--ink-background) px-4 pt-3 pb-4
               text-(--ink-text) md:min-h-44 md:px-8">
     <% if drawing.any? && !photo? %>
-      <div class="pointer-events-none absolute right-1 bottom-14 -z-10 w-30 md:right-40 md:bottom-[-1.5rem] md:w-56">
+      <div data-hero class="pointer-events-none absolute right-1 bottom-14 -z-10 w-30
+                  md:right-40 md:bottom-[-1.5rem] md:w-56">
         <%= render Ui::DrawingComponent.new(
           **drawing,
           class: "poster-ghost absolute inset-0 translate-x-[-4%] translate-y-[3%]"
@@ -30,7 +31,8 @@
     <% if photo? || actions? %>
       <div class="flex shrink-0 flex-col items-end gap-3 md:flex-row md:gap-8">
         <% if photo? %>
-          <div class="h-21 w-27 rotate-3 overflow-hidden border-[5px] border-paper [&_img]:size-full [&_img]:object-cover
+          <div data-hero class="h-21 w-27 rotate-3 overflow-hidden border-[5px] border-paper
+                      [&_img]:size-full [&_img]:object-cover
                       md:h-33 md:w-48"><%= photo %></div>
         <% end %>
         <% if actions? %><div class="flex gap-2"><%= safe_join(actions) %></div><% end %>

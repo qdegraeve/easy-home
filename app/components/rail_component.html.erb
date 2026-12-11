@@ -1,22 +1,34 @@
 <nav
+  data-rail
   aria-label="<%= t(".label") %>"
-  class="fixed inset-y-0 left-0 z-30 hidden w-21 flex-col overflow-y-auto bg-dark text-[#fff3d1] md:flex"
+  class="fixed inset-y-0 left-0 z-30 hidden w-21 flex-col bg-dark font-extrabold text-[#fff3d1] md:flex"
 >
   <%= link_to helpers.root_path,
-        class: "grid min-h-22 shrink-0 place-items-center",
+        class: "group/mark grid min-h-17 shrink-0 place-items-center",
+        title: t("sections.wall"),
         aria: { label: t("sections.wall") } do %>
-    <%= render Ui::WallMarkComponent.new(class: "size-10") %>
+    <%= render Ui::WallMarkComponent.new(
+          class: "size-10 transition-transform duration-300 group-hover/mark:rotate-90"
+        ) %>
   <% end %>
+  <%# Its drawing alone; under the pointer or with the keyboard, it stretches over the page to show its name. %>
   <% sections.each do |section| %>
     <%= link_to helpers.section_path(section),
-          data: { ink: section == current ? section.ink : :navy },
+          data: { ink: section.ink, section: section.key },
           aria: { current: aria_current(section) },
-          class: class_names(
-            "flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-extrabold hover:bg-white/15",
-            "last:mt-auto aria-[current]:bg-(--ink-background) aria-[current]:text-(--ink-text)"
-          ) do %>
-      <%= render Ui::DrawingComponent.new(name: section.drawing, class: "size-9") %>
-      <%= helpers.section_name(section) %>
+          class: "group/entry relative flex min-h-0 w-21 flex-1 items-center overflow-hidden border " \
+                 "border-(--ink-edge) bg-(--ink-background) text-(--ink-text) transition-[width] duration-250 " \
+                 "motion-reduce:transition-none " \
+                 "hover:z-1 hover:w-80 focus-visible:z-1 focus-visible:w-80 focus-visible:-outline-offset-4 " \
+                 "active:bg-(--ink-background) aria-[current]:before:absolute aria-[current]:before:inset-y-0 " \
+                 "aria-[current]:before:left-0 aria-[current]:before:w-2 aria-[current]:before:bg-(--ink-text)" do %>
+      <span class="grid w-21 shrink-0 place-items-center">
+        <%= render Ui::DrawingComponent.new(
+              name: section.drawing,
+              class: "size-10 transition-transform duration-300 group-hover/entry:-rotate-6 group-hover/entry:scale-110"
+            ) %>
+      </span>
+      <span class="text-3xl leading-none tracking-tighter whitespace-nowrap"><%= helpers.section_name(section) %></span>
     <% end %>
   <% end %>
 </nav>

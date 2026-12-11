@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# The list by store (docs/maquettes/desktop/courses.html): a tint per store, given in turn, "N'importe où" neutral; on
-# a computer every store is a column, even with nothing to buy, with its own field, and the chips are hidden.
+# The list by store (docs/maquettes/desktop/courses.html): a poster per store in its ink, given in turn, "N'importe où" cream;
+# on # a computer every store is a column, even with nothing to buy, with its own field, and the chips are hidden.
 RSpec.describe "Shopping list columns", type: :request do
   let(:user) { create(:user, :with_household) }
   let(:household) { user.households.sole }
@@ -14,7 +14,7 @@ RSpec.describe "Shopping list columns", type: :request do
     response.parsed_body.at_css("section[aria-labelledby=#{id}]")
   end
 
-  it "gives each store its tint, shows an empty store on a computer and a field to add into each store" do
+  it "gives each store its ink, shows an empty store on a computer and a field to add into each store" do
     pharmacy = create(:store, household:, name: "Pharmacie")
     leclerc = create(:store, household:, name: "Leclerc")
     create(:shopping_item, household:, name: "Lait", store: leclerc)
@@ -22,9 +22,9 @@ RSpec.describe "Shopping list columns", type: :request do
     sign_in
 
     get shopping_items_path(store: "all")
-    expect(section("store-#{pharmacy.id}").at_css("h2")["class"]).to include("bg-store-1")
-    expect(section("store-#{leclerc.id}").at_css("h2")["class"]).to include("bg-store-2")
-    expect(section("store-anywhere").at_css("h2")["class"]).to include("bg-subtle")
+    expect(section("store-#{pharmacy.id}")["data-ink"]).to eq("yellow")
+    expect(section("store-#{leclerc.id}")["data-ink"]).to eq("green")
+    expect(section("store-anywhere")["data-ink"]).to eq("cream")
     expect(section("store-#{pharmacy.id}").parent["class"]).to eq("hidden lg:block")
     expect(section("store-#{pharmacy.id}").text).to include("Rien à acheter ici.")
     expect(section("store-#{leclerc.id}").at_css("input[placeholder='Ajouter chez Leclerc…']")).to be_present

@@ -19,6 +19,7 @@
     <% poster = {
          href: section_path(section),
          label: section_name(section),
+         "data-section": section.key,
          class: SectionsHelper::WALL_PLACE_CLASS,
          style: wall_place_style(small.places[section.key], large.places[section.key])
        } %>
