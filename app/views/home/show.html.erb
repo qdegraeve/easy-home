@@ -83,7 +83,9 @@
         </section>
       <% end %>
     <% else %>
-      <%= render Ui::EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
+      <%= render Ui::EmptyStateComponent.new(
+        icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")
+      ) do %>
         <% if policy(Task.new(household: @household)).create? %>
           <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary) %>
         <% end %>

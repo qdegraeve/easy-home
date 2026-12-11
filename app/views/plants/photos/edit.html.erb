@@ -7,7 +7,7 @@
     <div>
       <%= f.label :taken_at, class: "block font-extrabold" %>
       <%= f.date_field :taken_at, required: true, max: Time.zone.today,
-            class: "mt-1 w-full " %>
+            class: "mt-1 w-full" %>
     </div>
     <%= f.submit t(".save_date"), class: button_class(:primary, block: true) %>
   <% end %>

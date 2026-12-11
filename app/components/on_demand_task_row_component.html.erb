@@ -1,4 +1,7 @@
-<%= render Ui::RowComponent.new(href: helpers.task_path(task), detail: "#{t('.when_needed')} · #{last_done_label}") do |row| %>
+<%= render Ui::RowComponent.new(
+      href: helpers.task_path(task),
+      detail: "#{t('.when_needed')} · #{last_done_label}"
+    ) do |row| %>
   <% row.with_tile { helpers.task_tile(task) } %>
   <% row.with_title_content do %>
     <%= task.title %>
@@ -18,6 +21,8 @@
       </span>
     <% end %>
   <% elsif can_do? %>
-    <% row.with_action { render CompleteButtonComponent.new(url: helpers.task_completion_path(task), label: done_label) } %>
+    <% row.with_action do %>
+      <%= render CompleteButtonComponent.new(url: helpers.task_completion_path(task), label: done_label) %>
+    <% end %>
   <% end %>
 <% end %>

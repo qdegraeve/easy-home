@@ -9,7 +9,7 @@
       autocomplete: "new-password",
       placeholder: t(".password_placeholder"),
       maxlength: 72,
-      class: "w-full "
+      class: "w-full"
     ) %>
     <p class="text-[13px] text-muted"><%= t("passwords.rule") %></p>
     <%= form.label :password_confirmation, t(".password_confirmation_placeholder"),
@@ -20,7 +20,7 @@
       autocomplete: "new-password",
       placeholder: t(".password_confirmation_placeholder"),
       maxlength: 72,
-      class: "w-full "
+      class: "w-full"
     ) %>
     <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
   <% end %>

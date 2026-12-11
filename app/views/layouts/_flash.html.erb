@@ -24,24 +24,24 @@
         <%# Undo what was just done (a completion, or several): an error of the finger, repaired on the spot. %>
         <%= button_to t(".undo"), task_occurrences_batch_completion_path, method: :delete,
               params: { occurrence_ids: flash[:undo_ids] },
-              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold " \
+              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold" \
                      "text-action-soft hover:bg-white/10" %>
       <% elsif flash[:undo_shopping_ids].present? %>
         <%# Bring back the basket just cleared. %>
         <%= button_to t(".undo"), shopping_clearance_path, method: :delete,
               params: { item_ids: flash[:undo_shopping_ids] },
-              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold " \
+              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold" \
                      "text-action-soft hover:bg-white/10" %>
       <% elsif flash[:undo_shopping_removal].present? %>
         <%# Bring back an article taken out of the shopping list by mistake. %>
         <%= button_to t(".undo"), shopping_items_path,
               params: { shopping_item: flash[:undo_shopping_removal].slice("name", "quantity", "store_id") },
-              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold " \
+              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold" \
                      "text-action-soft hover:bg-white/10" %>
       <% elsif flash[:undo_postponement_id].present? %>
         <%# Undo a "Reporter" tapped by mistake. %>
         <%= button_to t(".undo"), task_occurrence_postponement_path(flash[:undo_postponement_id]), method: :delete,
-              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold " \
+              class: "-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 font-semibold" \
                      "text-action-soft hover:bg-white/10" %>
       <% end %>
     </div>

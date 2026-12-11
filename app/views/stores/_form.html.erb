@@ -5,7 +5,7 @@
     <%= f.label :name, class: "block font-extrabold" %>
     <%= f.text_field :name, required: true, maxlength: Store::NAME_MAX, autocomplete: "off", autofocus: true,
           placeholder: t("stores.form.placeholder"),
-          class: "mt-1 w-full " %>
+          class: "mt-1 w-full" %>
   </div>
   <%= f.submit submit, class: button_class(:primary, block: true) %>
 <% end %>

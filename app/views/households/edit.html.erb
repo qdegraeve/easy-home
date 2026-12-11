@@ -21,7 +21,7 @@
               :address,
               autocomplete: "off",
               placeholder: t(".address_placeholder"),
-              class: "mt-1 w-full ",
+              class: "mt-1 w-full",
               data: { address_autocomplete_target: "input", action: "input->address-autocomplete#search" }
             ) %>
             <div data-address-autocomplete-target="results"></div>
@@ -34,7 +34,7 @@
             <div class="mt-1 flex items-center gap-2">
               <%= form.number_field(
                 :altitude_m,
-                class: "w-28 ",
+                class: "w-28",
                 data: { address_autocomplete_target: "altitude" }
               ) %>
               <span class="text-sm"><%= t(".meters") %></span>

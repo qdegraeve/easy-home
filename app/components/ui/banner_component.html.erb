@@ -1,7 +1,7 @@
 <header
   data-ink="<%= ink %>"
-  class="sticky top-0 z-20 flex min-h-17 items-center gap-2 border-b-2 border-(--ink-edge) bg-(--ink-background) px-3 py-2
-         text-(--ink-text) md:min-h-22 md:gap-4 md:px-8"
+  class="sticky top-0 z-20 flex min-h-17 items-center gap-2 border-b-2 border-(--ink-edge) bg-(--ink-background)
+         px-3 py-2 text-(--ink-text) md:min-h-22 md:gap-4 md:px-8"
 >
   <% if back_url %>
     <%= link_to render(IconComponent.new(:chevron_left, size: 28)), back_url, title: back_label,
@@ -16,7 +16,9 @@
       </svg>
     <% end %>
   <% end %>
-  <h1 class="mr-auto min-w-0 truncate text-3xl leading-tight font-extrabold tracking-tighter md:text-5xl" data-screen-title
+  <h1
+    class="mr-auto min-w-0 truncate text-3xl leading-tight font-extrabold tracking-tighter md:text-5xl"
+    data-screen-title
   ><%= title %></h1>
   <% if actions? %>
     <div class="flex shrink-0 items-center gap-2"><%= safe_join(actions) %></div>

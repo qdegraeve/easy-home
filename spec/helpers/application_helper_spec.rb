@@ -19,7 +19,7 @@ RSpec.describe ApplicationHelper, type: :helper do
 
       expect(avatar.text).to eq("L")
       expect(avatar["aria-hidden"]).to eq("true")
-      expect(avatar["class"]).to include(ApplicationHelper::AVATAR_COLORS[7 % 6])
+      expect(avatar["data-ink"]).to eq("green")
       expect(helper.avatar(lea)).to eq(helper.avatar(lea))
     end
   end
@@ -35,7 +35,9 @@ RSpec.describe ApplicationHelper, type: :helper do
 
   describe "#task_tile" do
     it "keeps the colour of the domain for a task that must not be missed, with a red mark said to screen readers" do
-      bins = build_stubbed(:task, subject: nil, template_key: nil, title: "Sortir la poubelle grise", importance: :critical)
+      bins = build_stubbed(
+        :task, subject: nil, template_key: nil, title: "Sortir la poubelle grise", importance: :critical
+      )
 
       tile = Capybara.string(helper.task_tile(bins))
 

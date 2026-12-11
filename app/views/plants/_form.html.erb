@@ -29,7 +29,7 @@
   <div>
     <%= f.label :name, class: "block font-extrabold" %>
     <%= f.text_field :name, required: true, maxlength: 100, placeholder: t("plants.form.name_placeholder"),
-          class: "mt-1 w-full " %>
+          class: "mt-1 w-full" %>
   </div>
 
   <% locations = form.household.locations.order(:name) %>
@@ -44,7 +44,7 @@
         :id,
         :name,
         { include_blank: t("plants.form.no_location") },
-        class: "mt-1 w-full "
+        class: "mt-1 w-full"
       ) %>
     </div>
   <% end %>
@@ -54,7 +54,7 @@
     <div class="mt-1 flex items-center gap-2">
       <span class="text-sm"><%= t("plants.form.every") %></span>
       <%= f.number_field :watering_interval_days, required: true, min: 1, max: 60,
-            class: "w-20 " %>
+            class: "w-20" %>
       <span class="text-sm"><%= t("plants.form.days") %></span>
     </div>
     <% if adding %>
@@ -66,7 +66,7 @@
     <div>
       <%= f.label :species, class: "block font-extrabold" %>
       <%= f.text_field :species, maxlength: 100, placeholder: t("plants.form.species_placeholder"),
-            class: "mt-1 w-full " %>
+            class: "mt-1 w-full" %>
     </div>
   <% end %>
 
@@ -80,7 +80,7 @@
         <div>
           <%= f.label :last_watered_on, class: "block font-extrabold" %>
           <%= f.date_field :last_watered_on, max: Time.zone.today,
-                class: "mt-1 w-full " %>
+                class: "mt-1 w-full" %>
         </div>
       </div>
     </details>

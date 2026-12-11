@@ -9,7 +9,7 @@
       <%= hidden_field_tag :return_to, @return_to, id: nil %>
       <%= f.label :body, t(".body"), class: "sr-only" %>
       <%= f.text_area :body, rows: 3, maxlength: Comment::BODY_MAX, required: true, autofocus: true,
-            class: "block w-full  text-sm" %>
+            class: "block w-full text-sm" %>
       <div class="flex items-center justify-end gap-2">
         <%= link_to t(".cancel"), @return_to, data: { turbo_frame: dom_id(@comment) },
               class: button_class(:tertiary) %>

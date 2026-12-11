@@ -8,7 +8,7 @@
     <div class="mt-1 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
       <% Catalogue.equipment_kinds.each do |kind| %>
         <label
-          class="flex min-h-14 items-center gap-2  py-2
+          class="flex min-h-14 items-center gap-2 border-2 border-line bg-sheet px-3 py-2
                  has-[:checked]:border-action has-[:checked]:bg-action-soft
                  has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-action"
         >
@@ -23,7 +23,7 @@
     <%= f.label :name, class: "block font-extrabold" %>
     <%= f.text_field :name, maxlength: 100, placeholder: t("equipment.form.name_placeholder"),
           aria: { describedby: "equipment-name-help" },
-          class: "mt-1 w-full " %>
+          class: "mt-1 w-full" %>
     <p id="equipment-name-help" class="mt-1 text-[13px] text-muted"><%= t("equipment.form.name_help") %></p>
   </div>
 
@@ -33,7 +33,7 @@
       <%= f.label :notes, class: "block font-extrabold" %>
       <%= f.text_area :notes, rows: 5, maxlength: Equipment::NOTES_MAX,
             placeholder: t("equipment.form.notes_placeholder"),
-            class: "mt-1 w-full " %>
+            class: "mt-1 w-full" %>
     </div>
   </details>
 

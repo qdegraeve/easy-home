@@ -15,7 +15,7 @@
       <%= form.text_field(
         :name,
         autocomplete: "given-name",
-        class: "mt-1 w-full "
+        class: "mt-1 w-full"
       ) %>
       <p class="mt-1 text-[13px] text-muted"><%= t(".name_help") %></p>
     </div>
@@ -63,7 +63,7 @@
             required: true,
             autocomplete: "current-password",
             maxlength: 72,
-            class: "mt-1 w-full "
+            class: "mt-1 w-full"
           ) %>
         </div>
         <%= form.submit t(".delete"), class: button_class(:danger, block: true) %>

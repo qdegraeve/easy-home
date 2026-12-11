@@ -57,8 +57,8 @@ module ApplicationHelper
     )
   end
 
-  # A person's color, always the same for them (from the id: nothing stored). White text keeps 4.5:1 on each.
-  AVATAR_COLORS = %w[bg-action bg-danger bg-gear bg-plants bg-infos bg-waste].freeze
+  # A person's ink (Ui::Inks), always the same for them (from the id: nothing stored).
+  AVATAR_INKS = [ :yellow, :green, :pink, :sky, :orange, :lilac ].freeze
 
   # A round avatar: the initial of a user on their color (UX review v3, "on y voit les gens").
   def avatar(user, size: :md)
@@ -66,9 +66,9 @@ module ApplicationHelper
       user.display_name.first.upcase,
       class: [
         size == :sm ? "size-6 text-xs" : "size-10 text-base",
-        "grid shrink-0 place-items-center rounded-full font-title font-extrabold text-paper",
-        AVATAR_COLORS[user.id % AVATAR_COLORS.size]
+        "grid shrink-0 place-items-center rounded-full bg-(--ink-background) font-title font-extrabold text-(--ink-text)"
       ],
+      data: { ink: AVATAR_INKS[user.id % AVATAR_INKS.size] },
       aria: { hidden: true }
     )
   end
@@ -174,8 +174,8 @@ module ApplicationHelper
   end
 
   def chip_inner_class
-    "inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-full bg-subtle px-4 text-[15px] font-extrabold " \
-      "text-ink group-active/chip:opacity-80"
+    "inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-full bg-subtle px-4 text-[15px] " \
+      "font-extrabold text-ink group-active/chip:opacity-80"
   end
 
   def accepted_chip_class

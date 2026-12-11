@@ -69,7 +69,9 @@
                   <%= render OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id]) %>
                 <% end %>
               <% end %>
-              <%= render Ui::EmptyStateComponent.new(text: t(".no_tasks")) if @tasks.empty? && @on_demand_tasks.empty? %>
+              <% if @tasks.empty? && @on_demand_tasks.empty? %>
+                <%= render Ui::EmptyStateComponent.new(text: t(".no_tasks")) %>
+              <% end %>
             <% end %>
             <% if policy(@equipment).update? %>
               <%# In the Android app, the floating "+" (bridge--button). %>

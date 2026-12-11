@@ -59,7 +59,7 @@
         class: "block font-extrabold"
       ) %>
       <%= date_field_tag "guest_access[starts_on]", member.access_starts_on, id: "guest_access_starts_on",
-            class: "mt-1 w-full " %>
+            class: "mt-1 w-full" %>
     </div>
     <div>
       <%= label_tag(
@@ -68,7 +68,7 @@
         class: "block font-extrabold"
       ) %>
       <%= date_field_tag "guest_access[ends_on]", member.access_ends_on, id: "guest_access_ends_on",
-            class: "mt-1 w-full " %>
+            class: "mt-1 w-full" %>
     </div>
   </div>
   <p class="text-[13px] text-muted"><%= t("members.guest_access.period_help") %></p>

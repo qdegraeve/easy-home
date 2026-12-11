@@ -12,7 +12,7 @@
       autocomplete: "username",
       placeholder: t(".email_placeholder"),
       value: params[:email],
-      class: "w-full "
+      class: "w-full"
     ) %>
     <%= form.label :password, t(".password_label"), class: "block font-extrabold" %>
     <%= form.password_field(
@@ -21,7 +21,7 @@
       autocomplete: "current-password",
       placeholder: t(".password_placeholder"),
       maxlength: 72,
-      class: "w-full "
+      class: "w-full"
     ) %>
     <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-paper" %>
   <% end %>
