@@ -11,6 +11,10 @@ describe("modal dialog over the agenda", () => {
       <a href="/agenda/days/2026-12-12" id="day" data-controller="modal-link" data-action="modal-link#route">12</a>
       <a href="/agenda/days/2026-12-09" id="week-day" data-controller="modal-link" data-action="modal-link#route"
          data-modal-link-inline-url-value="/agenda?day=2026-12-09&week=2026-12-09">9</a>
+      <a href="/agenda/month?day=2026-12-10" id="month-day" data-turbo-action="replace"
+         data-controller="modal-link"
+         data-action="modal-link#route turbo:before-cache@document->modal-link#reset"
+         data-modal-link-dialog-url-value="/agenda/days/2026-12-10">10</a>
       <dialog id="modal-dialog" data-controller="modal"
               data-action="turbo:frame-missing->modal#missing click->modal#clickOutside close->modal#clear">
         <div id="inside"><turbo-frame id="modal" data-modal-target="frame" src="/agenda/days/2026-12-12">
@@ -64,6 +68,36 @@ describe("modal dialog over the agenda", () => {
     link.click()
     expect(link.getAttribute("href")).toBe("/agenda/days/2026-12-09")
     expect(link.dataset.turboAction).toBeUndefined()
+    expect(link.dataset.turboFrame).toBeUndefined()
+  })
+
+  it("shows a day of the month in the dialog on a computer, under it on a phone, decided at each click", () => {
+    const link = document.getElementById("month-day")
+    link.addEventListener("click", (event) => event.preventDefault())
+
+    wide(true)
+    link.click()
+    expect(link.getAttribute("href")).toBe("/agenda/days/2026-12-10")
+    expect(link.dataset.turboFrame).toBe("modal")
+    expect(link.dataset.turboAction).toBeUndefined()
+
+    wide(false)
+    link.click()
+    expect(link.getAttribute("href")).toBe("/agenda/month?day=2026-12-10")
+    expect(link.dataset.turboFrame).toBeUndefined()
+    expect(link.dataset.turboAction).toBe("replace")
+  })
+
+  it("is left as it came in the cache of Turbo", () => {
+    const link = document.getElementById("month-day")
+    link.addEventListener("click", (event) => event.preventDefault())
+    wide(true)
+    link.click()
+
+    document.dispatchEvent(new Event("turbo:before-cache"))
+
+    expect(link.getAttribute("href")).toBe("/agenda/month?day=2026-12-10")
+    expect(link.dataset.turboAction).toBe("replace")
     expect(link.dataset.turboFrame).toBeUndefined()
   })
 

@@ -131,7 +131,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_day_path("2026-12-24")
 
       page = response.parsed_body
-      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path(week: "2026-12-24"))
+      expect(page.at_css("header a")["href"]).to eq(agenda_path(week: "2026-12-24"))
       expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
     end
 
@@ -172,7 +172,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_late_path
 
       page = response.parsed_body
-      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path)
+      expect(page.at_css("header a")["href"]).to eq(agenda_path)
       expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
     end
 
@@ -213,7 +213,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
 
       page = response.parsed_body
       expect(page.css("turbo-frame#modal").size).to eq(1) # the one of the layout, empty
-      expect(page.at_css("main a[href='#{agenda_path}']").text).to eq("← Agenda")
+      expect(page.at_css("header a[href='#{agenda_path}']").text.squish).to eq("← Agenda")
       expect(page.at_css("main button[aria-label=Fermer]")).to be_nil
     end
 

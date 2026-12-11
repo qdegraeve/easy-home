@@ -1,6 +1,5 @@
 <%# "Les prochains jours", beside the list on a computer (desktop mockups): the days after today, one a row, their tasks
     as the chips of the agenda; a day opens itself as in the agenda (a dialog). Locals: days, entries. %>
-<% chip_class = "max-w-full truncate rounded px-2 text-sm font-semibold leading-6" %>
 <section aria-labelledby="next-days">
   <h2 id="next-days" class="mb-1 text-2xl"><%= t(".title") %></h2>
   <ol class="divide-y-2 divide-line border-y-2 border-line">
@@ -14,7 +13,7 @@
           <% if chips.any? %>
             <span class="flex min-w-0 flex-wrap gap-1.5">
               <% chips.each do |chip| %>
-                <span class="<%= class_names(chip_class, chip.tone) %>"><%= chip.label %></span>
+                <%= render(Ui::TagComponent.new(ink: chip.ink, state: chip.state, size: :sm)) { chip.label } %>
               <% end %>
             </span>
           <% else %>

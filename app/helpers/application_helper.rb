@@ -101,6 +101,10 @@ module ApplicationHelper
 
   DOMAIN_INKS = { plants: :green, house: :lilac, pool: :sky, gear: :sky, neutral: :cream }.freeze
 
+  def task_ink(task)
+    DOMAIN_INKS.fetch(task_domain(task))
+  end
+
   # The domain of a task, for its tile: the house itself, a plant, a pool or another equipment.
   def task_domain(task)
     case task.subject

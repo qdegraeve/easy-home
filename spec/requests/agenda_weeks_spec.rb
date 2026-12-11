@@ -23,12 +23,15 @@ RSpec.describe "Agenda, week view", type: :request do
     page.css("ol[aria-labelledby=week-title] a")
   end
 
-  # The chips of a day, [label, classes]: on a phone (hidden on a computer), or on a computer (shown by
-  # md:line-clamp-2).
+  # The chips of a day, [label, classes, ink], on a phone or on a computer.
   def chips(page, date, computer: false)
-    page.at_css("a#day-#{date}").css("span.truncate")
-      .select { |chip| chip["class"].include?("md:line-clamp-2") == computer }
-      .map { |chip| [ chip.text.squish, chip["class"] ] }
+    list(page, date, computer:).css("[data-ink]")
+      .map { |chip| [ chip.text.squish, chip["class"], chip["data-ink"] ] }
+  end
+
+  # What a day shows, on a phone or on a computer.
+  def list(page, date, computer: false)
+    page.at_css("a#day-#{date} > span.#{computer ? 'md\\:grid' : 'md\\:hidden'}")
   end
 
   it "redirects a visitor to the sign in form" do
@@ -71,12 +74,12 @@ RSpec.describe "Agenda, week view", type: :request do
 
     page = response.parsed_body
     expect(chips(page, "2026-11-16").map(&:first)).to eq([ "Mesurer le pH" ])
-    expect(chips(page, "2026-11-16").sole.last).to include("bg-danger text-white")
-    expect(chips(page, "2026-11-17").sole.last).to include("line-through")
+    expect(chips(page, "2026-11-16").sole[1]).to include("bg-danger text-white")
+    expect(chips(page, "2026-11-17").sole[1]).to include("line-through")
     expect(chips(page, "2026-11-18").map(&:first)).to eq([ "Changer les draps", "Laver la voiture" ])
-    expect(chips(page, "2026-11-18").first.last).to include("bg-waste-soft")
+    expect(chips(page, "2026-11-18").first.last).to eq("lilac")
     expect(chips(page, "2026-11-20").sole.first).to eq("Laver la voiture")
-    expect(chips(page, "2026-11-20").sole.last).to include("border-dashed")
+    expect(chips(page, "2026-11-20").sole[1]).to include("border-dashed")
     expect(page.at_css("a#day-2026-11-16")["aria-label"])
       .to eq("lundi 16 novembre, en retard ou non fait, à ne pas rater")
   end
@@ -88,10 +91,10 @@ RSpec.describe "Agenda, week view", type: :request do
     get agenda_path
 
     page = response.parsed_body
-    expect(chips(page, "2026-11-19").map(&:last)).to match([ include("md:hidden") ] * 4)
-    expect(chips(page, "2026-11-19", computer: true).map(&:last)).to match([ include("hidden") ] * 6)
-    expect(page.at_css("a#day-2026-11-19").css("span:not(.truncate)").map { |more| more.text.squish }.last(2))
-      .to eq(%w[+4 +2])
+    expect(chips(page, "2026-11-19").size).to eq(4)
+    expect(list(page, "2026-11-19").css("span").last.text).to eq("+4")
+    expect(chips(page, "2026-11-19", computer: true).size).to eq(6)
+    expect(list(page, "2026-11-19", computer: true).css("span").last.text).to eq("+2")
   end
 
   it "names on a computer each plant to water, grouped on a phone" do
@@ -132,7 +135,7 @@ RSpec.describe "Agenda, week view", type: :request do
       expect(day.at_css("a[aria-label=Fermer]")["href"]).to eq(agenda_path(week: "2026-11-16"))
       expect(page.at_css("[data-controller=agenda-panel]")["data-agenda-panel-close-url-value"])
         .to eq(agenda_path(week: "2026-11-16"))
-      expect(page.at_css("a#day-2026-11-20")["class"]).to include("md:ring-action")
+      expect(page.at_css("a#day-2026-11-20")["class"]).to include("md:ring-4")
     end
 
     # A day out of the week: no panel.

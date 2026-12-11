@@ -1,0 +1,7 @@
+<%# locals: (title:) %>
+<%# The title of what a dialog shows, and what closes it (modal_controller.js). %>
+<div class="flex items-start justify-between gap-2">
+  <h1 class="text-3xl leading-tight" id="modal-title"><%= title %></h1>
+  <%= render Ui::IconButtonComponent.new(icon: :x, label: t("agenda.close"), type: "button",
+                                         data: { action: "modal#close" }) %>
+</div>

@@ -37,7 +37,7 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     [ today_path, agenda_path, agenda_day_path("2026-12-12") ].each do |page_path|
       get page_path
 
-      expect(response.parsed_body.at_css("a#add-task, a#add-on-day")).to be_nil, page_path
+      expect(response.parsed_body.at_css("a#add-task, a#day-add")).to be_nil, page_path
     end
   end
 
@@ -45,16 +45,16 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     sign_in
 
     get agenda_day_path("2026-12-12")
-    link = response.parsed_body.at_css("a#add-on-day")
+    link = response.parsed_body.at_css("a#day-add")
     expect(link.text.squish).to eq("Ajouter le sam 12 déc.")
     expect(link["href"])
       .to eq(new_task_path(on: "2026-12-12", return_to: agenda_path(week: "2026-12-12", day: "2026-12-12")))
 
     get agenda_day_path("2026-12-10")
-    expect(response.parsed_body.at_css("a#add-on-day")).to be_present
+    expect(response.parsed_body.at_css("a#day-add")).to be_present
 
     get agenda_day_path("2026-12-09")
-    expect(response.parsed_body.at_css("a#add-on-day")).to be_nil
+    expect(response.parsed_body.at_css("a#day-add")).to be_nil
   end
 
   it "opens the form on the day given, for the house, with Pour: the house, the equipment, the active plants" do

@@ -13,8 +13,10 @@
       <%= render Ui::WallMarkComponent.new(class: "size-8") %>
     <% end %>
   <% end %>
+  <%# A long title (a day) is smaller on a phone rather than cut. %>
   <h1
-    class="mr-auto min-w-0 truncate text-3xl leading-tight font-extrabold tracking-tighter md:text-5xl"
+    class="<%= class_names("mr-auto min-w-0 truncate leading-tight font-extrabold tracking-tighter md:text-5xl",
+                           title.length > 16 ? "text-2xl" : "text-3xl") %>"
     data-screen-title
   ><%= title %></h1>
   <% if actions? %>

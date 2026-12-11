@@ -24,9 +24,15 @@ RSpec.describe "Agenda, month view", type: :request do
     page.at_css("a#day-#{date}")
   end
 
-  # The chips of a day: [label, classes].
+  # The chips of a day on a computer: [label, classes and ink].
   def chips(page, date)
-    cell(page, date).css("span.truncate").map { |chip| [ chip.text.squish, chip["class"] ] }
+    cell(page, date).css("> span.md\\:grid [data-ink]")
+      .map { |chip| [ chip.text.squish, "#{chip['class']} #{chip['data-ink']}" ] }
+  end
+
+  # Its dots, on a phone.
+  def dots(page, date)
+    cell(page, date).css("> span.md\\:hidden [data-ink]").map { |dot| dot["data-ink"] }
   end
 
   def chip(page, date, label)
@@ -49,8 +55,8 @@ RSpec.describe "Agenda, month view", type: :request do
     days = page.css("table a")
     expect(days.map { |link| link["id"].delete_prefix("day-") }.values_at(0, -1)).to eq(%w[2026-11-30 2027-01-03])
     expect(days.size).to eq(35)
-    expect(days.first["href"]).to eq(agenda_day_path("2026-11-30"))
-    expect(days.first["class"]).to include("text-muted")
+    expect(days.first["href"]).to eq(agenda_month_path(month: "2026-12", day: "2026-11-30"))
+    expect(days.first["data-modal-link-dialog-url-value"]).to eq(agenda_day_path("2026-11-30"))
     expect(cell(page, "2026-12-10")["aria-current"]).to eq("date")
     expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"] a[aria-current=page]").text).to eq("Mois")
     expect(page.at_css("#late-badge")).to be_nil
@@ -85,13 +91,13 @@ RSpec.describe "Agenda, month view", type: :request do
     expect(chip(page, "2026-12-02", "Arroser")).to include("line-through")
     expect(chip(page, "2026-12-07", "Mesurer le pH")).to include("line-through") # done
     expect(cell(page, "2026-12-14")["aria-label"]).to eq("lundi 14 décembre, 1 chose prévue")
-    expect(chip(page, "2026-12-14", "Mesurer le pH")).to include("bg-pool-soft")
+    expect(chip(page, "2026-12-14", "Mesurer le pH")).to include("sky")
     expect(chip(page, "2026-12-21", "Mesurer le pH")).to include("border-dashed") # probable
-    expect(chip(page, "2026-12-22", "Sortir la poubelle")).to include("bg-waste-soft") # certain
+    expect(chip(page, "2026-12-22", "Sortir la poubelle")).to include("lilac") # certain
     expect(page.at_css("#late-badge").text.squish).to eq("1 en retard")
   end
 
-  it "shows two chips on a phone and three on a computer, then how many more, and nothing for a postponement" do
+  it "shows four dots on a phone and three chips on a computer, then how many more, and nothing for a postponement" do
     moved = task("Changer l'ampoule", "once", { "due_on" => "2026-12-05" }, due_on: "2026-12-11")
     moved.occurrences.create!(due_at: Date.new(2026, 12, 5).in_time_zone, status: :postponed,
                               completed_at: Time.zone.parse("2026-12-05 20:00"))
@@ -107,12 +113,55 @@ RSpec.describe "Agenda, month view", type: :request do
     page = response.parsed_body
     expect(cell(page, "2026-12-05")["aria-label"]).to eq("samedi 5 décembre")
     expect(chips(page, "2026-12-05")).to eq([])
-    shown = chips(page, "2026-12-20")
-    expect(shown.map(&:first)).to eq([ "Tâche 0", "Tâche 1", "Tâche 2" ])
-    expect(shown.map { |_, classes| classes.include?("hidden md:block") }).to eq([ false, false, true ])
-    more = cell(page, "2026-12-20").css("span:not(.truncate)").to_h { |span| [ span.text.squish, span["class"] ] }
-    expect(more.fetch("+2")).to include("md:hidden")
-    expect(more.fetch("+1").split).to include("hidden", "md:block")
+    expect(chips(page, "2026-12-20").map(&:first)).to eq([ "Tâche 0", "Tâche 1", "Tâche 2" ])
+    expect(cell(page, "2026-12-20").css("span").last.text).to eq("+1")
+    expect(dots(page, "2026-12-20")).to eq([ "lilac", "green", "sky", "sky" ])
+  end
+
+  it "reads under the month, on a phone, the day chosen or today, never a day out of it" do
+    task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
+    sign_in
+
+    get agenda_month_path
+    expect(response.parsed_body.at_css("#selected-day h2").text).to eq("Jeudi 10 décembre")
+
+    get agenda_month_path(month: "2026-12", day: "2026-12-20")
+    section = response.parsed_body.at_css("#selected-day")
+    expect(section.at_css("h2").text).to eq("Dimanche 20 décembre")
+    expect(section.at_css("section[aria-labelledby=selected-day-planned]").text).to include("Sortir la poubelle")
+    expect(section.at_css("#selected-day-add")["href"])
+      .to eq(new_task_path(on: "2026-12-20", return_to: agenda_month_path(day: "2026-12-20", month: "2026-12")))
+
+    [ "2026-02-01", "demain" ].each do |day|
+      get agenda_month_path(month: "2027-03", day:)
+      expect(response.parsed_body.at_css("#selected-day")).to be_nil
+    end
+  end
+
+  it "reads a day under the month in the Android app too, whatever its screen, and only what is opened to a guest" do
+    pool = create(:equipment, household:, name: "Piscine", kind: "pool")
+    task("Mesurer le pH", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20", subject: pool)
+    task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
+    guest = create(:household_member, household:, role: :guest)
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{pool.id}" ] })
+    sign_in(guest.user)
+
+    get agenda_month_path(month: "2026-12", day: "2026-12-20"),
+        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
+
+    section = response.parsed_body.at_css("#selected-day")
+    expect(section["class"]).not_to include("md:hidden")
+    expect(section.css("li").map { |row| row.text.squish }).to eq([ "Mesurer le pH Piscine · Une fois" ])
+  end
+
+  it "leads back to the current month from the next one, which shows some of its days" do
+    sign_in
+
+    get agenda_month_path(month: "2027-01")
+
+    page = response.parsed_body
+    expect(page.css("main a").map(&:text)).to include("Aujourd'hui")
+    expect(page.at_css("#selected-day")).to be_nil
   end
 
   it "goes from month to month, and ignores a month it cannot read" do

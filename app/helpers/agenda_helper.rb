@@ -24,19 +24,16 @@ module AgendaHelper
     :done if entries.any? { |entry| entry.kind == :done }
   end
 
-  # A chip of a day (week, month), Google Agenda style: what it is, read without opening the day.
-  Chip = Data.define(:label, :tone)
-  # The look of a chip by what it says (written in full for Tailwind): to do in the colour of its domain, probable in a
-  # dashed outline, late or a critical one missed in red, done or missed greyed.
-  CHIP_TONES = {
-    plants: "bg-plants-soft text-plants",
-    house: "bg-waste-soft text-waste",
-    pool: "bg-pool-soft text-pool",
-    pets: "bg-pets-soft text-pets",
-    gear: "bg-gear-soft text-gear",
-    probable: "border border-dashed border-field text-muted",
-    late: "bg-danger text-white",
-    closed: "bg-subtle text-muted line-through"
+  # A chip of a day (week, month), Google Agenda style: what it is, read without opening the day. In the ink of its
+  # domain, and the state of a Ui::TagComponent.
+  Chip = Data.define(:label, :ink, :state)
+  CHIP_STATES = {
+    late: :late,
+    due: :planned,
+    planned: :planned,
+    probable: :probable,
+    missed: :done,
+    done: :done
   }.freeze
   CHIP_ORDER = %i[late due planned probable missed done].freeze
 
@@ -52,7 +49,8 @@ module AgendaHelper
       end
       .each_with_index.sort_by { |((_, kind), _), index| [ CHIP_ORDER.index(kind), index ] }.map(&:first)
       .map do |(_, kind), list|
-        Chip.new(label: chip_label(list, split_waterings:), tone: chip_tone(kind, list.first.task))
+        task = list.first.task
+        Chip.new(label: chip_label(list, split_waterings:), ink: task_ink(task), state: CHIP_STATES.fetch(kind))
       end
   end
 
@@ -69,17 +67,25 @@ module AgendaHelper
   # (modal_link_controller.js), a native modal in the Android app (path configuration). Never prefetched on hover: the
   # prefetch would load the whole page, then reused by the dialog.
   # inline_url: where the link leads on a computer instead of the dialog (a day of the week, in a panel over it).
-  def modal_link_data(inline_url: nil)
+  # dialog_url: what the dialog loads, when it is not where the link leads on a phone (a day of the month, under it).
+  def modal_link_data(inline_url: nil, dialog_url: nil)
     return {} if hotwire_native_app?
 
-    { controller: "modal-link", action: "modal-link#route", turbo_prefetch: false,
-      modal_link_inline_url_value: inline_url }.compact
+    { controller: "modal-link",
+      action: "modal-link#route turbo:morph-element->modal-link#connect turbo:before-cache@document->modal-link#reset",
+      turbo_prefetch: false,
+      modal_link_inline_url_value: inline_url, modal_link_dialog_url_value: dialog_url }.compact
   end
 
   # The content of a day or of what is late: in the frame of the dialog when loaded there (everything in it targets the
   # page), as is on a page of its own (no second "modal" frame beside the one of the layout).
   def modal_frame(&)
     turbo_frame_request? ? turbo_frame_tag("modal", target: "_top", &) : capture(&)
+  end
+
+  # "Samedi 12 décembre".
+  def day_title(date)
+    l(date, format: "%A %-d %B").upcase_first
   end
 
   # For screen readers: "samedi 12 décembre, 3 choses prévues", "jeudi 3 décembre, en retard ou non fait…".
@@ -129,15 +135,6 @@ module AgendaHelper
     return :late if entry.kind == :missed && entry.task.critical?
 
     entry.kind
-  end
-
-  def chip_tone(kind, task)
-    case kind
-    when :late then CHIP_TONES[:late]
-    when :probable then CHIP_TONES[:probable]
-    when :done, :missed then CHIP_TONES[:closed]
-    else CHIP_TONES.fetch(task_domain(task), CHIP_TONES[:house])
-    end
   end
 
   # "aujourd'hui", "demain", "dans 2 jours", "hier", "il y a 7 jours".

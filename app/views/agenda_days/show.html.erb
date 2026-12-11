@@ -3,16 +3,11 @@
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
+<% title = day_title(@day.date) %>
+<% page_banner(title, back: [ t(".back"), agenda_path(week: @day.date.iso8601) ]) unless turbo_frame_request? %>
 <%= modal_frame do %>
-<div class="mx-auto max-w-2xl">
-  <% if turbo_frame_request? %>
-    <button type="button" data-action="modal#close" aria-label="<%= t("agenda.close") %>"
-            class="float-right -mr-2 -mt-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle">
-      <%= icon(:x) %>
-    </button>
-  <% else %>
-    <%= back_link_to t(".back"), agenda_path(week: @day.date.iso8601) %>
-  <% end %>
-  <%= render "day", day: @day, heading: :h1 %>
-</div>
+  <div class="max-w-2xl">
+    <%= render "shared/modal_head", title: title if turbo_frame_request? %>
+    <%= render "day", day: @day %>
+  </div>
 <% end %>

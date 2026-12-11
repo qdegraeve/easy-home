@@ -4,36 +4,31 @@
   <%# The day panel slides in and out (View Transitions), never in the Android app, which has no panel. %>
   <%= tag.meta(name: "view-transition", content: "same-origin") unless hotwire_native_app? %>
 <% end %>
-<%= render "shared/agenda_header", current: :week %>
+<%= render "shared/agenda_header", current: :week, title_id: "week-title",
+      title: t(".range", from: l(@week.first, format: "%-d %b"), to: l(@week.last, format: "%-d %b")),
+      previous: [ agenda_path(week: (@week.first - 7).iso8601), t(".previous") ],
+      following: [ agenda_path(week: (@week.first + 7).iso8601), t(".next") ],
+      today: (agenda_path unless @week.cover?(Time.zone.today)) %>
 
-<%# Week to week replaces the page, with the week in its URL, without stacking a screen in the Android app (like the
-    month). 2 days a row on a phone, so that the chips can be read whole; Sunday alone takes the row. %>
+<%# 2 days a row on a phone, so that the chips can be read whole; Sunday alone takes the row. %>
 <%# On the whole width on a computer, with the chosen day in a panel over it. %>
-<%= tag.div class: "mt-6", data: {
+<%= tag.div data: {
       controller: "agenda-panel",
       action: "click@document->agenda-panel#closeOutside " \
               "keydown.esc@window->agenda-panel#close",
       "agenda-panel-close-url-value": (agenda_path(week: @week.first.iso8601) if @selected_day)
     }.compact do %>
-  <div class="flex items-center justify-between">
-    <%= link_to agenda_path(week: (@week.first - 7).iso8601), data: { turbo_action: "replace" },
-          class: "-ml-2 grid size-11 place-items-center rounded-full active:bg-subtle",
-          aria: { label: t(".previous") } do %>
-      <%= icon(:chevron_left) %>
-    <% end %>
-    <h2 class="font-semibold" id="week-title">
-      <%= t(".range", from: l(@week.first, format: "%-d %b"), to: l(@week.last, format: "%-d %b")) %>
-    </h2>
-    <%= link_to agenda_path(week: (@week.first + 7).iso8601), data: { turbo_action: "replace" },
-          class: "-mr-2 grid size-11 place-items-center rounded-full active:bg-subtle",
-          aria: { label: t(".next") } do %>
-      <%= icon(:chevron_right) %>
-    <% end %>
-  </div>
-  <ol class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-7" aria-labelledby="week-title">
+  <ol class="grid grid-cols-2 gap-2 md:grid-cols-7" aria-labelledby="week-title">
     <% @week.each do |day| %>
       <li class="<%= class_names("col-span-2 md:col-span-1": day.sunday?) %>">
-        <%= render "shared/agenda_cell", day:, entries: @days[day], week: true, selected: day == @selected_day&.date %>
+        <%= render AgendaDayComponent.new(
+          day:,
+          entries: @days[day],
+          view: :week,
+          href: agenda_day_path(day.iso8601),
+          data: modal_link_data(inline_url: agenda_path(week: day.iso8601, day: day.iso8601)),
+          selected: day == @selected_day&.date
+        ) %>
       </li>
     <% end %>
   </ol>
@@ -44,14 +39,15 @@
       Escape. On a phone the day opens on its own page. %>
   <% if @selected_day %>
     <section id="selected-day" aria-labelledby="selected-day-title" data-agenda-panel-target="panel"
-             class="fixed inset-y-0 right-0 z-30 hidden w-[26rem] max-w-full overflow-y-auto border-l border-line
-                    bg-paper px-6 pb-8 pt-5 shadow-xl md:block [view-transition-name:day-panel]">
-      <%= link_to agenda_path(week: @week.first.iso8601), data: { turbo_action: "replace" },
-            aria: { label: t("agenda.close") },
-            class: "float-right -mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle" do %>
-        <%= icon(:x) %>
-      <% end %>
-      <%= render "agenda_days/day", day: @selected_day, heading: :h2 %>
+             class="fixed inset-y-0 right-0 z-30 hidden w-[26rem] max-w-full overflow-y-auto border-l-[3px]
+                    border-line bg-paper px-6 pt-5 pb-8 md:block [view-transition-name:day-panel]">
+      <div class="flex items-start justify-between gap-2">
+        <h2 class="text-3xl leading-tight" id="selected-day-title"><%= day_title(@selected_day.date) %></h2>
+        <%= render Ui::IconButtonComponent.new(icon: :x, label: t("agenda.close"),
+                                               href: agenda_path(week: @week.first.iso8601),
+                                               data: { turbo_action: "replace" }) %>
+      </div>
+      <%= render "agenda_days/day", day: @selected_day %>
     </section>
   <% end %>
 <% end %>

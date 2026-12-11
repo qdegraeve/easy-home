@@ -3,27 +3,14 @@
 <% content_for :head do %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
+<% page_banner(t(".title"), back: [ t(".back"), agenda_path ]) unless turbo_frame_request? %>
 <%= modal_frame do %>
-<div class="mx-auto max-w-2xl">
-  <% if turbo_frame_request? %>
-    <button type="button" data-action="modal#close" aria-label="<%= t("agenda.close") %>"
-            class="float-right -mr-2 -mt-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle">
-      <%= icon(:x) %>
-    </button>
-  <% else %>
-    <%= back_link_to t(".back"), agenda_path %>
-  <% end %>
-  <h1 class="mt-2 text-2xl font-bold" id="modal-title" data-screen-title><%= page_title t(".title") %></h1>
-
-  <div class="mt-6">
+  <div class="max-w-2xl">
+    <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
     <% if @late.any? %>
       <%= render TaskListComponent.new(occurrences: @late, title: t(".list", count: @late.size), id: "late") %>
     <% else %>
-      <section class="rounded-2xl bg-surface px-4 py-8 text-center" aria-labelledby="late-nothing">
-        <div class="flex justify-center"><%= domain_tile(:check, :action, size: :lg) %></div>
-        <h2 id="late-nothing" class="mt-3 text-lg font-semibold"><%= t(".nothing") %></h2>
-      </section>
+      <p class="text-2xl font-extrabold" id="late-nothing"><%= t(".nothing") %></p>
     <% end %>
   </div>
-</div>
 <% end %>

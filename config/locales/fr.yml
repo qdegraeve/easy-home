@@ -231,14 +231,19 @@ fr:
       ago:
         one: "il y a %{count} jour"
         other: "il y a %{count} jours"
-    late_badge:
-      one: "%{count} en retard"
-      other: "%{count} en retard"
+    late: "en retard"
+    today: "Aujourd'hui"
+    views:
+      label: "Vues de l'agenda"
+      week: "Semaine"
+      month: "Mois"
     key:
-      planned: "à faire"
-      probable: "probable"
-      late: "en retard"
-      closed: "fait ou passé"
+      plants: "Plantes"
+      equipment: "Équipements"
+      house: "Maison"
+      probable: "Probable"
+      late: "En retard"
+      done: "Fait ou passé"
     chips:
       water:
         one: "Arroser"
@@ -1382,10 +1387,6 @@ fr:
       label: "Vues des tâches"
       today: "Aujourd'hui"
       history: "Historique"
-    agenda_views:
-      label: "Vues de l'agenda"
-      week: "Semaine"
-      month: "Mois"
     account_nav:
       label: "Compte"
       notifications: "Notifications"
