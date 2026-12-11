@@ -8,7 +8,7 @@ But : poser le nouveau design une seule fois, et que tout écran, présent ou fu
 
 ## Ce qui bloque aujourd'hui
 
-- Il y a 8 composants « de domaine » (ligne de tâche, commentaire...), mais presque pas de briques de base.
+- Il y a une dizaine de composants (ligne de tâche, commentaire...), mais presque pas de briques de base.
 - Le style des boutons, des puces et des champs vit dans onze méthodes `*_class` des helpers. Chaque vue réécrit donc le
   HTML autour : rien ne garantit deux boutons identiques, ni la taille tactile, ni le nom lu par un lecteur d'écran.
 - Changer de design revient à toucher une soixantaine de fichiers.
@@ -127,10 +127,10 @@ Une liste Ruby explicite remplace les quatre endroits où l'on inscrirait une ru
 droits des invités) :
 
 ```ruby
-Section.new(key: :kitchen, ink: :orange, poster: KitchenPosterComponent, path: :kitchen_path, size: :large)
+Section.new(key: :kitchen, ink: :orange, poster: KitchenPosterComponent, size: :large)
 ```
 
-Ajouter la cuisine revient à écrire cette ligne, une affiche et ses pages. L'arrangement de chacun se garde en base ; une
+Ajouter la cuisine revient à écrire cette ligne, une affiche (qui porte son lien) et ses pages. L'arrangement de chacun se garde en base ; une
 rubrique inconnue de cet arrangement se range avant Réglages.
 
 ## Ce qui garde l'uniformité
