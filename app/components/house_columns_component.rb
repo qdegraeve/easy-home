@@ -9,7 +9,7 @@
 #
 # depth: 0 for Maison, 1 for a list, 2 for a sheet. Moving from one to another is animated with the View Transitions
 # of Turbo (house_columns_controller.js and application.tailwind.css), named after the role of each column.
-class HouseColumnsComponent < ViewComponent::Base
+class HouseColumnsComponent < ApplicationComponent
   renders_one :aside
 
   # The class naming each column for the transitions (written out: Tailwind reads the classes in the source).

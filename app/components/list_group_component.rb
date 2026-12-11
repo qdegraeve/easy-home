@@ -5,7 +5,7 @@
 #   end
 #
 # Without rows, the block content is shown instead (an empty state).
-class ListGroupComponent < ViewComponent::Base
+class ListGroupComponent < ApplicationComponent
   renders_many :rows
 
   def initialize(title: nil, id: nil, icon: nil, icon_class: "text-muted", heading: :h2)

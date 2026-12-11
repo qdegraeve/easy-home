@@ -1,5 +1,5 @@
 # Nothing to show yet: a line icon, one sentence, optionally an action (UX review, "État vide"). No giant emoji.
-class EmptyStateComponent < ViewComponent::Base
+class EmptyStateComponent < ApplicationComponent
   def initialize(text:, icon: nil, title: nil)
     @text = text
     @icon = icon

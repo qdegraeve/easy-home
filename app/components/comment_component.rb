@@ -3,7 +3,7 @@
 # "Modifier" (in place, a Turbo Frame) and "Supprimer" for whoever may. Links leave the frame for the whole page.
 #
 #   render CommentComponent.new(comment:, return_to: request.fullpath, via_task: true)
-class CommentComponent < ViewComponent::Base
+class CommentComponent < ApplicationComponent
   RELATIVE_FOR = 7.days
 
   def initialize(comment:, return_to:, via_task: false)

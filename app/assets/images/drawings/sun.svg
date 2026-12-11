@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle class="ink-a" cx="100" cy="100" r="52"/>
+  <path class="ink-line" d="M100 18v16M100 166v16M18 100h16M166 100h16M42 42l11 11M147 147l11 11M158 42l-11 11M42 158l11-11"/>
+</svg>

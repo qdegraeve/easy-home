@@ -1,0 +1,28 @@
+require "rails_helper"
+
+RSpec.describe Ui::ButtonComponent, type: :component do
+  it "is a plain button, which never submits a form by accident" do
+    render_inline(described_class.new) { "Ajouter" }
+
+    expect(page).to have_css("button[type=button]", text: "Ajouter")
+  end
+
+  it "submits the form it stands in, when asked to" do
+    render_inline(described_class.new(type: "submit")) { "Enregistrer" }
+
+    expect(page).to have_css("button[type=submit]", text: "Enregistrer")
+  end
+
+  it "is a link with an address, and a form with an address and a method" do
+    render_inline(described_class.new(href: "/tasks")) { "Voir" }
+    expect(page).to have_link("Voir", href: "/tasks")
+
+    render_inline(described_class.new(href: "/tasks/1", method: :delete, variant: :danger)) { "Supprimer" }
+    expect(page).to have_css("form[action='/tasks/1'] button.bg-danger", text: "Supprimer")
+    expect(page).to have_css("input[name=_method][value=delete]", visible: :all)
+  end
+
+  it "refuses a variant it does not know" do
+    expect { described_class.new(variant: :fancy) }.to raise_error(KeyError)
+  end
+end

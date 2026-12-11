@@ -2,7 +2,7 @@
 # The SVG files are copied in app/assets/images/icons (lucide-static, see the LICENSE there): add a file to use a new
 # icon. Decorative by default (hidden from screen readers, the text next to it says the same); pass `label:` for an
 # icon that stands alone.
-class IconComponent < ViewComponent::Base
+class IconComponent < ApplicationComponent
   DIRECTORY = Rails.root.join("app/assets/images/icons")
   SHAPES = Dir[DIRECTORY.join("*.svg")].to_h do |path|
     [ File.basename(path, ".svg"), File.read(path)[%r{<svg[^>]*>(.*)</svg>}m, 1].strip.html_safe ]

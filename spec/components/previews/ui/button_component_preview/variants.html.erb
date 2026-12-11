@@ -1,0 +1,11 @@
+<div class="flex flex-wrap items-center gap-4">
+  <%= render(Ui::ButtonComponent.new) { "Enregistrer" } %>
+  <%= render(Ui::ButtonComponent.new(variant: :outline)) { "Annuler" } %>
+  <%= render(Ui::ButtonComponent.new(variant: :danger)) { "Supprimer" } %>
+  <%= render(Ui::ButtonComponent.new(disabled: true)) { "Envoi…" } %>
+</div>
+<% Ui::Inks::NAMES.each do |ink| %>
+  <div data-ink="<%= ink %>" class="mt-4 max-w-sm bg-(--ink-background) p-4 text-(--ink-text)">
+    <%= render(Ui::ButtonComponent.new(variant: :on_ink, block: true)) { "C'est fait" } %>
+  </div>
+<% end %>

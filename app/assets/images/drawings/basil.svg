@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <ellipse class="ink-a" cx="58" cy="66" rx="42" ry="28" transform="rotate(28 58 66)"/>
+  <ellipse class="ink-a" cx="142" cy="66" rx="42" ry="28" transform="rotate(-28 142 66)"/>
+  <ellipse class="ink-a" cx="52" cy="122" rx="36" ry="24" transform="rotate(20 52 122)"/>
+  <ellipse class="ink-a" cx="148" cy="122" rx="36" ry="24" transform="rotate(-20 148 122)"/>
+  <path class="ink-line" d="M100 70v122"/>
+</svg>

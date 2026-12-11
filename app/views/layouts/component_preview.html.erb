@@ -1,0 +1,14 @@
+<%# The gallery of the components, dressed as the posters, by day and by night (?theme=posters-night). %>
+<% night = params[:theme] == "posters-night" %>
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <title>Easy Home, composants</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= stylesheet_link_tag "application" %>
+  </head>
+  <body data-theme="<%= night ? "posters-night" : "posters" %>" class="min-h-dvh p-6">
+    <p class="mb-6 underline"><%= link_to night ? "Jour" : "Nuit", night ? "?" : "?theme=posters-night" %></p>
+    <%= yield %>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-3">
+  <% (Ui::DrawingComponent::SHAPES.keys.zip(Ui::Inks::NAMES.cycle)).each do |name, ink| %>
+    <div data-ink="<%= ink %>" class="bg-(--ink-background) p-4 text-(--ink-text)">
+      <%= render Ui::DrawingComponent.new(name:, class: "size-28") %>
+      <p class="font-extrabold"><%= name %></p>
+    </div>
+  <% end %>
+</div>
