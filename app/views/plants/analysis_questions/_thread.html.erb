@@ -1,15 +1,15 @@
 <%# Follow-up questions of a finished analysis and their answers, as a thread of notes (not chat bubbles: UX review
     #41), then the form for the next question, folded behind "Poser une question". %>
 <section
-  class="space-y-3 border-t border-line pt-3"
+  class="space-y-3 border-t-2 border-line pt-3"
   aria-label="<%= t("plants.analysis_questions.thread.title") %>"
 >
   <% analysis.questions.each do |question| %>
-    <div class="space-y-2 text-sm">
-      <div class="space-y-2 border-l-2 border-line pl-3 text-muted">
+    <div class="space-y-2">
+      <div class="space-y-2 border-l-4 border-line pl-3 font-extrabold">
         <%= simple_format(h(question.body)) %>
         <% if question.photo %>
-          <%= image_tag question.photo.image.variant(:thumb), class: "h-16 w-16 rounded-xl object-cover",
+          <%= image_tag question.photo.image.variant(:thumb), class: "size-16 object-cover",
                 alt: t("plants.analysis_questions.thread.photo_alt",
                        date: l(question.photo.taken_at.to_date, format: :day)) %>
         <% end %>
@@ -36,7 +36,7 @@
   <% if questions.any?(&:pending?) %>
     <%# Nothing: the next question waits for this answer. %>
   <% elsif questions.size >= PlantAnalysisQuestion::MAX_PER_ANALYSIS %>
-    <p class="text-[13px] text-muted">
+    <p class="text-[15px] text-muted">
       <%= t("plants.analysis_questions.thread.limit", count: PlantAnalysisQuestion::MAX_PER_ANALYSIS) %>
     </p>
   <% elsif policy(PlantAnalysisQuestion.new(plant_analysis_id: analysis.id)).create? %>

@@ -23,10 +23,10 @@
           class: "mt-1 w-full font-mono" %>
   </div>
   <label class="flex items-start gap-3">
-    <%= f.check_box :sensitive, class: "mt-1 size-5 accent-action", aria: { describedby: "sensitive-help" } %>
+    <%= f.check_box :sensitive, class: "mt-1 size-6", aria: { describedby: "sensitive-help" } %>
     <span>
-      <span class="block font-semibold"><%= HouseholdInfo.human_attribute_name(:sensitive) %></span>
-      <span id="sensitive-help" class="block text-[13px] text-muted">
+      <span class="block font-extrabold"><%= HouseholdInfo.human_attribute_name(:sensitive) %></span>
+      <span id="sensitive-help" class="block text-[15px] text-muted">
         <%= t("household_infos.form.sensitive_help") %>
       </span>
     </span>

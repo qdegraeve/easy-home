@@ -20,7 +20,7 @@ RSpec.describe "Change of a location", type: :system do
     open_section("Plantes")
     expect(page).to have_no_content("nalyse à revoir")
     click_on "Gérer les emplacements"
-    click_on "Modifier l'emplacement « Terrasse »"
+    click_link "Terrasse"
     expect(page).to have_content("signalera l'analyse de sa plante à revoir")
     find("label", text: "Plein soleil").click
     uncheck "Abrité du vent"

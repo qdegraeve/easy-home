@@ -53,7 +53,7 @@ module NavigationHelpers
 
   def open_plant(name)
     open_section("Plantes")
-    click_on name
+    click_link name
     expect(page).to have_css("h1", text: name) # the plant page itself, before a click on one of its tabs
   end
 

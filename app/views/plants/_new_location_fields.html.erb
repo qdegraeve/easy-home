@@ -5,17 +5,16 @@
     <%= f.label :new_location_name, class: "block font-extrabold" %>
     <%= f.text_field :new_location_name, maxlength: 100, placeholder: t("plants.form.new_location_placeholder"),
           data: { required_with_target: "source", action: "required-with#update" },
-          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+          class: "mt-1 w-full" %>
   </div>
 
   <fieldset>
-    <legend class="text-sm font-semibold"><%= Plant.human_attribute_name(:new_location_exposure) %></legend>
-    <div class="mt-1 grid grid-cols-3 gap-2 text-sm">
+    <legend class="font-extrabold"><%= Plant.human_attribute_name(:new_location_exposure) %></legend>
+    <div class="mt-1 flex flex-wrap gap-2">
       <% Location.exposures.each_key do |exposure| %>
         <label
-          class="flex min-h-11 items-center justify-center rounded-xl border border-field bg-surface p-2 text-center
-                 has-[:checked]:border-action has-[:checked]:bg-action-soft
-                 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-action"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-subtle px-4 font-extrabold has-[:checked]:bg-ink
+                 has-[:checked]:text-paper has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2"
         >
           <%= f.radio_button :new_location_exposure, exposure, class: "sr-only",
                 data: { required_with_target: "field" } %>
@@ -26,10 +25,10 @@
   </fieldset>
 
   <div>
-    <label class="flex min-h-11 items-center gap-2 text-sm">
-      <%= f.check_box :new_location_rain_exposed, class: "h-5 w-5", aria: { describedby: "new-location-rain-hint" } %>
+    <label class="flex min-h-11 items-center gap-3 font-extrabold">
+      <%= f.check_box :new_location_rain_exposed, class: "size-6", aria: { describedby: "new-location-rain-hint" } %>
       <%= Plant.human_attribute_name(:new_location_rain_exposed) %>
     </label>
-    <p id="new-location-rain-hint" class="pl-7 text-sm text-muted"><%= t("locations.fields.rain_hint") %></p>
+    <p id="new-location-rain-hint" class="pl-9 text-[15px] text-muted"><%= t("locations.fields.rain_hint") %></p>
   </div>
 </div>

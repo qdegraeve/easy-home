@@ -118,6 +118,11 @@ module ApplicationHelper
     equipment.kind == "pool" ? :pool : :gear
   end
 
+  # The tile of an equipment: the drawing of its kind.
+  def equipment_tile(equipment)
+    render(Ui::TileComponent.new(ink: :sky, text: equipment.kind_info.name))
+  end
+
   # Section heading content: an icon then the text.
   def heading_with_icon(name, text, icon_class: "text-muted")
     safe_join([ icon(name, class: icon_class), text ], " ")
@@ -158,7 +163,7 @@ module ApplicationHelper
   # A <summary> that folds a list (design review): no browser triangle, a chevron that turns when open (the parent
   # <details> carries `group/fold`, a named group, so that other groups do not mix). Used with `summary_chevron`.
   def summary_class
-    "-mx-1 flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl px-1 py-2 font-semibold " \
+    "-mx-1 flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-1 py-2 font-extrabold " \
       "[&::-webkit-details-marker]:hidden"
   end
 
@@ -205,7 +210,7 @@ module ApplicationHelper
   def inventory_row_class(current)
     class_names(
       "flex min-h-14 items-center gap-3 px-3 py-2",
-      "bg-action-soft shadow-[inset_3px_0_0_var(--color-action)]": current
+      "bg-subtle shadow-[inset_4px_0_0_var(--color-ink)]": current
     )
   end
 

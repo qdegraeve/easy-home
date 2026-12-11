@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-2xl md:mx-0">
   <% page_banner(t(".title", name: @plant.name), back: [ t("shared.back_to", name: @plant.name), @plant ]) %>
 
-  <div class="mt-4">
+  <div>
     <%# A failed analysis is restarted here, where the user waited for it. %>
     <%= render "plants/analyses/analysis", analysis: @analysis,
           restart: @analysis.failed? && policy(PlantAnalysis.new(plant: @plant)).create? %>

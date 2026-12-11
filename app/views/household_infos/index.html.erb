@@ -4,9 +4,9 @@
 <% end %>
 <% add = add_action(t(".add"), new_household_info_path) if policy(HouseholdInfo.new(household: @household)).create? %>
 <% page_banner(t(".title"), actions: [ add ]) %>
-<p class="text-sm text-muted"><%= @household.name %></p>
+<p class="text-lg font-extrabold"><%= @household.name %></p>
 
-<div class="mt-6 space-y-6 lg:max-w-2xl">
+<div class="mt-4 grid items-start gap-8 lg:grid-cols-2">
   <% if @groups.empty? %>
     <%= render Ui::EmptyStateComponent.new(icon: :sticky_note, title: t(".empty_title"), text: t(".empty_body")) %>
   <% end %>
@@ -17,5 +17,4 @@
       <% end %>
     <% end %>
   <% end %>
-
 </div>

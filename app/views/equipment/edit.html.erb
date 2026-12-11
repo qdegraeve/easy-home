@@ -4,7 +4,7 @@
       back: [ t("shared.back_to", name: @equipment.name_in_database), @equipment ]
     ) %>
 
-  <div class="mt-6">
+  <div>
     <%= render "form", equipment: @equipment, url: equipment_path(@equipment), method: :patch, submit: t(".submit") %>
   </div>
 
