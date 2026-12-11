@@ -54,6 +54,21 @@ describe("stamp", () => {
     expect(document.querySelector("span").hidden).toBe(true)
   })
 
+  it("makes the next poster rise, once, not the first one", async () => {
+    reduceMotion(true)
+    const poster = document.querySelector("[data-controller=stamp]")
+    expect(poster.classList.contains("poster-next")).toBe(false)
+
+    send(vi.fn())
+    vi.useRealTimers()
+    const next = poster.cloneNode(true)
+    document.body.append(next)
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(next.classList.contains("poster-next")).toBe(true)
+    next.dispatchEvent(new Event("animationend"))
+    expect(next.classList.contains("poster-next")).toBe(false)
+  })
+
   it("does not wait when less motion is asked for", () => {
     reduceMotion(true)
     expect(send(vi.fn()).defaultPrevented).toBe(false)

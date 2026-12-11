@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# The list by store (docs/maquettes/desktop/courses.html): a poster per store in its ink, given in turn, "N'importe où" cream; on
-# a computer every store is a column, even with nothing to buy, with its own field, and the chips are hidden.
+# The list by store (docs/maquettes/desktop/courses.html): a poster per store in its ink, given in turn, "N'importe où" cream;
+# on # a computer every store is a column, even with nothing to buy, with its own field, and the chips are hidden.
 RSpec.describe "Shopping list columns", type: :request do
   let(:user) { create(:user, :with_household) }
   let(:household) { user.households.sole }

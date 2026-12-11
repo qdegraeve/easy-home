@@ -47,7 +47,13 @@ function beforeRender(event) {
   if (!kind) return
 
   event.preventDefault()
-  play(kind, fromPath, toPath, newBody, resume)
+  try {
+    play(kind, fromPath, toPath, newBody, resume)
+  } catch (error) {
+    // Never a page stuck for want of a movement.
+    resume()
+    throw error
+  }
 }
 
 function play(kind, fromPath, toPath, newBody, resume) {
@@ -141,11 +147,13 @@ function pageOf(body) {
 // What a page shares with the one at other: the tile or the photo leading there, or else its own hero (a page with
 // several, the photo viewer, has one by address).
 function heroOf(body, path, other) {
-  const link = [...body.querySelectorAll("main a[href]")].find((a) => {
-    const url = new URL(a.getAttribute("href"), window.location.origin)
-    return url.pathname === other && tileOf(a)
-  })
+  const link = [...body.querySelectorAll("main a[href]")].find((a) => pathOf(a) === other && tileOf(a))
   return (link && tileOf(link)) || body.querySelector(`[data-hero="${path}"], [data-hero=""]`)
+}
+
+// Not a.pathname: the links of a page not shown yet have none.
+function pathOf(link) {
+  return link.getAttribute("href").split(/[?#]/)[0]
 }
 
 function tileOf(link) {

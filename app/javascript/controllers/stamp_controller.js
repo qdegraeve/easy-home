@@ -13,7 +13,11 @@ export default class extends Controller {
 
   // The poster that takes the place of the one done rises.
   connect() {
-    if (Date.now() - stampedAt < NEXT_DELAY) this.element.classList.add("poster-next")
+    if (Date.now() - stampedAt >= NEXT_DELAY) return
+
+    this.element.classList.add("poster-next")
+    // Once: the copy of the page that Turbo keeps would play it again.
+    this.element.addEventListener("animationend", () => this.element.classList.remove("poster-next"), { once: true })
   }
 
   hold(event) {
