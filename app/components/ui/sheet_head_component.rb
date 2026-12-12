@@ -38,7 +38,7 @@ module Ui
         @label = label
         @href = href
         @ink = Inks.fetch(ink)
-        @shade = Inks.shade(shade)
+        @shade = Inks.shade(shade, @ink)
         @current = current
         @count = count
       end

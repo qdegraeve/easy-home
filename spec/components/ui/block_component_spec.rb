@@ -17,6 +17,7 @@ RSpec.describe Ui::BlockComponent, type: :component do
 
     expect(page).to have_css("h3#journal[data-ink=green][data-shade='2']")
     expect { described_class.new(ink: :green, shade: 4) }.to raise_error(ArgumentError, /Unknown shade 4/)
+    expect { described_class.new(ink: :navy, shade: 1) }.to raise_error(ArgumentError, /whose text is light/)
   end
 
   it "is a frame alone without a title" do

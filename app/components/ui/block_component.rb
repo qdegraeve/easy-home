@@ -13,7 +13,7 @@ module Ui
 
     def initialize(ink:, shade: 0, title: nil, id: nil, heading: :h3, wide: false)
       @ink = Inks.fetch(ink)
-      @shade = Inks.shade(shade)
+      @shade = Inks.shade(shade, @ink)
       @title = title
       @id = id
       @heading = heading

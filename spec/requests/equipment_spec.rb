@@ -59,6 +59,17 @@ RSpec.describe "Equipment", type: :request do
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par toi")
   end
 
+  it "draws the tabs and the blocks of the open one in the sky of the equipment, lighter from one tab to the next" do
+    equipment = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
+    sign_in(user)
+
+    get equipment_path(equipment, tab: "comments")
+
+    tabs = response.parsed_body.css("nav[aria-label=\"Parties de l'équipement\"] a")
+    expect(tabs.map { |tab| [ tab["data-ink"], tab["data-shade"] ] })
+      .to eq([ [ "sky", nil ], [ "sky", "1" ], [ "sky", "2" ], [ "sky", "3" ] ])
+  end
+
   it "lists the equipment of the household not another household's" do
     pool = create(:equipment, household:, name: "Piscine")
     Tasks::Add.new.call(subject: pool, params: { title: "pH", due_on: "2026-11-19" })

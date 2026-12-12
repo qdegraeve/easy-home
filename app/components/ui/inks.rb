@@ -10,11 +10,16 @@ module Ui
       name
     end
 
-    # The parts of a sheet take its ink, lighter from one to the next (data-shade): 0 is the ink itself.
+    # The parts of a sheet take its ink, lighter from one to the next (data-shade): 0 is the ink itself. Lighter is
+    # towards the paper: only for an ink whose text is dark, the light text of the others would no longer be read.
     SHADES = (0..3)
+    LIGHT_TEXT = [ :blue, :navy ].freeze
 
-    def self.shade(value)
+    def self.shade(value, ink)
       raise ArgumentError, "Unknown shade #{value.inspect} (#{SHADES})" unless SHADES.cover?(value)
+      if value.positive? && LIGHT_TEXT.include?(ink)
+        raise ArgumentError, "No shade of #{ink.inspect}, whose text is light"
+      end
 
       value
     end

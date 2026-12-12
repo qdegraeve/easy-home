@@ -284,8 +284,8 @@ body:has(dialog[open]) {
   --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
 [data-ink="navy"] { --ink-full: #16247a; --ink-background: var(--ink-full); --ink-text: #fff3d1;
   --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
-/* The parts of a sheet (its tabs and their blocks): its ink, lighter from one to the next, towards the paper. By night,
-   every background is the same dark: they differ by their edge. */
+/* The parts of a sheet (its tabs and their blocks): its ink, lighter from one to the next, towards the paper (Ui::Inks).
+   By night, every background is the same dark, as for any ink: the open tab stands out by its edge. */
 [data-ink][data-shade="1"] { --ink-background: color-mix(in srgb, var(--ink-full) 65%, #fff8e8); }
 [data-ink][data-shade="2"] { --ink-background: color-mix(in srgb, var(--ink-full) 40%, #fff8e8); }
 [data-ink][data-shade="3"] { --ink-background: color-mix(in srgb, var(--ink-full) 20%, #fff8e8); }

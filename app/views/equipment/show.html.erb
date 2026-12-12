@@ -2,7 +2,8 @@
   <%# A comment added or deleted refreshes the page in place (ADR 0026). %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<% sheet_head(@equipment.name, ink: :sky, subtitle: @equipment.distinct_kind_name,
+<% ink = :sky %>
+<% sheet_head(@equipment.name, ink:, subtitle: @equipment.distinct_kind_name,
               drawing_text: @equipment.kind_info.name, back: [ t("equipment.back"), equipment_index_path ],
               tabs_label: t(".tabs_label")) do |head| %>
   <% if @face %>
@@ -25,7 +26,7 @@
   <% EquipmentController::TABS.each do |tab| %>
     <% head.with_tab(label: t(".tabs.#{tab}"), href: equipment_path(@equipment, tab: (tab unless tab == "care")),
                      current: tab == @tab, count: tab == "photos" ? @photos.size : 0,
-                     **sheet_part(:sky, EquipmentController::TABS, tab)) %>
+                     **sheet_part(ink, EquipmentController::TABS, tab)) %>
   <% end %>
 <% end %>
 <%= render Ui::SplitComponent.new(up_url: equipment_index_path) do |split| %>
@@ -34,6 +35,6 @@
   <% end %>
 
   <%= render Ui::SheetComponent.new(title: t(".tabs.#{@tab}"), id: @tab) do %>
-    <%= render "equipment/tab_#{@tab}", part: sheet_part(:sky, EquipmentController::TABS, @tab) %>
+    <%= render "equipment/tab_#{@tab}", part: sheet_part(ink, EquipmentController::TABS, @tab) %>
   <% end %>
 <% end %>
