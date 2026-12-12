@@ -28,6 +28,9 @@ application.register("bridge--poster", Bridge__PosterController)
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)
 
+import Bridge__SheetController from "./bridge/sheet_controller"
+application.register("bridge--sheet", Bridge__SheetController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
 

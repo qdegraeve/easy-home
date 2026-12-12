@@ -88,21 +88,24 @@ class PosterComponent(
         val density = root.resources.displayMetrics.density
         fun pixels(key: String) = poster.getDouble(key).toFloat() * density
 
-        val sheet = layeredSheet(root, poster.getString("color")).apply {
-            translationX = pixels("left")
-            translationY = pixels("top")
-            scaleX = pixels("width") / width
-            scaleY = pixels("height") / height
-        }
-        root.addView(sheet, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        // The page never came (no network): what the app shows instead.
-        sheet.postDelayed({ if (sheet.parent != null) fade(sheet) }, TIMEOUT_MS)
+        // Only what is in sight of the poster (cut by the bottom of the screen): its picture is never stretched.
         val place = Rect(
             pixels("left").toInt(),
             pixels("top").toInt(),
             (pixels("left") + pixels("width")).toInt(),
             (pixels("top") + pixels("height")).toInt()
         )
+        if (!place.intersect(0, 0, width.toInt(), height.toInt())) return
+
+        val sheet = layeredSheet(root, poster.getString("color")).apply {
+            translationX = place.left.toFloat()
+            translationY = place.top.toFloat()
+            scaleX = place.width() / width
+            scaleY = place.height() / height
+        }
+        root.addView(sheet, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        // The page never came (no network): what the app shows instead.
+        sheet.postDelayed({ if (sheet.parent != null) fade(sheet) }, TIMEOUT_MS)
         picture(activity, root, sheet, place) {
             sheet.animate()
                 .translationX(0f).translationY(0f).scaleX(1f).scaleY(1f)
@@ -126,22 +129,21 @@ class PosterComponent(
         addView(ink, MATCH_PARENT, MATCH_PARENT)
     }
 
-    // place: in the screen inside the system bars. Without a picture (it failed), the ink instead; then, whatever came,
+    // place: in the screen inside the system bars, which it must not go beyond. Without a picture (it failed), the ink instead; then, whatever came,
     // done.
     private fun picture(activity: Activity, root: ViewGroup, sheet: FrameLayout, place: Rect, done: () -> Unit) {
         val image = sheet.getChildAt(0) as ImageView
         val ink = sheet.getChildAt(1)
         val location = IntArray(2).also { root.getLocationInWindow(it) }
         val source = Rect(place).apply { offset(location[0] + root.paddingLeft, location[1] + root.paddingTop) }
-        val window = activity.window
-        if (source.isEmpty || !source.intersect(0, 0, window.decorView.width, window.decorView.height)) {
+        if (source.isEmpty) {
             ink.alpha = 1f
             return done()
         }
 
         runCatching {
             val bitmap = Bitmap.createBitmap(source.width(), source.height(), Bitmap.Config.ARGB_8888)
-            PixelCopy.request(window, source, bitmap, { result ->
+            PixelCopy.request(activity.window, source, bitmap, { result ->
                 if (result == PixelCopy.SUCCESS) image.setImageBitmap(bitmap) else ink.alpha = 1f
                 done()
             }, Handler(Looper.getMainLooper()))
