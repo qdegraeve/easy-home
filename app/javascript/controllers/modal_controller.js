@@ -5,21 +5,30 @@ import { Controller } from "@hotwired/stimulus"
 // task opened: the frame targets _top, the agenda behind is refreshed). It goes back down the way it came, unless the
 // device asks for less movement.
 const CLOSING_TIMEOUT = 400
+
 export default class extends Controller {
   static targets = ["frame"]
 
+  // Leaving for another page: closed at once, never kept open in the copy of the page Turbo caches.
   connect() {
-    this.close = this.close.bind(this)
-    document.addEventListener("turbo:submit-start", this.close)
-    document.addEventListener("turbo:visit", this.close)
+    this.dismiss = this.dismiss.bind(this)
+    for (const name of ["turbo:submit-start", "turbo:visit", "turbo:before-cache"]) {
+      document.addEventListener(name, this.dismiss)
+    }
   }
 
   disconnect() {
-    document.removeEventListener("turbo:submit-start", this.close)
-    document.removeEventListener("turbo:visit", this.close)
+    for (const name of ["turbo:submit-start", "turbo:visit", "turbo:before-cache"]) {
+      document.removeEventListener(name, this.dismiss)
+    }
   }
 
+  // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept.
   open() {
+    this.stopClosing?.()
+    this.stopClosing = null
+    this.element.classList.remove("closing")
+    if (this.element.open && !modal(this.element)) this.element.removeAttribute("open")
     if (!this.element.open) this.element.showModal()
   }
 
@@ -42,21 +51,37 @@ export default class extends Controller {
 
   close() {
     if (!this.element.open || this.element.classList.contains("closing")) return
-    if (!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) return this.element.close()
+    if (!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) return this.dismiss()
 
     this.element.classList.add("closing")
-    const closed = () => {
+    const ended = (event) => event.target === this.element && this.dismiss()
+    this.element.addEventListener("animationend", ended)
+    this.stopClosing = () => {
       clearTimeout(timeout)
-      this.element.classList.remove("closing")
-      if (this.element.open) this.element.close()
+      this.element.removeEventListener("animationend", ended)
     }
-    const timeout = setTimeout(closed, CLOSING_TIMEOUT)
-    this.element.addEventListener("animationend", closed, { once: true })
+    const timeout = setTimeout(this.dismiss, CLOSING_TIMEOUT)
+  }
+
+  // Closed at once, where the closing was.
+  dismiss() {
+    this.stopClosing?.()
+    this.stopClosing = null
+    this.element.classList.remove("closing")
+    if (this.element.open) this.element.close()
   }
 
   // Emptied once closed: the next day opened never shows the previous one first.
   clear() {
     this.frameTarget.removeAttribute("src")
     this.frameTarget.innerHTML = ""
+  }
+}
+
+function modal(dialog) {
+  try {
+    return dialog.matches(":modal")
+  } catch {
+    return true // a browser that cannot tell
   }
 }

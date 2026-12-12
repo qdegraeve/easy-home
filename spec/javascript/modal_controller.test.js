@@ -84,4 +84,18 @@ describe("modal dialog over the agenda", () => {
     dialog().dispatchEvent(new MouseEvent("click", { bubbles: true }))
     expect(dialog().open).toBe(false)
   })
+
+  it("closes at once when the page is cached, and opens again while going down, its frame kept", () => {
+    motion(true)
+    dialog().showModal()
+    dialog().dispatchEvent(new Event("cancel", { cancelable: true }))
+
+    application.getControllerForElementAndIdentifier(dialog(), "modal").open()
+    expect(dialog().open).toBe(true)
+    expect(dialog().classList.contains("closing")).toBe(false)
+    expect(document.querySelector("turbo-frame").textContent).toContain("Samedi 12 décembre")
+
+    document.dispatchEvent(new Event("turbo:before-cache"))
+    expect(dialog().open).toBe(false)
+  })
 })

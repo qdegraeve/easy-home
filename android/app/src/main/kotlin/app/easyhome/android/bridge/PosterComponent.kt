@@ -86,10 +86,12 @@ class PosterComponent(
             addView(ink, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
         root.addView(sheet, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        snapshot(activity, root, width.toInt(), height.toInt()) { bitmap ->
-            if (bitmap != null) picture.setImageBitmap(bitmap) else ink.alpha = 1f
-        }
         sheet.postDelayed({ if (sheet.parent != null && sheet.scaleX == 1f) fade(sheet) }, TIMEOUT_MS)
+        runCatching {
+            snapshot(activity, root, width.toInt(), height.toInt()) { bitmap ->
+                if (bitmap != null) picture.setImageBitmap(bitmap) else ink.alpha = 1f
+            }
+        }.onFailure { ink.alpha = 1f }
     }
 
     // What the screen shows, inside the system bars.

@@ -38,9 +38,10 @@
     <p class="text-lg" id="day-nothing"><%= t("agenda_days.show.nothing") %></p>
   <% end %>
 
-  <%# Added on this day (today or later): the form opens with it as its first date, then back to its week. %>
+  <%# Added on this day (today or later): the form opens with it as its first date, then back to the agenda behind the
+      dialog, or to its week. %>
   <% if date >= Time.zone.today && policy(Task.new(household: @household)).create? %>
-    <% href = new_task_path(on: date.iso8601, return_to: agenda_path(week: date.iso8601)) %>
+    <% href = new_task_path(on: date.iso8601, return_to: page_behind_dialog(agenda_path(week: date.iso8601))) %>
     <%= render Ui::ButtonComponent.new(variant: :outline, block: true, id: "day-add", href:) do %>
       <%= icon(:plus) %><%= t("agenda_days.show.add", day: l(date, format: "%a %-d %b")) %>
     <% end %>

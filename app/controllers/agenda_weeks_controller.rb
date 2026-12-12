@@ -21,12 +21,8 @@ class AgendaWeeksController < ApplicationController
 
   # The Monday of the week of "2026-12-09", within a sane range; anything else is the current week.
   def week_param
-    date_param(:week)&.beginning_of_week
-  end
-
-  def date_param(name)
-    day = Date.iso8601(params[name].to_s)
-    day if day.year.between?(2000, 2100)
+    day = Date.iso8601(params[:week].to_s)
+    day.beginning_of_week if day.year.between?(2000, 2100)
   rescue ArgumentError
     nil
   end
