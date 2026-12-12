@@ -45,12 +45,26 @@
 </table>
 <%= render "shared/agenda_key" %>
 
-<%# On a phone, the days of the month are dots: the day chosen, or today, is read under it. In the Android app
-    whatever the screen: it has no dialog. %>
+<%# On a phone, the days of the month are dots: the day chosen rises over the month, as a dialog that a click beside
+    it, its X or Escape close (agenda_panel_controller.js). In the Android app whatever the screen: it has no dialog. %>
 <% if @selected_day %>
-  <section id="selected-day" aria-labelledby="selected-day-title"
-           class="<%= class_names("mt-5 border-t-[3px] border-line pt-4", "md:hidden": !hotwire_native_app?) %>">
-    <h2 class="text-2xl" id="selected-day-title" aria-live="polite"><%= day_title(@selected_day.date) %></h2>
-    <%= render "agenda_days/day", day: @selected_day, return_to: request.fullpath, id_prefix: "selected-day" %>
-  </section>
+  <%= tag.div id: "day-sheet",
+        class: class_names("day-sheet fixed inset-0 z-40 flex flex-col justify-end bg-dark/60",
+                           "md:hidden": !hotwire_native_app?),
+        data: {
+          controller: "agenda-panel",
+          action: "click@document->agenda-panel#closeOutside keydown.esc@window->agenda-panel#close",
+          "agenda-panel-close-url-value": agenda_month_path(month: @month.strftime("%Y-%m"))
+        } do %>
+    <section id="selected-day" aria-labelledby="selected-day-title" data-agenda-panel-target="panel"
+             class="max-h-[80dvh] overflow-y-auto border-t-[3px] border-line bg-paper px-4 pt-4 pb-8">
+      <div class="flex items-start justify-between gap-2">
+        <h2 class="text-2xl" id="selected-day-title"><%= day_title(@selected_day.date) %></h2>
+        <%= render Ui::IconButtonComponent.new(icon: :x, label: t("agenda.close"),
+                                               href: agenda_month_path(month: @month.strftime("%Y-%m")),
+                                               data: { turbo_action: "replace" }) %>
+      </div>
+      <%= render "agenda_days/day", day: @selected_day, return_to: request.fullpath, id_prefix: "selected-day" %>
+    </section>
+  <% end %>
 <% end %>

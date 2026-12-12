@@ -238,7 +238,7 @@ html[data-bridge-components~="push"] [data-push-supported] {
   from { transform: translateX(100%); }
 }
 
-/* What opens over a page comes from below; the next poster of Aujourd'hui too; a button yields under the finger. */
+/* What opens over a page comes from below (the day of the month on a phone too); the next poster of Aujourd'hui too; a button yields under the finger. */
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: rise 260ms var(--land);
@@ -248,6 +248,12 @@ html[data-bridge-components~="push"] [data-push-supported] {
   }
   .poster-next > * {
     animation: rise 400ms var(--land);
+  }
+  .day-sheet {
+    animation: page-in 200ms ease-out;
+  }
+  .day-sheet > * {
+    animation: rise 260ms var(--land);
   }
 }
 @keyframes rise {

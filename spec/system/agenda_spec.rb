@@ -58,7 +58,7 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
   end
 
-  it "switches to the month view, goes to the next month, touches a day, then opens the task planned on it" do
+  it "switches to the month view, goes to the next month, touches a day, closes it, then opens the task planned on it" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     bins = create(:task, household: user.households.sole, title: "Sortir la poubelle", template_key: nil,
                          recurrence_type: "fixed",
@@ -76,9 +76,12 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#month-title", text: "Décembre 2026")
     find("a#day-2026-12-08").click
 
-    # Read under the month, still in sight.
+    # Over the month, closed by a click beside it.
     expect(page).to have_css("#selected-day h2", text: "Mardi 8 décembre")
+    find("#day-sheet").click(x: 10, y: 10)
+    expect(page).to have_no_css("#selected-day")
     expect(page).to have_css("#month-title", text: "Décembre 2026")
+    find("a#day-2026-12-08").click
     expect(page).to have_content("Dans 20 jours")
     within("#selected-day section[aria-labelledby=selected-day-planned]") { click_on "Sortir la poubelle" }
     expect(page).to have_css("h1", text: "Sortir la poubelle")

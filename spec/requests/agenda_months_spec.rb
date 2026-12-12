@@ -118,12 +118,12 @@ RSpec.describe "Agenda, month view", type: :request do
     expect(dots(page, "2026-12-20")).to eq([ "lilac", "green", "sky", "sky" ])
   end
 
-  it "reads under the month, on a phone, the day chosen or today, never a day out of it" do
+  it "shows over the month, on a phone, the day chosen only, never a day out of it" do
     task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
     sign_in
 
     get agenda_month_path
-    expect(response.parsed_body.at_css("#selected-day h2").text).to eq("Jeudi 10 décembre")
+    expect(response.parsed_body.at_css("#selected-day")).to be_nil
 
     get agenda_month_path(month: "2026-12", day: "2026-12-20")
     section = response.parsed_body.at_css("#selected-day")
@@ -138,7 +138,7 @@ RSpec.describe "Agenda, month view", type: :request do
     end
   end
 
-  it "reads a day under the month in the Android app too, whatever its screen, and only what is opened to a guest" do
+  it "shows a day over the month in the Android app too, whatever its screen, and only what is opened to a guest" do
     pool = create(:equipment, household:, name: "Piscine", kind: "pool")
     task("Mesurer le pH", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20", subject: pool)
     task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
@@ -150,7 +150,7 @@ RSpec.describe "Agenda, month view", type: :request do
         headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
 
     section = response.parsed_body.at_css("#selected-day")
-    expect(section["class"]).not_to include("md:hidden")
+    expect(response.parsed_body.at_css("#day-sheet")["class"]).not_to include("md:hidden")
     expect(section.css("li").map { |row| row.text.squish }).to eq([ "Mesurer le pH Piscine · Une fois" ])
   end
 
