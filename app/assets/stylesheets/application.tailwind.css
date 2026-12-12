@@ -259,6 +259,15 @@ html[data-bridge-components~="push"] [data-push-supported] {
 @keyframes rise {
   from { opacity: 0; transform: translateY(3.75rem); }
 }
+/* The month stays still under the day sheet (agenda_months/show), on a phone or in the Android app. */
+body:has(#day-sheet:not(.md\:hidden)) {
+  overflow: hidden;
+}
+@media (width < 48rem) {
+  body:has(#day-sheet) {
+    overflow: hidden;
+  }
+}
 /* The basket button of the shopping list on a phone (shopping_items/index.html.erb) sits where the toasts appear:
    while it is shown, the toasts rise above it, so that "Annuler" never hides it nor the other way round. */
 @media (width < 64rem) {

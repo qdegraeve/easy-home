@@ -77,7 +77,7 @@ RSpec.describe "Agenda", type: :system do
     find("a#day-2026-12-08").click
 
     # Over the month, closed by a click beside it.
-    expect(page).to have_css("#selected-day h2", text: "Mardi 8 décembre")
+    expect(page).to have_css("#selected-day h2:focus", text: "Mardi 8 décembre")
     find("#day-sheet").click(x: 10, y: 10)
     expect(page).to have_no_css("#selected-day")
     expect(page).to have_css("#month-title", text: "Décembre 2026")
