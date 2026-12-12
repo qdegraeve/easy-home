@@ -222,9 +222,9 @@ html[data-bridge-components~="push"] [data-push-supported] {
 @keyframes page-in {
   from { opacity: 0; transform: translateX(var(--page-from, 0)); }
 }
-}
 
-/* What opens over a page comes from below (and goes back down); the next poster of Aujourd'hui too; a button yields under the finger. */
+/* What opens over a page comes from below, and goes back down; the next poster of Aujourd'hui too; a button yields
+   under the finger. */
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: rise 260ms var(--land);
