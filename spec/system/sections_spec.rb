@@ -57,6 +57,31 @@ RSpec.describe "Sections", type: :system do
     end
   end
 
+  it "goes back, in a browser, to the page the sheet was opened from, through its tabs, else to its list" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    create(:plant, :watered, household: user.households.sole, name: "Basilic", interval_days: 3,
+                             last_watered_at: Time.zone.parse("2026-11-12 08:00"))
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    open_section("Aujourd'hui")
+    click_on "Détails : Arroser Basilic"
+    expect(page).to have_css("h1", text: "Basilic")
+    click_on "Historique"
+    expect(page).to have_current_path(/tab=history/)
+
+    click_on "← Plantes"
+    expect(page).to have_current_path(today_path)
+
+    # Reloaded, the page behind is unknown: the link leads to the list.
+    go_forward
+    refresh
+    click_on "← Plantes"
+    expect(page).to have_current_path(plants_path)
+  end
+
   it "deletes a plant in place of its page: going back never shows it again" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     create(:plant, :watered, household: user.households.sole, name: "Basilic")

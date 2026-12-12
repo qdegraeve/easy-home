@@ -133,6 +133,23 @@ RSpec.describe "Tasks", type: :request do
     expect(text).not_to include("Tailler", "Aérer la cave", "Voisin")
   end
 
+  it "lists what is late first, then what comes, then what is done when needed, each counting its own rows" do
+    Tasks::Add.new.call(household:, params: { title: "Purger les radiateurs", due_on: "2026-11-16" })
+    travel_to(Time.zone.parse("2026-11-17 10:00"))
+    bins
+    Tasks::Add.new.call(household:, params: { title: "Déboucher l'évier", recurrence_type: "on_demand" })
+    sign_in(user)
+
+    get house_tasks_path
+
+    groups = response.parsed_body.css("section[aria-labelledby^=house-]").map { |group| group.text.squish }
+    expect(groups).to match([
+      a_string_starting_with("En retard · 1 Purger les radiateurs"),
+      a_string_starting_with("À venir · 1 Sortir la poubelle jaune"),
+      a_string_starting_with("Quand il le faut · 1 Déboucher l'évier")
+    ])
+  end
+
   it "offers what to add" do
     sign_in(user)
     get new_house_item_path
@@ -258,7 +275,7 @@ RSpec.describe "Tasks", type: :request do
 
       get task_path(plant.watering_task)
       expect(response.body).not_to include("Modifier")
-      expect(response.body).not_to include("Ajouter le comment faire")
+      expect(response.body).not_to include("Écrire comment faire")
       expect(response.body).not_to include("Supprimer la tâche")
 
       Plants::Archive.new.call(plant:)

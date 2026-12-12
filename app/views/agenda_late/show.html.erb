@@ -8,7 +8,11 @@
   <div class="max-w-2xl">
     <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
     <% if @late.any? %>
-      <%= render TaskListComponent.new(occurrences: @late, title: t(".list", count: @late.size), id: "late") %>
+      <%= render TaskListComponent.new(
+        occurrences: @late,
+        title: t(".list", count: TaskListComponent.row_count(@late)),
+        id: "late"
+      ) %>
     <% else %>
       <p class="text-2xl font-extrabold" id="late-nothing"><%= t(".nothing") %></p>
     <% end %>

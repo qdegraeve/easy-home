@@ -41,7 +41,7 @@ RSpec.describe TaskListComponent, type: :component do
     render_inline(described_class.new(occurrences:, title: "Aujourd'hui", id: "today"))
 
     expect(page.all("li").size).to eq(2)
-    expect(page).to have_text("Terrasse 2 · sans emplacement 1")
+    expect(page).to have_text("Terrasse\u00A0: 2 · sans emplacement\u00A0: 1")
     expect(page).to have_button("Tout arroser : 3 plantes")
     expect(page).to have_button("Marquer comme fait : Tailler (Basilic)")
     # The gesture first, then the plant; the whole text opens the task sheet, a watering leads to its plant.

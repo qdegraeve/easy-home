@@ -540,10 +540,9 @@ fr:
     index:
       back: "← Maison"
       title: "Maison"
-      tasks:
-        zero: "À venir"
-        one: "À venir · %{count}"
-        other: "À venir · %{count}"
+      late: "En retard · %{count}"
+      tasks: "À venir · %{count}"
+      on_demand: "Quand il le faut · %{count}"
       empty: "Aucune tâche de la maison pour l'instant."
       add: "Ajouter une tâche"
   history:
@@ -598,7 +597,7 @@ fr:
       sending: "Envoi du commentaire…"
       photo_again: "Choisis de nouveau la photo."
     section:
-      title: "Commentaires"
+      title: "Échanges"
       empty: "Aucun commentaire pour l'instant."
   comment_component:
     label: "Commentaire de %{author}"
@@ -718,6 +717,7 @@ fr:
       back: "← Réglages"
       title: "Membres de %{name}"
       you: " (toi)"
+      members: "Membres · %{count}"
       invited: "Invitations en attente"
       unnamed: "Sans nom"
       pending: "%{role}, lien valable jusqu'au %{date}"
@@ -916,6 +916,7 @@ fr:
       other: "Tout arroser : %{count} plantes"
     watering: "Arrosage"
     no_location: "sans emplacement"
+    place: "%{place}\u00A0: %{count}"
   names_sentence:
     others:
       one: "%{count} autre"
@@ -1104,9 +1105,9 @@ fr:
         photos: "Photos analysées"
         photo_alt: "Photo analysée du %{date}"
         accept_species: "Enregistrer l'espèce"
-        species_accepted: "Ajouté"
+        species_accepted: "Retenue"
         accept_watering: "Appliquer"
-        watering_accepted: "Ajouté"
+        watering_accepted: "Appliqué"
         accept_action: "Ajouter aux tâches"
         accept_action_label: "Ajouter « %{title} » aux tâches"
         action_accepted: "Ajouté"
@@ -1262,7 +1263,7 @@ fr:
       shopping_label: "Ajouter aux courses"
       shopping_name: "Article à ajouter aux courses"
       shopping_add: "Aux courses"
-      add_instructions: "Ajouter le comment faire"
+      add_instructions: "Écrire comment faire"
       last_done: "Dernière fois : %{date}"
       reminder: "Rappel le jour même à %{time}"
       photos: "Photos"

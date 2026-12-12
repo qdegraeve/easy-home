@@ -2,21 +2,34 @@
 <% page_banner(t(".title"), actions: [ add ]) %>
 
 <div class="mt-6 space-y-6 lg:max-w-2xl">
-  <%= render Ui::GroupComponent.new(title: t(".tasks", count: @tasks.size), id: "house-tasks") do |group| %>
-    <% @tasks.each do |task| %>
-      <% group.with_row do %>
-        <%= render TaskRowComponent.new(
-          occurrence: task.pending_occurrence,
-          title: task.title,
-          detail: rhythm_label(task),
-          href: task_path(task)
-        ) %>
+  <%# What is late, what comes, what is done when needed: each group counts its own rows. %>
+  <% { "late" => @late_tasks, "tasks" => @tasks }.each do |key, tasks| %>
+    <% next if tasks.empty? %>
+
+    <%= render Ui::GroupComponent.new(title: t(".#{key}", count: tasks.size), id: "house-#{key}") do |group| %>
+      <% tasks.each do |task| %>
+        <% group.with_row do %>
+          <%= render TaskRowComponent.new(
+            occurrence: task.pending_occurrence,
+            title: task.title,
+            detail: rhythm_label(task),
+            href: task_path(task)
+          ) %>
+        <% end %>
       <% end %>
     <% end %>
-    <% @on_demand_tasks.each do |task| %>
-      <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
-    <% end %>
-    <%= render Ui::EmptyStateComponent.new(text: t(".empty")) if @tasks.empty? && @on_demand_tasks.empty? %>
   <% end %>
-
+  <% if @on_demand_tasks.any? %>
+    <%= render Ui::GroupComponent.new(
+      title: t(".on_demand", count: @on_demand_tasks.size),
+      id: "house-on-demand"
+    ) do |group| %>
+      <% @on_demand_tasks.each do |task| %>
+        <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if [ @late_tasks, @tasks, @on_demand_tasks ].all?(&:empty?) %>
+    <%= render Ui::EmptyStateComponent.new(text: t(".empty")) %>
+  <% end %>
 </div>

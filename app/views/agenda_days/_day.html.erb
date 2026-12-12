@@ -7,8 +7,11 @@
 
 <div class="mt-4 space-y-6">
   <% if day.due.any? %>
-    <%= render TaskListComponent.new(occurrences: day.due, title: t("agenda_days.show.to_do", count: day.due.size),
-                                     id: "day-due") %>
+    <%= render TaskListComponent.new(
+      occurrences: day.due,
+      title: t("agenda_days.show.to_do", count: TaskListComponent.row_count(day.due)),
+      id: "day-due"
+    ) %>
   <% end %>
 
   <% { done: day.done, not_done: day.not_done }.each do |kind, entries| %>

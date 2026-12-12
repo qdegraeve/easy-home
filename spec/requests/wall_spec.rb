@@ -121,6 +121,18 @@ RSpec.describe "Wall", type: :request do
     expect(wall.css("form")).to be_empty
   end
 
+  it "shows a guest Plantes and Équipements only when something in them is opened to them" do
+    create(:equipment, household:, name: "Piscine")
+    plant = create(:plant, :watered, household:, name: "Ficus")
+    guest = create(:household_member, household:, role: :guest)
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Plant:#{plant.id}" ] })
+    sign_in(guest.user)
+
+    links = wall.css("a[aria-label]").map { |link| link["aria-label"] }
+    expect(links).to include("Plantes")
+    expect(links).not_to include("Équipements")
+  end
+
   it "shows nothing of another household" do
     other = create(:household)
     [ "2026-11-18", "2026-11-19" ].each do |date|

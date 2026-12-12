@@ -82,12 +82,16 @@
     <% if @has_content %>
       <%# What is late first, then today: the morning gesture needs no other tap. %>
       <% if @late.any? %>
-        <%= render TaskListComponent.new(occurrences: @late, title: t(".late", count: @late.size), id: "late") %>
+        <%= render TaskListComponent.new(
+          occurrences: @late,
+          title: t(".late", count: TaskListComponent.row_count(@late)),
+          id: "late"
+        ) %>
       <% end %>
       <% if @due_today.any? %>
         <%= render TaskListComponent.new(
           occurrences: @due_today,
-          title: t(".due_today", count: @due_today.size),
+          title: t(".due_today", count: TaskListComponent.row_count(@due_today)),
           id: "due-today"
         ) %>
       <% elsif @late.any? %>

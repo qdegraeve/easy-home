@@ -6,8 +6,10 @@ class HouseTasksController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
-    @tasks = policy_scope(Task).where(household: @household).without_subject.to_do
+    tasks = policy_scope(Task).where(household: @household).without_subject.to_do
       .includes(:pending_occurrence).order("task_occurrences.due_at", :id)
+    # What is late apart, first, as on Aujourd'hui.
+    @late_tasks, @tasks = tasks.partition { |task| task.pending_occurrence.due_at.to_date < Date.current }
     @on_demand_tasks = policy_scope(Task).where(household: @household).without_subject.active.on_demand
       .order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)

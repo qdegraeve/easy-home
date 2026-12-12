@@ -1,7 +1,7 @@
 <div class="max-w-2xl space-y-8">
   <% page_banner(t(".title", name: @household.name), back: [ t(".back"), settings_path ]) %>
 
-  <%= render Ui::GroupComponent.new(id: "members") do |group| %>
+  <%= render Ui::GroupComponent.new(title: t(".members", count: @members.size), id: "members") do |group| %>
     <% @members.each do |member| %>
       <% group.with_row do %>
         <%= render Ui::RowComponent.new do |row| %>
