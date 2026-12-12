@@ -110,7 +110,7 @@ RSpec.describe "Agenda, week view", type: :request do
     expect(chips(page, "2026-11-19", computer: true).map(&:first)).to eq(%w[Ficus Basilic])
   end
 
-  it "opens each day in the dialog over the week, as the month does, a native modal in the Android app" do
+  it "opens each day in the dialog over the week, as the month does" do
     sign_in
 
     get agenda_path(week: "2026-11-20")
@@ -118,10 +118,6 @@ RSpec.describe "Agenda, week view", type: :request do
     day = response.parsed_body.at_css("a#day-2026-11-20")
     expect(day["href"]).to eq(agenda_day_path("2026-11-20"))
     expect(day["data-turbo-frame"]).to eq("modal")
-
-    get agenda_path(week: "2026-11-20"), headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-
-    expect(response.parsed_body.at_css("a#day-2026-11-20")["data-turbo-frame"]).to be_nil
   end
 
   it "goes from week to week, and keeps the current week for a date it cannot read" do

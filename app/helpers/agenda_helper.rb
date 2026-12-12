@@ -63,12 +63,10 @@ module AgendaHelper
     t("agenda.chips.water", count: entries.size)
   end
 
-  # The data of a link to a day or to what is late: in the dialog over the page in a browser (shared/_modal), which
-  # neither moves nor reloads, a native modal in the Android app (path configuration). Never prefetched on hover: the
-  # prefetch would load the whole page, then reused by the dialog.
+  # The data of a link to a day or to what is late: in the dialog over the page (shared/_modal), which neither moves
+  # nor reloads, in the Android app too (a sheet risen over the agenda, rather than a screen of its own). Never
+  # prefetched on hover: the prefetch would load the whole page, then reused by the dialog.
   def modal_link_data
-    return {} if hotwire_native_app?
-
     { turbo_frame: "modal", turbo_prefetch: false }
   end
 

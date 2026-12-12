@@ -26,6 +26,29 @@ RSpec.describe "In the Android app", type: :system do
     expect(page).to have_button("Se connecter")
   end
 
+  it "opens a day of the week and of the month in a sheet risen over the agenda, which stays in place" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
+                         recurrence_type: "once", recurrence_config: { "due_on" => Date.current.iso8601 })
+    task.occurrences.create!(due_at: Date.current.in_time_zone)
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    visit agenda_path
+    find("a#day-#{Date.current.iso8601}").click
+    within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+    expect(page).to have_current_path(agenda_path)
+    within("dialog#modal-dialog[open]") { click_on "Fermer" }
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+
+    visit agenda_month_path
+    find("a#day-#{Date.current.iso8601}").click
+    within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+    expect(page).to have_current_path(agenda_month_path)
+  end
+
   it "keeps the actions of a plant in the page, as in a browser" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     plant = create(:plant, :watered, household: user.households.sole, name: "Basilic")
