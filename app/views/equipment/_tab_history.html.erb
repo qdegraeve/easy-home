@@ -1,5 +1,5 @@
-<%# locals: (ink:) %>
-<%= render Ui::BlockComponent.new(ink:, wide: true) do %>
+<%# locals: (part:) %>
+<%= render Ui::BlockComponent.new(**part, wide: true) do %>
   <%= render Ui::GroupComponent.new do |group| %>
     <% @history.each do |entry| %>
       <% group.with_row { render(JournalEntryComponent.new(entry:, user: Current.user)) } %>

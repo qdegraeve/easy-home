@@ -1,5 +1,5 @@
-<%# locals: (ink:) %>
-<%= render Ui::BlockComponent.new(ink:, wide: true) do %>
+<%# locals: (part:) %>
+<%= render Ui::BlockComponent.new(**part, wide: true) do %>
   <%= render "comments/thread", comments: @comments, target: @plant, return_to: request.fullpath,
                                 comment: Comment.new(household: @plant.household, subject: @plant) %>
 <% end %>

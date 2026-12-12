@@ -60,6 +60,16 @@ RSpec.describe "Home", type: :request do
 
     before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
+    it "draws what to do today in the yellow of Aujourd'hui, whatever its title" do
+      task = create(:task, household: user.households.sole, title: "Payer la taxe foncière", template_key: nil,
+                           recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-16" })
+      task.occurrences.create!(due_at: Time.zone.parse("2026-11-16 00:00"))
+
+      get today_path
+
+      expect(response.parsed_body.at_css("li[id^='today-'] [data-ink]")["data-ink"]).to eq("yellow")
+    end
+
     it "says so, with the next task when none comes in the next week" do
       create(
         :plant,

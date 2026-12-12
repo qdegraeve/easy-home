@@ -266,15 +266,29 @@ body:has(dialog[open]) {
 
 /* An ink: a background, a text, an edge, a mark (a dot), the two colors of a drawing (Ui::Inks). */
 [data-ink] { --ink-edge: var(--ink-background); --ink-mark: var(--ink-background); }
-[data-ink="yellow"] { --ink-background: #ffe100; --ink-text: #16247a; --ink-a: #ff48b0; --ink-b: #1d3bd1; }
-[data-ink="blue"] { --ink-background: #1d3bd1; --ink-text: #fff3d1; --ink-a: #ff48b0; --ink-b: #ffe100; }
-[data-ink="pink"] { --ink-background: #ff7cc4; --ink-text: #141f6b; --ink-a: #fff3d1; --ink-b: #1d3bd1; }
-[data-ink="green"] { --ink-background: #35c781; --ink-text: #141f6b; --ink-a: #ff48b0; --ink-b: #fff3d1; }
-[data-ink="orange"] { --ink-background: #ff8a3d; --ink-text: #141f6b; --ink-a: #fff3d1; --ink-b: #1d3bd1; }
-[data-ink="cream"] { --ink-background: #f7f1e3; --ink-text: #16247a; --ink-a: #ff48b0; --ink-b: #1d3bd1; }
-[data-ink="sky"] { --ink-background: #8fd0ef; --ink-text: #16247a; --ink-a: #fff8e8; --ink-b: #ff48b0; }
-[data-ink="lilac"] { --ink-background: #c9bdf0; --ink-text: #16247a; --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
-[data-ink="navy"] { --ink-background: #16247a; --ink-text: #fff3d1; --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
+[data-ink="yellow"] { --ink-full: #ffe100; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="blue"] { --ink-full: #1d3bd1; --ink-background: var(--ink-full); --ink-text: #fff3d1;
+  --ink-a: #ff48b0; --ink-b: #ffe100; }
+[data-ink="pink"] { --ink-full: #ff7cc4; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="green"] { --ink-full: #35c781; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #ff48b0; --ink-b: #fff3d1; }
+[data-ink="orange"] { --ink-full: #ff8a3d; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="cream"] { --ink-full: #f7f1e3; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="sky"] { --ink-full: #8fd0ef; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #fff8e8; --ink-b: #ff48b0; }
+[data-ink="lilac"] { --ink-full: #c9bdf0; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
+[data-ink="navy"] { --ink-full: #16247a; --ink-background: var(--ink-full); --ink-text: #fff3d1;
+  --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
+/* The parts of a sheet (its tabs and their blocks): its ink, lighter from one to the next, towards the paper (Ui::Inks).
+   By night, every background is the same dark, as for any ink: the open tab stands out by its edge. */
+[data-ink][data-shade="1"] { --ink-background: color-mix(in srgb, var(--ink-full) 65%, #fff8e8); }
+[data-ink][data-shade="2"] { --ink-background: color-mix(in srgb, var(--ink-full) 40%, #fff8e8); }
+[data-ink][data-shade="3"] { --ink-background: color-mix(in srgb, var(--ink-full) 20%, #fff8e8); }
 
 /* The night: the same tokens and inks with other values, on <html> (the theme chosen in the settings: day, night, or
    auto, that of the phone) or on a part of a page. */

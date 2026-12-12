@@ -1,6 +1,6 @@
-<%# locals: (ink:) %>
+<%# locals: (part:) %>
 <%# "Entretien": its tasks, and what is good to know. %>
-<%= render Ui::BlockComponent.new(title: t("equipment.show.tasks"), id: "tasks", ink:) do |block| %>
+<%= render Ui::BlockComponent.new(title: t("equipment.show.tasks"), id: "tasks", **part) do |block| %>
   <%= render Ui::GroupComponent.new do |group| %>
     <% @tasks.each do |task| %>
       <% group.with_row do %>
@@ -25,7 +25,7 @@
   <% end %>
 <% end %>
 
-<%= render Ui::BlockComponent.new(title: Equipment.human_attribute_name(:notes), id: "notes", ink:) do %>
+<%= render Ui::BlockComponent.new(title: Equipment.human_attribute_name(:notes), id: "notes", **part) do %>
   <% if @equipment.notes.present? %>
     <%# Text of the user: escaped, line breaks kept. %>
     <div class="space-y-2"><%= simple_format(h(@equipment.notes)) %></div>

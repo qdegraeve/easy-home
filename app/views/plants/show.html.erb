@@ -9,7 +9,8 @@
     <span class="block"><%= @plant.location.name %> · <%= exposure_label(@plant.location.exposure) %></span>
   <% end %>
 <% end %>
-<% sheet_head(@plant.name, ink: :green, subtitle:, drawing: :monstera, back: [ t("plants.back"), plants_path ],
+<% ink = :green %>
+<% sheet_head(@plant.name, ink:, subtitle:, drawing: :monstera, back: [ t("plants.back"), plants_path ],
               tabs_label: t("plants.tabs.label")) do |head| %>
   <% if (face = @plant.face) %>
     <% head.with_photo do %>
@@ -25,9 +26,10 @@
     <% end %>
   <% end %>
   <% head.with_bar { render("plants/watering") } %>
-  <% PlantsController::TABS.zip(SheetsHelper::PART_INKS).each do |tab, ink| %>
-    <% head.with_tab(label: t("plants.tabs.#{tab}"), href: plant_path(@plant, tab: (tab unless tab == "care")), ink:,
-                     current: tab == @tab, count: tab == "photos" ? @photos.size : 0) %>
+  <% PlantsController::TABS.each do |tab| %>
+    <% head.with_tab(label: t("plants.tabs.#{tab}"), href: plant_path(@plant, tab: (tab unless tab == "care")),
+                     current: tab == @tab, count: tab == "photos" ? @photos.size : 0,
+                     **sheet_part(ink, PlantsController::TABS, tab)) %>
   <% end %>
 <% end %>
 <%= render Ui::SplitComponent.new(up_url: plants_path) do |split| %>
@@ -46,7 +48,7 @@
     <% end %>
 
     <%= render Ui::SheetComponent.new(title: t("plants.tabs.#{@tab}"), id: @tab) do %>
-      <%= render "plants/tab_#{@tab}", ink: part_ink(PlantsController::TABS, @tab) %>
+      <%= render "plants/tab_#{@tab}", part: sheet_part(ink, PlantsController::TABS, @tab) %>
     <% end %>
   </div>
 <% end %>
