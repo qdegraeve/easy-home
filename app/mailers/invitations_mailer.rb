@@ -4,7 +4,7 @@ class InvitationsMailer < ApplicationMailer
   def invite(invitation, token)
     @invitation = invitation
     @url = invitation_url(token)
-    @household = invitation.household
+    @household = invitation.household_member.household
     @inviter = invitation.created_by&.display_name
     mail subject: t(".subject", household: @household.name), to: invitation.email
   end

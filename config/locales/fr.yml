@@ -1400,6 +1400,8 @@ fr:
       cancel: "Revenir"
       confirm: "Confirmer"
   layouts:
+    mailer:
+      app_name: "Easy Home"
     flash:
       close: "Fermer le message"
       undo: "Annuler"
@@ -1430,6 +1432,7 @@ fr:
   invitations_mailer:
     sponsor:
       subject: "Invitation à utiliser Easy Home"
+      title: "Bienvenue sur Easy Home"
       intro: "%{inviter} t'invite à utiliser Easy Home, pour ne plus rien oublier de ta maison."
       someone: "Quelqu'un"
       link: "Créer mon compte"
@@ -1437,6 +1440,7 @@ fr:
       ignore: "Tu ne t'attendais pas à cette invitation ? Ignore cet e-mail."
     invite:
       subject: "Invitation à rejoindre %{household} sur Easy Home"
+      title: "Rejoindre %{household}"
       intro: "%{inviter} t'invite à rejoindre %{household} sur Easy Home."
       someone: "Quelqu'un"
       link: "Rejoindre %{household}"
@@ -1445,9 +1449,11 @@ fr:
   passwords_mailer:
     reset:
       subject: "Réinitialisation de ton mot de passe"
-      intro: "Tu peux réinitialiser ton mot de passe sur"
-      link: "cette page"
+      title: "Nouveau mot de passe"
+      intro: "Tu as demandé à changer ton mot de passe : choisis-en un nouveau."
+      link: "Choisir un mot de passe"
       expiration: "Ce lien expire dans %{duration}."
+      ignore: "Tu n'as rien demandé ? Ignore cet e-mail, ton mot de passe ne change pas."
   admin:
     boolean:
       "true": "Oui"
