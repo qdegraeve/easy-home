@@ -35,6 +35,14 @@ describe("the way back, in a browser", () => {
     expect(window.history.back).toHaveBeenCalled()
   })
 
+  it("leaves a new tab to the browser", () => {
+    wayBack.canGoBack.mockReturnValue(true)
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true })
+    document.querySelector("a").dispatchEvent(event)
+
+    expect(window.history.back).not.toHaveBeenCalled()
+  })
+
   it("follows the link otherwise", () => {
     wayBack.canGoBack.mockReturnValue(false)
 

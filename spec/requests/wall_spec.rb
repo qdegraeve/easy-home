@@ -131,6 +131,14 @@ RSpec.describe "Wall", type: :request do
     links = wall.css("a[aria-label]").map { |link| link["aria-label"] }
     expect(links).to include("Plantes")
     expect(links).not_to include("Équipements")
+
+    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:all" ] })
+    links = wall.css("a[aria-label]").map { |link| link["aria-label"] }
+    expect(links).to include("Équipements")
+    expect(links).not_to include("Plantes")
+
+    sign_in(user)
+    expect(wall.css("a[aria-label]").map { |link| link["aria-label"] }).to include("Plantes", "Équipements")
   end
 
   it "shows nothing of another household" do

@@ -77,7 +77,16 @@ RSpec.describe "Sections", type: :system do
 
     # Reloaded, the page behind is unknown: the link leads to the list.
     go_forward
+    expect(page).to have_current_path(/tab=history/)
     refresh
+    click_on "← Plantes"
+    expect(page).to have_current_path(plants_path)
+
+    # Never back to a form already sent: after a change, the link leads to the list.
+    click_on "Basilic", match: :first
+    click_on "Modifier"
+    click_on "Enregistrer"
+    expect(page).to have_css("h1", text: "Basilic")
     click_on "← Plantes"
     expect(page).to have_current_path(plants_path)
   end

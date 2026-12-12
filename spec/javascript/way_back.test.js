@@ -30,6 +30,12 @@ describe("the way back in a browser", () => {
     expect(wayBack.canGoBack()).toBe(true)
   })
 
+  it("stays a link after a visit of the page shown, which Turbo replaces", () => {
+    visit(window.location.href)
+
+    expect(wayBack.canGoBack()).toBe(false)
+  })
+
   it("never goes back to a form already sent, nor after a restore whose page behind is unknown", () => {
     visit("/plants/1/edit")
     visit("/plants/1")

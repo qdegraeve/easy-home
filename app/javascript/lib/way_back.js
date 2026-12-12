@@ -14,10 +14,11 @@ export function startWayBack(target = document) {
   target.addEventListener("turbo:submit-end", ({ target: form, detail: { success } }) => {
     sent = success && !form.closest("turbo-frame")
   })
-  target.addEventListener("turbo:visit", ({ detail: { action } }) => {
-    // A replace (a tab) keeps the page behind; a restore (back, forward) leaves it unknown.
+  target.addEventListener("turbo:visit", ({ detail: { url, action } }) => {
+    // A replace (a tab), or a visit of the page shown (Turbo replaces it), keeps the page behind; a restore (back,
+    // forward) leaves it unknown.
     if (sent || action === "restore") behind = null
-    else if (action === "advance") behind = shown
+    else if (action === "advance" && url !== shown) behind = shown
     sent = false
   })
   target.addEventListener("turbo:load", () => { shown = window.location.href })

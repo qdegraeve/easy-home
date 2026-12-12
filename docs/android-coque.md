@@ -305,7 +305,7 @@ Les composants :
   `SheetComponent` prend le geste retour du téléphone pour la fermer, plutôt que de quitter l'écran dessous.
 - **`back`** : la flèche du bandeau d'une page (`data-controller="bridge--back"`). Côté app, `BackComponent` dépile
   l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, où les
-  composants du pont ne se chargent pas, `back_controller.js` revient en arrière dans l'historique quand la page
+  composants du pont n'agissent pas, `back_controller.js` revient en arrière dans l'historique quand la page
   d'avant est une page de l'app vue juste avant (pas un formulaire envoyé, pas après un rechargement) ; sinon la flèche
   reste un lien vers la liste.
 - **`push`** : les notifications (ADR 0012). Côté page, `data-controller="bridge--push"`, caché dans le layout de
