@@ -59,18 +59,13 @@ RSpec.describe "Plant analyses", type: :system do
     expect(page).to have_css(%(img[alt="Photo prise à l'instant"]), count: 1)
     fill_in "Une question, une remarque ? (facultatif)", with: "Est-ce que ça va mieux ?"
     click_on "Lancer l'analyse"
-    # Followed in the panel; closed, the sheet behind shows the analysis under way.
+    # Followed in the panel, which stays open while the page refreshes itself with the result.
     within("dialog#modal-dialog[open]") do
       expect(page).to have_content("Analyse lancée")
       expect(page).to have_content("Ta remarque : Est-ce que ça va mieux ?")
     end
-    close_dialog
-    expect(page).to have_content("Analyse en cours")
-
     perform_enqueued_jobs
-    refresh
-    expect(page).to have_content("En forme")
-    click_on "Voir l'analyse"
+    within("dialog#modal-dialog[open]") { expect(page).to have_content("En forme") }
     expect(page).to have_css("img[alt='Photo analysée du mar 10 nov.']")
     expect(page).to have_css("img[alt='Photo analysée du lun 16 nov.']")
     expect(@fake_plant_analyzer.calls.last[:images].size).to eq(3)

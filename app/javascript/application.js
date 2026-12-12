@@ -16,10 +16,10 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (event.target.tagName === "DETAILS" && event.detail.attributeName === "open") event.preventDefault()
 })
 
-// Nor close the dialog open over the page (its frame, refresh="morph", reloads what it shows).
+// Nor close the dialog open over the page, or stop it going down (its frame, refresh="morph", reloads what it shows).
 document.addEventListener("turbo:before-morph-attribute", (event) => {
   const kept = ["open", "class"].includes(event.detail.attributeName)
-  if (event.target.tagName === "DIALOG" && kept) event.preventDefault()
+  if (event.target.id === "modal-dialog" && kept) event.preventDefault()
 })
 
 // A refresh (shopping list after an article sent in the background, a page updated by another member) must not wipe

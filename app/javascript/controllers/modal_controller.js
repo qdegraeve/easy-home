@@ -14,23 +14,34 @@ export default class extends Controller {
   static targets = ["frame"]
 
   // Leaving for another page: closed at once, never kept open in the copy of the page Turbo caches. Not for a form
-  // whose answer comes back in it (modal_stay_data).
+  // whose answer comes back in it (modal_stay_data), nor for the page refreshing itself (an analysis done, a member
+  // elsewhere: a "refresh" stream, then a visit of the same address), which reloads the frame in place.
   connect() {
     this.dismiss = this.dismiss.bind(this)
     this.leaving = (event) => { if (!this.staying(event)) this.dismiss() }
+    this.noteRefresh = (event) => {
+      if (event.target.getAttribute?.("action") === "refresh") this.refreshing = true
+    }
+    this.refreshed = () => { this.refreshing = false }
     for (const name of EVENTS_LEAVING) {
       document.addEventListener(name, this.leaving)
     }
+    document.addEventListener("turbo:before-stream-render", this.noteRefresh)
+    document.addEventListener("turbo:load", this.refreshed)
   }
 
   disconnect() {
     for (const name of EVENTS_LEAVING) {
       document.removeEventListener(name, this.leaving)
     }
+    document.removeEventListener("turbo:before-stream-render", this.noteRefresh)
+    document.removeEventListener("turbo:load", this.refreshed)
   }
 
   staying(event) {
-    return event.type === "turbo:submit-start" && event.target.dataset?.turboFrame === this.frameTarget.id
+    if (event.type === "turbo:submit-start") return event.target.dataset?.turboFrame === this.frameTarget.id
+
+    return Boolean(this.refreshing && event.detail?.url === window.location.href)
   }
 
   // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept.

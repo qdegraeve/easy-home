@@ -75,6 +75,33 @@ describe("modal dialog over the agenda", () => {
     expect(Turbo.visit).toHaveBeenCalledTimes(1)
   })
 
+  it("stays open while the page refreshes itself, then closes when it leaves for another page", () => {
+    dialog().showModal()
+    const stream = document.createElement("turbo-stream")
+    stream.setAttribute("action", "refresh")
+    document.body.append(stream)
+
+    stream.dispatchEvent(new CustomEvent("turbo:before-stream-render", { bubbles: true }))
+    document.dispatchEvent(new CustomEvent("turbo:visit", { detail: { url: window.location.href } }))
+    expect(dialog().open).toBe(true)
+
+    document.dispatchEvent(new Event("turbo:load"))
+    document.dispatchEvent(new CustomEvent("turbo:visit", { detail: { url: window.location.href } }))
+    expect(dialog().open).toBe(false)
+  })
+
+  it("closes for another page even while a refresh is coming", () => {
+    dialog().showModal()
+    const stream = document.createElement("turbo-stream")
+    stream.setAttribute("action", "refresh")
+    document.body.append(stream)
+    stream.dispatchEvent(new CustomEvent("turbo:before-stream-render", { bubbles: true }))
+
+    document.dispatchEvent(new CustomEvent("turbo:visit", { detail: { url: "http://localhost/plants" } }))
+
+    expect(dialog().open).toBe(false)
+  })
+
   it("leaves the page behind as it is when nothing was done in it", () => {
     dialog().showModal()
     const form = document.getElementById("stay")
