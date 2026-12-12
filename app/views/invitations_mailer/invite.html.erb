@@ -1,7 +1,7 @@
 <% content_for(:mail_title, t(".title", household: @household.name)) %>
 <% content_for(:mail_ink, "green") %>
 <p style="margin: 0 0 22px;"><%= t(".intro", inviter: @inviter || t(".someone"), household: @household.name) %></p>
-<p style="margin: 0 0 26px;"><%= mail_button(t(".link", household: @household.name), @url) %></p>
+<div style="margin: 0 0 26px;"><%= mail_button(t(".link", household: @household.name), @url) %></div>
 <p style="margin: 0 0 8px; font-size: 14px;">
   <%= t(".validity", date: l(@invitation.expires_at.to_date, format: :long)) %>
 </p>

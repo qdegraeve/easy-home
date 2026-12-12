@@ -24,6 +24,16 @@ RSpec.describe InvitationsMailer, type: :mailer do
       expect(html(mail).text.squish).to include("Ce lien sert une seule fois, jusqu'au 19 décembre 2026.")
       expect(mail.text_part.body.to_s).to include(url, "jusqu'au 19 décembre 2026.")
     end
+
+    it "escapes the names typed by the users, and says Quelqu'un without inviter" do
+      invitation.household_member.household.update!(name: "<b>Chez \"nous\" & co</b>")
+      invitation.update!(created_by: nil)
+
+      body = mail.html_part.body.to_s
+      expect(body).not_to include("<b>Chez")
+      expect(html(mail).at_css("h1").text.squish).to eq("Rejoindre <b>Chez \"nous\" & co</b>")
+      expect(html(mail).text.squish).to include("Quelqu'un t'invite à rejoindre")
+    end
   end
 
   describe "#sponsor" do
@@ -34,6 +44,7 @@ RSpec.describe InvitationsMailer, type: :mailer do
       expect(html(mail).at_css("h1").text.squish).to eq("Bienvenue sur Easy Home")
       expect(html(mail).at_css("a", text: "Créer mon compte")["href"])
         .to eq("http://example.com/invitations/#{invitation.token}")
+      expect(mail.text_part.body.to_s).to include("http://example.com/invitations/#{invitation.token}", "décembre")
     end
   end
 end

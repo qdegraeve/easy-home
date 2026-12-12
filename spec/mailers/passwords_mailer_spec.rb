@@ -19,6 +19,7 @@ RSpec.describe PasswordsMailer, type: :mailer do
       button = html.at_css("a", text: "Choisir un mot de passe")
       expect(button["href"]).to start_with("http://example.com/passwords/")
       expect(button["href"]).to end_with("/edit")
+      expect(mail.text_part.body.to_s).to include(button["href"], "Ignore cet e-mail")
     end
 
     it "is sent from the address of MAIL_FROM, read when the email is built" do

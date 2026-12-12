@@ -1,7 +1,7 @@
 <% content_for(:mail_title, t(".title")) %>
 <% content_for(:mail_ink, "pink") %>
 <p style="margin: 0 0 22px;"><%= t(".intro") %></p>
-<p style="margin: 0 0 26px;"><%= mail_button(t(".link"), edit_password_url(@user.password_reset_token)) %></p>
+<div style="margin: 0 0 26px;"><%= mail_button(t(".link"), edit_password_url(@user.password_reset_token)) %></div>
 <p style="margin: 0 0 8px; font-size: 14px;">
   <%= t(".expiration", duration: distance_of_time_in_words(0, @user.password_reset_token_expires_in)) %>
 </p>

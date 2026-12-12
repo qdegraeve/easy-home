@@ -8,18 +8,21 @@
     <meta name="color-scheme" content="light">
     <title><%= content_for(:mail_title) %></title>
   </head>
-  <body style="margin: 0; padding: 0; background: <%= MailerHelper::PAPER %>;">
+  <body style="margin: 0; padding: 0; background-color: <%= MailerHelper::PAPER %>;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-           style="background: <%= MailerHelper::PAPER %>;">
+           bgcolor="<%= MailerHelper::PAPER %>" style="background-color: <%= MailerHelper::PAPER %>;">
       <tr>
         <td align="center" style="padding: 24px 12px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-                 style="max-width: 560px; border: 2px solid <%= MailerHelper::NAVY %>; background: #ffffff;">
+          <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+                 style="width: 100%; max-width: 560px; border: 2px solid <%= MailerHelper::NAVY %>;
+                        background-color: #ffffff;">
             <tr>
-              <td style="padding: 22px 28px 26px; background: <%= ink[:background] %>; color: <%= ink[:text] %>;
+              <td bgcolor="<%= ink[:background] %>"
+                  style="padding: 22px 28px 26px; background-color: <%= ink[:background] %>; color: <%= ink[:text] %>;
                          font-family: <%= MailerHelper::FONT %>; border-bottom: 2px solid <%= MailerHelper::NAVY %>;">
                 <p style="margin: 0; font-size: 15px; font-weight: 700;"><%= t("layouts.mailer.app_name") %></p>
-                <h1 style="margin: 10px 0 0; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -1px;">
+                <h1 style="margin: 10px 0 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -1px;
+                           overflow-wrap: anywhere; word-break: break-word;">
                   <%= content_for(:mail_title) %>
                 </h1>
               </td>
