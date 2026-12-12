@@ -1,9 +1,17 @@
 package app.easyhome.android.bridge
 
+import android.app.Activity
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import app.easyhome.android.R
 import dev.hotwire.core.bridge.BridgeComponent
@@ -13,19 +21,20 @@ import dev.hotwire.navigation.destinations.HotwireDestination
 import org.json.JSONObject
 
 // "poster" bridge component (app/javascript/controllers/bridge/poster_controller.js): the poster tapped on the wall
-// grows over the whole screen, in its ink, then fades once its page is there; the way back to the wall covers the
-// screen in the ink of the section, which folds back into its poster once the wall is there. The sheet belongs to the
-// window, above the screens: one page leaves while the other arrives.
+// grows over the whole screen, in its ink, then fades once its page is there; the way back to the wall keeps a picture
+// of the page over the screen, which folds back into its poster, taking its ink, once the wall is there. The sheet
+// belongs to the window, above the screens: one page leaves while the other arrives.
 class PosterComponent(
     name: String,
     private val delegate: BridgeDelegate<HotwireDestination>
 ) : BridgeComponent<HotwireDestination>(name, delegate) {
     override fun onReceive(message: Message) {
-        val root = delegate.destination.fragment.activity?.findViewById<ViewGroup>(R.id.root) ?: return
+        val activity = delegate.destination.fragment.activity ?: return
+        val root = activity.findViewById<ViewGroup>(R.id.root) ?: return
         when (message.event) {
             // Nothing grows rather than a crash, should the page send something else one day.
             "open" -> runCatching { grow(root, JSONObject(message.jsonData)) }
-            "close" -> runCatching { cover(root, JSONObject(message.jsonData)) }
+            "close" -> runCatching { cover(activity, root, JSONObject(message.jsonData)) }
             "shown" -> sheet(root)?.let { sheet ->
                 whenGrown(sheet) { runCatching { shown(root, sheet, message.jsonData) }.onFailure { fade(sheet) } }
             }
@@ -52,19 +61,46 @@ class PosterComponent(
             .setDuration(GROW_MS)
             .setInterpolator(FastOutSlowInInterpolator())
             .withEndAction { fade(sheet) }
+        // The page takes the ink of its poster as it folds.
+        (sheet as? ViewGroup)?.getChildAt(1)?.animate()?.alpha(1f)?.setDuration(GROW_MS)
     }
 
-    // The section leaves under its ink, the wall arrives under it.
-    private fun cover(root: ViewGroup, page: JSONObject) {
-        if (sheet(root) != null) return
+    // The picture of the section stays over the screen, the wall arrives under it. Without a picture (it failed), its
+    // ink instead.
+    private fun cover(activity: Activity, root: ViewGroup, page: JSONObject) {
+        val (width, height) = size(root)
+        if (width <= 0 || height <= 0 || sheet(root) != null) return
 
         closing = page.getString("section")
-        val sheet = sheetView(root, page.getString("color")).apply { alpha = 0f }
+        val picture = ImageView(root.context).apply { scaleType = ImageView.ScaleType.FIT_XY }
+        val ink = View(root.context).apply {
+            setBackgroundColor(Color.parseColor(page.getString("color")))
+            alpha = 0f
+        }
+        val sheet = FrameLayout(root.context).apply {
+            tag = TAG
+            isClickable = true
+            pivotX = 0f
+            pivotY = 0f
+            addView(picture, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(ink, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
         root.addView(sheet, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        sheet.animate().alpha(1f).setDuration(FADE_MS)
-        sheet.postDelayed({
-            if (sheet.parent != null && sheet.alpha == 1f && sheet.scaleX == 1f) fade(sheet)
-        }, TIMEOUT_MS)
+        snapshot(activity, root, width.toInt(), height.toInt()) { bitmap ->
+            if (bitmap != null) picture.setImageBitmap(bitmap) else ink.alpha = 1f
+        }
+        sheet.postDelayed({ if (sheet.parent != null && sheet.scaleX == 1f) fade(sheet) }, TIMEOUT_MS)
+    }
+
+    // What the screen shows, inside the system bars.
+    private fun snapshot(activity: Activity, root: ViewGroup, width: Int, height: Int, done: (Bitmap?) -> Unit) {
+        val location = IntArray(2).also { root.getLocationInWindow(it) }
+        val left = location[0] + root.paddingLeft
+        val top = location[1] + root.paddingTop
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        PixelCopy.request(activity.window, Rect(left, top, left + width, top + height), bitmap, { result ->
+            done(bitmap.takeIf { result == PixelCopy.SUCCESS })
+        }, Handler(Looper.getMainLooper()))
     }
 
     private fun grow(root: ViewGroup, poster: JSONObject) {
