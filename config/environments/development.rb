@@ -42,6 +42,8 @@ Rails.application.configure do
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  # The drawings of the e-mails come from the app: their address must be complete.
+  config.action_mailer.asset_host = "http://localhost:3000"
 
   # E-mails are kept and read in the browser, at /letter_opener: nothing is sent.
   config.action_mailer.delivery_method = :letter_opener_web

@@ -1403,6 +1403,16 @@ fr:
   layouts:
     mailer:
       app_name: "Easy Home"
+      signature: "Easy Home · la maison sans rien oublier"
+      drawings:
+        logo: "Logo Easy Home"
+        sun: "Soleil"
+        monstera: "Feuille"
+        calendar: "Calendrier"
+        cart: "Chariot"
+        house: "Maison"
+        wrench: "Clé"
+        note: "Note"
     flash:
       close: "Fermer le message"
       undo: "Annuler"
