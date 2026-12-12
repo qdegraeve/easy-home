@@ -5,6 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // task opened: the frame targets _top, the agenda behind is refreshed). It goes back down the way it came, unless the
 // device asks for less movement.
 const CLOSING_TIMEOUT = 400
+// turbo:before-visit too: in the Android app, a link to a screen of its own goes to the app without a turbo:visit.
+const EVENTS_LEAVING = ["turbo:submit-start", "turbo:before-visit", "turbo:visit", "turbo:before-cache"]
 
 export default class extends Controller {
   static targets = ["frame"]
@@ -12,13 +14,13 @@ export default class extends Controller {
   // Leaving for another page: closed at once, never kept open in the copy of the page Turbo caches.
   connect() {
     this.dismiss = this.dismiss.bind(this)
-    for (const name of ["turbo:submit-start", "turbo:visit", "turbo:before-cache"]) {
+    for (const name of EVENTS_LEAVING) {
       document.addEventListener(name, this.dismiss)
     }
   }
 
   disconnect() {
-    for (const name of ["turbo:submit-start", "turbo:visit", "turbo:before-cache"]) {
+    for (const name of EVENTS_LEAVING) {
       document.removeEventListener(name, this.dismiss)
     }
   }
@@ -30,6 +32,7 @@ export default class extends Controller {
     this.element.classList.remove("closing")
     if (this.element.open && !modal(this.element)) this.element.removeAttribute("open")
     if (!this.element.open) this.element.showModal()
+    this.dispatch("opened")
   }
 
   // A click on the backdrop lands on the dialog itself (its content, padding included, is inside).

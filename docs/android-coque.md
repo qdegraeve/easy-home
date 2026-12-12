@@ -295,12 +295,14 @@ moitiés, qui s'échangent des messages JSON (ADR 0014) :
   `@hotwired/hotwire-native-bridge`) ;
 - un **composant Kotlin** (`android/…/bridge/`), enregistré dans `EasyHomeApplication`.
 
-Deux composants :
+Les composants :
 
-- **`poster`** : sur le mur, l'affiche touchée grandit jusqu'à couvrir l'écran, dans son encre, puis s'efface quand sa
-  page est là (`PosterComponent`). À l'inverse, le bouton du mur dans le bandeau d'une rubrique garde une image de la
-  page (`PixelCopy`), qui se replie dans son affiche en prenant son encre une fois le mur affiché. Le web envoie places et couleurs ; dans un navigateur,
-  ce sont les View Transitions qui font ce mouvement.
+- **`poster`** : sur le mur, une image de l'affiche touchée (`PixelCopy`) se déplie jusqu'à couvrir l'écran en prenant
+  son encre, puis s'efface quand sa page est là (`PosterComponent`). À l'inverse, le bouton du mur dans le bandeau
+  d'une rubrique garde une image de la page, qui se replie dans son affiche en prenant son encre une fois le mur
+  affiché. Le web envoie places et couleurs ; dans un navigateur, ce sont les View Transitions qui font ce mouvement.
+- **`sheet`** : la feuille d'un jour de l'agenda, le même `<dialog>` qu'en navigateur. Tant qu'elle est ouverte,
+  `SheetComponent` prend le geste retour du téléphone pour la fermer, plutôt que de quitter l'écran dessous.
 - **`back`** : la flèche du bandeau d'une page (`data-controller="bridge--back"`). Côté app, `BackComponent` dépile
   l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, la flèche reste
   un lien.

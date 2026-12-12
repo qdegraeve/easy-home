@@ -37,7 +37,7 @@
       </main>
     <% end %>
     <%= render "shared/confirm_dialog" %>
-    <%= render "shared/modal" if authenticated? && !hotwire_native_app? %>
+    <%= render "shared/modal" if authenticated? %>
     <%# In the app, keeps this phone registered for push notifications (the Notifications page has its own). %>
     <% if authenticated? && hotwire_native_app? && !content_for?(:push_registration_in_page) %>
       <%= push_registration_tag(hidden: true) %>

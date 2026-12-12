@@ -3,6 +3,8 @@ require "rails_helper"
 # Critical journey: in the Android app (Hotwire Native user agent), the pages are the whole screen, the wall leads
 # everywhere (see docs/tests.md).
 RSpec.describe "In the Android app", type: :system do
+  include ActiveSupport::Testing::TimeHelpers
+
   before do
     page.driver.add_headers("User-Agent" => "Mozilla/5.0 (Linux; Android 17) Hotwire Native Android")
   end
@@ -24,6 +26,31 @@ RSpec.describe "In the Android app", type: :system do
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
     expect(page).to have_button("Se connecter")
+  end
+
+  it "opens a day of the week and of the month in a sheet risen over the agenda, which stays in place" do
+    travel_to(Time.zone.parse("2026-11-18 10:00")) do
+      user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+      task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
+                           recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-18" })
+      task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+
+      visit root_path
+      fill_in "Ton adresse e-mail", with: "quentin@example.com"
+      fill_in "Ton mot de passe", with: "passwordpassword"
+      click_on "Se connecter"
+      visit agenda_path
+      find("a#day-2026-11-18").click
+      within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+      expect(page).to have_current_path(agenda_path)
+      within("dialog#modal-dialog[open]") { click_on "Fermer" }
+      expect(page).to have_no_css("dialog#modal-dialog[open]")
+
+      visit agenda_month_path
+      find("a#day-2026-11-18").click
+      within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+      expect(page).to have_current_path(agenda_month_path)
+    end
   end
 
   it "keeps the actions of a plant in the page, as in a browser" do

@@ -118,16 +118,6 @@ RSpec.describe "Agenda, month view", type: :request do
     expect(dots(page, "2026-12-20")).to eq([ "lilac", "green", "sky", "sky" ])
   end
 
-  it "opens a day as a native modal in the Android app, whatever its screen: no dialog" do
-    sign_in
-
-    get agenda_month_path(month: "2026-12"), headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-
-    day = response.parsed_body.at_css("a#day-2026-12-20")
-    expect(day["href"]).to eq(agenda_day_path("2026-12-20"))
-    expect(day["data-turbo-frame"]).to be_nil
-  end
-
   it "leads back to the current month from the next one, which shows some of its days" do
     sign_in
 
