@@ -7,6 +7,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 // (accepting a proposal of an analysis) changes the page behind too: it is refreshed once the dialog is closed. It
 // goes back the way it came, unless the device asks for less movement.
 const CLOSING_TIMEOUT = 400
+// The visit of a "refresh" stream comes after Turbo's debounce (150 ms); one Turbo skips (its own request) never comes.
+const REFRESH_WINDOW = 1000
 // turbo:before-visit too: in the Android app, a link to a screen of its own goes to the app without a turbo:visit.
 const EVENTS_LEAVING = ["turbo:submit-start", "turbo:before-visit", "turbo:visit", "turbo:before-cache"]
 
@@ -18,11 +20,16 @@ export default class extends Controller {
   // elsewhere: a "refresh" stream, then a visit of the same address), which reloads the frame in place.
   connect() {
     this.dismiss = this.dismiss.bind(this)
-    this.leaving = (event) => { if (!this.staying(event)) this.dismiss() }
-    this.noteRefresh = (event) => {
-      if (event.target.getAttribute?.("action") === "refresh") this.refreshing = true
+    this.leaving = (event) => {
+      if (this.staying(event)) return
+
+      this.pageChanged = false // the page is left: no refresh of it to come after
+      this.dismiss()
     }
-    this.refreshed = () => { this.refreshing = false }
+    this.noteRefresh = (event) => {
+      if (event.target.getAttribute?.("action") === "refresh") this.refreshAt = Date.now()
+    }
+    this.refreshed = () => { this.refreshAt = null }
     for (const name of EVENTS_LEAVING) {
       document.addEventListener(name, this.leaving)
     }
@@ -41,7 +48,18 @@ export default class extends Controller {
   staying(event) {
     if (event.type === "turbo:submit-start") return event.target.dataset?.turboFrame === this.frameTarget.id
 
-    return Boolean(this.refreshing && event.detail?.url === window.location.href)
+    const refreshing = this.refreshAt && Date.now() - this.refreshAt < REFRESH_WINDOW
+    return Boolean(refreshing && event.detail?.url === window.location.href)
+  }
+
+  // Something typed or chosen in a form of the dialog: kept as it is (data-turbo-permanent: neither reloaded nor
+  // morphed) when the page refreshes meanwhile, until the form is sent or the dialog closed.
+  editing(event) {
+    if (event.target.form) this.frameTarget.setAttribute("data-turbo-permanent", "")
+  }
+
+  sent() {
+    this.frameTarget.removeAttribute("data-turbo-permanent")
   }
 
   // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept.
@@ -50,7 +68,9 @@ export default class extends Controller {
     this.stopClosing = null
     this.element.classList.remove("closing")
     if (this.element.open && !modal(this.element)) this.element.removeAttribute("open")
-    if (!this.element.open) this.element.showModal()
+    if (this.element.open) return // a form answered in it, its frame reloaded: already open
+
+    this.element.showModal()
     this.dispatch("opened")
   }
 
@@ -85,8 +105,10 @@ export default class extends Controller {
     const timeout = setTimeout(this.dismiss, CLOSING_TIMEOUT)
   }
 
-  // Closed at once, where the closing was.
+  // Closed at once, where the closing was. Never permanent past it: a visit would carry what it shows to the next page
+  // (its close event, which empties it, comes later).
   dismiss() {
+    this.frameTarget.removeAttribute("data-turbo-permanent")
     this.stopClosing?.()
     this.stopClosing = null
     this.element.classList.remove("closing")
@@ -102,6 +124,7 @@ export default class extends Controller {
   // the dialog, is refreshed in place (a morph that keeps the scroll, where the page asks for it).
   clear() {
     this.frameTarget.removeAttribute("src")
+    this.frameTarget.removeAttribute("data-turbo-permanent")
     this.frameTarget.innerHTML = ""
     if (!this.pageChanged) return
 

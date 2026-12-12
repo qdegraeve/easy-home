@@ -7,6 +7,7 @@
 <dialog id="modal-dialog" aria-labelledby="modal-title" data-controller="modal bridge--sheet"
         data-action="turbo:frame-load->modal#open turbo:frame-missing->modal#missing click->modal#clickOutside
                      cancel->modal#cancel close->modal#clear turbo:submit-end->modal#changed
+                     input->modal#editing turbo:submit-start->modal#sent
                      modal:opened->bridge--sheet#opened close->bridge--sheet#closed"
         class="m-auto max-h-[85dvh] w-full overflow-y-auto overscroll-contain border-[3px] border-line bg-paper p-0
                text-ink backdrop:bg-dark/60 max-md:mb-0 max-md:border-x-0 max-md:border-b-0

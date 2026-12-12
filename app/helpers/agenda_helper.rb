@@ -77,9 +77,10 @@ module AgendaHelper
     return capture(&) unless turbo_frame_request?
 
     turbo_frame_tag("modal", target: "_top") do
-      notice = tag.p(flash[:notice], role: "status",
-                                     class: "mb-4 border-2 border-line bg-sheet px-4 py-3 font-extrabold")
-      safe_join([ (notice if flash[:notice]), capture(&) ].compact)
+      messages = [ [ flash[:notice], "status" ], [ flash[:alert], "alert" ] ].filter_map do |message, role|
+        tag.p(message, role:, class: "mb-4 border-2 border-line bg-sheet px-4 py-3 font-extrabold") if message
+      end
+      safe_join([ *messages, capture(&) ])
     end
   end
 

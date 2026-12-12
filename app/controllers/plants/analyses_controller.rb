@@ -20,8 +20,16 @@ module Plants
         redirect_to plant_analysis_path(@plant, result.value!), notice: t(".success")
       else
         code, @request = result.failure
-        return redirect_to(@plant, alert: t(".#{code}")) unless code == :invalid
+        return render(:new, status: :unprocessable_content) if code == :invalid
+        return redirect_to(@plant, alert: t(".#{code}")) unless turbo_frame_request?
 
+        # In the panel over the plant: told there, the form kept (the plant page would land as an empty panel).
+        flash.now[:alert] = t(".#{code}")
+        @request = AnalysisRequest.new(
+          plant: @plant,
+          photo_ids: analysis_params[:photo_ids],
+          note: analysis_params[:note]
+        )
         render :new, status: :unprocessable_content
       end
     end

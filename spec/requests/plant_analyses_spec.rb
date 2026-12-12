@@ -168,6 +168,24 @@ RSpec.describe "Plant analyses", type: :request do
     expect(plant.analyses.count).to eq(1)
   end
 
+  # Redirected to the plant, the panel would show nothing (the plant page has an empty frame of its own).
+  it "tells a refused analysis in the panel, its form and its note kept" do
+    sign_in(user)
+    post plant_analyses_path(plant)
+
+    post(
+      plant_analyses_path(plant),
+      params: { plant_analysis: { photo_ids: [ photo.id ], note: "Taches ?" } },
+      headers: { "Turbo-Frame" => "modal", "Referer" => plant_url(plant) }
+    )
+
+    expect(response).to have_http_status(:unprocessable_content)
+    frame = response.parsed_body.at_css("turbo-frame#modal")
+    expect(frame.at_css("[role=alert]").text).to eq("Une analyse est déjà en cours pour cette plante.")
+    expect(frame.at_css("textarea").text).to eq("Taches ?")
+    expect(plant.analyses.count).to eq(1)
+  end
+
   it "shows a previous analysis on its own page" do
     analysis = create(:plant_analysis, :done, plant:, photos: [ photo ])
     sign_in(user)
