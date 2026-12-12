@@ -1,13 +1,38 @@
+<%# Every e-mail: its title on a band of ink (content_for :mail_title, :mail_ink), then its text and its button. %>
+<% ink = mail_ink %>
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title><%= content_for(:mail_title) %></title>
   </head>
-
-  <body>
-    <%= yield %>
+  <body style="margin: 0; padding: 0; background: <%= MailerHelper::PAPER %>;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="background: <%= MailerHelper::PAPER %>;">
+      <tr>
+        <td align="center" style="padding: 24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                 style="max-width: 560px; border: 2px solid <%= MailerHelper::NAVY %>; background: #ffffff;">
+            <tr>
+              <td style="padding: 22px 28px 26px; background: <%= ink[:background] %>; color: <%= ink[:text] %>;
+                         font-family: <%= MailerHelper::FONT %>; border-bottom: 2px solid <%= MailerHelper::NAVY %>;">
+                <p style="margin: 0; font-size: 15px; font-weight: 700;"><%= t("layouts.mailer.app_name") %></p>
+                <h1 style="margin: 10px 0 0; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -1px;">
+                  <%= content_for(:mail_title) %>
+                </h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 26px 28px 30px; color: <%= MailerHelper::NAVY %>;
+                         font-family: <%= MailerHelper::FONT %>; font-size: 16px; line-height: 1.5;">
+                <%= yield %>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

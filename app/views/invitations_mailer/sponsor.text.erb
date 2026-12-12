@@ -2,5 +2,5 @@
 
 <%= @url %>
 
-<%= t(".validity", date: l(@invitation.expires_at.to_date, format: :day)) %>
+<%= t(".validity", date: l(@invitation.expires_at.to_date, format: :long)) %>
 <%= t(".ignore") %>
