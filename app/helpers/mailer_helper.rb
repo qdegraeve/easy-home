@@ -18,6 +18,14 @@ module MailerHelper
   CREAM = "#fff3d1".freeze
   FONT = "'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif".freeze
 
+  # The title every e-mail sets, in its white card: content_for(:mail_title, …).
+  def mail_title
+    title = content_for(:mail_title)
+    raise ArgumentError, "An e-mail sets its title: content_for(:mail_title, …)" if title.blank?
+
+    title
+  end
+
   # A tile of the wall: its ink, its drawing in the bottom right corner.
   def mail_tile(ink, drawing, size, width:, height:, rowspan: 1)
     color = INKS.fetch(ink)

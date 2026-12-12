@@ -16,6 +16,8 @@ RSpec.describe "Mailer previews", type: :mailer do
         # Framed as the wall: the logo and seven drawings, at a full address (a mail client has no page to start from).
         expect(html.css("img").map { |image| image["src"] }).to all(start_with("http://example.com/assets/mail/"))
         expect(html.css("img").size).to eq(8)
+        # Sized, so that a client lays the bands out before the drawings arrive, or without them.
+        expect(html.css("img").map { |image| [ image["width"], image["height"] ] }).to all(all(be_present))
         expect(html.at_css("img")["alt"]).to eq("Logo Easy Home")
       end
     end

@@ -7,7 +7,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title><%= content_for(:mail_title) %></title>
+    <title><%= mail_title %></title>
   </head>
   <body style="margin: 0; padding: 0; background-color: <%= MailerHelper::PAPER %>;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
@@ -22,7 +22,7 @@
             <tr>
               <td>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-                       style="border-collapse: collapse;">
+                       style="border-collapse: collapse; table-layout: fixed;">
                   <tr>
                     <td rowspan="2" width="34%" height="176" bgcolor="<%= MailerHelper::NAVY %>" valign="top"
                         style="padding: 18px; background-color: <%= MailerHelper::NAVY %>;
@@ -54,7 +54,7 @@
                                font-size: 16px; line-height: 1.5;">
                       <h1 style="margin: 0 0 16px; font-size: 34px; line-height: 1.05; font-weight: 800;
                                  letter-spacing: -1px; overflow-wrap: anywhere; word-break: break-word;">
-                        <%= content_for(:mail_title) %>
+                        <%= mail_title %>
                       </h1>
                       <%= yield %>
                     </td>
@@ -65,7 +65,7 @@
             <tr>
               <td>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-                       style="border-collapse: collapse;">
+                       style="border-collapse: collapse; table-layout: fixed;">
                   <tr>
                     <%= mail_tile(:lilac, :house, 60, width: "40%", height: 84) %>
                     <%= mail_tile(:sky, :wrench, 60, width: "30%", height: 84) %>
