@@ -1,6 +1,9 @@
 <div class="lg:flex lg:gap-8" data-controller="escape" data-escape-url-value="<%= up_url %>"
      data-action="keydown.esc@window->escape#up">
-  <aside data-aside class="sticky top-28 hidden max-h-[calc(100dvh-8rem)] w-80 shrink-0 self-start overflow-y-auto border-r-2
-                border-line pr-5 lg:block"><%= aside %></aside>
+  <aside
+    data-aside
+    class="sticky top-28 hidden max-h-[calc(100dvh-8rem)] w-80 shrink-0 self-start overflow-y-auto border-r-2
+           border-line pr-5 lg:block"
+  ><%= aside %></aside>
   <div class="min-w-0 lg:flex-1"><%= content %></div>
 </div>

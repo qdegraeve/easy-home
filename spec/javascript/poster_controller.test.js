@@ -66,6 +66,7 @@ describe("the way to the wall in the banner of a section, in the Android app", (
       <div data-controller="bridge--poster" data-action="click->bridge--poster#open" data-page-section="plants">
         <header data-ink="green" style="background-color: rgb(53, 199, 9)"><a href="/">Le mur</a></header>
         <a href="/plants/3">Monstera</a>
+        <nav><a href="/" id="rail-wall">Le mur</a></nav>
       </div>`
     application = Application.start()
     application.register("bridge--poster", PosterController)
@@ -75,13 +76,14 @@ describe("the way to the wall in the banner of a section, in the Android app", (
   afterEach(() => application.stop())
 
   it("folds the page back into its poster, in its ink", () => {
-    document.querySelector("a[href='/']").click()
+    document.querySelector("header a").click()
 
     expect(app.messages.at(-1)).toMatchObject({ event: "close", data: { section: "plants", color: "#35c709" } })
   })
 
-  it("folds nothing for a link inside the section", () => {
+  it("folds nothing for a link inside the section, nor for a way to the wall outside the banner", () => {
     document.querySelector("a[href='/plants/3']").click()
+    document.querySelector("#rail-wall").click()
 
     expect(app.messages).toMatchObject([{ event: "shown", data: { posters: {} } }])
   })

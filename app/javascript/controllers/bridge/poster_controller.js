@@ -24,8 +24,9 @@ export default class extends BridgeComponent {
     const poster = event.target.closest("[data-section]")
     if (poster && link?.parentElement === poster) {
       this.send("open", { ...rect(poster), color: inkOf(poster) })
-    } else if (link?.getAttribute("href") === "/" && this.section !== "wall") {
-      this.send("close", { section: this.section, color: inkOf(link.closest("[data-ink]")) })
+    } else if (link?.getAttribute("href") === "/" && this.section && this.section !== "wall") {
+      const banner = link.closest("header[data-ink]")
+      if (banner) this.send("close", { section: this.section, color: inkOf(banner) })
     }
   }
 

@@ -33,6 +33,7 @@ export function transitionKind(from, to, fromPath, toPath) {
 }
 
 function beforeRender(event) {
+  keepAsideScroll()
   // The page itself right after its cached copy: it waits for the end of the movement.
   if (running) {
     event.preventDefault()
@@ -41,7 +42,6 @@ function beforeRender(event) {
   }
 
   const { newBody, resume } = event.detail
-  keepAsideScroll()
   const toPath = window.location.pathname
   const kind = animated() && transitionKind(document.body, newBody, currentPath, toPath)
   const fromPath = currentPath

@@ -26,19 +26,26 @@ class PosterComponent(
             // Nothing grows rather than a crash, should the page send something else one day.
             "open" -> runCatching { grow(root, JSONObject(message.jsonData)) }
             "close" -> runCatching { cover(root, JSONObject(message.jsonData)) }
-            "shown" -> sheet(root)?.let { sheet -> whenGrown(sheet) { shown(root, sheet, message.jsonData) } }
+            "shown" -> sheet(root)?.let { sheet ->
+                whenGrown(sheet) { runCatching { shown(root, sheet, message.jsonData) }.onFailure { fade(sheet) } }
+            }
         }
     }
 
     private fun shown(root: ViewGroup, sheet: View, data: String) {
         val section = closing
         closing = null
+        if (sheet.parent == null) return
+
         val poster = section?.let { JSONObject(data).optJSONObject("posters")?.optJSONObject(it) }
         if (poster == null) return fade(sheet)
 
         val (width, height) = size(root)
         val density = root.resources.displayMetrics.density
         fun pixels(key: String) = poster.getDouble(key).toFloat() * density
+        // A poster out of sight (the wall scrolled lower): nowhere to fold into.
+        if (pixels("top") >= height || pixels("top") + pixels("height") <= 0) return fade(sheet)
+
         sheet.animate()
             .translationX(pixels("left")).translationY(pixels("top"))
             .scaleX(pixels("width") / width).scaleY(pixels("height") / height)
@@ -55,7 +62,9 @@ class PosterComponent(
         val sheet = sheetView(root, page.getString("color")).apply { alpha = 0f }
         root.addView(sheet, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         sheet.animate().alpha(1f).setDuration(FADE_MS)
-        sheet.postDelayed({ if (sheet.alpha == 1f && sheet.scaleX == 1f) fade(sheet) }, TIMEOUT_MS)
+        sheet.postDelayed({
+            if (sheet.parent != null && sheet.alpha == 1f && sheet.scaleX == 1f) fade(sheet)
+        }, TIMEOUT_MS)
     }
 
     private fun grow(root: ViewGroup, poster: JSONObject) {
@@ -78,7 +87,7 @@ class PosterComponent(
             .setDuration(GROW_MS)
             .setInterpolator(FastOutSlowInInterpolator())
         // The page never came (no network): what the app shows instead.
-        sheet.postDelayed({ fade(sheet) }, TIMEOUT_MS)
+        sheet.postDelayed({ if (sheet.parent != null) fade(sheet) }, TIMEOUT_MS)
     }
 
     private fun sheetView(root: ViewGroup, color: String) = View(root.context).apply {
