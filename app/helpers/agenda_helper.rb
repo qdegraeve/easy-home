@@ -63,18 +63,13 @@ module AgendaHelper
     t("agenda.chips.water", count: entries.size)
   end
 
-  # The data of a link to a day or to what is late: in a dialog over the agenda on a computer
-  # (modal_link_controller.js), a native modal in the Android app (path configuration). Never prefetched on hover: the
+  # The data of a link to a day or to what is late: in the dialog over the page in a browser (shared/_modal), which
+  # neither moves nor reloads, a native modal in the Android app (path configuration). Never prefetched on hover: the
   # prefetch would load the whole page, then reused by the dialog.
-  # inline_url: where the link leads on a computer instead of the dialog (a day of the week, in a panel over it).
-  # dialog_url: what the dialog loads, when it is not where the link leads on a phone (a day of the month, under it).
-  def modal_link_data(inline_url: nil, dialog_url: nil)
+  def modal_link_data
     return {} if hotwire_native_app?
 
-    { controller: "modal-link",
-      action: "modal-link#route turbo:morph-element->modal-link#connect turbo:before-cache@document->modal-link#reset",
-      turbo_prefetch: false,
-      modal_link_inline_url_value: inline_url, modal_link_dialog_url_value: dialog_url }.compact
+    { turbo_frame: "modal", turbo_prefetch: false }
   end
 
   # The content of a day or of what is late: in the frame of the dialog when loaded there (everything in it targets the

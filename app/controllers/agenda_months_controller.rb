@@ -1,7 +1,6 @@
 # The agenda, month view (UX review v3, decisions 7, 8 and those of December 1st): the grid of a month, a mark per day
 # (what is due or planned by domain, done, late or missed for the past ones), each day opening itself
-# (AgendaDaysController), and the red badge of what is late. ?month=2026-12 shows another month,
-# ?day=2026-12-09 that day over it on a phone.
+# (AgendaDaysController), and the red badge of what is late. ?month=2026-12 shows another month.
 class AgendaMonthsController < ApplicationController
   def show
     @household = current_household
@@ -15,25 +14,9 @@ class AgendaMonthsController < ApplicationController
       .call(household_ids: @household.id, from: @weeks.first.first, to: @weeks.last.last, today:)
     @late_count = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .where(due_at: ...today.beginning_of_day).count
-    load_selected_day(today)
   end
 
   private
-
-  # The day chosen in the month on a phone, whose days are dots: it rises over the month.
-  def load_selected_day(today)
-    day = day_param
-    return unless day&.between?(@weeks.first.first, @weeks.last.last)
-
-    @selected_day = AgendaDayQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
-      .call(household_ids: @household.id, day:, today:)
-  end
-
-  def day_param
-    Date.iso8601(params[:day].to_s)
-  rescue ArgumentError
-    nil
-  end
 
   # "2026-12", within a sane range; anything else is the current month.
   def month_param

@@ -22,11 +22,7 @@ export function startPageTransitions() {
 
 // What moves between two pages, null for nothing.
 export function transitionKind(from, to, fromPath, toPath) {
-  // A panel over the page (the day of the agenda), shown or closed at the same address.
-  if (fromPath === toPath) {
-    const panels = [from, to].map((body) => Boolean(body.querySelector("[data-transition-panel]")))
-    return panels[0] === panels[1] ? null : "panel"
-  }
+  if (fromPath === toPath) return null
 
   const sections = [from, to].map((body) => pageOf(body)?.dataset.pageSection)
   return sections[0] && sections[1] && sections[0] !== sections[1] ? "section" : "page"

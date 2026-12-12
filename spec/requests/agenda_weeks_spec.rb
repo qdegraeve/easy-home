@@ -110,41 +110,18 @@ RSpec.describe "Agenda, week view", type: :request do
     expect(chips(page, "2026-11-19", computer: true).map(&:first)).to eq(%w[Ficus Basilic])
   end
 
-  it "shows on a computer the chosen day in a panel over the week, closed by default, never in the Android app" do
-    task("Changer les draps", "2026-11-20")
+  it "opens each day in the dialog over the week, as the month does, a native modal in the Android app" do
     sign_in
 
-    get agenda_path
+    get agenda_path(week: "2026-11-20")
 
-    page = response.parsed_body
-    aggregate_failures do
-      expect(page.at_css("section#selected-day")).to be_nil
-      expect(page.at_css("[data-controller=agenda-panel]")["data-agenda-panel-close-url-value"]).to be_nil
-      expect(page.at_css("a#day-2026-11-20")["data-modal-link-inline-url-value"])
-        .to eq(agenda_path(week: "2026-11-20", day: "2026-11-20"))
-    end
+    day = response.parsed_body.at_css("a#day-2026-11-20")
+    expect(day["href"]).to eq(agenda_day_path("2026-11-20"))
+    expect(day["data-turbo-frame"]).to eq("modal")
 
-    get agenda_path(week: "2026-11-20", day: "2026-11-20")
+    get agenda_path(week: "2026-11-20"), headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
 
-    page = response.parsed_body
-    aggregate_failures do
-      day = page.at_css("section#selected-day")
-      expect(day.key?("data-transition-panel")).to be(true)
-      expect(day.at_css("h2").text.squish).to eq("Vendredi 20 novembre")
-      expect(day.at_css("section[aria-labelledby=day-planned]").text).to include("Changer les draps")
-      expect(day.at_css("a[aria-label=Fermer]")["href"]).to eq(agenda_path(week: "2026-11-16"))
-      expect(page.at_css("[data-controller=agenda-panel]")["data-agenda-panel-close-url-value"])
-        .to eq(agenda_path(week: "2026-11-16"))
-      expect(page.at_css("a#day-2026-11-20")["class"]).to include("md:ring-4")
-    end
-
-    # A day out of the week: no panel.
-    get agenda_path(week: "2026-11-25", day: "2026-11-20")
-    expect(response.parsed_body.at_css("section#selected-day")).to be_nil
-
-    get agenda_path(week: "2026-11-20", day: "2026-11-20"),
-        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-    expect(response.parsed_body.at_css("section#selected-day")).to be_nil
+    expect(response.parsed_body.at_css("a#day-2026-11-20")["data-turbo-frame"]).to be_nil
   end
 
   it "goes from week to week, and keeps the current week for a date it cannot read" do

@@ -41,14 +41,19 @@ RSpec.describe "Add a task from Tâches and the agenda", type: :request do
     end
   end
 
-  it "adds on a day ahead or today from its modal, never on a day past" do
+  it "adds on a day ahead or today from its modal, back to the agenda behind, never on a day past" do
     sign_in
 
     get agenda_day_path("2026-12-12")
     link = response.parsed_body.at_css("a#day-add")
     expect(link.text.squish).to eq("Ajouter le sam 12 déc.")
     expect(link["href"])
-      .to eq(new_task_path(on: "2026-12-12", return_to: agenda_path(week: "2026-12-12", day: "2026-12-12")))
+      .to eq(new_task_path(on: "2026-12-12", return_to: agenda_path(week: "2026-12-12")))
+
+    # In the dialog over the month: back to the month.
+    month = agenda_month_path(month: "2026-12")
+    get agenda_day_path("2026-12-12"), headers: { "Turbo-Frame" => "modal", "Referer" => "http://www.example.com#{month}" }
+    expect(response.parsed_body.at_css("a#day-add")["href"]).to eq(new_task_path(on: "2026-12-12", return_to: month))
 
     get agenda_day_path("2026-12-10")
     expect(response.parsed_body.at_css("a#day-add")).to be_present

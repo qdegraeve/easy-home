@@ -311,7 +311,7 @@ RSpec.describe "Home", type: :request do
           "lun 23 Rien de prévu" ]
       )
       expect(days[2]["href"]).to eq(agenda_day_path("2026-11-21"))
-      expect(days[2]["data-controller"]).to eq("modal-link")
+      expect(days[2]["data-turbo-frame"]).to eq("modal")
       expect(days[2]["aria-label"]).to eq("samedi 21 novembre, 1 chose prévue")
 
       get today_path, headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }

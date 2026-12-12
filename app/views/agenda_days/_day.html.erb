@@ -1,20 +1,19 @@
-<%# locals: (day:, return_to: nil, id_prefix: "day") %>
+<%# locals: (day:) %>
 <%# The content of a day (AgendaDayQuery::Day), under its title: what is due, done, missed or postponed, then what is
-    planned, and "Ajouter le …" from today on. On its own page or modal (agenda_days/show), in a panel over the week
-    on a computer (agenda_weeks/show), over the month on a phone (agenda_months/show). return_to: where the task added
-    leads back, its week by default. id_prefix: of its ids, another day may be in the same page (a dialog). %>
+    planned, and "Ajouter le …" from today on. On its own page, in the dialog over the agenda or in a modal of the
+    Android app (agenda_days/show). %>
 <% date = day.date %>
 <p class="text-muted"><%= relative_day(date).upcase_first %></p>
 
 <div class="mt-4 space-y-6">
   <% if day.due.any? %>
     <%= render TaskListComponent.new(occurrences: day.due, title: t("agenda_days.show.to_do", count: day.due.size),
-                                     id: "#{id_prefix}-due") %>
+                                     id: "day-due") %>
   <% end %>
 
   <% { done: day.done, not_done: day.not_done }.each do |kind, entries| %>
     <% next if entries.empty? %>
-    <% id = "#{id_prefix}-#{kind.to_s.dasherize}" %>
+    <% id = "day-#{kind.to_s.dasherize}" %>
     <%= render Ui::GroupComponent.new(title: t("agenda_days.show.#{kind}", count: entries.size), id:) do |group| %>
       <% entries.each do |entry| %>
         <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
@@ -23,7 +22,7 @@
   <% end %>
 
   <% if day.planned.any? %>
-    <%= render Ui::GroupComponent.new(title: t("agenda_days.show.other"), id: "#{id_prefix}-planned") do |group| %>
+    <%= render Ui::GroupComponent.new(title: t("agenda_days.show.other"), id: "day-planned") do |group| %>
       <% planned_rows(day.planned).each do |row| %>
         <% group.with_row do %>
           <%= render Ui::RowComponent.new(title: planned_row_title(row), detail: planned_row_detail(row),
@@ -36,15 +35,14 @@
   <% end %>
 
   <% if day.empty? %>
-    <p class="text-lg" id="<%= id_prefix %>-nothing"><%= t("agenda_days.show.nothing") %></p>
+    <p class="text-lg" id="day-nothing"><%= t("agenda_days.show.nothing") %></p>
   <% end %>
 
-  <%# Added on this day (today or later): the form opens with it as its first date, then back to its week, the day
-      chosen in it (in the panel over the week on a computer). %>
+  <%# Added on this day (today or later): the form opens with it as its first date, then back to the agenda behind the
+      dialog, or to its week. %>
   <% if date >= Time.zone.today && policy(Task.new(household: @household)).create? %>
-    <% back = return_to || agenda_path(week: date.iso8601, day: date.iso8601) %>
-    <%= render Ui::ButtonComponent.new(variant: :outline, block: true, id: "#{id_prefix}-add",
-                                       href: new_task_path(on: date.iso8601, return_to: back)) do %>
+    <% href = new_task_path(on: date.iso8601, return_to: page_behind_dialog(agenda_path(week: date.iso8601))) %>
+    <%= render Ui::ButtonComponent.new(variant: :outline, block: true, id: "day-add", href:) do %>
       <%= icon(:plus) %><%= t("agenda_days.show.add", day: l(date, format: "%a %-d %b")) %>
     <% end %>
   <% end %>

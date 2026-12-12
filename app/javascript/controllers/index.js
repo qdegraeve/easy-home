@@ -7,9 +7,6 @@ import { application } from "./application"
 import AddressAutocompleteController from "./address_autocomplete_controller"
 application.register("address-autocomplete", AddressAutocompleteController)
 
-import AgendaPanelController from "./agenda_panel_controller"
-application.register("agenda-panel", AgendaPanelController)
-
 import AnalysisPhotosController from "./analysis_photos_controller"
 application.register("analysis-photos", AnalysisPhotosController)
 
@@ -31,20 +28,17 @@ application.register("bridge--poster", Bridge__PosterController)
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)
 
-import HelloController from "./hello_controller"
-application.register("hello", HelloController)
-
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
+
+import HelloController from "./hello_controller"
+application.register("hello", HelloController)
 
 import HistorySearchController from "./history_search_controller"
 application.register("history-search", HistorySearchController)
 
 import ModalController from "./modal_controller"
 application.register("modal", ModalController)
-
-import ModalLinkController from "./modal_link_controller"
-application.register("modal-link", ModalLinkController)
 
 import NavigateSelectController from "./navigate_select_controller"
 application.register("navigate-select", NavigateSelectController)
@@ -67,6 +61,9 @@ application.register("secret", SecretController)
 import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
 application.register("shopping-autocomplete", ShoppingAutocompleteController)
 
+import StampController from "./stamp_controller"
+application.register("stamp", StampController)
+
 import StoreFilterController from "./store_filter_controller"
 application.register("store-filter", StoreFilterController)
 
@@ -75,6 +72,3 @@ application.register("theme", ThemeController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
-
-import StampController from "./stamp_controller"
-application.register("stamp", StampController)

@@ -83,6 +83,15 @@ module ApplicationHelper
 
   # A path of this app to come back to (?return_to=), never another site: nil otherwise. No backslash, space nor
   # control character either: a browser drops a tab or a line feed, "/\t/evil.example" would lead to //evil.example.
+  # The page a dialog was opened over (its frame request comes from there), to come back to; fallback otherwise.
+  def page_behind_dialog(fallback)
+    return fallback unless request.headers["Turbo-Frame"] && request.referer
+
+    safe_return_path(URI(request.referer).request_uri) || fallback
+  rescue URI::InvalidURIError
+    fallback
+  end
+
   def safe_return_path(path)
     path = path.to_s
     path if path.start_with?("/") && !path.start_with?("//") && !path.match?(/[\\\x00-\x20\x7f]/)
