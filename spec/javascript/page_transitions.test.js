@@ -23,13 +23,6 @@ describe("the movement between two pages", () => {
     expect(transitionKind(page("shopping"), page("shopping"), "/shopping_items", "/shopping_items")).toBeNull()
   })
 
-  it("slides the panel shown or closed over a page, not from one to the next", () => {
-    const panel = page("agenda", "<section data-transition-panel></section>")
-
-    expect(transitionKind(page("agenda"), panel, "/agenda", "/agenda")).toBe("panel")
-    expect(transitionKind(panel, page("agenda"), "/agenda", "/agenda")).toBe("panel")
-    expect(transitionKind(panel, panel, "/agenda", "/agenda")).toBeNull()
-  })
 
   it("grows the plant touched in the column into the photo of its sheet, not into the one left", () => {
     const sheet = (id, other) => page("plants", `<main>

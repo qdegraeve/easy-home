@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The dialog over the agenda on a computer (shared/_modal.html.erb): it opens when its frame has loaded a day or what
-// is late, and closes on a click outside, on Escape (native), on its close button, or when an action in it leaves
-// for the page (a "Fait", a task opened: the frame targets _top, the agenda behind is refreshed).
+// The dialog over the page (shared/_modal.html.erb): it opens when its frame has loaded a day or what is late, and
+// closes on a click outside, on Escape, on its close button, or when an action in it leaves for the page (a "Fait", a
+// task opened: the frame targets _top, the agenda behind is refreshed). It goes back down the way it came, unless the
+// device asks for less movement.
+const CLOSING_TIMEOUT = 400
 export default class extends Controller {
   static targets = ["frame"]
 
@@ -32,8 +34,24 @@ export default class extends Controller {
     event.detail.visit(event.detail.response)
   }
 
+  // Escape: down the way it came too.
+  cancel(event) {
+    event.preventDefault()
+    this.close()
+  }
+
   close() {
-    if (this.element.open) this.element.close()
+    if (!this.element.open || this.element.classList.contains("closing")) return
+    if (!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) return this.element.close()
+
+    this.element.classList.add("closing")
+    const closed = () => {
+      clearTimeout(timeout)
+      this.element.classList.remove("closing")
+      if (this.element.open) this.element.close()
+    }
+    const timeout = setTimeout(closed, CLOSING_TIMEOUT)
+    this.element.addEventListener("animationend", closed, { once: true })
   }
 
   // Emptied once closed: the next day opened never shows the previous one first.

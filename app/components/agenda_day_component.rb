@@ -1,28 +1,26 @@
 # A day of the agenda, week or month: its number, then what there is, to read without opening it, then "+N". Where there
 # is no room (the month on a phone), a dot for each thing.
 #
-#   render AgendaDayComponent.new(day:, entries: @days[day], href: …, view: :week, data: …, selected: true)
+#   render AgendaDayComponent.new(day:, entries: @days[day], href: …, view: :week, data: …)
 #
 # view: :week (its weekday written, more chips, one a plant on a computer) or :month. muted: out of the month shown.
-# selected: the day shown apart, in the panel of a computer or over the month of a phone.
 class AgendaDayComponent < ApplicationComponent
   # How many chips before "+N", on a phone and on a computer.
   CHIPS = { week: [ 4, 6 ], month: [ 4, 3 ] }.freeze
 
-  def initialize(day:, entries:, view:, href:, data: {}, muted: false, selected: false)
+  def initialize(day:, entries:, view:, href:, data: {}, muted: false)
     @day = day
     @entries = entries
     @view = view
     @href = href
     @data = data
     @muted = muted
-    @selected = selected
     @phone_limit, @computer_limit = CHIPS.fetch(view)
   end
 
   private
 
-  attr_reader :day, :entries, :view, :href, :data, :muted, :selected, :phone_limit, :computer_limit
+  attr_reader :day, :entries, :view, :href, :data, :muted, :phone_limit, :computer_limit
 
   def week?
     view == :week
@@ -57,10 +55,7 @@ class AgendaDayComponent < ApplicationComponent
       "flex h-full flex-col border-2 border-ink text-left hover:bg-subtle active:bg-subtle",
       "min-h-29 gap-1 p-1.5 md:min-h-64 md:p-2": week?,
       "min-h-14 items-center gap-1 p-1 md:min-h-28 md:items-stretch": !week?,
-      "bg-subtle": muted || (week? && past?),
-      # In the panel of a computer for a day of the week, over the month on a phone.
-      "md:ring-4 md:ring-inset md:ring-(--ink-background)": selected && week?,
-      "max-md:ring-4 max-md:ring-inset max-md:ring-(--ink-background)": selected && !week?
+      "bg-subtle": muted || (week? && past?)
     )
   end
 end

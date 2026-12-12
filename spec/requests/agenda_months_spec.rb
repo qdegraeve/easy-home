@@ -55,8 +55,8 @@ RSpec.describe "Agenda, month view", type: :request do
     days = page.css("table a")
     expect(days.map { |link| link["id"].delete_prefix("day-") }.values_at(0, -1)).to eq(%w[2026-11-30 2027-01-03])
     expect(days.size).to eq(35)
-    expect(days.first["href"]).to eq(agenda_month_path(month: "2026-12", day: "2026-11-30"))
-    expect(days.first["data-modal-link-dialog-url-value"]).to eq(agenda_day_path("2026-11-30"))
+    expect(days.first["href"]).to eq(agenda_day_path("2026-11-30"))
+    expect(days.first["data-turbo-frame"]).to eq("modal")
     expect(cell(page, "2026-12-10")["aria-current"]).to eq("date")
     expect(page.at_css("nav[aria-label=\"Vues de l'agenda\"] a[aria-current=page]").text).to eq("Mois")
     expect(page.at_css("#late-badge")).to be_nil
@@ -118,40 +118,14 @@ RSpec.describe "Agenda, month view", type: :request do
     expect(dots(page, "2026-12-20")).to eq([ "lilac", "green", "sky", "sky" ])
   end
 
-  it "shows over the month, on a phone, the day chosen only, never a day out of it" do
-    task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
+  it "opens a day as a native modal in the Android app, whatever its screen: no dialog" do
     sign_in
 
-    get agenda_month_path
-    expect(response.parsed_body.at_css("#selected-day")).to be_nil
+    get agenda_month_path(month: "2026-12"), headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
 
-    get agenda_month_path(month: "2026-12", day: "2026-12-20")
-    section = response.parsed_body.at_css("#selected-day")
-    expect(section.at_css("h2").text).to eq("Dimanche 20 décembre")
-    expect(section.at_css("section[aria-labelledby=selected-day-planned]").text).to include("Sortir la poubelle")
-    expect(section.at_css("#selected-day-add")["href"])
-      .to eq(new_task_path(on: "2026-12-20", return_to: agenda_month_path(day: "2026-12-20", month: "2026-12")))
-
-    [ "2026-02-01", "demain" ].each do |day|
-      get agenda_month_path(month: "2027-03", day:)
-      expect(response.parsed_body.at_css("#selected-day")).to be_nil
-    end
-  end
-
-  it "shows a day over the month in the Android app too, whatever its screen, and only what is opened to a guest" do
-    pool = create(:equipment, household:, name: "Piscine", kind: "pool")
-    task("Mesurer le pH", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20", subject: pool)
-    task("Sortir la poubelle", "once", { "due_on" => "2026-12-20" }, due_on: "2026-12-20")
-    guest = create(:household_member, household:, role: :guest)
-    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Equipment:#{pool.id}" ] })
-    sign_in(guest.user)
-
-    get agenda_month_path(month: "2026-12", day: "2026-12-20"),
-        headers: { "User-Agent" => "Hotwire Native Android; Turbo Native Android" }
-
-    section = response.parsed_body.at_css("#selected-day")
-    expect(response.parsed_body.at_css("#day-sheet")["class"]).not_to include("md:hidden")
-    expect(section.css("li").map { |row| row.text.squish }).to eq([ "Mesurer le pH Piscine · Une fois" ])
+    day = response.parsed_body.at_css("a#day-2026-12-20")
+    expect(day["href"]).to eq(agenda_day_path("2026-12-20"))
+    expect(day["data-turbo-frame"]).to be_nil
   end
 
   it "leads back to the current month from the next one, which shows some of its days" do
@@ -161,7 +135,6 @@ RSpec.describe "Agenda, month view", type: :request do
 
     page = response.parsed_body
     expect(page.css("main a").map(&:text)).to include("Aujourd'hui")
-    expect(page.at_css("#selected-day")).to be_nil
   end
 
   it "goes from month to month, and ignores a month it cannot read" do

@@ -231,7 +231,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
 
       page = response.parsed_body
       expect(page.at_css("dialog#modal-dialog")).to be_nil
-      expect(page.css("[data-controller~=modal-link]")).to be_empty
+      expect(page.css("[data-turbo-frame=modal]")).to be_empty
     end
   end
 end
