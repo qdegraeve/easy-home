@@ -1,7 +1,7 @@
 <%# locals: (day:, return_to: nil, id_prefix: "day") %>
 <%# The content of a day (AgendaDayQuery::Day), under its title: what is due, done, missed or postponed, then what is
     planned, and "Ajouter le …" from today on. On its own page or modal (agenda_days/show), in a panel over the week
-    on a computer (agenda_weeks/show), under the month on a phone (agenda_months/show). return_to: where the task added
+    on a computer (agenda_weeks/show), over the month on a phone (agenda_months/show). return_to: where the task added
     leads back, its week by default. id_prefix: of its ids, another day may be in the same page (a dialog). %>
 <% date = day.date %>
 <p class="text-muted"><%= relative_day(date).upcase_first %></p>

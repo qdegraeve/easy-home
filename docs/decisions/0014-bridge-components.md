@@ -41,7 +41,7 @@ de chaque page porte déjà son titre, son retour et ses actions ; les doubler e
 navigations différentes et demandait du Kotlin à chaque changement.
 
 - Les composants `button` et `menu` disparaissent. Restent `push` (ADR 0012), `poster` (l'affiche touchée sur le
-  mur grandit jusqu'à couvrir l'écran, le temps que sa page arrive) et `back` : la flèche du bandeau fait le
-  geste « retour » du téléphone, que seule l'app connaît.
+  mur grandit jusqu'à couvrir l'écran, le temps que sa page arrive, et s'y replie au retour par le bouton du mur) et
+  `back` : la flèche du bandeau fait le geste « retour » du téléphone, que seule l'app connaît.
 - Une app déjà installée (0.5 et avant) garde sa barre et ses onglets au-dessus des nouvelles pages jusqu'à sa mise à
   jour : on installe la nouvelle version en même temps que l'on déploie.

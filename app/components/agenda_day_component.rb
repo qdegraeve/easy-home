@@ -4,7 +4,7 @@
 #   render AgendaDayComponent.new(day:, entries: @days[day], href: …, view: :week, data: …, selected: true)
 #
 # view: :week (its weekday written, more chips, one a plant on a computer) or :month. muted: out of the month shown.
-# selected: the day shown apart, in the panel of a computer or under the month of a phone.
+# selected: the day shown apart, in the panel of a computer or over the month of a phone.
 class AgendaDayComponent < ApplicationComponent
   # How many chips before "+N", on a phone and on a computer.
   CHIPS = { week: [ 4, 6 ], month: [ 4, 3 ] }.freeze
@@ -58,7 +58,7 @@ class AgendaDayComponent < ApplicationComponent
       "min-h-29 gap-1 p-1.5 md:min-h-64 md:p-2": week?,
       "min-h-14 items-center gap-1 p-1 md:min-h-28 md:items-stretch": !week?,
       "bg-subtle": muted || (week? && past?),
-      # In the panel of a computer for a day of the week, under the month on a phone.
+      # In the panel of a computer for a day of the week, over the month on a phone.
       "md:ring-4 md:ring-inset md:ring-(--ink-background)": selected && week?,
       "max-md:ring-4 max-md:ring-inset max-md:ring-(--ink-background)": selected && !week?
     )

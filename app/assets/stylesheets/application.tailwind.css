@@ -200,7 +200,8 @@ html[data-bridge-components~="push"] [data-push-supported] {
 [data-transition="page"][data-transition-back="true"]::view-transition-new(root) {
   --page-from: -3rem;
 }
-[data-transition="page"]::view-transition-group(rail) {
+[data-transition="page"]::view-transition-group(rail),
+[data-transition="page"]::view-transition-group(aside) {
   z-index: 1;
 }
 [data-transition="page"]::view-transition-group(hero) {
@@ -237,7 +238,7 @@ html[data-bridge-components~="push"] [data-push-supported] {
   from { transform: translateX(100%); }
 }
 
-/* What opens over a page comes from below; the next poster of Aujourd'hui too; a button yields under the finger. */
+/* What opens over a page comes from below (the day of the month on a phone too); the next poster of Aujourd'hui too; a button yields under the finger. */
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: rise 260ms var(--land);
@@ -248,9 +249,24 @@ html[data-bridge-components~="push"] [data-push-supported] {
   .poster-next > * {
     animation: rise 400ms var(--land);
   }
+  .day-sheet {
+    animation: page-in 200ms ease-out;
+  }
+  .day-sheet > * {
+    animation: rise 260ms var(--land);
+  }
 }
 @keyframes rise {
   from { opacity: 0; transform: translateY(3.75rem); }
+}
+/* The month stays still under the day sheet (agenda_months/show), on a phone or in the Android app. */
+body:has(#day-sheet:not(.md\:hidden)) {
+  overflow: hidden;
+}
+@media (width < 48rem) {
+  body:has(#day-sheet) {
+    overflow: hidden;
+  }
 }
 /* The basket button of the shopping list on a phone (shopping_items/index.html.erb) sits where the toasts appear:
    while it is shown, the toasts rise above it, so that "Annuler" never hides it nor the other way round. */

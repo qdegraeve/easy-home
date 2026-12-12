@@ -3,7 +3,8 @@
 // own View Transitions are not used: they play on every refresh too, and nothing can be tapped while they do.
 //
 // Only what moves gets a name, just before it moves: everything is read from data-section (the posters of the wall, the
-// entries of the rail), data-page-section (the page), data-tile and data-hero. The animations are in
+// entries of the rail), data-page-section (the page), data-tile, data-hero and data-aside (the column beside a sheet,
+// which stays still). The animations are in
 // application.tailwind.css, by html[data-transition]: "section" (from a section, or the wall, to another) or "page".
 // Not in the Android app, whose screens are moved by the phone itself.
 
@@ -32,6 +33,7 @@ export function transitionKind(from, to, fromPath, toPath) {
 }
 
 function beforeRender(event) {
+  keepAsideScroll()
   // The page itself right after its cached copy: it waits for the end of the movement.
   if (running) {
     event.preventDefault()
@@ -59,7 +61,7 @@ function beforeRender(event) {
 function play(kind, fromPath, toPath, newBody, resume) {
   const html = document.documentElement
   const fromSection = pageOf(document.body)?.dataset.pageSection
-  const hero = kind === "page" && heroOf(document.body, fromPath, toPath) && heroOf(newBody, toPath, fromPath)
+  const hero = kind === "page" && heroOf(document.body, fromPath, toPath) && heroOf(newBody, toPath, fromPath, "in")
   html.dataset.transition = kind
   html.dataset.transitionBack = html.dataset.turboVisitDirection === "back" || isAbove(toPath, fromPath)
   forget(document.body)
@@ -89,6 +91,17 @@ function animated() {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
+// The column beside a sheet stays where it was scrolled, from a plant to the next.
+function keepAsideScroll() {
+  const scrollTop = document.querySelector("[data-aside]")?.scrollTop
+  if (!scrollTop) return
+
+  document.addEventListener("turbo:render", () => {
+    const aside = document.querySelector("[data-aside]")
+    if (aside) aside.scrollTop = scrollTop
+  }, { once: true })
+}
+
 // Once the new page is in place, scrolled where it should be.
 function turboRendered() {
   return new Promise((resolve) => {
@@ -101,7 +114,8 @@ function nameAll(body, kind, side, heroPaths) {
   if (kind === "section") nameSections(body, side)
   if (kind === "page") {
     name(body.querySelector("[data-rail]"), "rail")
-    if (heroPaths) name(heroOf(body, ...heroPaths), "hero")
+    name(body.querySelector("[data-aside]"), "aside")
+    if (heroPaths) name(heroOf(body, ...heroPaths, side), "hero")
   }
 }
 
@@ -145,9 +159,11 @@ function pageOf(body) {
 }
 
 // What a page shares with the one at other: the tile or the photo leading there, or else its own hero (a page with
-// several, the photo viewer, has one by address).
-function heroOf(body, path, other) {
-  const link = [...body.querySelectorAll("main a[href]")].find((a) => pathOf(a) === other && tileOf(a))
+// several, the photo viewer, has one by address). The column beside a sheet (data-aside) is only where a movement
+// starts: the plant touched there becomes the photo of its sheet, never the one left.
+export function heroOf(body, path, other, side = "out") {
+  const links = [...body.querySelectorAll("main a[href]")].filter((a) => side === "out" || !a.closest("[data-aside]"))
+  const link = links.find((a) => pathOf(a) === other && tileOf(a))
   return (link && tileOf(link)) || body.querySelector(`[data-hero="${path}"], [data-hero=""]`)
 }
 
