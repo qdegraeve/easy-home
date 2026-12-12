@@ -163,7 +163,8 @@ sujet. Une plante qui gagne un geste sans l'équipement fait échouer la CI.
 
 **Fluidité** : d'un écran à l'autre, l'affiche touchée grandit jusqu'à devenir la page pendant que les autres se rangent
 dans la colonne, et la vignette touchée devient la photo de la fiche (View Transitions,
-`app/javascript/lib/page_transitions.js`). Rien ne bouge quand la page se rafraîchit sur place. Coupées si l'appareil
+`app/javascript/lib/page_transitions.js`). D'une fiche à l'autre par la liste à côté, la liste reste en place,
+défilée où elle était. Rien ne bouge quand la page se rafraîchit sur place. Coupées si l'appareil
 demande moins de mouvement.
 
 **Colonne** (retour du propriétaire) : des icônes seules, chacune dans son encre ; au survol ou au clavier, elle

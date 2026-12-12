@@ -200,7 +200,8 @@ html[data-bridge-components~="push"] [data-push-supported] {
 [data-transition="page"][data-transition-back="true"]::view-transition-new(root) {
   --page-from: -3rem;
 }
-[data-transition="page"]::view-transition-group(rail) {
+[data-transition="page"]::view-transition-group(rail),
+[data-transition="page"]::view-transition-group(aside) {
   z-index: 1;
 }
 [data-transition="page"]::view-transition-group(hero) {

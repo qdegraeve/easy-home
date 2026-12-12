@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { transitionKind } from "../../app/javascript/lib/page_transitions"
+import { heroOf, transitionKind } from "../../app/javascript/lib/page_transitions"
 
 const page = (section, content = "") => {
   const body = document.createElement("body")
@@ -29,5 +29,15 @@ describe("the movement between two pages", () => {
     expect(transitionKind(page("agenda"), panel, "/agenda", "/agenda")).toBe("panel")
     expect(transitionKind(panel, page("agenda"), "/agenda", "/agenda")).toBe("panel")
     expect(transitionKind(panel, panel, "/agenda", "/agenda")).toBeNull()
+  })
+
+  it("grows the plant touched in the column into the photo of its sheet, not into the one left", () => {
+    const sheet = (id, other) => page("plants", `<main>
+      <aside data-aside><a href="/plants/${other}"><img id="thumb-${other}"></a></aside>
+      <div data-hero id="hero-${id}"></div>
+    </main>`)
+
+    expect(heroOf(sheet(3, 5), "/plants/3", "/plants/5").id).toBe("thumb-5")
+    expect(heroOf(sheet(5, 3), "/plants/5", "/plants/3", "in").id).toBe("hero-5")
   })
 })
