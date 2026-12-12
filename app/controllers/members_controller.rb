@@ -5,7 +5,7 @@ class MembersController < ApplicationController
 
   def index
     authorize HouseholdMember.new(household: @household)
-    @members = @household.members.joined.includes(:user).order(:role, :id)
+    @members = @household.members.joined.includes(:user).in_order_of(:role, HouseholdMember.roles.values).order(:id)
     @invited = @household.members.invited.includes(:invitation).order(:id)
   end
 

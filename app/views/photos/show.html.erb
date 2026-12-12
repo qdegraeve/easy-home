@@ -17,7 +17,7 @@
      data-action="keydown@window->photo-viewer#key resize@window->photo-viewer#realign">
   <%= link_to t("shared.back_to", name:), photos_home_path(@subject),
         class: "text-white/70 underline focus-visible:outline-white",
-        data: { controller: "bridge--back", action: "bridge--back#back" } %>
+        data: { controller: "bridge--back back", action: "bridge--back#back back#back" } %>
 
   <div class="relative mt-3">
     <div class="relative">

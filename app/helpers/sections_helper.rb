@@ -28,16 +28,24 @@ module SectionsHelper
     t("sections.#{section.key}")
   end
 
-  # What the user sees: not the shopping list of a guest it is not given to, nor the infos, which guests never see.
+  # What the user sees: not the shopping list of a guest it is not given to, nor the infos, which guests never see; nor
+  # the plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
   def visible_sections
     household = current_household
     Section.all.select do |section|
       case section.key
+      when :plants then any_opened?(Plant, household)
+      when :equipment then any_opened?(Equipment, household)
       when :shopping then policy(ShoppingItem.new(household:)).index?
       when :infos then policy(household).manage?
       else true
       end
     end
+  end
+
+  # A section always for who manages the household or lives in it; for a guest, when something in it is opened to them.
+  def any_opened?(model, household)
+    policy(household).manage? || policy_scope(model).exists?(household:)
   end
 
   # A task, its photos and its comments belong to the section of what they are about.

@@ -13,6 +13,9 @@ application.register("analysis-photos", AnalysisPhotosController)
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 
+import BackController from "./back_controller"
+application.register("back", BackController)
+
 import BackgroundSubmitController from "./background_submit_controller"
 application.register("background-submit", BackgroundSubmitController)
 

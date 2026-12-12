@@ -27,8 +27,8 @@ RSpec.describe "Pages in the Android app", type: :request do
     get plant_path(plant), headers: in_app
 
     back = response.parsed_body.at_css("header a[title='← Plantes']")
-    expect(back["data-controller"]).to eq("bridge--back")
-    expect(back["data-action"]).to eq("bridge--back#back")
+    expect(back["data-controller"]).to eq("bridge--back back")
+    expect(back["data-action"]).to eq("bridge--back#back back#back")
   end
 
   it "shows the account links on the first household form, the only page of a user without household" do

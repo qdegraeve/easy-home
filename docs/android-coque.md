@@ -304,8 +304,10 @@ Les composants :
 - **`sheet`** : la feuille d'un jour de l'agenda, le même `<dialog>` qu'en navigateur. Tant qu'elle est ouverte,
   `SheetComponent` prend le geste retour du téléphone pour la fermer, plutôt que de quitter l'écran dessous.
 - **`back`** : la flèche du bandeau d'une page (`data-controller="bridge--back"`). Côté app, `BackComponent` dépile
-  l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, la flèche reste
-  un lien.
+  l'écran, ou ferme la modal ; sur le tout premier écran, il ouvre la page du lien. Dans un navigateur, où les
+  composants du pont n'agissent pas, `back_controller.js` revient en arrière dans l'historique quand la page
+  d'avant est une page de l'app vue juste avant (pas un formulaire envoyé, pas après un rechargement) ; sinon la flèche
+  reste un lien vers la liste.
 - **`push`** : les notifications (ADR 0012). Côté page, `data-controller="bridge--push"`, caché dans le layout de
   l'app et autour de la section « Téléphones » de la page Notifications. Côté app, `PushComponent` répond au message
   `token` par le jeton Firebase (sans jamais demander la permission), à `enable` après avoir demandé la permission
