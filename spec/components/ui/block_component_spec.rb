@@ -12,6 +12,13 @@ RSpec.describe Ui::BlockComponent, type: :component do
     expect(page).to have_content("Nouvelle analyse")
   end
 
+  it "takes a lighter shade of its ink, as the tab of a sheet that holds it" do
+    render_inline(described_class.new(title: "Journal", id: "journal", ink: :green, shade: 2)) { "Arrosé" }
+
+    expect(page).to have_css("h3#journal[data-ink=green][data-shade='2']")
+    expect { described_class.new(ink: :green, shade: 4) }.to raise_error(ArgumentError, /Unknown shade 4/)
+  end
+
   it "is a frame alone without a title" do
     render_inline(described_class.new(ink: :pink)) { "Un fil" }
 

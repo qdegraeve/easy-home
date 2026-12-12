@@ -34,10 +34,11 @@ module Ui
     # A divider of a binder: the one opened is the highest. A plain link, replacing the page in the history: "back"
     # leaves the sheet, not the tab.
     class Tab < ApplicationComponent
-      def initialize(label:, href:, ink:, current: false, count: 0)
+      def initialize(label:, href:, ink:, shade: 0, current: false, count: 0)
         @label = label
         @href = href
         @ink = Inks.fetch(ink)
+        @shade = Inks.shade(shade)
         @current = current
         @count = count
       end
@@ -46,7 +47,7 @@ module Ui
         link_to(
           @href,
           aria: { current: ("page" if @current) },
-          data: { ink: @ink, turbo_action: "replace" },
+          data: { ink: @ink, shade: (@shade if @shade.positive?), turbo_action: "replace" },
           class: class_names(
             "flex flex-1 items-center justify-center gap-1 bg-(--ink-background) px-1 font-extrabold " \
             "lg:min-w-40 lg:flex-none lg:px-6 text-(--ink-text) active:bg-(--ink-background)",

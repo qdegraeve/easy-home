@@ -148,7 +148,7 @@ chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la
 | Photo | Grille, toucher pour agrandir, glisser pour la suivante, mêmes icônes (couverture si elle existe, date, corbeille) |
 | Ajouter une photo | Même bouton, même attente, même erreur |
 | Fiche | Affiche en haut, crayon et corbeille au même endroit, bouton d'action, onglets dans le même ordre |
-| Onglets | Même composant, l'adresse suit l'onglet, « retour » quitte la fiche et non l'onglet |
+| Onglets | Même composant, l'adresse suit l'onglet, « retour » quitte la fiche et non l'onglet, l'encre de la fiche plus claire d'un onglet à l'autre (jamais celle d'une autre rubrique) |
 | Commentaires | Même fil, crayon et corbeille sur les siens |
 | Ligne | Toucher la ligne ouvre, l'action est à droite |
 | Formulaire | Plein écran ou volet, « Annuler » à gauche, « Enregistrer » à droite, champ refusé encadré de rouge, message en haut |

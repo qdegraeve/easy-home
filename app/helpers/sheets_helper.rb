@@ -1,11 +1,8 @@
 # The sheets (a plant, an equipment, a task): their head, in the banner of the page, and their parts.
 module SheetsHelper
-  # The inks of the tabs of a sheet, in order.
-  PART_INKS = [ :yellow, :pink, :sky, :lilac ].freeze
-
-  # The ink of the open tab, which its blocks take.
-  def part_ink(tabs, tab)
-    PART_INKS.fetch(tabs.index(tab))
+  # The ink of a part of a sheet (a tab and the blocks it opens): that of the sheet, lighter from one tab to the next.
+  def sheet_part(ink, tabs, tab)
+    { ink:, shade: tabs.index(tab) }
   end
 
   # The head of a sheet, with the slots of Ui::SheetHeadComponent; back: [ "← Plantes", plants_path ].

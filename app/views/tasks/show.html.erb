@@ -16,8 +16,8 @@
   <% end %>
   · <%= rhythm_label(@task) %>
 <% end %>
-<%# The colors and the drawing of its poster in Aujourd'hui. %>
-<% ink = TodayPosterComponent.ink(@task.title) %>
+<%# The ink of its section (Maison, Plantes, Équipements), the drawing of its poster in Aujourd'hui. %>
+<% ink = task_ink(@task) %>
 <% sheet_head(@task.title, ink:, subtitle:, drawing_text: @task.title,
               back: task_back(@task.subject)) do |head| %>
   <% if editable %>

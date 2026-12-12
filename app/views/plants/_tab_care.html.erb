@@ -1,8 +1,8 @@
-<%# locals: (ink:) %>
+<%# locals: (part:) %>
 <%# "Soins": the state of the plant (last analysis), then its other tasks. %>
 <%# A guest sees the plant, not its analyses (ADR 0019). %>
 <% if policy(PlantAnalysis.new(plant: @plant)).show? %>
-  <%= render Ui::BlockComponent.new(title: t("plants.show.analysis"), id: "analysis", ink:) do |block| %>
+  <%= render Ui::BlockComponent.new(title: t("plants.show.analysis"), id: "analysis", **part) do |block| %>
     <%# Not while an analysis runs (the restart itself), nor for an archived plant (nothing to offer). %>
     <% change = @plant.place_change_since_analysis unless @plant.archived? || @analyses.first&.pending? %>
     <% if change %>
@@ -36,7 +36,7 @@
   <% end %>
 <% end %>
 
-<%= render Ui::BlockComponent.new(title: t("plants.show.tasks"), id: "tasks", ink:) do |block| %>
+<%= render Ui::BlockComponent.new(title: t("plants.show.tasks"), id: "tasks", **part) do |block| %>
   <%= render Ui::GroupComponent.new do |group| %>
     <% @other_tasks.each do |task| %>
       <% group.with_row do %>

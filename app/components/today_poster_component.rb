@@ -1,14 +1,8 @@
 # The poster of what to do today (TodayItem): what, since when, and "C'est fait", for the wall and Aujourd'hui. Its ink
-# and its drawing come from its text: the same task always has the same poster.
+# is that of Aujourd'hui, wherever it is; its drawing comes from its text: the same task always has the same poster.
 class TodayPosterComponent < ApplicationComponent
-  INKS = [ :yellow, :pink, :orange ].freeze
   # Beyond, the pips tell nothing and would leave the poster.
   MAX_PIPS = 8
-
-  # The ink of a text: the same one always has the same.
-  def self.ink(text)
-    INKS[Zlib.crc32(text) % INKS.size]
-  end
 
   # details: also "Reporter" and "Détails", for Aujourd'hui. index, count: its place among the posters. attributes:
   # those of the section (its place on the wall).
@@ -35,7 +29,7 @@ class TodayPosterComponent < ApplicationComponent
   end
 
   def ink
-    self.class.ink(title)
+    Section.find(:today).ink
   end
 
   # The size of the title, in hundredths of its box: its longest word fits the width, the whole text the height.

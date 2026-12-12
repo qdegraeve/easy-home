@@ -22,9 +22,10 @@
   <% if (next_task = @tasks.first) %>
     <% head.with_bar { render("equipment/next_task", task: next_task) } %>
   <% end %>
-  <% EquipmentController::TABS.zip(SheetsHelper::PART_INKS).each do |tab, ink| %>
-    <% head.with_tab(label: t(".tabs.#{tab}"), href: equipment_path(@equipment, tab: (tab unless tab == "care")), ink:,
-                     current: tab == @tab, count: tab == "photos" ? @photos.size : 0) %>
+  <% EquipmentController::TABS.each do |tab| %>
+    <% head.with_tab(label: t(".tabs.#{tab}"), href: equipment_path(@equipment, tab: (tab unless tab == "care")),
+                     current: tab == @tab, count: tab == "photos" ? @photos.size : 0,
+                     **sheet_part(:sky, EquipmentController::TABS, tab)) %>
   <% end %>
 <% end %>
 <%= render Ui::SplitComponent.new(up_url: equipment_index_path) do |split| %>
@@ -33,6 +34,6 @@
   <% end %>
 
   <%= render Ui::SheetComponent.new(title: t(".tabs.#{@tab}"), id: @tab) do %>
-    <%= render "equipment/tab_#{@tab}", ink: part_ink(EquipmentController::TABS, @tab) %>
+    <%= render "equipment/tab_#{@tab}", part: sheet_part(:sky, EquipmentController::TABS, @tab) %>
   <% end %>
 <% end %>

@@ -359,6 +359,18 @@ RSpec.describe "Plants", type: :request do
       expect(response.parsed_body.text.squish).not_to include("Reporté par la pluie")
     end
 
+    it "draws the tabs and the blocks of the open one in the green of the plant, lighter from one tab to the next" do
+      plant = create(:plant, :watered, household:, name: "Basilic")
+      sign_in(user)
+
+      get plant_path(plant, tab: "history")
+
+      tabs = response.parsed_body.css("nav[aria-label='Parties de la fiche'] a")
+      expect(tabs.map { |tab| [ tab["data-ink"], tab["data-shade"] ] })
+        .to eq([ [ "green", nil ], [ "green", "1" ], [ "green", "2" ], [ "green", "3" ] ])
+      expect(response.parsed_body.at_css("h3#journal").to_h).to include("data-ink" => "green", "data-shade" => "3")
+    end
+
     it "falls back to the care tab on an unknown tab" do
       plant = create(:plant, :watered, household:, name: "Basilic")
       sign_in(user)

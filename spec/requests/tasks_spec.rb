@@ -102,6 +102,14 @@ RSpec.describe "Tasks", type: :request do
     expect(response.parsed_body.text.squish).to include("Tâche de la maison", "Prochaine fois : demain")
   end
 
+  it "draws the sheet of a task in the ink of its section, the lilac of Maison for the bins" do
+    sign_in(user)
+
+    get task_path(bins)
+
+    expect(response.parsed_body.at_css("header[data-ink]")["data-ink"]).to eq("lilac")
+  end
+
   it "lists only the house tasks of the current household, with neither plants' tasks nor done one-offs" do
     bins
     plant = create(:plant, :watered, household:, name: "Citronnier")

@@ -1,6 +1,6 @@
-<%# locals: (ink:) %>
+<%# locals: (part:) %>
 <%# "Historique": what was done or missed for the plant, then its analyses. %>
-<%= render Ui::BlockComponent.new(title: t("plants.show.journal"), id: "journal", ink:) do %>
+<%= render Ui::BlockComponent.new(title: t("plants.show.journal"), id: "journal", **part) do %>
   <%= render Ui::GroupComponent.new do |group| %>
     <% @journal.each do |entry| %>
       <% date = l(entry.completed_at.to_date, format: :day) %>
@@ -59,7 +59,7 @@
 <% end %>
 
 <% if @analyses.any? && policy(@analyses.first).show? %>
-  <%= render Ui::BlockComponent.new(title: t("plants.show.analyses"), id: "analyses", ink:) do %>
+  <%= render Ui::BlockComponent.new(title: t("plants.show.analyses"), id: "analyses", **part) do %>
     <%= render Ui::GroupComponent.new do |group| %>
       <% @analyses.each do |analysis| %>
         <% group.with_row do %>

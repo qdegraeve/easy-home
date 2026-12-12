@@ -9,5 +9,14 @@ module Ui
 
       name
     end
+
+    # The parts of a sheet take its ink, lighter from one to the next (data-shade): 0 is the ink itself.
+    SHADES = (0..3)
+
+    def self.shade(value)
+      raise ArgumentError, "Unknown shade #{value.inspect} (#{SHADES})" unless SHADES.cover?(value)
+
+      value
+    end
   end
 end

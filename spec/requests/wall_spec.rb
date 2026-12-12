@@ -64,6 +64,13 @@ RSpec.describe "Wall", type: :request do
     expect(poster("Aujourd'hui").text.squish).to include("Changer les draps", "C'est la dernière")
   end
 
+  it "draws what to do today in the yellow of Aujourd'hui, whatever its title" do
+    add_task("Payer la taxe foncière", "2026-11-18")
+    sign_in
+
+    expect(poster("Aujourd'hui")["data-ink"]).to eq("yellow")
+  end
+
   it "waters the plants of the day in one tap" do
     due = { interval_days: 3, last_watered_at: 3.days.ago }
     [ "Basilic", "Menthe" ].each { |name| create(:plant, :watered, household:, name:, **due) }
