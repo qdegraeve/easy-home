@@ -1,89 +1,93 @@
 <%# Not cached by Turbo: a restored page would show the photos taken without their files. %>
 <% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
 <% photos = @plant.photos.with_attached_image.to_a %>
-<div class="mx-auto max-w-2xl md:mx-0">
-  <% page_banner(t(".title"), back: [ t("shared.back_to", name: @plant.name), @plant ]) %>
-  <p>
-    <%= photos.any? ? t(".intro", max: PlantAnalysis::MAX_PHOTOS) : t(".intro_without_photo") %>
-  </p>
+<% page_banner(t(".title"), back: [ t("shared.back_to", name: @plant.name), @plant ]) unless turbo_frame_request? %>
+<%= modal_frame do %>
+  <div class="mx-auto max-w-2xl md:mx-0">
+    <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
+    <p>
+      <%= photos.any? ? t(".intro", max: PlantAnalysis::MAX_PHOTOS) : t(".intro_without_photo") %>
+    </p>
 
-  <%= form_with model: @request, url: plant_analyses_path(@plant), multipart: true, class: "mt-6 space-y-4" do |f| %>
-    <%= render "shared/errors", record: @request %>
+    <%= form_with model: @request, url: plant_analyses_path(@plant), multipart: true, class: "mt-6 space-y-4",
+                  data: modal_stay_data do |f| %>
+      <%= render "shared/errors", record: @request %>
 
-    <%# Photos taken here (analysis_photos_controller.js) go to the plant's photos, then into the analysis. %>
-    <fieldset data-controller="analysis-photos" data-analysis-photos-max-value="<%= PlantAnalysis::MAX_PHOTOS %>">
-      <legend class="font-extrabold"><%= t(".photos") %></legend>
-      <%# A browser never fills a file field again: after a refused form, the photos have to be taken again. %>
-      <% if @request.new_photos.any? %>
-        <p class="mt-1 font-extrabold text-warn"><%= t(".photos_again") %></p>
-      <% end %>
-      <ul class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
-        <%# First in the grid; the whole row for a plant without photo, where it is the only way. %>
-        <%= tag.li class: { "col-span-3 sm:col-span-5": photos.empty? } do %>
-          <%= label_tag "plant_analysis_new_photos", t(".new_photo"), class: "sr-only" %>
-          <%# Hidden from screen readers too: the button below is the way to take a photo. %>
-          <%= file_field_tag "plant_analysis[new_photos][]", id: "plant_analysis_new_photos", accept: "image/*",
-                class: "sr-only", tabindex: -1, aria: { hidden: true },
-                data: { analysis_photos_target: "input", action: "analysis-photos#chosen" } %>
-          <%= button_tag type: "button",
-                data: { analysis_photos_target: "button", action: "analysis-photos#choose:prevent" },
-                class: class_names(
-                  "flex w-full flex-col items-center justify-center gap-1 border-2 border-dashed " \
-                  "border-ink p-2 font-extrabold hover:bg-subtle active:bg-subtle " \
-                  "disabled:border-field disabled:text-muted disabled:hover:bg-transparent",
-                  "aspect-square": photos.any?,
-                  "min-h-32": photos.empty?
-                ) do %>
-            <%= icon(:camera, size: photos.any? ? 24 : 32) %><%= t(".take_photo") %>
-          <% end %>
-          <p class="mt-1 text-center text-[15px] text-muted" data-analysis-photos-target="full" hidden>
-            <%= t(".full", max: PlantAnalysis::MAX_PHOTOS) %>
-          </p>
+      <%# Photos taken here (analysis_photos_controller.js) go to the plant's photos, then into the analysis. %>
+      <fieldset data-controller="analysis-photos" data-analysis-photos-max-value="<%= PlantAnalysis::MAX_PHOTOS %>">
+        <legend class="font-extrabold"><%= t(".photos") %></legend>
+        <%# A browser never fills a file field again: after a refused form, the photos have to be taken again. %>
+        <% if @request.new_photos.any? %>
+          <p class="mt-1 font-extrabold text-warn"><%= t(".photos_again") %></p>
         <% end %>
-        <%# A photo just taken: inserted after the button, with its file field. %>
-        <template data-analysis-photos-target="template">
-          <li class="relative" data-analysis-photos-target="preview">
-            <img alt="<%= t(".new_photo_preview") %>" class="aspect-square w-full object-cover ring-2
-                      ring-action ring-offset-2">
-            <%= button_tag type: "button", aria: { label: t(".remove_new_photo") },
-                  data: { action: "analysis-photos#remove" },
-                  class: "absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-dark/60 " \
-                         "text-white" do %>
-              <%= icon(:x, size: 18) %>
+        <ul class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <%# First in the grid; the whole row for a plant without photo, where it is the only way. %>
+          <%= tag.li class: { "col-span-3 sm:col-span-5": photos.empty? } do %>
+            <%= label_tag "plant_analysis_new_photos", t(".new_photo"), class: "sr-only" %>
+            <%# Hidden from screen readers too: the button below is the way to take a photo. %>
+            <%= file_field_tag "plant_analysis[new_photos][]", id: "plant_analysis_new_photos", accept: "image/*",
+                  class: "sr-only", tabindex: -1, aria: { hidden: true },
+                  data: { analysis_photos_target: "input", action: "analysis-photos#chosen" } %>
+            <%= button_tag type: "button",
+                  data: { analysis_photos_target: "button", action: "analysis-photos#choose:prevent" },
+                  class: class_names(
+                    "flex w-full flex-col items-center justify-center gap-1 border-2 border-dashed " \
+                    "border-ink p-2 font-extrabold hover:bg-subtle active:bg-subtle " \
+                    "disabled:border-field disabled:text-muted disabled:hover:bg-transparent",
+                    "aspect-square": photos.any?,
+                    "min-h-32": photos.empty?
+                  ) do %>
+              <%= icon(:camera, size: photos.any? ? 24 : 32) %><%= t(".take_photo") %>
             <% end %>
-            <span class="mt-1 block text-center text-[15px] text-muted"><%= t(".new_photo_date") %></span>
-          </li>
-        </template>
-        <% photos.each do |photo| %>
-          <% date = l(photo.taken_at.to_date, format: :day) %>
-          <li>
-            <%# The whole photo is the target (UX review #40): a tap checks it. An empty circle until chosen, a filled
-                one with a check once chosen (a named group: the form itself holds other checked boxes). %>
-            <label class="group/photo relative block cursor-pointer">
-              <%= check_box_tag "plant_analysis[photo_ids][]", photo.id, @request.photo_ids.include?(photo.id),
-                    id: "photo_#{photo.id}", aria: { label: t(".photo_label", date:) }, class: "peer sr-only",
-                    data: { analysis_photos_target: "checkbox", action: "analysis-photos#refresh" } %>
-              <%= image_tag photo.image.variant(:thumb), alt: "",
-                    class: "aspect-square w-full object-cover ring-action ring-offset-2" \
-                           "peer-checked:ring-2 peer-focus-visible:outline-2 " \
-                           "peer-focus-visible:outline-offset-4 peer-focus-visible:outline-action" %>
-              <span class="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-white
-                           bg-dark/30 text-white peer-checked:bg-dark">
-                <%= icon(:check, size: 16, class: "opacity-0 group-has-[:checked]/photo:opacity-100") %>
-              </span>
-              <span class="mt-1 block text-center text-[15px] text-muted"><%= date %></span>
-            </label>
-          </li>
-        <% end %>
-      </ul>
-    </fieldset>
+            <p class="mt-1 text-center text-[15px] text-muted" data-analysis-photos-target="full" hidden>
+              <%= t(".full", max: PlantAnalysis::MAX_PHOTOS) %>
+            </p>
+          <% end %>
+          <%# A photo just taken: inserted after the button, with its file field. %>
+          <template data-analysis-photos-target="template">
+            <li class="relative" data-analysis-photos-target="preview">
+              <img alt="<%= t(".new_photo_preview") %>" class="aspect-square w-full object-cover ring-2
+                        ring-action ring-offset-2">
+              <%= button_tag type: "button", aria: { label: t(".remove_new_photo") },
+                    data: { action: "analysis-photos#remove" },
+                    class: "absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-dark/60 " \
+                           "text-white" do %>
+                <%= icon(:x, size: 18) %>
+              <% end %>
+              <span class="mt-1 block text-center text-[15px] text-muted"><%= t(".new_photo_date") %></span>
+            </li>
+          </template>
+          <% photos.each do |photo| %>
+            <% date = l(photo.taken_at.to_date, format: :day) %>
+            <li>
+              <%# The whole photo is the target (UX review #40): a tap checks it. An empty circle until chosen, a filled
+                  one with a check once chosen (a named group: the form itself holds other checked boxes). %>
+              <label class="group/photo relative block cursor-pointer">
+                <%= check_box_tag "plant_analysis[photo_ids][]", photo.id, @request.photo_ids.include?(photo.id),
+                      id: "photo_#{photo.id}", aria: { label: t(".photo_label", date:) }, class: "peer sr-only",
+                      data: { analysis_photos_target: "checkbox", action: "analysis-photos#refresh" } %>
+                <%= image_tag photo.image.variant(:thumb), alt: "",
+                      class: "aspect-square w-full object-cover ring-action ring-offset-2" \
+                             "peer-checked:ring-2 peer-focus-visible:outline-2 " \
+                             "peer-focus-visible:outline-offset-4 peer-focus-visible:outline-action" %>
+                <span class="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2
+                             border-white bg-dark/30 text-white peer-checked:bg-dark">
+                  <%= icon(:check, size: 16, class: "opacity-0 group-has-[:checked]/photo:opacity-100") %>
+                </span>
+                <span class="mt-1 block text-center text-[15px] text-muted"><%= date %></span>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+      </fieldset>
 
-    <div>
-      <%= f.label :note, class: "block font-extrabold" %>
-      <%= f.text_area :note, rows: 4, maxlength: 1000, placeholder: t(".note_placeholder"),
-            class: "mt-1 w-full" %>
-    </div>
+      <div>
+        <%= f.label :note, class: "block font-extrabold" %>
+        <%= f.text_area :note, rows: 4, maxlength: 1000, placeholder: t(".note_placeholder"),
+              class: "mt-1 w-full" %>
+      </div>
 
-    <%= f.submit t(".submit"), class: button_class(:primary, block: true) %>
-  <% end %>
-</div>
+      <%= f.submit t(".submit"), class: button_class(:primary, block: true) %>
+    <% end %>
+  </div>
+<% end %>

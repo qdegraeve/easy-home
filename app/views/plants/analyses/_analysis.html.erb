@@ -19,7 +19,7 @@
     <% if restart && analysis.photos.any? %>
       <%= button_to t("plants.analyses.analysis.restart"), plant_analyses_path(analysis.plant),
             params: { plant_analysis: { note: analysis.user_note, photo_ids: analysis.photo_ids } },
-            class: button_class(:secondary) %>
+            class: button_class(:secondary), form: { data: modal_stay_data } %>
     <% end %>
   <% else %>
     <% acceptable = policy(analysis).accept? %>

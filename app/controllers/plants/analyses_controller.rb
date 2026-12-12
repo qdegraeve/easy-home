@@ -54,13 +54,13 @@ module Plants
       @analysis = @plant.analyses.find(params[:id]).tap { |analysis| authorize analysis, :accept? }
     end
 
-    # Back to the page of the button: the analysis page (where the proposals are).
+    # Back to the analysis, where the proposals are: in the panel over the plant page, or as a page.
     def respond_to_acceptance(result, **values)
       analysis_page = plant_analysis_path(@plant, @analysis)
       if result.success?
-        redirect_back_or_to analysis_page, notice: t(".success", **values)
+        redirect_to analysis_page, notice: t(".success", **values)
       else
-        redirect_back_or_to analysis_page, alert: t("plants.analyses.accept.#{result.failure.first}")
+        redirect_to analysis_page, alert: t("plants.analyses.accept.#{result.failure.first}")
       end
     end
 

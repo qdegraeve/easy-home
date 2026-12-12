@@ -22,7 +22,7 @@
           <% if policy(question).ask_again? %>
             <%= button_to t("plants.analysis_questions.thread.ask_again"),
                   ask_again_plant_analysis_question_path(analysis.plant, analysis, question),
-                  class: "mt-2 #{button_class(:secondary)}" %>
+                  class: "mt-2 #{button_class(:secondary)}", form: { data: modal_stay_data } %>
           <% end %>
         <% else %>
           <%# Escaped first: AI text is plain text, never HTML. %>

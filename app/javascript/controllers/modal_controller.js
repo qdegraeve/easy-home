@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
-// The dialog over the page (shared/_modal.html.erb): it opens when its frame has loaded a day or what is late, and
-// closes on a click outside, on Escape, on its close button, or when an action in it leaves for the page (a "Fait", a
-// task opened: the frame targets _top, the agenda behind is refreshed). It goes back down the way it came, unless the
-// device asks for less movement.
+// The dialog over the page (shared/_modal.html.erb): it opens when its frame has loaded a day, what is late or a
+// detail of a sheet, and closes on a click outside, on Escape, on its close button, or when an action in it leaves for
+// the page (a "Fait", a task opened: the frame targets _top, the page behind is refreshed). An action that stays in it
+// (accepting a proposal of an analysis) changes the page behind too: it is refreshed once the dialog is closed. It
+// goes back the way it came, unless the device asks for less movement.
 const CLOSING_TIMEOUT = 400
 // turbo:before-visit too: in the Android app, a link to a screen of its own goes to the app without a turbo:visit.
 const EVENTS_LEAVING = ["turbo:submit-start", "turbo:before-visit", "turbo:visit", "turbo:before-cache"]
@@ -11,18 +13,24 @@ const EVENTS_LEAVING = ["turbo:submit-start", "turbo:before-visit", "turbo:visit
 export default class extends Controller {
   static targets = ["frame"]
 
-  // Leaving for another page: closed at once, never kept open in the copy of the page Turbo caches.
+  // Leaving for another page: closed at once, never kept open in the copy of the page Turbo caches. Not for a form
+  // whose answer comes back in it (modal_stay_data).
   connect() {
     this.dismiss = this.dismiss.bind(this)
+    this.leaving = (event) => { if (!this.staying(event)) this.dismiss() }
     for (const name of EVENTS_LEAVING) {
-      document.addEventListener(name, this.dismiss)
+      document.addEventListener(name, this.leaving)
     }
   }
 
   disconnect() {
     for (const name of EVENTS_LEAVING) {
-      document.removeEventListener(name, this.dismiss)
+      document.removeEventListener(name, this.leaving)
     }
+  }
+
+  staying(event) {
+    return event.type === "turbo:submit-start" && event.target.dataset?.turboFrame === this.frameTarget.id
   }
 
   // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept.
@@ -74,10 +82,20 @@ export default class extends Controller {
     if (this.element.open) this.element.close()
   }
 
-  // Emptied once closed: the next day opened never shows the previous one first.
+  // A form sent in the dialog whose answer stays in it (modal_stay_data); the others leave for the page anyway.
+  changed(event) {
+    if (event.detail.success && event.target.dataset.turboFrame === this.frameTarget.id) this.pageChanged = true
+  }
+
+  // Emptied once closed: the next detail opened never shows the previous one first. The page behind, changed from
+  // the dialog, is refreshed in place (a morph that keeps the scroll, where the page asks for it).
   clear() {
     this.frameTarget.removeAttribute("src")
     this.frameTarget.innerHTML = ""
+    if (!this.pageChanged) return
+
+    this.pageChanged = false
+    Turbo.visit(window.location.href, { action: "replace" })
   }
 }
 

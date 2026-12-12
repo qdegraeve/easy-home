@@ -64,6 +64,20 @@ RSpec.describe "Plant analysis questions", type: :request do
     expect(response.body).to include("Poser une question", "Question doit être rempli(e)")
   end
 
+  it "re-renders the form in the panel when the question is empty there" do
+    sign_in(user)
+
+    post(
+      plant_analysis_questions_path(plant, analysis),
+      params: { plant_analysis_question: { body: "" } },
+      headers: { "Turbo-Frame" => "modal", "Referer" => plant_url(plant) }
+    )
+
+    frame = response.parsed_body.at_css("turbo-frame#modal")
+    expect(frame.text).to include("Question doit être rempli(e)")
+    expect(frame.at_css("form")["data-turbo-frame"]).to eq("modal")
+  end
+
   it "answers 400 to a malformed request" do
     sign_in(user)
 

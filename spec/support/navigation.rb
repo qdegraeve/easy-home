@@ -57,6 +57,12 @@ module NavigationHelpers
     expect(page).to have_css("h1", text: name) # the plant page itself, before a click on one of its tabs
   end
 
+  # The detail open over a sheet (a panel on a computer, a sheet risen from the bottom on a phone), closed by its button.
+  def close_dialog
+    within("dialog#modal-dialog[open]") { click_on "Fermer" }
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+  end
+
   # Soins / Photos / Historique on the plant page, once it is the page itself: back from another page, Turbo may show
   # its cached copy first (same reason as open_section).
   def open_plant_tab(name)

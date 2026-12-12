@@ -245,6 +245,18 @@ html[data-bridge-components~="push"] [data-push-supported] {
 @keyframes rise {
   from { opacity: 0; transform: translateY(3.75rem); }
 }
+/* On a computer, the panel of the details (shared/_modal.html.erb) comes from the right, and goes back there. */
+@media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  #modal-dialog[open] {
+    animation: slide-in 280ms var(--land);
+  }
+  #modal-dialog.closing {
+    animation: slide-in 200ms ease-in reverse both;
+  }
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+}
 /* The page stays still under a dialog. */
 body:has(dialog[open]) {
   overflow: hidden;

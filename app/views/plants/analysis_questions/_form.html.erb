@@ -1,4 +1,5 @@
-<%= form_with model: form, url: plant_analysis_questions_path(analysis.plant, analysis), class: "space-y-2" do |f| %>
+<%= form_with model: form, url: plant_analysis_questions_path(analysis.plant, analysis), class: "space-y-2",
+              data: modal_stay_data do |f| %>
   <%= render "shared/errors", record: form %>
   <%= f.label :body, t("plants.analysis_questions.form.body"), class: "block font-extrabold" %>
   <%= f.text_area :body, rows: 3, maxlength: 1000, required: true,

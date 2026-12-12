@@ -13,7 +13,7 @@
     <% if restart && analysis.photos.any? %>
       <%= button_to t("plants.analyses.analysis.restart"), plant_analyses_path(analysis.plant),
             params: { plant_analysis: { note: analysis.user_note, photo_ids: analysis.photo_ids } },
-            class: "mt-3 #{button_class(:secondary)}" %>
+            class: "mt-3 #{button_class(:secondary)}", form: { data: modal_link_data } %>
     <% end %>
   <% else %>
     <% health_icon, = ApplicationHelper::HEALTH_ICONS.fetch(analysis.health) %>
@@ -33,6 +33,6 @@
       <p class="mt-2 font-extrabold"><%= t("plants.analyses.summary.proposals", count: open) %></p>
     <% end %>
   <% end %>
-  <%= link_to t("plants.analyses.summary.see"), plant_analysis_path(analysis.plant, analysis),
+  <%= link_to t("plants.analyses.summary.see"), plant_analysis_path(analysis.plant, analysis), data: modal_link_data,
         class: "mt-1 #{small_action_class}" %>
 </article>
