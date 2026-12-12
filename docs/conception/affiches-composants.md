@@ -153,6 +153,7 @@ chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la
 | Commentaires | Même fil, crayon et corbeille sur les siens |
 | Ligne | Toucher la ligne ouvre, l'action est à droite |
 | Formulaire | Plein écran ou volet, « Annuler » à gauche, « Enregistrer » à droite, champ refusé encadré de rouge, message en haut |
+| E-mail | Un seul layout (`layouts/mailer`) : le mur en bandeau en haut (logo) et en bas, le titre et le texte dans un cadre blanc. Un e-mail n'écrit que son contenu, son titre en `content_for(:mail_title)` |
 | Supprimer | Confirmation si c'est définitif, sinon « Annuler » dans le message |
 | Revenir | La croix ou « retour » ramène exactement d'où l'on vient, à la même hauteur |
 

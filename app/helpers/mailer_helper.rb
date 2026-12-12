@@ -1,21 +1,48 @@
-# The e-mails dressed as the posters (ADR 0027): a band of ink with the title, the text on paper, one button. Inline
-# styles, tables and bgcolor, which every mail client reads, Outlook included; the colors are those of the inks
-# (application.tailwind.css).
+# The e-mails framed as the wall of the app (ADR 0027, layouts/mailer): tiles of ink with their drawings above and
+# below, the text on a white card, one button. Inline styles, tables and bgcolor, which every mail client reads,
+# Outlook included; the colors are those of the inks (application.tailwind.css). The drawings are PNG (most mail
+# clients show no SVG), made from app/assets/images/drawings with their colors set:
+# `rsvg-convert -w 192 -h 192 drawing.svg -o app/assets/images/mail/drawing.png`.
 module MailerHelper
   INKS = {
-    green: { background: "#35c781", text: "#141f6b" },
-    pink: { background: "#ff7cc4", text: "#141f6b" }
+    yellow: "#ffe100",
+    green: "#35c781",
+    blue: "#1d3bd1",
+    pink: "#ff7cc4",
+    lilac: "#c9bdf0",
+    sky: "#8fd0ef",
+    cream: "#f7f1e3"
   }.freeze
   NAVY = "#16247a".freeze
   PAPER = "#fff8e8".freeze
+  CREAM = "#fff3d1".freeze
   FONT = "'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif".freeze
 
-  # The ink of the band, which every e-mail chooses: content_for(:mail_ink, "green").
-  def mail_ink
-    name = content_for(:mail_ink)
-    raise ArgumentError, "An e-mail sets its ink: content_for(:mail_ink, #{INKS.keys.join(' or ')})" if name.blank?
+  # A tile of the wall: its ink, its drawing in the bottom right corner.
+  def mail_tile(ink, drawing, size, width:, height:, rowspan: 1)
+    color = INKS.fetch(ink)
+    tag.td(
+      mail_drawing(drawing, size),
+      rowspan:,
+      width:,
+      height:,
+      bgcolor: color,
+      align: "right",
+      valign: "bottom",
+      style: "padding: 10px; background-color: #{color};"
+    )
+  end
 
-    INKS.fetch(name.to_sym)
+  # Drawn at twice its size for sharp screens; shrinks with a narrow tile on a phone.
+  def mail_drawing(name, size)
+    image_tag(
+      "mail/#{name}.png",
+      alt: t("layouts.mailer.drawings.#{name}"),
+      width: size,
+      height: size,
+      "aria-hidden": "true",
+      style: "display: block; border: 0; max-width: 100%; height: auto;"
+    )
   end
 
   # The one thing to do, as the buttons of the site: navy, round, bold. The cell carries the color, the link the

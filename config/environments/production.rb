@@ -59,6 +59,8 @@ Rails.application.configure do
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST") }
+  # The drawings of the e-mails come from the app: their address must be complete.
+  config.action_mailer.asset_host = "https://#{ENV.fetch('APP_HOST')}"
 
   # Outgoing emails through Brevo's SMTP relay (ADR 0018). Credentials come from the Kamal secrets, like the others.
   # Delivery errors are raised: a failed email stays visible as a failed job instead of disappearing.
