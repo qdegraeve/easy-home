@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<%# data-native-app: the Android app shows the screen title in its top bar, the page does not repeat it. %>
-<html lang="fr" <%= "data-native-app" if hotwire_native_app? %>>
+<html lang="fr" data-theme="<%= theme %>">
   <head>
     <title><%= content_for(:title) || "Easy Home" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,40 +23,21 @@
 
   <%# A page can change the background (the photo viewer is dark). %>
   <body class="<%= content_for(:body_class) || "bg-paper text-ink" %> antialiased">
-    <%# In the Android app, the native top bar replaces this header (settings: button of the "Aujourd'hui" page). %>
-    <% if authenticated? && !hotwire_native_app? %>
-      <%# On a computer, the sidebar carries the name and the settings instead (shared/tab_bar). %>
-      <header
-        class="<%= class_names(
-          "sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur",
-          "md:hidden": show_tabs?
-        ) %>"
-      >
-        <div class="mx-auto flex max-w-md items-center justify-between px-4 py-2 md:max-w-none">
-          <%= link_to root_path, class: "flex min-h-11 items-center gap-2 font-semibold text-ink" do %>
-            <%= image_tag "/icon.svg", alt: "", class: "size-7" %><%= t(".app_name") %>
-          <% end %>
-          <%= link_to icon(:sliders_horizontal, size: 22), settings_path, aria: { label: t(".settings") },
-                class: "-mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle" %>
-        </div>
-      </header>
+    <% if show_rail? %>
+      <%= render RailComponent.new(sections: visible_sections, current: current_section) %>
     <% end %>
-    <%= render "shared/tab_bar" if show_tabs? %>
-
-    <main
-      class="<%= class_names(
-        "mx-auto max-w-md px-4 pb-40 pt-6 md:max-w-[70rem]",
-        "md:ml-56 md:mr-0": show_tabs?,
-        "lg:px-10": !content_for?(:columns),
-        # Maison in columns (HouseColumnsComponent): the whole width and height of the window.
-        "lg:max-w-none lg:p-0": content_for?(:columns)
-      ) %>"
-    >
-      <%= render "layouts/flash" %>
-      <%= yield %>
-    </main>
+    <%# Read by lib/page_transitions.js; the background hides the sheet in the ink of the section that grows behind. %>
+    <%= tag.div(**page_transition_attributes,
+                class: class_names("min-h-dvh bg-inherit", "md:ml-21": show_rail?)) do %>
+      <%= yield :banner %>
+      <%# The wall fills the window; the other pages are a column on a phone, the width of the window on a computer. %>
+      <main class="<%= "mx-auto max-w-md px-4 pt-5 pb-24 md:mx-0 md:max-w-[90rem] md:px-8 md:pt-8" unless wall? %>">
+        <%= render "layouts/flash" %>
+        <%= yield %>
+      </main>
+    <% end %>
     <%= render "shared/confirm_dialog" %>
-    <%= render "shared/modal" if authenticated? && !hotwire_native_app? %>
+    <%= render "shared/modal" if authenticated? %>
     <%# In the app, keeps this phone registered for push notifications (the Notifications page has its own). %>
     <% if authenticated? && hotwire_native_app? && !content_for?(:push_registration_in_page) %>
       <%= push_registration_tag(hidden: true) %>

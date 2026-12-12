@@ -41,7 +41,7 @@ RSpec.describe "Tasks", type: :request do
 
     task = household.tasks.sole
     expect(task.reminder_minute).to eq(19 * 60)
-    get root_path
+    get today_path
     expect(response.parsed_body.text.squish).to include("Sortir la poubelle jaune ce soir 19 h · aujourd'hui")
     get task_path(task)
     expect(response.parsed_body.text.squish).to include("Rappel le jour même à 19 h")
@@ -102,6 +102,21 @@ RSpec.describe "Tasks", type: :request do
     expect(response.parsed_body.text.squish).to include("Tâche de la maison", "Prochaine fois : demain")
   end
 
+  it "draws the sheet of a task in the ink of its section: Maison, Plantes, Équipements" do
+    sign_in(user)
+
+    get task_path(bins)
+
+    expect(response.parsed_body.at_css("header[data-ink]")["data-ink"]).to eq("lilac")
+
+    get task_path(create(:plant, :watered, household:).watering_task)
+    expect(response.parsed_body.at_css("header[data-ink]")["data-ink"]).to eq("green")
+
+    pool = create(:equipment, household:, kind: "pool")
+    get task_path(create(:task, household:, subject: pool, template_key: nil))
+    expect(response.parsed_body.at_css("header[data-ink]")["data-ink"]).to eq("sky")
+  end
+
   it "lists only the house tasks of the current household, with neither plants' tasks nor done one-offs" do
     bins
     plant = create(:plant, :watered, household:, name: "Citronnier")
@@ -118,15 +133,25 @@ RSpec.describe "Tasks", type: :request do
     expect(text).not_to include("Tailler", "Aérer la cave", "Voisin")
   end
 
-  it "shows the house tasks on Maison once there is one, and offers what to add" do
-    sign_in(user)
-    get house_path
-    expect(response.body).not_to include("Tâches de la maison")
-
+  it "lists what is late first, then what comes, then what is done when needed, each counting its own rows" do
+    Tasks::Add.new.call(household:, params: { title: "Purger les radiateurs", due_on: "2026-11-16" })
+    travel_to(Time.zone.parse("2026-11-17 10:00"))
     bins
-    get house_path
-    expect(response.parsed_body.text.squish).to include("Tâches de la maison 1 tâche")
+    Tasks::Add.new.call(household:, params: { title: "Déboucher l'évier", recurrence_type: "on_demand" })
+    sign_in(user)
 
+    get house_tasks_path
+
+    groups = response.parsed_body.css("section[aria-labelledby^=house-]").map { |group| group.text.squish }
+    expect(groups).to match([
+      a_string_starting_with("En retard · 1 Purger les radiateurs"),
+      a_string_starting_with("À venir · 1 Sortir la poubelle jaune"),
+      a_string_starting_with("Quand il le faut · 1 Déboucher l'évier")
+    ])
+  end
+
+  it "offers what to add" do
+    sign_in(user)
     get new_house_item_path
     expect(response.parsed_body.text.squish).to include("Une plante", "Une tâche de la maison")
   end
@@ -154,13 +179,11 @@ RSpec.describe "Tasks", type: :request do
     expect(other_plant.tasks.count).to eq(1)
   end
 
-  it "hides the house tasks from Maison and the list once the only one, a one-off, is done" do
+  it "hides the house tasks from the list once the only one, a one-off, is done" do
     task = bins
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
     sign_in(user)
 
-    get house_path
-    expect(response.body).not_to include("Tâches de la maison")
     get house_tasks_path
     expect(response.parsed_body.text.squish).to include("Aucune tâche de la maison pour l'instant.")
   end
@@ -196,11 +219,11 @@ RSpec.describe "Tasks", type: :request do
       other = Tasks::Add.new.call(household:, params: { title: "Aérer", due_on: "2026-11-16" }).value!
       sign_in(user)
 
-      [ task_path(task), edit_task_path(task) ].each do |path|
-        get path
-        expect(response.parsed_body.at_css("form[action='#{task_path(task)}'][data-turbo-action=replace] button").text)
-          .to eq("Supprimer la tâche")
-      end
+      delete_form = "form[action='#{task_path(task)}'][data-turbo-action=replace]"
+      get task_path(task)
+      expect(response.parsed_body.at_css("#{delete_form} button[aria-label='Supprimer la tâche']")).to be_present
+      get edit_task_path(task)
+      expect(response.parsed_body.at_css("#{delete_form} button").text).to eq("Supprimer la tâche")
       delete task_path(task), params: { from: "sheet" }
       expect(response).to redirect_to(house_tasks_path)
       expect(Task.exists?(task.id)).to be(false)
@@ -252,12 +275,13 @@ RSpec.describe "Tasks", type: :request do
 
       get task_path(plant.watering_task)
       expect(response.body).not_to include("Modifier")
-      expect(response.body).not_to include("Ajouter le comment faire")
+      expect(response.body).not_to include("Écrire comment faire")
       expect(response.body).not_to include("Supprimer la tâche")
 
       Plants::Archive.new.call(plant:)
       get task_path(pruning)
-      expect(response.parsed_body.text.squish).to include("Plus d'échéance.", "Supprimer la tâche")
+      expect(response.parsed_body.text.squish).to include("Plus d'échéance.")
+      expect(response.parsed_body.at_css("button[aria-label='Supprimer la tâche']")).to be_present
       expect(response.body).not_to include("Modifier")
     end
   end

@@ -17,8 +17,7 @@ RSpec.describe "Equipment", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    click_on "Ajouter"
+    open_add_menu
     click_on "Un équipement"
     find("label", text: "Climatisation").click
     fill_in "Nom", with: "Clim de la chambre"
@@ -35,9 +34,9 @@ RSpec.describe "Equipment", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Nettoyer le filtre » ajoutée.")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content(/Nettoyer le filtre\s+Clim de la chambre · aujourd'hui/)
-    click_link "Nettoyer le filtre"
+    within("section[aria-labelledby=due-today]") { click_link "Nettoyer le filtre" }
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s # sent once chosen
     expect(page).to have_content("Photo ajoutée.")
@@ -53,13 +52,32 @@ RSpec.describe "Equipment", type: :system do
     click_on "Marquer comme fait : Nettoyer le filtre"
     expect(page).to have_content("Nettoyer le filtre noté pour « Clim de la chambre ».")
 
-    go_to_tab("Maison")
-    click_on "Équipements"
+    open_section("Équipements")
     click_on "Clim de la chambre"
     click_on "Photos"
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s
     expect(page).to have_content("Photo ajoutée.")
     expect(page).to have_css("img[alt='Photo de Clim de la chambre']") # its face
+    # The same gallery as a plant's: from a photo to the next, its date, its deletion.
+    attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s
+    expect(page).to have_css("section[aria-labelledby=photos] img", count: 2)
+    first("section[aria-labelledby=photos] li a").click
+    expect(page).to have_content("2 / 2")
+    expect(page).to have_no_button("Utiliser comme photo de couverture")
+    click_on "Plus ancienne"
+    expect(page).to have_content("1 / 2")
+    click_on "Modifier la date"
+    within("dialog[open]") do
+      fill_in "Date de la photo", with: Date.new(2026, 8, 3)
+      click_on "Enregistrer la date"
+    end
+    expect(page).to have_content("Photo du 3 août 2026")
+    click_on "Supprimer la photo"
+    within("dialog") { click_on "Supprimer la photo" }
+    expect(page).to have_content("1 / 1")
+    click_on "← Clim de la chambre"
+    expect(page).to have_css("section[aria-labelledby=photos] img", count: 1)
+
     within("nav[aria-label=\"Parties de l'équipement\"]") { click_on "Historique" } # the sheet's, not the app's
     expect(page).to have_content("par toi")
     click_on "Modifier"

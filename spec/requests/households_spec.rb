@@ -20,6 +20,16 @@ RSpec.describe "Households", type: :request do
     end
   end
 
+  describe "GET /households/new" do
+    it "lets a user without a household sign out" do
+      sign_in(user)
+
+      get new_household_path
+
+      expect(response.parsed_body.at_css("form[action='#{session_path}']")).to be_present
+    end
+  end
+
   describe "POST /households" do
     it "creates the household and makes it the current one" do
       create(:household_member, user:, household: create(:household, name: "Appartement"))

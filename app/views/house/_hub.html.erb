@@ -1,7 +1,0 @@
-<%# locals: (inventory:, household:, current:) %>
-<%# Maison as a column, on a computer, beside the list of one of its rows (current). %>
-<h2 class="text-xl font-bold"><%= t("house.show.title") %></h2>
-<p class="text-sm text-muted"><%= household.name %></p>
-<div class="mt-4 space-y-6">
-  <%= render "house/inventory", inventory:, household:, current: %>
-</div>

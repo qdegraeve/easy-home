@@ -11,7 +11,6 @@ class PlantsController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
-    @inventory = house_inventory(@household)
     plants = policy_scope(Plant).where(household: @household).order(:name)
     @plants = plants.active.includes(:location, :analyses, watering_task: :pending_occurrence, **FACE_INCLUDES)
     # The locations by name, "Sans emplacement" last.
@@ -21,7 +20,7 @@ class PlantsController < ApplicationController
     @archived_plants = plants.archived
   end
 
-  TABS = %w[care photos history].freeze
+  TABS = [ "care", "photos", "comments", "history" ].freeze
 
   def show
     @plant = find_plant
@@ -40,7 +39,7 @@ class PlantsController < ApplicationController
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
     occurrences = TaskOccurrence.done.where(task: @plant.tasks)
     # What was done, postponed (Tasks::Postpone) or missed (Tasks::MarkMissed).
-    @journal = SubjectHistoryQuery.new.call(subject: @plant)
+    @journal = SubjectHistoryQuery.new.call(subject: @plant) if @tab == "history"
     @comments = comments_of(@plant)
     @last_watering = occurrences.where(task: @watering_task).order(completed_at: :desc, id: :desc).first
     @done_today_task_ids = occurrences.where(completed_at: Time.zone.today.all_day).distinct.pluck(:task_id)

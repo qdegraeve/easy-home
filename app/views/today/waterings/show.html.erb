@@ -1,28 +1,30 @@
 <%# A read-only guest sees the list, without the boxes nor the button (ADR 0024). %>
 <% can_do = can_do_tasks?(@household.id) %>
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), safe_return_path(params[:return_to]) || root_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", count: @occurrences.size) %></h1>
-  <% if can_do %><p class="mt-1 text-sm text-muted"><%= t(".hint") %></p><% end %>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(
+      t(".title", count: @occurrences.size),
+      back: [ t(".back"), safe_return_path(params[:return_to]) || today_path ]
+    ) %>
+  <% if can_do %><p class="text-muted"><%= t(".hint") %></p><% end %>
 
   <%= form_with url: task_occurrences_batch_completion_path, method: :post, class: "mt-4 space-y-4" do %>
     <% @by_location.each do |location, occurrences| %>
       <% id = "location-#{location&.id || 'none'}" %>
-      <%= render ListGroupComponent.new(title: location&.name || t(".no_location"), id:) do |group| %>
+      <%= render Ui::GroupComponent.new(title: location&.name || t(".no_location"), id:) do |group| %>
         <% occurrences.each do |occurrence| %>
           <% plant = occurrence.task.subject %>
           <% group.with_row do %>
-            <label class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-3 py-2">
+            <label class="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
               <span>
-                <span class="block font-medium"><%= plant.name %></span>
-                <span class="text-sm text-muted">
+                <span class="block text-lg leading-tight font-extrabold"><%= plant.name %></span>
+                <span class="text-[15px]">
                   <%= t(".every", count: occurrence.task.recurrence.interval_days) %> ·
                   <%= render DueLabelComponent.new(due_at: occurrence.due_at) %>
                 </span>
               </span>
               <% if can_do %>
                 <%= check_box_tag "occurrence_ids[]", occurrence.id, true, id: "occurrence_#{occurrence.id}",
-                      class: "size-6 shrink-0 accent-action" %>
+                      class: "size-7 shrink-0" %>
               <% end %>
             </label>
           <% end %>

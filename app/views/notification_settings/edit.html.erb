@@ -1,45 +1,41 @@
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), settings_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-  <p class="mt-1 text-sm text-muted"><%= t(".intro") %></p>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(t(".title"), back: [ t(".back"), settings_path ]) %>
+  <p class="text-muted"><%= t(".intro") %></p>
 
   <%# Saved on each change (autosave): a toast says it, the form stays as set. %>
   <%= form_with model: @form, url: notification_settings_path, method: :patch, class: "mt-6 space-y-6",
         data: { controller: "autosave", action: "change->autosave#save turbo:submit-end->autosave#sent" } do |f| %>
     <%= render "shared/errors", record: @form %>
 
-    <label class="flex items-center gap-3">
-      <%= f.check_box :digest_enabled, class: "h-5 w-5 rounded" %>
-      <span class="font-semibold"><%= t(".digest_enabled") %></span>
-    </label>
-
-    <%# A refinement of the digest: under it, lighter. %>
-    <label class="-mt-3 flex items-start gap-3 pl-8">
-      <%= f.check_box :critical_only, class: "mt-0.5 h-5 w-5 rounded" %>
-      <span>
-        <span class="block"><%= t(".critical_only") %></span>
-        <span class="block text-sm text-muted"><%= t(".critical_only_help") %></span>
-      </span>
-    </label>
+    <div>
+      <%= render Ui::OptionComponent.new(title: t(".digest_enabled")) do %>
+        <%= f.check_box :digest_enabled %>
+      <% end %>
+      <%# A refinement of the digest. %>
+      <div class="pl-9">
+        <%= render Ui::OptionComponent.new(title: t(".critical_only"), help: t(".critical_only_help")) do %>
+          <%= f.check_box :critical_only %>
+        <% end %>
+      </div>
+    </div>
 
     <div>
-      <%= f.label :digest_time, class: "block text-sm font-semibold" %>
+      <%= f.label :digest_time, class: "block font-extrabold" %>
       <%= f.select :digest_time, NotificationSettingsForm.times, {},
-            class: "mt-1 w-32 rounded-xl border border-field bg-surface px-3 py-3" %>
+            class: "mt-1 w-32" %>
     </div>
 
     <% if @form.memberships.many? %>
       <fieldset>
-        <legend class="text-sm font-semibold"><%= t(".households") %></legend>
-        <ul class="mt-2 space-y-2">
+        <legend class="font-extrabold"><%= t(".households") %></legend>
+        <ul class="mt-1">
           <% @form.memberships.each do |membership| %>
             <li>
-              <label class="flex items-center gap-3">
+              <%= render Ui::OptionComponent.new(title: membership.household.name) do %>
                 <%= check_box_tag "notification_settings[household_ids][]", membership.household_id,
                       @form.household_ids.include?(membership.household_id),
-                      id: "household_#{membership.household_id}", class: "h-5 w-5 rounded" %>
-                <span><%= membership.household.name %></span>
-              </label>
+                      id: "household_#{membership.household_id}" %>
+              <% end %>
             </li>
           <% end %>
         </ul>
@@ -55,7 +51,7 @@
   <% end %>
 
   <%# In the app, this section is the "push" bridge component: it registers the phone (the layout then has none). %>
-  <% section = { class: "mt-8 rounded-2xl bg-surface p-4 text-sm", aria: { labelledby: "devices" } } %>
+  <% section = { class: "mt-10 border-t-2 border-line pt-6", aria: { labelledby: "devices" } } %>
   <% if hotwire_native_app? %>
     <% content_for :push_registration_in_page, "1" %>
     <%= push_registration_tag(:section, **section) do %><%= render "devices" %><% end %>

@@ -9,10 +9,10 @@ module Plants
 
       analysis_page = plant_analysis_path(@plant, @analysis)
       if result.success?
-        redirect_back_or_to analysis_page, notice: t(".success")
+        redirect_to analysis_page, notice: t(".success")
       else
         code, @form = result.failure
-        return redirect_back_or_to(analysis_page, alert: t(".#{code}")) unless code == :invalid
+        return redirect_to(analysis_page, alert: t(".#{code}")) unless code == :invalid
 
         render :new, status: :unprocessable_content
       end
@@ -25,9 +25,9 @@ module Plants
 
       analysis_page = plant_analysis_path(@plant, @analysis)
       if result.success?
-        redirect_back_or_to analysis_page, notice: t("plants.analysis_questions.create.success")
+        redirect_to analysis_page, notice: t("plants.analysis_questions.create.success")
       else
-        redirect_back_or_to analysis_page, alert: t("plants.analysis_questions.create.#{result.failure.first}")
+        redirect_to analysis_page, alert: t("plants.analysis_questions.create.#{result.failure.first}")
       end
     end
 

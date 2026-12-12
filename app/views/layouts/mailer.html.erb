@@ -1,13 +1,86 @@
+<%# Every e-mail, framed as the wall of the app: a band of tiles with the logo above, a band below, and between them
+    its title (content_for :mail_title) and its text on a white card. An e-mail only writes its own content. Tables,
+    bgcolor and inline styles, which every mail client reads; images blocked, the tiles keep their colors. %>
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title><%= mail_title %></title>
   </head>
-
-  <body>
-    <%= yield %>
+  <body style="margin: 0; padding: 0; background-color: <%= MailerHelper::PAPER %>;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           bgcolor="<%= MailerHelper::PAPER %>"
+           style="background-color: <%= MailerHelper::PAPER %>;">
+      <tr>
+        <td align="center" style="padding: 20px 8px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                 bgcolor="<%= MailerHelper::PAPER %>"
+                 style="width: 100%; max-width: 600px; border: 3px solid <%= MailerHelper::NAVY %>;
+                        background-color: <%= MailerHelper::PAPER %>;">
+            <tr>
+              <td>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                       style="border-collapse: collapse; table-layout: fixed;">
+                  <tr>
+                    <td rowspan="2" width="34%" height="176" bgcolor="<%= MailerHelper::NAVY %>" valign="top"
+                        style="padding: 18px; background-color: <%= MailerHelper::NAVY %>;
+                               color: <%= MailerHelper::CREAM %>;
+                               font-family: <%= MailerHelper::FONT %>;">
+                      <%= mail_drawing(:logo, 44) %>
+                      <p style="margin: 12px 0 0; font-size: 26px; line-height: 1; font-weight: 800;
+                                letter-spacing: -1px;">
+                        <%= t(".app_name") %>
+                      </p>
+                    </td>
+                    <%= mail_tile(:yellow, :sun, 96, width: "26%", height: 176, rowspan: 2) %>
+                    <%= mail_tile(:green, :monstera, 58, width: "20%", height: 88) %>
+                    <%= mail_tile(:blue, :calendar, 70, width: "20%", height: 176, rowspan: 2) %>
+                  </tr>
+                  <tr>
+                    <%= mail_tile(:pink, :cart, 56, width: "20%", height: 88) %>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 22px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+                       style="border: 3px solid <%= MailerHelper::NAVY %>; background-color: #ffffff;">
+                  <tr>
+                    <td style="padding: 26px 26px 30px; color: <%= MailerHelper::NAVY %>;
+                               font-family: <%= MailerHelper::FONT %>;
+                               font-size: 16px; line-height: 1.5;">
+                      <h1 style="margin: 0 0 16px; font-size: 34px; line-height: 1.05; font-weight: 800;
+                                 letter-spacing: -1px; overflow-wrap: anywhere; word-break: break-word;">
+                        <%= mail_title %>
+                      </h1>
+                      <%= yield %>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                       style="border-collapse: collapse; table-layout: fixed;">
+                  <tr>
+                    <%= mail_tile(:lilac, :house, 60, width: "40%", height: 84) %>
+                    <%= mail_tile(:sky, :wrench, 60, width: "30%", height: 84) %>
+                    <%= mail_tile(:cream, :note, 56, width: "30%", height: 84) %>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+          <p style="margin: 14px 0 0; color: <%= MailerHelper::NAVY %>; font-family: <%= MailerHelper::FONT %>;
+                    font-size: 12px;">
+            <%= t(".signature") %>
+          </p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

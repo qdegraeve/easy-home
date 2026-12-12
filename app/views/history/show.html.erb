@@ -3,22 +3,17 @@
   <%= turbo_exempts_page_from_preview %>
 <% end %>
 
-<div class="flex items-baseline justify-between gap-3 lg:max-w-2xl">
-  <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
-  <%= link_to @household.name, households_path,
-        class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline" %>
-</div>
-<div class="mt-3"><%= render "shared/tasks_views", current: :history %></div>
-<%= render "shared/add_task", return_to: history_path %>
+<% page_banner(t(".title"), actions: [ add_task_action(history_path) ]) %>
+<%= render "shared/tasks_views", current: :history %>
 
 <div class="mt-4 lg:max-w-2xl" data-controller="history-search">
   <% if @items.empty? %>
     <% if @guest %>
-      <p class="rounded-2xl bg-surface px-3 py-3" id="guest-nothing">
+      <p class="bg-subtle p-4" id="guest-nothing">
         <%= t("home.show.guest_nothing", household: @household.name) %>
       </p>
     <% else %>
-      <%= render EmptyStateComponent.new(icon: :history, text: t(".empty")) %>
+      <%= render Ui::EmptyStateComponent.new(icon: :history, text: t(".empty")) %>
     <% end %>
   <% else %>
     <%# The search filters the lines in place, as one types: every task is on the page. %>
@@ -26,24 +21,23 @@
       <span class="sr-only"><%= t(".search_label") %></span>
       <input type="search" data-history-search-target="input" data-action="input->history-search#filter"
              placeholder="<%= t(".search_placeholder") %>" autocomplete="off" enterkeyhint="search"
-             class="block min-h-11 w-full rounded-2xl border-0 bg-surface px-4 text-base ring-1 ring-line
-                    placeholder:text-muted focus:ring-2 focus:ring-action">
+             class="block w-full">
     </label>
-    <p class="mt-3 text-[13px] font-semibold text-muted" data-history-search-target="caption" aria-live="polite"
+    <p class="mt-3 text-[15px] text-muted" data-history-search-target="caption" aria-live="polite"
        data-default="<%= t(".order") %>" data-results-one="<%= t(".results.one") %>"
        data-results-other="<%= t(".results.other") %>"><%= t(".order") %></p>
 
-    <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl bg-surface" id="history">
+    <ul class="mt-2 divide-y-2 divide-line border-y-2 border-line" id="history">
       <% @items.each do |item| %>
         <% if item.is_a?(TaskHistoryQuery::Waterings) %>
           <%# The waterings on one line; a search shows the plant's own instead. %>
           <li data-history-search-target="summary">
-            <%= link_to plants_path, class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
-              <%= domain_tile(:droplet, :plants) %>
-              <span class="min-w-0 flex-1">
-                <span class="block font-medium"><%= t(".waterings", count: item.rows.size) %></span>
-                <%= render "history/done", done: item.last_done %>
-              </span>
+            <%= render Ui::RowComponent.new(
+              title: t(".waterings", count: item.rows.size),
+              href: plants_path
+            ) do |line| %>
+              <% line.with_tile { render(Ui::TileComponent.new(ink: :green, text: "arroser")) } %>
+              <% line.with_detail_content { render("history/done", done: item.last_done, subject: nil) } %>
             <% end %>
           </li>
           <% item.rows.each do |row| %>
@@ -55,7 +49,7 @@
         <% end %>
       <% end %>
     </ul>
-    <p class="mt-3 hidden rounded-2xl bg-surface px-3 py-6 text-center text-muted" data-history-search-target="empty">
+    <p class="mt-4 hidden text-muted" data-history-search-target="empty">
       <%= t(".no_match") %>
     </p>
   <% end %>

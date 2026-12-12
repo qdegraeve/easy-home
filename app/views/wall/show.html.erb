@@ -1,0 +1,28 @@
+<% content_for :head do %>
+  <%# "C'est fait" comes back here: morph the page. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<h1 class="sr-only"><%= page_title t(".title") %></h1>
+
+<%# 4 columns on a phone, 8 on a computer; the posters fill the screen, then scroll (Wall::Layout). %>
+<% sections = visible_sections %>
+<% sizes = sections.to_h { |section| [ section.key, section.size ] } %>
+<% small = Wall::Layout.new(sizes:, columns: 4) %>
+<% large = Wall::Layout.new(sizes:, columns: 8) %>
+<div
+  id="wall"
+  style="--rows: <%= small.rows %>; --rows-md: <%= large.rows %>"
+  class="grid min-h-dvh grid-cols-4 auto-rows-[max(6.125rem,calc(100dvh/var(--rows)))] md:grid-cols-8
+         md:auto-rows-[max(9.75rem,calc(100dvh/var(--rows-md)))]"
+>
+  <% sections.each do |section| %>
+    <% poster = {
+         href: section_path(section),
+         label: section_name(section),
+         "data-section": section.key,
+         class: SectionsHelper::WALL_PLACE_CLASS,
+         style: wall_place_style(small.places[section.key], large.places[section.key])
+       } %>
+    <%= render "wall/#{section.key}", section:, poster: %>
+  <% end %>
+</div>

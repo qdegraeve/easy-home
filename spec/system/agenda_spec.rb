@@ -8,7 +8,7 @@ RSpec.describe "Agenda", type: :system do
   # Wednesday November 18th 2026.
   around { |example| travel_to(Time.zone.parse("2026-11-18 10:00")) { example.run } }
 
-  it "opens yesterday from the week and undoes a task ticked by mistake: it is late again, behind the badge" do
+  it "opens yesterday over the week and undoes a task ticked by mistake: it is late again, behind the badge" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                          recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-17" })
@@ -21,15 +21,21 @@ RSpec.describe "Agenda", type: :system do
     click_on "Se connecter"
     open_agenda
     find("a#day-2026-11-17").click
-    expect(page).to have_css("h1", text: "Mardi 17 novembre")
-    within("section[aria-labelledby=day-done]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
-    within("dialog") { click_on "Retirer" }
+    # A sheet over the week, which stays where it was.
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_css("h1", text: "Mardi 17 novembre")
+      within("section[aria-labelledby=day-done]") { click_on "Annuler « Purger les radiateurs » du mar 17 nov." }
+    end
+    within("dialog#confirm-dialog") { click_on "Retirer" }
 
-    # Back on the day: still to do, late.
-    within("section[aria-labelledby=day-due]") { expect(page).to have_content("Purger les radiateurs") }
-    expect(page).to have_no_css("section[aria-labelledby=day-done]")
-    click_on "← Agenda"
-    expect(page).to have_css("#late-badge", text: "1 en retard")
+    # Back on the week, refreshed: late again.
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+    expect(page).to have_css("#late-badge", text: /1\s+en retard/)
+    find("a#day-2026-11-17").click
+    within("dialog#modal-dialog[open]") do
+      within("section[aria-labelledby=day-due]") { expect(page).to have_content("Purger les radiateurs") }
+      expect(page).to have_no_css("section[aria-labelledby=day-done]")
+    end
   end
 
   it "reads the week in chips apart from today, goes to the next week, then switches to the month and back" do
@@ -43,6 +49,7 @@ RSpec.describe "Agenda", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
+    open_section("Aujourd'hui")
     within("section[aria-labelledby=due-today]") { expect(page).to have_content("Sortir la poubelle jaune") }
     open_agenda
 
@@ -57,7 +64,7 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#week-title", text: "Du 16 nov. au 22 nov.")
   end
 
-  it "switches to the month view, goes to the next month, touches a day, then opens the task planned on it" do
+  it "switches to the month view, goes to the next month, touches a day, closes it, then opens the task planned on it" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     bins = create(:task, household: user.households.sole, title: "Sortir la poubelle", template_key: nil,
                          recurrence_type: "fixed",
@@ -75,9 +82,16 @@ RSpec.describe "Agenda", type: :system do
     expect(page).to have_css("#month-title", text: "Décembre 2026")
     find("a#day-2026-12-08").click
 
-    expect(page).to have_css("h1", text: "Mardi 8 décembre")
-    expect(page).to have_content("Dans 20 jours")
-    within("section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
-    expect(page).to have_css("[data-screen-title]", text: "Sortir la poubelle")
+    # A sheet over the month, closed by a click beside it (the backdrop is the dialog itself).
+    expect(page).to have_css("dialog#modal-dialog[open] h1", text: "Mardi 8 décembre")
+    page.driver.browser.mouse.click(x: 5, y: 5)
+    expect(page).to have_no_css("dialog#modal-dialog[open]")
+    expect(page).to have_css("#month-title", text: "Décembre 2026")
+    find("a#day-2026-12-08").click
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_content("Dans 20 jours")
+      within("section[aria-labelledby=day-planned]") { click_on "Sortir la poubelle" }
+    end
+    expect(page).to have_css("h1", text: "Sortir la poubelle")
   end
 end

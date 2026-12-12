@@ -1,20 +1,17 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("household_infos.back"), household_infos_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: [ t("household_infos.back"), household_infos_path ]) %>
 
-  <div class="mt-6">
+  <div>
     <% if Catalogue.info_kind(@info.kind) %>
       <%= render "form", info: @info, url: household_infos_path, method: :post, submit: t(".submit") %>
     <% else %>
       <%# Which kind first: it gives the labels of the form and whether the value is sensitive by default. %>
-      <%= render ListGroupComponent.new(title: t(".choose"), id: "info-kinds") do |group| %>
+      <%= render Ui::GroupComponent.new(title: t(".choose"), id: "info-kinds") do |group| %>
         <% Catalogue.info_kinds.each do |kind| %>
           <% group.with_row do %>
-            <%= link_to new_household_info_path(kind: kind.key),
-                  class: "flex min-h-14 items-center gap-3 px-3 py-2 active:bg-subtle" do %>
-              <%= domain_tile(kind.icon, :infos) %>
-              <span class="flex-1 font-medium"><%= kind.name %></span>
-              <%= icon(:chevron_right, class: "text-muted") %>
+            <%= render Ui::RowComponent.new(title: kind.name,
+                                            href: new_household_info_path(kind: kind.key)) do |row| %>
+              <% row.with_tile { domain_tile(kind.icon, :infos) } %>
             <% end %>
           <% end %>
         <% end %>

@@ -1,8 +1,7 @@
 # The agenda, week view (UX review v3, "Organisation en trois onglets"): the 7 days of a week as a grid of chips like
 # the month (2 days a row on a phone, 7 columns on a computer), each day opening itself (AgendaDaysController), and
 # the red badge of what is late (AgendaLateController). ?week=2026-12-07 shows the week of that day. Today's list is
-# not here: it is the page of its own (HomeController). On a computer, the day chosen in the week opens in a panel
-# over it (desktop mockups, "Agenda et panneau"): ?day=2026-12-09; without it, or out of the week, the panel is closed.
+# not here: it is the page of its own (HomeController).
 class AgendaWeeksController < ApplicationController
   def show
     @household = current_household
@@ -16,29 +15,14 @@ class AgendaWeeksController < ApplicationController
       .call(household_ids: @household.id, from: @week.first, to: @week.last, today:)
     @late_count = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .where(due_at: ...today.beginning_of_day).count
-    load_selected_day(today) unless hotwire_native_app?
   end
 
   private
 
-  # The day in the panel over the week on a computer: the one chosen in it. Never in the Android app, whose screen is
-  # a phone's.
-  def load_selected_day(today)
-    day = date_param(:day)
-    return unless day && @week.cover?(day)
-
-    @selected_day = AgendaDayQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
-      .call(household_ids: @household.id, day:, today:)
-  end
-
   # The Monday of the week of "2026-12-09", within a sane range; anything else is the current week.
   def week_param
-    date_param(:week)&.beginning_of_week
-  end
-
-  def date_param(name)
-    day = Date.iso8601(params[name].to_s)
-    day if day.year.between?(2000, 2100)
+    day = Date.iso8601(params[:week].to_s)
+    day.beginning_of_week if day.year.between?(2000, 2100)
   rescue ArgumentError
     nil
   end

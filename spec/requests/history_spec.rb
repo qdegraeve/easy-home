@@ -58,7 +58,7 @@ RSpec.describe "History", type: :request do
       "Engrais du citronnier Jamais fait"
     ])
     expect(page.at_css("ul#history a")["href"]).to eq(task_path(sheets))
-    expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Tâches")
+    expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Aujourd'hui")
     expect(page.at_css("nav[aria-label='Vues des tâches'] a[aria-current=page]").text).to eq("Historique")
   end
 

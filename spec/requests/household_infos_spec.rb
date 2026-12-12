@@ -29,8 +29,8 @@ RSpec.describe "Household infos", type: :request do
     get household_infos_path
 
     page = response.parsed_body
-    # The groups of infos, not the inventory of Maison beside them (a computer).
-    expect(page.css("main section:not([aria-labelledby=inventory]) h2").map { |heading| heading.text.squish })
+    # The groups of infos,
+    expect(page.css("main section h2").map { |heading| heading.text.squish })
       .to eq([ "Internet", "Entrer dans la maison", "Compteurs et contacts" ])
     wifi = page.at_css("section[aria-labelledby=infos-internet] li")
     expect(wifi.text.squish).to include("Wi-Fi", "Réseau · Maison-Test", "Mot de passe ••••••", "Afficher", "Sensible")
@@ -93,16 +93,8 @@ RSpec.describe "Household infos", type: :request do
     expect(response.parsed_body.at_css("input[name='household_info[value]']")["value"]).to eq("abc")
   end
 
-  it "shows the infos on Maison once there is one, and offers to add one" do
+  it "offers to add an info from the +" do
     sign_in
-
-    get house_path
-    expect(response.parsed_body.at_css("a[href='#{household_infos_path}']")).to be_nil
-
-    info("contact", "Plombier", "0262 00 00 00")
-    get house_path
-    expect(response.parsed_body.at_css("a[href='#{household_infos_path}']").text.squish)
-      .to include("Infos pratiques 1 info")
 
     get new_house_item_path
     expect(response.parsed_body.at_css("a[href='#{new_household_info_path}']").text.squish)

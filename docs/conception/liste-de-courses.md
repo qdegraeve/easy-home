@@ -83,7 +83,7 @@ laisse où il est.
   disparaît aussitôt, le message « « Lait » retiré de la liste. » propose « Annuler », qui le remet avec sa quantité,
   son magasin et son rayon. Aussi depuis sa feuille.
 - Le nom de la personne qui a ajouté l'article s'affiche discrètement quand ce n'est pas soi.
-- **Liste vide** : un état vide (`EmptyStateComponent`) qui invite à ajouter le premier article.
+- **Liste vide** : un état vide (`Ui::EmptyStateComponent`) qui invite à ajouter le premier article.
 
 ## 2. Où l'acheter : magasins et rayons
 

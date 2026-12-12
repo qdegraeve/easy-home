@@ -16,9 +16,7 @@ RSpec.describe "House tasks", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    expect(page).to have_no_link("Tâches de la maison")
-    click_on "Ajouter"
+    open_add_menu
     click_on "Une tâche de la maison"
     fill_in "Tâche", with: "Sortir la poubelle jaune"
     fill_in "Date", with: Date.new(2026, 11, 16)
@@ -26,11 +24,11 @@ RSpec.describe "House tasks", type: :system do
     fill_in "Comment faire", with: "Bac jaune devant le portail.\nCouvercle fermé."
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tâche « Sortir la poubelle jaune » ajoutée.")
-    expect(page).to have_css("h1", text: "Tâches de la maison")
+    expect(page).to have_css("h1", text: "Maison")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
-    click_link "Sortir la poubelle jaune"
+    within("section[aria-labelledby=due-today]") { click_link "Sortir la poubelle jaune" }
     expect(page).to have_css("h1", text: "Sortir la poubelle jaune")
     expect(page).to have_content("Tâche de la maison")
     expect(page).to have_content("Bac jaune devant le portail.")
@@ -58,11 +56,10 @@ RSpec.describe "House tasks", type: :system do
     click_on "Ajouter la tâche"
     expect(page).to have_content("Tous les 3 mois · aujourd'hui")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     click_on "Marquer comme fait : Manœuvrer le groupe de sécurité"
     expect(page).to have_content("Manœuvrer le groupe de sécurité noté.")
-    go_to_tab("Maison")
-    click_on "Tâches de la maison"
+    open_section("Maison")
     expect(page).to have_content("Tous les 3 mois · dans 3 mois")
 
     click_link "Manœuvrer le groupe de sécurité"
@@ -73,6 +70,6 @@ RSpec.describe "House tasks", type: :system do
     expect(page).to have_content("Aucune tâche de la maison pour l'instant.")
     page.go_back # never the deleted task again
     expect(page).to have_no_content("supprimée.") # the previous page, no longer the one the deletion led to
-    expect(page).to have_css("h1", text: "Tâches de la maison")
+    expect(page).to have_css("h1", text: "Maison")
   end
 end

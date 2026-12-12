@@ -15,7 +15,7 @@ RSpec.describe "Comments", type: :request do
 
   describe "adding" do
     it "adds a comment on a plant and goes back to the page it came from, with the thread" do
-      page = plant_path(plant, tab: "history")
+      page = plant_path(plant, tab: "comments")
 
       post plant_comments_path(plant), params: { comment: { body: "Feuilles jaunes." }, return_to: page }
 
@@ -34,7 +34,7 @@ RSpec.describe "Comments", type: :request do
       expect(response).to redirect_to(task_path(task))
       comment = equipment.comments.sole
       expect(comment).to have_attributes(task:, photo: equipment.photos.sole)
-      get equipment_path(equipment, tab: "history")
+      get equipment_path(equipment, tab: "comments")
       expect(response.body).to include("Filtre très sale.", "via Nettoyer le filtre")
       get task_path(task)
       expect(response.body).to include("Filtre très sale.")
@@ -52,7 +52,7 @@ RSpec.describe "Comments", type: :request do
     it "never goes back to another site" do
       post plant_comments_path(plant), params: { comment: { body: "Ok" }, return_to: "//evil.example" }
 
-      expect(response).to redirect_to(plant_path(plant, tab: "history"))
+      expect(response).to redirect_to(plant_path(plant, tab: "comments"))
     end
 
     it "refuses a plant of another household, and an archived one" do
@@ -89,7 +89,7 @@ RSpec.describe "Comments", type: :request do
 
     it "deletes my comment but not another's, unless I manage the household" do
       delete comment_path(mine)
-      expect(response).to redirect_to(plant_path(plant, tab: "history"))
+      expect(response).to redirect_to(plant_path(plant, tab: "comments"))
       expect(Comment.exists?(mine.id)).to be(false)
 
       delete comment_path(theirs)
@@ -120,7 +120,7 @@ RSpec.describe "Comments", type: :request do
     end
 
     it "lets an active guest read and write on what is opened to them, from a task too" do
-      get plant_path(plant, tab: "history")
+      get plant_path(plant, tab: "comments")
       expect(response.body).to include("Arrosé hier soir", "Publier")
 
       post task_comments_path(plant.watering_task), params: { comment: { body: "Terre encore humide." } }
@@ -130,7 +130,7 @@ RSpec.describe "Comments", type: :request do
     it "lets a read-only guest read only" do
       guest.update!(guest_read_only: true)
 
-      get plant_path(plant, tab: "history")
+      get plant_path(plant, tab: "comments")
       expect(response.body).to include("Arrosé hier soir")
       expect(response.body).not_to include("Publier")
 

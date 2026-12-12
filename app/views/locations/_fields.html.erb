@@ -1,39 +1,35 @@
 <%# Name, exposure, shelter and rain of a location: the form to add one (list of locations) and to change one. %>
 <%= render "shared/errors", record: form.object %>
 
-<%= form.label :name, class: "block text-sm font-semibold" %>
+<%= form.label :name, class: "block font-extrabold" %>
 <%= form.text_field(
   :name,
   required: true,
   placeholder: t("locations.fields.placeholder"),
-  class: "w-full rounded-xl border border-field px-3 py-3"
+  class: "w-full"
 ) %>
 
 <fieldset>
-  <legend class="text-sm font-semibold"><%= Location.human_attribute_name(:exposure) %></legend>
-  <div class="mt-1 grid grid-cols-3 gap-2 text-sm">
+  <legend class="font-extrabold"><%= Location.human_attribute_name(:exposure) %></legend>
+  <div class="mt-1 flex flex-wrap gap-2">
     <% Location.exposures.each_key do |exposure| %>
-      <label
-        class="flex min-h-11 items-center justify-center rounded-xl border border-field bg-surface p-2 text-center
-               has-[:checked]:border-action has-[:checked]:bg-action-soft
-               has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-action"
-      >
+      <%= render Ui::ChoiceComponent.new do %>
         <%= form.radio_button :exposure, exposure, class: "sr-only", required: true %>
         <%= exposure_label(exposure) %>
-      </label>
+      <% end %>
     <% end %>
   </div>
 </fieldset>
 
-<label class="flex min-h-11 items-center gap-2 text-sm">
-  <%= form.check_box :sheltered, class: "h-5 w-5" %>
+<label class="flex min-h-11 items-center gap-3 font-extrabold">
+  <%= form.check_box :sheltered, class: "size-6" %>
   <%= Location.human_attribute_name(:sheltered) %>
 </label>
 
 <div>
-  <label class="flex min-h-11 items-center gap-2 text-sm">
-    <%= form.check_box :rain_exposed, class: "h-5 w-5", aria: { describedby: "rain-hint" } %>
+  <label class="flex min-h-11 items-center gap-3 font-extrabold">
+    <%= form.check_box :rain_exposed, class: "size-6", aria: { describedby: "rain-hint" } %>
     <%= Location.human_attribute_name(:rain_exposed) %>
   </label>
-  <p id="rain-hint" class="pl-7 text-sm text-muted"><%= t("locations.fields.rain_hint") %></p>
+  <p id="rain-hint" class="pl-9 text-[15px] text-muted"><%= t("locations.fields.rain_hint") %></p>
 </div>

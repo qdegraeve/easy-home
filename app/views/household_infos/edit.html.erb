@@ -1,8 +1,7 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("household_infos.back"), household_infos_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title", title: @info.title) %></h1>
+  <% page_banner(t(".title", title: @info.title), back: [ t("household_infos.back"), household_infos_path ]) %>
 
-  <div class="mt-6">
+  <div>
     <%= render "form", info: @info, url: household_info_path(@info), method: :patch, submit: t(".submit") %>
   </div>
   <%= button_to t(".destroy"), household_info_path(@info), method: :delete,

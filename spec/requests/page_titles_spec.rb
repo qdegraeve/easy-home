@@ -22,10 +22,10 @@ RSpec.describe "Page titles", type: :request do
     post session_path, params: { email: user.email, password: "passwordpassword" }
 
     {
-      root_path => "Aujourd'hui",
+      root_path => "Easy Home",
+      today_path => "Aujourd'hui",
       agenda_path => "Agenda",
       agenda_month_path => "Agenda",
-      house_path => "Maison",
       plants_path => "Plantes",
       history_path => "Historique",
       settings_path => "Réglages",
@@ -38,7 +38,7 @@ RSpec.describe "Page titles", type: :request do
       edit_task_path(pruning) => "Modifier « Tailler »",
       task_path(pruning) => "Tailler",
       new_task_path => "Ajouter une tâche",
-      house_tasks_path => "Tâches de la maison",
+      house_tasks_path => "Maison",
       new_house_item_path => "Ajouter"
     }.each do |path, title|
       get path

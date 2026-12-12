@@ -1,16 +1,23 @@
-<%# The top of the agenda, week or month: its title, the household, the views selector and the red badge of what is
-    late. Locals: current (:week, :month). %>
-<%# As wide as the view: the whole width for the week, the month's narrower grid. %>
-<% width = "lg:max-w-4xl" if current == :month %>
-<div class="<%= class_names("flex items-baseline justify-between gap-3", width) %>">
-  <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t("agenda.title") %></h1>
-  <%# On a computer the household is at the foot of the sidebar, and this place holds "Ajouter une tâche". %>
-  <%= link_to @household.name, households_path,
-        class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline md:hidden" %>
-  <%= render "shared/add_task_button", return_to: request.fullpath %>
+<%# locals: (current:, title:, title_id:, previous:, following:, today:) %>
+<%# The top of the agenda, week or month: its banner with what is late, the views, then the period shown between the
+    previous and the following one. previous, following: [ path, label ]; today: the path of the current period, nil
+    when it is the one shown. Each replaces the page: in the Android app a new screen would stack on each switch. %>
+<% late = render("shared/late_badge", count: @late_count) %>
+<% page_banner(t("agenda.title"), actions: [ late, add_task_action(request.fullpath) ]) %>
+<%= render Ui::SegmentsComponent.new(label: t("agenda.views.label")) do |segments| %>
+  <% { week: agenda_path, month: agenda_month_path }.each do |view, path| %>
+    <% segments.with_segment(text: t("agenda.views.#{view}"), href: path, current: view == current,
+                             data: { turbo_action: "replace" }) %>
+  <% end %>
+<% end %>
+<div class="mt-4 mb-2 flex items-center gap-1">
+  <% path, label = previous %>
+  <%= render Ui::IconButtonComponent.new(icon: :chevron_left, label:, href: path, data: { turbo_action: "replace" }) %>
+  <h2 class="min-w-0 flex-1 text-center text-2xl leading-tight md:flex-none" id="<%= title_id %>"><%= title %></h2>
+  <% path, label = following %>
+  <%= render Ui::IconButtonComponent.new(icon: :chevron_right, label:, href: path, data: { turbo_action: "replace" }) %>
+  <% if today %>
+    <%= link_to t("agenda.today"), today, data: { turbo_action: "replace" },
+          class: "ml-1 inline-flex min-h-12 items-center font-extrabold underline underline-offset-4" %>
+  <% end %>
 </div>
-<div class="<%= class_names("mt-3 flex flex-wrap items-center justify-between gap-2", width) %>">
-  <%= render "shared/agenda_views", current: %>
-  <%= render "shared/late_badge", count: @late_count %>
-</div>
-<%= render "shared/add_task", return_to: request.fullpath %>

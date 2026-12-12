@@ -1,0 +1,8 @@
+<div class="grid grid-cols-3 gap-4">
+  <% [ [ :green, :monstera ], [ :pink, :cart ], [ :navy, :sliders ] ].each do |ink, drawing| %>
+    <%= render Ui::PosterComponent.new(ink:, drawing:, href: "#", label: "Plantes", class: "h-60") do %>
+      <h2 class="text-4xl tracking-tighter">Plantes</h2>
+      <p>2 plantes ont soif</p>
+    <% end %>
+  <% end %>
+</div>

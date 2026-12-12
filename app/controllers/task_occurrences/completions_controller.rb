@@ -25,7 +25,7 @@ module TaskOccurrences
         # Stopped task (archived plant): the completion leaves the log, no new occurrence is scheduled.
         t(occurrence.task.active? ? ".success" : ".success_stopped", title: occurrence.task.title)
       end
-      redirect_back_or_to root_path, notice:, status: :see_other
+      redirect_back_or_to today_path, notice:, status: :see_other
     end
 
     private

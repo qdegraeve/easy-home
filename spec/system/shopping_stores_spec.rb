@@ -10,7 +10,7 @@ RSpec.describe "Shopping list stores", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Courses")
+    open_section("Courses")
     expect(page).to have_css("h1", text: "Courses")
 
     click_on "Nouveau magasin"

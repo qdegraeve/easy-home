@@ -1,0 +1,10 @@
+<%# locals: (section:, poster:) %>
+<%= render Ui::PosterComponent.new(
+      ink: section.ink,
+      drawing: section.drawing,
+      drawing_class: "right-[-4%] bottom-[-25%] h-[85%] aspect-square",
+      **poster
+    ) do %>
+  <%= render "wall/title", section: %>
+  <p class="mt-1 max-w-[70%] truncate text-sm md:text-lg"><%= t(".what") %></p>
+<% end %>

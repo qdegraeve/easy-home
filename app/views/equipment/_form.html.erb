@@ -4,13 +4,13 @@
   <%= render "shared/errors", record: equipment %>
 
   <fieldset>
-    <legend class="text-sm font-semibold"><%= Equipment.human_attribute_name(:kind) %></legend>
-    <div class="mt-1 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+    <legend class="font-extrabold"><%= Equipment.human_attribute_name(:kind) %></legend>
+    <div class="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
       <% Catalogue.equipment_kinds.each do |kind| %>
         <label
-          class="flex min-h-14 items-center gap-2 rounded-xl border border-field bg-surface px-3 py-2
-                 has-[:checked]:border-action has-[:checked]:bg-action-soft
-                 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-action"
+          class="flex min-h-14 items-center gap-2 border-2 border-line px-3 py-2 font-extrabold
+                 has-[:checked]:bg-ink has-[:checked]:text-paper
+                 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2"
         >
           <%= f.radio_button :kind, kind.key, class: "sr-only", required: true %>
           <%= icon(kind.icon) %><span><%= kind.name %></span>
@@ -20,20 +20,20 @@
   </fieldset>
 
   <div>
-    <%= f.label :name, class: "block text-sm font-semibold" %>
+    <%= f.label :name, class: "block font-extrabold" %>
     <%= f.text_field :name, maxlength: 100, placeholder: t("equipment.form.name_placeholder"),
           aria: { describedby: "equipment-name-help" },
-          class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
-    <p id="equipment-name-help" class="mt-1 text-[13px] text-muted"><%= t("equipment.form.name_help") %></p>
+          class: "mt-1 w-full" %>
+    <p id="equipment-name-help" class="mt-1 text-[15px] text-muted"><%= t("equipment.form.name_help") %></p>
   </div>
 
   <details class="group/fold" <%= "open" if equipment.notes.present? || equipment.errors.include?(:notes) %>>
-    <summary class="<%= summary_class %> text-sm"><%= t("equipment.form.more") %><%= summary_chevron %></summary>
+    <summary class="<%= summary_class %>"><%= t("equipment.form.more") %><%= summary_chevron %></summary>
     <div class="mt-2">
-      <%= f.label :notes, class: "block text-sm font-semibold" %>
+      <%= f.label :notes, class: "block font-extrabold" %>
       <%= f.text_area :notes, rows: 5, maxlength: Equipment::NOTES_MAX,
             placeholder: t("equipment.form.notes_placeholder"),
-            class: "mt-1 w-full rounded-xl border border-field bg-surface px-3 py-3" %>
+            class: "mt-1 w-full" %>
     </div>
   </details>
 

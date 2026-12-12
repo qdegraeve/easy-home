@@ -96,8 +96,8 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_day_path("2026-12-17")
 
       expect(rows(response.parsed_body, "day-planned")).to eq([ "Changer les draps Prévu si fait à temps" ])
-      icons = response.parsed_body.css("section[aria-labelledby=day-planned] li span.size-10 svg")
-      expect(icons.map { |icon| icon["data-icon"] }).to eq(%w[house])
+      tiles = response.parsed_body.css("section[aria-labelledby=day-planned] li span[data-ink]")
+      expect(tiles.map { |tile| tile["data-ink"] }).to eq([ "lilac" ])
     end
 
     it "only says what is planned on a day ahead, without Fait: it may have been done early today" do
@@ -131,7 +131,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_day_path("2026-12-24")
 
       page = response.parsed_body
-      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path(week: "2026-12-24"))
+      expect(page.at_css("header a")["href"]).to eq(agenda_path(week: "2026-12-24"))
       expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
     end
 
@@ -172,7 +172,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       get agenda_late_path
 
       page = response.parsed_body
-      expect(page.at_css("main a", text: "← Agenda")["href"]).to eq(agenda_path)
+      expect(page.at_css("header a")["href"]).to eq(agenda_path)
       expect(page.at_css("nav[aria-label=Sections] a[aria-current=true]").text.squish).to eq("Agenda")
     end
 
@@ -185,7 +185,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
     end
   end
 
-  describe "in the dialog over the agenda (a computer)" do
+  describe "in the dialog over the agenda" do
     let(:frame) do
       { "Turbo-Frame" => "modal", "Referer" => "http://www.example.com#{agenda_month_path(month: '2026-12')}" }
     end
@@ -213,7 +213,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
 
       page = response.parsed_body
       expect(page.css("turbo-frame#modal").size).to eq(1) # the one of the layout, empty
-      expect(page.at_css("main a[href='#{agenda_path}']").text).to eq("← Agenda")
+      expect(page.at_css("header a[href='#{agenda_path}']").text.squish).to eq("← Agenda")
       expect(page.at_css("main button[aria-label=Fermer]")).to be_nil
     end
 
@@ -224,14 +224,14 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(response.parsed_body.at_css("input[name=return_to]")["value"]).to eq(agenda_late_path)
     end
 
-    it "is never a dialog in the Android app: no dialog, no link to it" do
+    it "is the same sheet in the Android app, rather than a screen of its own" do
       app = { "User-Agent" => "Mozilla/5.0 (Linux; Android 17) Hotwire Native Android; Turbo Native Android" }
 
       get agenda_month_path, headers: app
 
       page = response.parsed_body
-      expect(page.at_css("dialog#modal-dialog")).to be_nil
-      expect(page.css("[data-controller~=modal-link]")).to be_empty
+      expect(page.at_css("dialog#modal-dialog")).to be_present
+      expect(page.at_css("table a")["data-turbo-frame"]).to eq("modal")
     end
   end
 end

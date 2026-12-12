@@ -1,0 +1,21 @@
+<%# locals: (task:) %>
+<%# The bar of the sheet of an equipment: its next task, and the button to do it. %>
+<% occurrence = task.pending_occurrence %>
+<section aria-labelledby="next-task" class="min-w-0 flex-1 basis-44 md:flex-none">
+  <h2 id="next-task" class="text-xl leading-tight font-extrabold tracking-normal"><%= task.title %></h2>
+  <p>
+    <span class="<%= class_names("bg-danger px-1.5 text-white": occurrence.due_at.to_date < Time.zone.today) %>">
+      <%= render DueLabelComponent.new(due_at: occurrence.due_at, plain: true) %></span>
+    · <%= rhythm_label(task) %>
+  </p>
+</section>
+<% if can_do_tasks?(task.household_id) %>
+  <%= render Ui::ButtonComponent.new(
+    variant: occurrence.due_by? ? :on_ink : :outline,
+    href: task_occurrence_completion_path(occurrence),
+    method: :post,
+    aria: { label: t("today_poster_component.done_label", title: task.title) }
+  ) do %>
+    <%= icon(:check) %><%= t("today_poster_component.done") %>
+  <% end %>
+<% end %>

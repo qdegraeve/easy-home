@@ -17,7 +17,7 @@ RSpec.describe "Shopping list in columns on a computer", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Courses")
+    open_section("Courses")
     expect(page).to have_no_css("nav[aria-label=Magasins]")
 
     within("section[aria-labelledby=store-#{pharmacy.id}]") do
@@ -32,5 +32,12 @@ RSpec.describe "Shopping list in columns on a computer", type: :system do
     within("#basket") { expect(page).to have_button("Remettre « Lait » dans la liste") }
     expect(page).to have_no_button("Panier : 1 article")
     expect(page).to have_no_css("section[aria-labelledby=store-#{leclerc.id}] li", text: "Lait")
+
+    # The proposals open right under the field they complete.
+    find_field("Ajouter un article…").send_keys("doli")
+    proposals = find("[role=listbox]").rect
+    field = find_field("Ajouter un article…").rect
+    expect(proposals["y"]).to be_within(20).of(field["y"] + field["height"])
+    expect(proposals["x"]).to eq(field["x"])
   end
 end

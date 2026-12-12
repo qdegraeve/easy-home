@@ -21,7 +21,7 @@ module TaskOccurrences
       result = Tasks::CancelMany.new.call(occurrences: find_occurrences)
 
       notice = result.success? ? t(".success", count: result.value!.size) : t(".nothing_cancelled")
-      redirect_back_or_to root_path, notice:, status: :see_other
+      redirect_back_or_to today_path, notice:, status: :see_other
     end
 
     private
@@ -32,7 +32,7 @@ module TaskOccurrences
     end
 
     def back_path
-      helpers.safe_return_path(params[:return_to]) || root_path
+      helpers.safe_return_path(params[:return_to]) || today_path
     end
 
     def completed_notice(done)

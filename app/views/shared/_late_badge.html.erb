@@ -1,9 +1,9 @@
 <%# "3 en retard", red, at the top of the agenda: it opens what is late (AgendaLateController), a modal in the Android
     app. Nothing when nothing is late. Locals: count. %>
 <% if count.positive? %>
-  <%= link_to agenda_late_path, id: "late-badge", data: modal_link_data,
-        class: "inline-flex min-h-11 items-center gap-1 rounded-full bg-alert px-3 text-sm font-semibold " \
-               "text-white" do %>
-    <%= icon(:triangle_alert, size: 16) %><%= t("agenda.late_badge", count:) %>
+  <%= render Ui::ButtonComponent.new(variant: :danger, href: agenda_late_path, id: "late-badge",
+                                     data: modal_link_data) do %>
+    <%# The number alone on a narrow phone, the words still read by a screen reader. %>
+    <span><%= count %> <span class="max-[399px]:sr-only"><%= t("agenda.late") %></span></span>
   <% end %>
 <% end %>

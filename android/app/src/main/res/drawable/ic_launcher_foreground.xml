@@ -1,21 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Easy Home mark (docs/maquettes/v2/logo.html): a roof and a check, "the house, done". 64-unit logo grid scaled
-     into the 66dp safe zone of the 108dp adaptive icon canvas. -->
+<!-- The icon of the app (ADR 0027), as a poster: a yellow house, its pink print a little off, a check. The same as
+     public/icon.svg, in the 66dp safe zone of the 108dp adaptive icon canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:strokeColor="#F6F4EF"
-        android:strokeWidth="5.67"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M36.47,52.97 L54.00,35.44 L71.53,52.97" />
-    <path
-        android:strokeColor="#F6F4EF"
-        android:strokeWidth="5.67"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M43.69,63.28 L50.39,69.98 L65.34,55.03" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.88"
+        android:scaleY="0.88"
+        android:translateX="1">
+        <path
+            android:fillColor="#FF48B0"
+            android:pathData="M50,30 L80,56 H73 V83 H27 V56 H20 Z" />
+        <path
+            android:fillColor="#FFE100"
+            android:pathData="M54,27 L84,53 H77 V80 H31 V53 H24 Z" />
+        <path
+            android:strokeColor="#16247A"
+            android:strokeWidth="7.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M42.5,63 L51,71.5 L66.5,55" />
+    </group>
 </vector>

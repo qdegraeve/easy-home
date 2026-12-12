@@ -21,7 +21,7 @@ RSpec.describe "Task completions", type: :request do
     salt
     sign_in(user)
 
-    get root_path
+    get today_path
     expect(response.parsed_body.at_css("section[aria-labelledby=on-demand]").text.squish)
       .to include("Remettre du sel")
     get equipment_path(equipment)

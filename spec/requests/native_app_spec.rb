@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# In the Android app (Hotwire Native user agent), the native top bar replaces the web header and the "← …" links.
+# In the Android app (Hotwire Native user agent), the pages are the whole screen: nothing native around them (ADR 0014).
 RSpec.describe "Pages in the Android app", type: :request do
   let(:user) { create(:user, :with_household) }
   let(:plant) { create(:plant, :watered, household: user.households.sole, name: "Citronnier") }
@@ -8,41 +8,27 @@ RSpec.describe "Pages in the Android app", type: :request do
 
   before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
-  it "hides the web header in the app, whose native top bar has the settings (WebFragment)" do
-    get root_path, headers: in_app
-
-    page = response.parsed_body
-    expect(page.at_css("header")).to be_nil
-    expect(page.at_css("a[href='#{settings_path}']")).to be_nil
-  end
-
-  it "keeps the web header, with the settings, in the browser" do
-    get root_path
-
-    page = response.parsed_body
-    expect(page.at_css("header a[aria-label='Réglages']")["href"]).to eq(settings_path)
-    expect(page.at_css("main a[aria-label='Réglages']")).to be_nil
-  end
-
-  it "hides the back links in the app only" do
+  it "shows the same banner in the app as in a browser: the wall, the way back" do
     pages = {
+      today_path => "Le mur",
       plant_path(plant) => "← Plantes",
-      new_plant_path => "← Plantes",
       edit_plant_path(plant) => "← Citronnier",
-      plants_path => "← Maison",
-      new_plant_task_path(plant) => "← Citronnier",
-      edit_notification_settings_path => "← Réglages",
-      edit_household_path(user.households.sole) => "← Réglages",
-      locations_path => "← Plantes"
+      edit_notification_settings_path => "← Réglages"
     }
 
-    pages.each do |path, back_link|
+    pages.each do |path, label|
       get path, headers: in_app
-      expect(response.body).not_to include(back_link), path
-
-      get path
-      expect(response.body).to include(back_link), path
+      expect(response.body).to include(label), path
     end
+  end
+
+  # The back gesture of the phone (BackComponent), which knows where the page was opened from.
+  it "lets the app handle the way back" do
+    get plant_path(plant), headers: in_app
+
+    back = response.parsed_body.at_css("header a[title='← Plantes']")
+    expect(back["data-controller"]).to eq("bridge--back back")
+    expect(back["data-action"]).to eq("bridge--back#back back#back")
   end
 
   it "shows the account links on the first household form, the only page of a user without household" do
@@ -52,14 +38,6 @@ RSpec.describe "Pages in the Android app", type: :request do
     get new_household_path, headers: in_app
 
     expect(response.parsed_body.at_css("nav[aria-label=Compte]").text).to include("Notifications", "Se déconnecter")
-  end
-
-  it "leaves the tabs to the app, which has native ones, and keeps the web tab bar in the browser" do
-    get plant_path(plant), headers: in_app
-    expect(response.parsed_body.at_css("nav[aria-label=Sections]")).to be_nil
-
-    get plant_path(plant)
-    expect(response.parsed_body.at_css("nav[aria-label=Sections]")).to be_present
   end
 
   it "deletes a plant in place of its page, so that \"back\" never shows it again in the app" do

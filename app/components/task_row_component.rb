@@ -5,7 +5,7 @@
 #
 #   render TaskRowComponent.new(occurrence:, title: "Citronnier", href: plant_path(plant), detail: "Arrosage")
 #   => Citronnier / Arrosage · demain
-class TaskRowComponent < ViewComponent::Base
+class TaskRowComponent < ApplicationComponent
   renders_one :actions
 
   def initialize(occurrence:, title:, detail: nil, href: nil, done_today: false, postpone: false)

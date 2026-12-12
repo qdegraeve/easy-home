@@ -1,34 +1,32 @@
-<%= render ListGroupComponent.new(title:, id:) do |group| %>
+<%= render Ui::GroupComponent.new(title:, id:) do |group| %>
   <% critical.each do |occurrence| %>
     <% group.with_row { render(row(occurrence)) } %>
   <% end %>
   <% if waterings.any? %>
     <% group.with_row do %>
-      <div class="flex items-center gap-3 px-3 py-2">
-        <%= helpers.domain_tile(:droplet, :plants) %>
-        <%= link_to today_watering_path(ids: waterings.map(&:id), return_to:),
-              class: "flex min-h-11 min-w-0 flex-1 flex-col justify-center py-1" do %>
-          <span class="font-medium">
-            <%= t(".water") %>
-            <span class="ml-1 rounded-full bg-subtle px-2 text-sm text-muted"><%= waterings.size %></span>
-          </span>
-          <span class="text-sm text-muted"><%= watering_places %></span>
+      <%= render Ui::RowComponent.new(
+        detail: watering_places,
+        href: today_watering_path(ids: waterings.map(&:id), return_to:)
+      ) do |row| %>
+        <% row.with_tile { render Ui::TileComponent.new(ink: :green, text: t(".water")) } %>
+        <% row.with_title_content do %>
+          <%= t(".water") %>
+          <span class="ml-1 rounded-full bg-subtle px-2 text-[15px]"><%= waterings.size %></span>
         <% end %>
         <% if can_water_all? %>
-          <%= button_to(
-            task_occurrences_batch_completion_path,
-            params: { occurrence_ids: waterings.map(&:id), return_to: },
-            aria: { label: t(".water_all", count: waterings.size) },
-            class: helpers.done_button_class
-          ) do %>
-            <%= helpers.icon(:check, size: 22) %>
+          <% row.with_action do %>
+            <%= render CompleteButtonComponent.new(
+              url: task_occurrences_batch_completion_path,
+              params: { occurrence_ids: waterings.map(&:id), return_to: },
+              label: t(".water_all", count: waterings.size)
+            ) %>
           <% end %>
         <% end %>
-      </div>
+      <% end %>
     <% end %>
   <% end %>
   <% others.each do |occurrence| %>
     <% group.with_row { render(row(occurrence)) } %>
   <% end %>
-  <% if empty %><%= render EmptyStateComponent.new(text: empty) %><% end %>
+  <% if empty %><%= render Ui::EmptyStateComponent.new(text: empty) %><% end %>
 <% end %>

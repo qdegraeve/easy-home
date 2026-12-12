@@ -1,7 +1,7 @@
 <%# Editing the text of a comment, in place in its thread (the Turbo Frame of CommentComponent), or as a page of its
     own when opened directly. "Annuler" and saving bring the comment back in the frame. %>
-<div class="mx-auto max-w-2xl">
-  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(t(".title")) %>
   <%= turbo_frame_tag @comment do %>
     <%= form_with model: @comment, namespace: dom_id(@comment), class: "space-y-2 px-3 py-3",
                   data: { turbo_frame: dom_id(@comment) } do |f| %>
@@ -9,7 +9,7 @@
       <%= hidden_field_tag :return_to, @return_to, id: nil %>
       <%= f.label :body, t(".body"), class: "sr-only" %>
       <%= f.text_area :body, rows: 3, maxlength: Comment::BODY_MAX, required: true, autofocus: true,
-            class: "block w-full rounded-xl border border-field bg-surface px-3 py-3 text-sm" %>
+            class: "block w-full text-sm" %>
       <div class="flex items-center justify-end gap-2">
         <%= link_to t(".cancel"), @return_to, data: { turbo_frame: dom_id(@comment) },
               class: button_class(:tertiary) %>

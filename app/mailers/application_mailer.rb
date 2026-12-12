@@ -5,4 +5,5 @@ class ApplicationMailer < ActionMailer::Base
 
   default from: -> { ENV.fetch("MAIL_FROM", DEFAULT_FROM) }
   layout "mailer"
+  helper MailerHelper
 end

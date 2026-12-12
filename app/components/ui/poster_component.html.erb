@@ -1,0 +1,23 @@
+<%= tag.section(
+      class: class_names("poster group/poster relative isolate overflow-hidden border border-(--ink-edge)",
+                         "bg-(--ink-background) p-3.5 font-extrabold text-(--ink-text) md:p-5", css_class),
+      data: { ink: },
+      **attributes
+    ) do %>
+  <% if drawing.any? %>
+    <div class="<%= class_names("pointer-events-none absolute -z-10 transition-transform duration-300",
+                                "group-hover/poster:-rotate-6", drawing_class) %>">
+      <%# Printed twice, the second pass a little off, as a riso print. %>
+      <%= render Ui::DrawingComponent.new(
+        **drawing,
+        class: "poster-ghost absolute inset-0 translate-x-[-4%] translate-y-[3%]"
+      ) %>
+      <%= render Ui::DrawingComponent.new(**drawing, class: "relative w-full") %>
+    </div>
+  <% end %>
+  <%= content %>
+  <% if href %>
+    <%= link_to "", href, aria: { label: }, class: "absolute inset-0 focus-visible:-outline-offset-8" %>
+  <% end %>
+  <%= actions %>
+<% end %>

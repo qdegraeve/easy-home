@@ -1,25 +1,24 @@
-<div class="mx-auto max-w-sm">
-  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-  <p class="mt-1 text-sm text-muted"><%= t(".intro") %></p>
+<% sheet_head(
+     t(".title"),
+     back: ([ t(".back"), households_path ] if current_household),
+     ink: :sky,
+     drawing: :house,
+     subtitle: t(".intro")
+   ) %>
 
-  <%= form_with model: @household, class: "mt-6 space-y-4" do |form| %>
-    <% if @household.errors.any? %>
-      <ul role="alert" class="rounded-xl bg-alert-soft px-4 py-3 text-sm text-alert">
-        <% @household.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    <% end %>
+<div class="mx-auto max-w-sm md:mx-0">
+  <%= form_with model: @household, class: "space-y-4" do |form| %>
+    <%= render "shared/errors", record: @household %>
 
-    <%= form.label :name, class: "block text-sm font-semibold" %>
+    <%= form.label :name, class: "block font-extrabold" %>
     <%= form.text_field(
       :name,
       required: true,
       autofocus: true,
       placeholder: t(".name_placeholder"),
-      class: "w-full rounded-xl border border-field bg-surface px-3 py-3"
+      class: "w-full"
     ) %>
-    <%= form.submit t(".submit"), class: "w-full rounded-full bg-action py-3 font-semibold text-white" %>
+    <%= form.submit t(".submit"), class: button_class(:primary, block: true) %>
   <% end %>
 </div>
 

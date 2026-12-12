@@ -10,7 +10,7 @@
   <%= f.label :body, t("comments.form.body"), class: "sr-only" %>
   <%= f.text_area :body, rows: 2, maxlength: Comment::BODY_MAX, required: true,
         placeholder: t("comments.form.placeholder"),
-        class: "block w-full rounded-xl border border-field bg-surface px-3 py-3 text-sm" %>
+        class: "block w-full" %>
   <%= f.label :photo, t("comments.form.photo"), class: "sr-only" %>
   <%# Hidden from screen readers too: the button below is the way to choose. %>
   <%= f.file_field :photo, accept: "image/*", class: "sr-only", tabindex: -1, aria: { hidden: true },
@@ -20,7 +20,7 @@
           data: { action: "photo-picker#choose", photo_picker_target: "button" } do %>
       <%= icon(:camera, size: 18) %><span class="ml-1"><%= t("comments.form.add_photo") %></span>
     <% end %>
-    <span class="min-w-0 flex-1 truncate text-[13px] text-muted" aria-live="polite"
+    <span class="min-w-0 flex-1 truncate text-[15px] text-muted" aria-live="polite"
           data-photo-picker-target="name"></span>
     <%= f.button type: "submit", class: "#{button_class(:primary)} shrink-0" do %>
       <%= t("comments.form.submit") %>
@@ -28,6 +28,6 @@
   </div>
   <%# A browser never fills a file field again: after a refused comment, the photo has to be chosen again. %>
   <% if form.photo.present? %>
-    <p class="text-sm font-semibold text-warn"><%= t("comments.form.photo_again") %></p>
+    <p class="font-extrabold text-warn"><%= t("comments.form.photo_again") %></p>
   <% end %>
 <% end %>

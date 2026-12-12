@@ -1,0 +1,17 @@
+<%# locals: (section:, poster:) %>
+<% late = @due.find { |occurrence| occurrence.task.subject.is_a?(Equipment) && occurrence.due_at.to_date < @today } %>
+<%= render Ui::PosterComponent.new(
+      ink: section.ink,
+      drawing: section.drawing,
+      drawing_class: "right-[-4%] bottom-[-18%] h-[85%] aspect-square",
+      **poster
+    ) do %>
+  <%= render "wall/title", section: %>
+  <% if late %>
+    <p class="mt-1 inline-block max-w-full truncate bg-danger px-2 text-sm text-white md:text-lg">
+      <%= late.task.subject.name %>
+    </p>
+  <% else %>
+    <p class="mt-1 text-sm md:text-lg"><%= t(".fine") %></p>
+  <% end %>
+<% end %>

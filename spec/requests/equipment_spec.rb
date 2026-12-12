@@ -47,7 +47,11 @@ RSpec.describe "Equipment", type: :request do
 
     follow_redirect!
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Tous les mois · aujourd'hui")
-    get root_path
+    # The next one in the bar of the sheet, to be done at once.
+    expect(response.parsed_body.at_css("section[aria-labelledby=next-task]").text.squish)
+      .to eq("Nettoyer le filtre aujourd'hui · Tous les mois")
+    expect(response.parsed_body.at_css("button[aria-label=\"C'est fait : Nettoyer le filtre\"]")).to be_present
+    get today_path
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · aujourd'hui")
 
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
@@ -55,14 +59,23 @@ RSpec.describe "Equipment", type: :request do
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par toi")
   end
 
-  it "lists the equipment of the household on Maison and on its page, not another household's" do
+  it "draws the tabs and the blocks of the open one in the sky of the equipment, lighter from one tab to the next" do
+    equipment = create(:equipment, household:, kind: "dishwasher", name: "Lave-vaisselle")
+    sign_in(user)
+
+    get equipment_path(equipment, tab: "comments")
+
+    tabs = response.parsed_body.css("nav[aria-label=\"Parties de l'équipement\"] a")
+    expect(tabs.map { |tab| [ tab["data-ink"], tab["data-shade"] ] })
+      .to eq([ [ "sky", nil ], [ "sky", "1" ], [ "sky", "2" ], [ "sky", "3" ] ])
+  end
+
+  it "lists the equipment of the household not another household's" do
     pool = create(:equipment, household:, name: "Piscine")
     Tasks::Add.new.call(subject: pool, params: { title: "pH", due_on: "2026-11-19" })
     create(:equipment, name: "Voisin")
     sign_in(user)
 
-    get house_path
-    expect(response.parsed_body.text.squish).to include("Équipements 1 équipement")
     get equipment_index_path
     expect(response.parsed_body.text.squish).to include("Piscine Lave-vaisselle · dans 3 j")
     expect(response.body).not_to include("Voisin")
@@ -104,7 +117,7 @@ RSpec.describe "Equipment", type: :request do
     Tasks::Add.new.call(subject: equipment, params: { title: "Ramoner", due_on: "2026-11-16" })
     sign_in(user)
 
-    get root_path
+    get today_path
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.text.squish).to include("Ramoner Vieux poêle · aujourd'hui")
     get equipment_index_path

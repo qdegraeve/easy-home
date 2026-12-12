@@ -2,13 +2,15 @@
 # labels from I18n).
 # Calm by design (UX review): a late task is not shown in red, it is still in the list of today. Red is kept for the
 # tasks that must not be missed (critical), on their day and once late.
-class DueLabelComponent < ViewComponent::Base
+class DueLabelComponent < ApplicationComponent
   # From two months on, the date reads in months ("dans 3 mois"), then in years ("dans 2 ans").
   LONG_DAYS = 60
 
-  def initialize(due_at:, critical: false)
+  # plain: without any tone, on a poster, which has its own.
+  def initialize(due_at:, critical: false, plain: false)
     @days = (due_at.to_date - Time.zone.today).to_i
     @critical = critical
+    @plain = plain
   end
 
   def call
@@ -20,9 +22,10 @@ class DueLabelComponent < ViewComponent::Base
   attr_reader :days, :critical
 
   def tone
-    return "font-semibold text-alert" if critical && days <= 0
+    return if @plain
+    return "font-extrabold text-alert" if critical && days <= 0
 
-    "font-semibold text-ink" if days.zero?
+    "font-extrabold text-ink" if days.zero?
   end
 
   def label

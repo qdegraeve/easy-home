@@ -126,8 +126,13 @@ RSpec.describe "Members", type: :request do
     manager.update!(name: "Quentin")
     sign_in(member)
 
+    create(:household_member, household:, role: :guest, user: create(:user, name: "Alice"))
+
     get members_path
-    expect(response.parsed_body.text.squish).to include("Léa (toi)", "Quentin Gestionnaire")
+    expect(response.parsed_body.text.squish).to include("Membres · 3", "Léa (toi)", "Quentin Gestionnaire")
+    rows = response.parsed_body.css("section[aria-labelledby=members] li").map { |row| row.text.squish }
+    expect(rows).to match([ a_string_including("Quentin Gestionnaire"), a_string_including("Léa (toi) Membre"),
+                            a_string_including("Alice Invité") ])
     expect(response.body).not_to include(new_member_path)
 
     invite

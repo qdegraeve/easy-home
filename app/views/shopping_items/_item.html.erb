@@ -12,17 +12,17 @@
 <div
   id="<%= dom_id(item) %>"
   data-name="<%= item.name %>"
-  class="group/row flex min-h-14 flex-wrap items-center gap-x-1 px-1 py-1"
+  class="group/row flex min-h-14 flex-wrap items-center gap-x-1 py-1"
 >
   <% unless in_basket %>
     <%= render "shopping_items/check", item: %>
   <% end %>
   <div class="min-w-0 flex-1">
     <%= link_to item.name, edit_shopping_item_path(item), aria: { label: t(".edit_label", name: item.name) },
-          class: "block py-1 pl-1 font-medium group-has-[[aria-pressed=true]]/row:text-muted
+          class: "block py-1 pl-1 text-lg leading-tight font-extrabold group-has-[[aria-pressed=true]]/row:text-muted
                   group-has-[[aria-pressed=true]]/row:line-through" %>
     <% if item.added_by && item.added_by != Current.user %>
-      <p class="pl-1 text-xs text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
+      <p class="pl-1 text-[15px] text-muted"><%= t(".added_by", name: item.added_by.display_name) %></p>
     <% end %>
   </div>
   <%= form_with url: shopping_item_quantity_path(item), method: :patch, class: "shrink-0",
@@ -31,16 +31,15 @@
           enterkeyhint: "done", placeholder: t(".quantity_placeholder"),
           aria: { label: t(".quantity_label", name: item.name) },
           data: { action: "change->background-submit#submitChanged" },
-          class: "h-10 w-20 rounded-lg border border-transparent bg-transparent px-2 text-center text-sm text-muted
-                  placeholder:text-field lg:w-16 hover:border-line focus:border-field focus:bg-paper focus:text-ink
-                  group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
+          class: "w-20 border-transparent bg-transparent px-2 text-center hover:border-line focus:border-field
+                  focus:bg-sheet lg:w-16 group-has-[[aria-pressed=true]]/row:placeholder:text-transparent" %>
   <% end %>
   <% if in_basket %>
     <%= render "shopping_items/put_back", item: %>
   <% end %>
   <%= button_to shopping_item_path(item), method: :delete, aria: { label: t(".remove_label", name: item.name) },
         form: { class: "shrink-0", data: { background_submit_remove: true } },
-        class: "-mr-2 grid size-11 place-items-center rounded-full text-muted hover:bg-subtle hover:text-ink" do %>
+        class: "-mr-2 grid size-12 place-items-center rounded-full hover:bg-subtle" do %>
     <%= icon(:trash_2, size: 20) %>
   <% end %>
 </div>

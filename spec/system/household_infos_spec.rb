@@ -10,8 +10,7 @@ RSpec.describe "Practical information", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    open_house
-    click_on "Ajouter"
+    open_add_menu
     click_on "Une info pratique"
     click_on "Wi-Fi"
     fill_in "Réseau", with: "Maison-Test"

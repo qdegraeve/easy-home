@@ -1,13 +1,15 @@
 require "rails_helper"
 
-# Critical journey: in the Android app (Hotwire Native user agent), the web header and the screen title are hidden;
-# the settings, sign out included, open from the native top bar (see docs/tests.md).
+# Critical journey: in the Android app (Hotwire Native user agent), the pages are the whole screen, the wall leads
+# everywhere (see docs/tests.md).
 RSpec.describe "In the Android app", type: :system do
+  include ActiveSupport::Testing::TimeHelpers
+
   before do
     page.driver.add_headers("User-Agent" => "Mozilla/5.0 (Linux; Android 17) Hotwire Native Android")
   end
 
-  it "reaches the notification settings then signs out through the settings, without the web header" do
+  it "reaches the notification settings then signs out, from the wall" do
     create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
 
     visit root_path
@@ -15,52 +17,43 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    expect(page).to have_css("h1", text: "Aujourd'hui")
-    expect(page).to have_no_css("header")
-    # The top bar of the app shows the title: the page keeps it for screen readers only (1 px wide).
-    expect(page.evaluate_script("document.querySelector('h1').getBoundingClientRect().width")).to be <= 1
-
-    # The settings button is native (top bar of the app): the page it opens.
-    visit settings_path
+    expect(page).to have_css("#wall")
+    open_section("Réglages")
     click_on "Notifications"
     expect(page).to have_css("h1", text: "Notifications")
-    expect(page).to have_no_link("← Accueil")
-
-    visit settings_path
+    click_on "← Réglages"
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
     expect(page).to have_button("Se connecter")
   end
 
-  # The native side of the bridge components (floating button, "⋮" menu), played by the page: it records what the
-  # page sends and answers like the app would.
-  FAKE_APP = <<~JS.freeze
-    window.appMessages = window.appMessages || []
-    window.HotwireNative.web.setAdapter({
-      platform: "android",
-      supportedComponents: ["button", "menu"],
-      supportsComponent(component) { return this.supportedComponents.includes(component) },
-      receive(message) { window.appMessages.push(message) }
-    })
-  JS
+  it "opens a day of the week and of the month in a sheet risen over the agenda, which stays in place" do
+    travel_to(Time.zone.parse("2026-11-18 10:00")) do
+      user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+      task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
+                           recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-18" })
+      task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
 
-  def menu_titles
-    page.evaluate_script(<<~JS)
-      window.appMessages.filter((message) => message.component == "menu").at(-1).data.items.map((item) => item.title)
-    JS
+      visit root_path
+      fill_in "Ton adresse e-mail", with: "quentin@example.com"
+      fill_in "Ton mot de passe", with: "passwordpassword"
+      click_on "Se connecter"
+      visit agenda_path
+      find("a#day-2026-11-18").click
+      within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+      expect(page).to have_current_path(agenda_path)
+      within("dialog#modal-dialog[open]") { click_on "Fermer" }
+      expect(page).to have_no_css("dialog#modal-dialog[open]")
+
+      visit agenda_month_path
+      find("a#day-2026-11-18").click
+      within("dialog#modal-dialog[open]") { expect(page).to have_content("Purger les radiateurs") }
+      expect(page).to have_current_path(agenda_month_path)
+    end
   end
 
-  def choose_in_menu(title)
-    page.execute_script(<<~JS)
-      const message = window.appMessages.filter((message) => message.component == "menu").at(-1)
-      const item = message.data.items.find((item) => item.title == #{title.to_json})
-      window.HotwireNative.web.receive({ ...message, data: { selectedIndex: item.index } })
-    JS
-  end
-
-  it "moves the plant actions to the native menu, kept in step with the page, and asks before acting" do
-    page.driver.add_headers("User-Agent" => "Mozilla/5.0 Hotwire Native Android; bridge-components: [button menu]")
+  it "keeps the actions of a plant in the page, as in a browser" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     plant = create(:plant, :watered, household: user.households.sole, name: "Basilic")
 
@@ -69,55 +62,18 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit plant_path(plant)
-    page.execute_script(FAKE_APP)
-
-    expect(page).to have_no_button("Archiver") # shown by the app, not in the page
-    expect(menu_titles).to eq([ "Modifier", "Archiver", "Supprimer" ])
-
-    choose_in_menu("Archiver")
+    click_on "Modifier"
+    click_on "Archiver"
     within("dialog", text: "Les rappels s'arrêtent") { click_on "Archiver" }
     expect(page).to have_content("Plante « Basilic » archivée.")
-    # The page was refreshed in place: the menu now offers to restore, never the former "Archiver".
-    expect(page).to have_css("#plant-actions-archived", visible: :hidden)
-    page.document.synchronize { raise Capybara::ExpectationNotMet unless menu_titles.include?("Restaurer") }
-    expect(menu_titles).to eq([ "Modifier", "Restaurer", "Supprimer" ])
+    expect(page).to have_button("Restaurer")
 
-    choose_in_menu("Supprimer")
+    click_on "Supprimer"
     within("dialog", text: "Supprimer définitivement") { click_on "Supprimer" }
     expect(page).to have_content("Plante « Basilic » supprimée.")
   end
 
-  it "shows the native Tâche and Analyse buttons on the care tab, and opens the task form from the first" do
-    page.driver.add_headers("User-Agent" => "Mozilla/5.0 Hotwire Native Android; bridge-components: [button menu]")
-    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
-    plant = create(:plant, :watered, household: user.households.sole, name: "Basilic")
-    create(:photo, plant:)
-
-    visit root_path
-    fill_in "Ton adresse e-mail", with: "quentin@example.com"
-    fill_in "Ton mot de passe", with: "passwordpassword"
-    click_on "Se connecter"
-    visit plant_path(plant)
-    page.execute_script(FAKE_APP)
-
-    expect(page).to have_no_link("Ajouter une tâche") # shown by the app, not in the page
-    buttons = page.evaluate_script(<<~JS)
-      window.appMessages.filter((message) => message.component == "button").map((message) => message.data)
-    JS
-    expect(buttons).to contain_exactly(
-      include("label" => "Tâche", "order" => 1),
-      include("label" => "Analyse", "order" => 2)
-    )
-
-    page.execute_script(<<~JS)
-      const message = window.appMessages.find((message) => message.data.label == "Tâche")
-      window.HotwireNative.web.receive({ ...message, data: {} })
-    JS
-    expect(page).to have_css("h1", text: "Ajouter une tâche")
-  end
-
   it "keeps the date, cover and delete actions of a photo in sight under it, and still asks before deleting" do
-    page.driver.add_headers("User-Agent" => "Mozilla/5.0 Hotwire Native Android; bridge-components: [button menu]")
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     plant = create(:plant, :watered, household: user.households.sole, name: "Basilic")
     photo = create(:photo, plant:)
@@ -127,9 +83,6 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
     visit plant_photo_path(plant, photo)
-    page.execute_script(FAKE_APP)
-
-    # Icons in the page, not in the "⋮" menu of the app.
     expect(page).to have_link("Modifier la date")
     click_on "Utiliser comme photo de couverture"
     expect(page).to have_content("Photo de couverture choisie.")
@@ -165,7 +118,7 @@ RSpec.describe "In the Android app", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     visit edit_notification_settings_path
     page.execute_script(FAKE_PUSH_APP)
 
@@ -185,10 +138,13 @@ RSpec.describe "In the Android app", type: :system do
     visit settings_path
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
+    # The page itself, not the copy Turbo may show first: what is typed in it would be lost.
+    expect(page).to have_button("Se connecter")
+    expect(page).to have_no_css("html[data-turbo-preview], html[aria-busy]")
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
     page.execute_script("window.pushAllowed = true")
     page.execute_script(FAKE_PUSH_APP)
     page.document.synchronize { raise Capybara::ExpectationNotMet unless ApplicationPushDevice.count == 1 }

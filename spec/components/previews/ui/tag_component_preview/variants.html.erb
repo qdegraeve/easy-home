@@ -1,0 +1,10 @@
+<div class="grid max-w-40 gap-2">
+  <% Ui::Inks::NAMES.each do |ink| %>
+    <%= render(Ui::TagComponent.new(ink:)) { "Sortir la poubelle jaune" } %>
+  <% end %>
+  <%= render(Ui::TagComponent.new(ink: :pink)) { "Vérifier les joints de la cuisine et de la salle de bain. " * 3 } %>
+  <%= render(Ui::TagComponent.new(ink: :lilac, size: :sm)) { "Sortir la poubelle jaune" } %>
+  <% [ :probable, :late, :done ].each do |state| %>
+    <%= render(Ui::TagComponent.new(state:)) { "Mettre du chlore" } %>
+  <% end %>
+</div>

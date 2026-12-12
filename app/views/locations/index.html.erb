@@ -1,18 +1,15 @@
-<div class="mx-auto max-w-2xl">
-  <%= back_link_to t(".back"), plants_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
-  <p class="text-sm text-muted"><%= t(".intro") %></p>
+<div class="mx-auto max-w-2xl md:mx-0">
+  <% page_banner(t(".title"), back: [ t(".back"), plants_path ]) %>
+  <p><%= t(".intro") %></p>
 
   <div class="mt-6 space-y-6">
     <% locations = @household.locations.includes(:plants).order(:name) %>
     <% if locations.any? %>
-      <ul class="divide-y divide-line rounded-2xl bg-surface">
+      <%= render Ui::GroupComponent.new do |group| %>
         <% locations.each do |location| %>
-          <li class="flex items-center justify-between gap-3 p-3">
-            <%= link_to edit_location_path(location), aria: { label: t(".edit_label", name: location.name) },
-                  class: "min-w-0 flex-1" do %>
-              <p class="font-medium"><%= location.name %></p>
-              <p class="text-sm text-muted">
+          <% group.with_row do %>
+            <%= render Ui::RowComponent.new(title: location.name, href: edit_location_path(location)) do |row| %>
+              <% row.with_detail_content do %>
                 <%= exposure_label(location.exposure) %> ·
                 <% if location.sheltered? %>
                   <%= icon(:shield, size: 16) %> <%= t(".sheltered") %>
@@ -22,32 +19,32 @@
                 <% if location.rain_exposed? %>
                   · <%= icon(:cloud_rain, size: 16) %> <%= t(".rain_exposed") %>
                 <% end %>
-              </p>
+              <% end %>
+              <% row.with_action do %>
+                <%= render Ui::IconButtonComponent.new(
+                  icon: :trash_2,
+                  label: t(".delete_label", name: location.name),
+                  href: location_path(location),
+                  method: :delete,
+                  form: {
+                    data: confirm_data(
+                      t(".delete_confirm", name: location.name, count: location.plants.size),
+                      button: t(".delete"),
+                      danger: true
+                    )
+                  }
+                ) %>
+              <% end %>
             <% end %>
-            <%= icon(:chevron_right, class: "text-muted") %>
-            <%= button_to(
-              t(".delete"),
-              location_path(location),
-              method: :delete,
-              aria: { label: t(".delete_label", name: location.name) },
-              form: {
-                data: confirm_data(
-                  t(".delete_confirm", name: location.name, count: location.plants.size),
-                  button: t(".delete"),
-                  danger: true
-                )
-              },
-              class: "rounded-xl px-3 py-2 text-sm text-alert hover:bg-alert-soft"
-            ) %>
-          </li>
+          <% end %>
         <% end %>
-      </ul>
+      <% end %>
     <% else %>
-      <p class="rounded-2xl bg-surface p-4 text-sm text-muted"><%= t(".no_locations") %></p>
+      <p class="text-lg"><%= t(".no_locations") %></p>
     <% end %>
 
-    <%= form_with model: [ @household, @location ], class: "space-y-3 rounded-2xl bg-surface p-4" do |form| %>
-      <h2 class="font-semibold"><%= t(".new_location") %></h2>
+    <%= form_with model: [ @household, @location ], class: "space-y-4" do |form| %>
+      <h2 class="text-2xl"><%= t(".new_location") %></h2>
       <%= render "locations/fields", form: %>
 
       <%= form.submit t(".add_location"), class: button_class(:primary, block: true) %>

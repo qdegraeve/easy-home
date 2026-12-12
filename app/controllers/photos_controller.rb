@@ -1,0 +1,80 @@
+# The photo gallery, the same for a plant, an equipment and a task (ADR 0016): a photo added in one gesture, seen in
+# large among the others, dated, deleted. The subject comes from the URL only (plants/:plant_id/photos…), through
+# policy_scope; each photo is looked up among the subject's own.
+class PhotosController < ApplicationController
+  SUBJECTS = { plant_id: Plant, equipment_id: Equipment, task_id: Task }.freeze
+
+  before_action :set_subject
+
+  def create
+    authorize Photo.new(subject: @subject)
+    result = Photos::Add.new.call(subject: @subject, file: params.expect(photo: [ :file ])[:file])
+
+    if result.success?
+      redirect_to helpers.photos_home_path(@subject), notice: t(".success")
+    else
+      code, upload = result.failure
+      alert = code == :invalid ? upload.errors.full_messages.to_sentence : t(".#{code}")
+      redirect_to helpers.photos_home_path(@subject), alert:
+    end
+  end
+
+  # All the photos of the subject, the oldest first (left is the past): the viewer scrolls through them.
+  def show
+    @photo = find_photo
+    @photos = @subject.photos.with_attached_image.to_a.reverse
+    @index = @photos.index(@photo)
+    @older = @photos[@index - 1] if @index.positive?
+    @newer = @photos[@index + 1]
+  end
+
+  # The date of the photo, on its own page (a native modal in the Android app, like every /edit page).
+  def edit
+    @photo = find_photo
+  end
+
+  def update
+    @photo = find_photo
+
+    if @photo.update(params.expect(photo: [ :taken_at ]))
+      redirect_to polymorphic_path([ @subject, @photo ]), notice: t(".success")
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  # On to the next photo, as in a gallery (the newer one, else the older one), or back to the subject when none is left.
+  def destroy
+    photo = find_photo
+    next_photo = next_photo_after(photo)
+    photo.destroy!
+    flash[:notice] = t(".success")
+
+    if next_photo
+      redirect_to polymorphic_path([ @subject, next_photo ]), status: :see_other
+    elsif @subject.is_a?(Task)
+      # Opened from the sheet of the task, a modal in the app: the photo screen is dismissed, back to it.
+      recede_or_redirect_to helpers.photos_home_path(@subject), status: :see_other
+    else
+      redirect_to helpers.photos_home_path(@subject), status: :see_other
+    end
+  end
+
+  private
+
+  def set_subject
+    key, model = SUBJECTS.find { |param, _| request.path_parameters.key?(param) }
+    @subject = policy_scope(model).find(request.path_parameters[key])
+  end
+
+  def find_photo
+    @subject.photos.find(params[:id]).tap { |photo| authorize photo }
+  end
+
+  # The photos of a subject are newest first.
+  def next_photo_after(photo)
+    photos = @subject.photos.to_a
+    index = photos.index(photo)
+    index.positive? ? photos[index - 1] : photos[index + 1]
+  end
+end

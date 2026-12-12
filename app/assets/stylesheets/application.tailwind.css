@@ -6,69 +6,71 @@
 @source not "../../../.reviews";
 @source not "../../../.claude";
 
-/* "Abricot" palette (ADR 0022, amended on December 2nd 2026; docs/maquettes/v3/palette.html): classes such as
-   bg-paper, text-ink, bg-action. A white page, light ivory cards on it (never grey), one lagoon green action (as the logo), honey only to mark "today" (never text), red only for what is late or must not be missed. The six
-   domains share one lightness and one chroma (OKLCH), only their hue turns: a color for the icon and a soft one for
-   the tile behind it. `line` separates; `field` outlines what can be filled or chosen (3:1, WCAG 1.4.11).
-   Text colors keep 4.5:1 on paper, surface and their soft background. */
+/* The palette of the posters (ADR 0027, docs/maquettes/v4/systeme.md): navy ink on cream paper; the bright colors are
+   the inks of the posters (data-ink, below) and the tiles. Red is only for what is late or dangerous. `field` outlines
+   what can be filled or chosen. Text colors keep 4.5:1 on paper, subtle and their soft background. */
 @theme {
-  --color-paper: #ffffff;
-  --color-surface: #fbf5ee;
-  --color-subtle: #f2e8db;
-  --color-line: #e9ded0;
-  --color-field: #938374;
-  --color-ink: #1f2635;
-  --color-muted: #5a6475;
-  --color-action: #0b707a;
-  --color-action-strong: #095a62;
-  --color-action-soft: #ddf1f2;
-  --color-sun: #c6790f;
-  --color-sun-soft: #ffe8c3;
-  --color-alert: #ba3728;
-  --color-alert-soft: #ffe7e2;
-  --color-warn: #906106;
-  --color-warn-soft: #fcebc7;
-  --color-plants: #3f7632;
-  --color-plants-soft: #dff4db;
-  --color-waste: #816008;
-  --color-waste-soft: #f9ebcf;
-  --color-pool: #007386;
-  --color-pool-soft: #d0f4fe;
-  --color-pets: #9a4e23;
-  --color-pets-soft: #ffe8dc;
-  --color-gear: #6b57a0;
-  --color-gear-soft: #eee9ff;
-  --color-infos: #934875;
-  --color-infos-soft: #ffe4f2;
-  /* The tints of the stores of the shopping list, given in turn (ShoppingHelper): muted text keeps 4.5:1 on them,
-     field 3:1. */
-  --color-store-1: #fdeedd;
-  --color-store-2: #e3f2ea;
-  --color-store-3: #e9ecfb;
-  --color-store-4: #fbe9f0;
-  --color-store-5: #e1f1f7;
-  --color-store-6: #f5f0d9;
+  --color-paper: #fff8e8;
+  --color-surface: #fff8e8;
+  --color-subtle: #f1e7cf;
+  --color-line: #16247a;
+  --color-field: #16247a;
+  --color-ink: #16247a;
+  --color-muted: #3b4791;
+  --color-action: #16247a;
+  --color-action-strong: #16247a;
+  --color-action-soft: #f1e7cf;
+  --color-sun: #16247a;
+  --color-sun-soft: #ffe100;
+  --color-alert: #c4122a;
+  --color-alert-soft: #ffdfd6;
+  /* Dark by day and by night: the rail, the photo viewer, what veils a page or a photo. */
+  --color-dark: #16247a;
+  /* The background of what is late or dangerous, under white text, by day and by night. */
+  --color-danger: #c4122a;
+  --color-warn: #7a4300;
+  --color-warn-soft: #ffd9b0;
+  --color-plants: #16247a;
+  --color-plants-soft: #35c781;
+  --color-waste: #16247a;
+  --color-waste-soft: #c9bdf0;
+  --color-pool: #16247a;
+  --color-pool-soft: #8fd0ef;
+  --color-pets: #16247a;
+  --color-pets-soft: #c9bdf0;
+  --color-gear: #16247a;
+  --color-gear-soft: #8fd0ef;
+  --color-infos: #16247a;
+  --color-infos-soft: #ffb3dc;
 
-  /* Rounder groups and sheets than Tailwind's defaults. */
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
+  /* Posters are cut straight: only the buttons and the fields are round. */
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 
-  /* Titles: rounded when the device has such a font, the system one otherwise. */
-  --font-title: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --color-sheet: #ffffff;
+  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-title: "Bricolage Grotesque", system-ui, sans-serif;
 }
 
 /* System controls and states in the app's colors rather than the browser's blue (design review): checkboxes, radios,
    focus ring, Turbo's progress bar, placeholders. The grey flash of a tap in Android webviews gives way to a calm
    pressed state: the `active:` utilities of the buttons and rows, and a light background for any other link or
    summary (base layer: an element's own background utility wins). */
+/* A screen high enough for something to stay in sight while scrolling, under the banner. */
+@custom-variant tall (@media (min-height: 30rem));
+
 @layer base {
+  /* What gets the focus is never left under the banner, nor under the field of the shopping list. */
+  html { scroll-padding-top: 6rem; }
+  html:has([data-controller~="shopping-autocomplete"]) { scroll-padding-top: 9.5rem; }
+
   :root {
     accent-color: var(--color-action);
     -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-action);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
 
@@ -76,9 +78,28 @@
     background-color: var(--color-subtle);
   }
 
+  body {
+    font-weight: 500;
+  }
+
   h1,
   h2 {
-    font-family: var(--font-title);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* The fields of every form: the same outline and size, whoever draws them. */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="submit"]), select, textarea) {
+    border: 2px solid var(--color-field);
+    border-radius: 0.75rem;
+    background-color: var(--color-sheet);
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+  }
+
+  :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--color-alert);
+    border-width: 3px;
   }
 
   ::placeholder {
@@ -91,19 +112,6 @@
   background-color: var(--color-action);
 }
 
-/* In the Android app, the screen title is in the native top bar: the page keeps it for screen readers only. */
-[data-native-app] [data-screen-title] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 /* Turbo disables the submit button while its form is sent (no double tap): make it visible. */
 @layer base {
   form[aria-busy="true"] :is(button, input[type="submit"]):disabled {
@@ -112,25 +120,6 @@
   }
 }
 
-/* In the Android app, the elements handled by a native bridge component (floating button, "⋮" menu) are hidden
-   from the page: the app shows them. The bridge marks <html> with the components the app supports. Outside any
-   layer, so that it wins over the display utilities of the element (inline-flex…). */
-[data-bridge-components~="button"] [data-controller~="bridge--button"],
-[data-bridge-components~="menu"] [data-controller~="bridge--menu"] {
-  display: none;
-}
-
-/* The toasts stay above the floating button of the app (56 dp and its 16 dp margin), on the pages that have one:
-   native (bridge "button") or drawn by the page (data-floating-action). */
-html[data-bridge-components~="button"]:has([data-controller~="bridge--button"]) #toasts,
-html:has([data-floating-action]) #toasts {
-  padding-bottom: 5.5rem;
-}
-
-/* Two floating buttons (main + second, "Tâche" and "Analyse"): above both. */
-html[data-bridge-components~="button"]:has([data-controller~="bridge--button"][data-bridge-order="2"]) #toasts {
-  padding-bottom: 9.5rem;
-}
 /* Push notifications (bridge "push", push_controller.js): the button that registers this phone only in an app that
    knows the component; an older app shows the line asking for an update instead. */
 [data-push-supported],
@@ -142,133 +131,135 @@ html[data-bridge-components~="push"] [data-push-supported] {
   display: block;
 }
 
-/* Maison in columns on a computer (HouseColumnsComponent): the breadcrumb leads back, not the link of the page. */
-@media (width >= 64rem) {
-  [data-house-columns] [data-back-link] {
-    display: none;
-  }
-}
-
-/* Moving between the columns of Maison: View Transitions, which Turbo starts between two pages that ask for them
-   (meta view-transition). Only the columns of a computer are named (lg:[view-transition-name:…]); the rest of the
-   page does not move. house_columns_controller.js says how the page moves (html[data-house-move]):
-   - a column that stays (same name) slides to its new place; its new picture simply replaces the old one, so that a
-     mere change of selection does not blink (the columns are opaque);
-   - a column whose content changes (the sheet) fades out, then the new one fades in: never the same text twice;
-   - one that comes in slides from the side it comes from, one that leaves slides out; two levels at once fade. */
+/* From a page to the next (lib/page_transitions.js names what moves, html[data-transition] says how). */
 :root {
-  --house-move: 220ms;
-  --house-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --move: cubic-bezier(0.65, 0, 0.15, 1);
+  --land: cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-::view-transition-old(root),
-::view-transition-new(root),
-html[data-house-move="none"]::view-transition-group(*),
-html[data-house-move="none"]::view-transition-old(*),
-html[data-house-move="none"]::view-transition-new(*) {
+/* From the wall or a section to another: the posters move over the page, which appears once its poster has grown. */
+.page-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink-background);
+  box-shadow: inset 0 0 0 1px var(--ink-edge);
+}
+@media (width >= 48rem) {
+  .page-sheet { left: 5.25rem; }
+}
+[data-transition="section"]::view-transition-old(root),
+[data-transition="section"]::view-transition-new(root) {
   animation: none;
 }
-::view-transition-group(*) {
-  animation-duration: var(--house-move);
-  animation-timing-function: var(--house-ease);
+[data-transition="section"]::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--move);
+  overflow: clip;
 }
-::view-transition-old(*),
-::view-transition-new(*) {
+/* Its place changes, its picture is never stretched. */
+[data-transition="section"]::view-transition-old(*),
+[data-transition="section"]::view-transition-new(*) {
+  width: 100%;
   height: 100%;
-  object-fit: none;
+  object-fit: cover;
   object-position: left top;
-  animation-timing-function: var(--house-ease);
-  animation-fill-mode: both;
+  animation-duration: 180ms;
+  animation-delay: 200ms;
 }
-::view-transition-old(*) {
-  animation-name: house-fade-out;
-  animation-duration: calc(var(--house-move) * 0.35);
+[data-transition="section"]::view-transition-group(*.closing) {
+  z-index: 1;
 }
-::view-transition-new(*) {
-  animation-name: house-fade-in;
-  animation-duration: calc(var(--house-move) * 0.8);
-  animation-delay: calc(var(--house-move) * 0.2);
+[data-transition="section"]::view-transition-group(*.opening) {
+  z-index: 2;
 }
-::view-transition-new(*):only-child {
-  animation-name: house-in-from-right;
-  animation-duration: var(--house-move);
+[data-transition="section"]::view-transition-old(*.opening),
+[data-transition="section"]::view-transition-new(*.opening),
+[data-transition="section"]::view-transition-old(*):only-child {
   animation-delay: 0s;
 }
-::view-transition-old(*):only-child {
-  animation-name: house-out-to-right;
-  animation-duration: calc(var(--house-move) * 0.6);
-  opacity: 1;
-}
-html[data-house-move="forward"]::view-transition-old(*):only-child {
-  animation-name: house-out-to-left;
-}
-html[data-house-move="back"]::view-transition-new(*):only-child {
-  animation-name: house-in-from-left;
-}
-html[data-house-move="back"]::view-transition-new(house-list):only-child {
-  animation-name: house-in-from-right;
-}
-html[data-house-move="jump"]::view-transition-old(*):only-child {
-  animation-name: house-fade-out;
-}
-html[data-house-move="jump"]::view-transition-new(*):only-child {
-  animation-name: house-fade-in;
-}
-::view-transition-old(house-hub),
-::view-transition-old(house-list) {
+[data-transition="section"]::view-transition-group(page-out),
+[data-transition="section"]::view-transition-group(page-in) {
+  z-index: 3;
   animation: none;
-  opacity: 0;
+  overflow: visible;
 }
-::view-transition-new(house-hub),
-::view-transition-new(house-list) {
-  animation: none;
+[data-transition="section"]::view-transition-old(page-out) {
+  animation: page-out 120ms ease-in both;
 }
-/* The list is drawn over the column it replaces. */
-::view-transition-group(house-list) {
+[data-transition="section"]::view-transition-new(page-in) {
+  animation: page-in 220ms 260ms ease-out both;
+}
+/* Inside a section: the page comes from the right, goes back there. */
+[data-transition="page"]::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+[data-transition="page"]::view-transition-new(root) {
+  animation: page-in 280ms var(--land) both;
+  --page-from: 3rem;
+}
+[data-transition="page"][data-transition-back="true"]::view-transition-new(root) {
+  --page-from: -3rem;
+}
+[data-transition="page"]::view-transition-group(rail),
+[data-transition="page"]::view-transition-group(aside) {
+  z-index: 1;
+}
+[data-transition="page"]::view-transition-group(hero) {
   z-index: 2;
+  animation-duration: 380ms;
+  animation-timing-function: var(--move);
+  overflow: clip;
 }
-@keyframes house-fade-out {
+[data-transition="page"]::view-transition-old(hero),
+[data-transition="page"]::view-transition-new(hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes page-out {
   to { opacity: 0; }
 }
-@keyframes house-fade-in {
-  from { opacity: 0; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(var(--page-from, 0)); }
 }
-@keyframes house-in-from-right {
-  from { transform: translateX(4rem); opacity: 0; }
+
+/* What opens over a page comes from below, and goes back down; the next poster of Aujourd'hui too; a button yields
+   under the finger. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: rise 260ms var(--land);
+  }
+  dialog[open]::backdrop {
+    animation: page-in 200ms ease-out;
+  }
+  .poster-next > * {
+    animation: rise 400ms var(--land);
+  }
+  dialog.closing {
+    animation: rise 200ms ease-in reverse both;
+  }
+  dialog.closing::backdrop {
+    animation: page-in 200ms ease-in reverse both;
+  }
 }
-@keyframes house-in-from-left {
-  from { transform: translateX(-4rem); opacity: 0; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(3.75rem); }
 }
-@keyframes house-out-to-left {
-  to { transform: translateX(-4rem); opacity: 0; }
+/* On a computer, the panel of the details (shared/_modal.html.erb) comes from the right, and goes back there. */
+@media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  #modal-dialog[open] {
+    animation: slide-in 280ms var(--land);
+  }
+  #modal-dialog.closing {
+    animation: slide-in 200ms ease-in reverse both;
+  }
 }
-@keyframes house-out-to-right {
-  to { transform: translateX(4rem); opacity: 0; }
-}
-/* The day panel of the agenda (agenda_weeks/show), with the same View Transitions: it slides in from the right over
-   the week, which does not move, and slides out the same way; another day replaces it in place, without blinking. */
-::view-transition-new(day-panel):only-child {
-  animation-name: day-panel-in;
-  animation-duration: var(--house-move);
-}
-::view-transition-old(day-panel):only-child {
-  animation-name: day-panel-out;
-  animation-duration: var(--house-move);
-}
-::view-transition-old(day-panel) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(day-panel) {
-  animation: none;
-}
-::view-transition-group(day-panel) {
-  z-index: 2;
-}
-@keyframes day-panel-in {
+@keyframes slide-in {
   from { transform: translateX(100%); }
 }
-@keyframes day-panel-out {
-  to { transform: translateX(100%); }
+/* The page stays still under a dialog. */
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 /* The basket button of the shopping list on a phone (shopping_items/index.html.erb) sits where the toasts appear:
    while it is shown, the toasts rise above it, so that "Annuler" never hides it nor the other way round. */
@@ -278,10 +269,166 @@ html[data-house-move="jump"]::view-transition-new(*):only-child {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("bricolage-grotesque.woff2") format("woff2");
+}
+
+/* An ink: a background, a text, an edge, a mark (a dot), the two colors of a drawing (Ui::Inks). */
+[data-ink] { --ink-edge: var(--ink-background); --ink-mark: var(--ink-background); }
+[data-ink="yellow"] { --ink-full: #ffe100; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="blue"] { --ink-full: #1d3bd1; --ink-background: var(--ink-full); --ink-text: #fff3d1;
+  --ink-a: #ff48b0; --ink-b: #ffe100; }
+[data-ink="pink"] { --ink-full: #ff7cc4; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="green"] { --ink-full: #35c781; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #ff48b0; --ink-b: #fff3d1; }
+[data-ink="orange"] { --ink-full: #ff8a3d; --ink-background: var(--ink-full); --ink-text: #141f6b;
+  --ink-a: #fff3d1; --ink-b: #1d3bd1; }
+[data-ink="cream"] { --ink-full: #f7f1e3; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff48b0; --ink-b: #1d3bd1; }
+[data-ink="sky"] { --ink-full: #8fd0ef; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #fff8e8; --ink-b: #ff48b0; }
+[data-ink="lilac"] { --ink-full: #c9bdf0; --ink-background: var(--ink-full); --ink-text: #16247a;
+  --ink-a: #ff8a3d; --ink-b: #1d3bd1; }
+[data-ink="navy"] { --ink-full: #16247a; --ink-background: var(--ink-full); --ink-text: #fff3d1;
+  --ink-a: #ff8a3d; --ink-b: #8fd0ef; }
+/* The parts of a sheet (its tabs and their blocks): its ink, lighter from one to the next, towards the paper (Ui::Inks).
+   By night, every background is the same dark, as for any ink: the open tab stands out by its edge. */
+[data-ink][data-shade="1"] { --ink-background: color-mix(in srgb, var(--ink-full) 65%, #fff8e8); }
+[data-ink][data-shade="2"] { --ink-background: color-mix(in srgb, var(--ink-full) 40%, #fff8e8); }
+[data-ink][data-shade="3"] { --ink-background: color-mix(in srgb, var(--ink-full) 20%, #fff8e8); }
+
+/* The night: the same tokens and inks with other values, on <html> (the theme chosen in the settings: day, night, or
+   auto, that of the phone) or on a part of a page. */
+@custom-variant night {
+  &[data-theme="night"] { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &[data-theme="auto"] { @slot; }
   }
 }
+
+[data-theme] {
+  @variant night {
+    color-scheme: dark;
+    color: var(--color-ink);
+    --color-paper: #0f1238;
+    --color-surface: #0f1238;
+    --color-sheet: #1c2154;
+    --color-subtle: #1c2154;
+    --color-line: #f7f1e3;
+    --color-field: #f7f1e3;
+    --color-ink: #f7f1e3;
+    --color-muted: #c9c6dd;
+    --color-action: #f7f1e3;
+    --color-action-strong: #f7f1e3;
+    --color-action-soft: #1c2154;
+    --color-sun: #ffe100;
+    --color-sun-soft: #1c2154;
+    --color-dark: #0a0c26;
+    --color-plants: #35c781;
+    --color-plants-soft: #1c2154;
+    --color-waste: #c9bdf0;
+    --color-waste-soft: #1c2154;
+    --color-pool: #8fd0ef;
+    --color-pool-soft: #1c2154;
+    --color-pets: #c9bdf0;
+    --color-pets-soft: #1c2154;
+    --color-gear: #8fd0ef;
+    --color-gear-soft: #1c2154;
+    --color-infos: #ff7cc4;
+    --color-infos-soft: #1c2154;
+    --color-alert: #ff8b96;
+    --color-alert-soft: #3d1533;
+    --color-warn: #ffc48a;
+    --color-warn-soft: #3a2a3f;
+
+    /* Every background goes dark and the ink moves to the text and the edges. */
+    [data-ink] { --ink-background: #0f1238; --ink-edge: var(--ink-text); --ink-mark: var(--ink-text); }
+    [data-ink="yellow"] { --ink-text: #ffe100; --ink-b: #8fa4ff; }
+    [data-ink="blue"] { --ink-text: #9db4ff; }
+    [data-ink="pink"] { --ink-text: #ff7cc4; --ink-b: #8fa4ff; }
+    [data-ink="green"] { --ink-text: #35c781; }
+    [data-ink="orange"] { --ink-text: #ff8a3d; --ink-b: #8fa4ff; }
+    [data-ink="cream"] { --ink-text: #f7f1e3; --ink-b: #8fa4ff; }
+    [data-ink="sky"] { --ink-text: #8fd0ef; }
+    [data-ink="lilac"] { --ink-text: #c9bdf0; --ink-b: #8fa4ff; }
+    [data-ink="navy"] { --ink-text: #8fd0ef; }
+  }
+}
+
+/* A poster: dots fading in from a corner, as a riso print, under its text and its drawing. */
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  background: radial-gradient(currentColor 1.7px, transparent 2.1px) 0 0 / 10px 10px;
+  opacity: 0.2;
+  mask: linear-gradient(200deg, transparent 40%, #000);
+}
+/* A poster that is worked on (a store of the shopping list): the lists and the buttons laid on it take its ink. */
+.poster-work {
+  --color-ink: var(--ink-text);
+  --color-muted: var(--ink-text);
+  --color-line: var(--ink-text);
+  --color-field: var(--ink-text);
+  --color-paper: var(--ink-background);
+  --color-sheet: var(--ink-background);
+  --color-subtle: color-mix(in srgb, var(--ink-text) 12%, var(--ink-background));
+}
+.poster-ghost { --ink-a: var(--ink-b); opacity: 0.45; }
+.poster-number { color: #ff48b0; text-shadow: -0.03em 0.03em 0 color-mix(in srgb, #ffe100 50%, transparent); }
+
+/* The title next to the way back of a sheet (Ui::SheetHeadComponent): shown once its poster has scrolled away, or
+   always where the browser cannot tell. */
+@supports (animation-timeline: scroll()) {
+  .sheet-title {
+    opacity: 0;
+    animation: sheet-title linear both;
+    animation-timeline: scroll(root);
+    animation-range: 60px 120px;
+  }
+}
+@keyframes sheet-title {
+  to { opacity: 1; }
+}
+
+/* "Fait", stamped on the poster of a task done (stamp_controller.js). */
+.stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  translate: -50% -50%;
+  rotate: -12deg;
+  padding: 0 1.25rem 0.5rem;
+  border: 9px solid;
+  border-radius: 1rem;
+  background: #fff8e8;
+  color: #c4122a;
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  animation: stamp 220ms cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+.stamp[hidden] { display: none; }
+@keyframes stamp {
+  from { rotate: 6deg; scale: 2.6; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp { animation: none; }
+}
+
+[data-ink] :focus-visible { outline-color: var(--ink-text); }
+
+/* The shapes of a drawing (app/assets/images/drawings, Drawings::Pattern). */
+.ink-a { fill: var(--ink-a); }
+.ink-b { fill: var(--ink-b); }
+.ink-line,
+.ink-cut { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ink-line { stroke: var(--ink-b); }
+.ink-cut { stroke: var(--ink-background); }

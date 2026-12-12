@@ -1,13 +1,11 @@
 <%# The second line of a history line, one flowing text: its subject, then who did it last and when (their avatar
     inline), or never done. Locals: done (the last completion, or nil), subject (a name, or nil). %>
-<span class="block text-sm text-muted">
-  <% if local_assigns[:subject] %><%= subject %> · <% end %>
-  <% if done %>
-    <% if done.completed_by && !done.by_rain? %>
-      <span class="inline-block align-middle"><%= avatar(done.completed_by, size: :sm) %></span>
-    <% end %>
-    <%= done_when(done) %> <%= done_by(done) %>
-  <% else %>
-    <%= t("history.never") %>
+<% if local_assigns[:subject] %><%= subject %> · <% end %>
+<% if done %>
+  <% if done.completed_by && !done.by_rain? %>
+    <span class="inline-block align-middle"><%= avatar(done.completed_by, size: :sm) %></span>
   <% end %>
-</span>
+  <%= done_when(done) %> <%= done_by(done) %>
+<% else %>
+  <%= t("history.never") %>
+<% end %>

@@ -1,23 +1,24 @@
 <%# "Magasins": the stores of the shopping list, renamed or deleted (their articles go "N'importe où"). %>
 <div class="mx-auto max-w-md md:mx-0">
-  <%= back_link_to t("shopping_items.back"), shopping_items_path %>
-  <h1 class="mt-2 text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+  <% page_banner(t(".title"), back: [ t("shopping_items.back"), shopping_items_path ]) %>
 
-  <div class="mt-6 space-y-6">
+  <div class="space-y-6">
     <% if @stores.empty? %>
-      <%= render EmptyStateComponent.new(icon: :shopping_cart, title: t(".empty_title"), text: t(".empty_body")) %>
+      <%= render Ui::EmptyStateComponent.new(icon: :shopping_cart, title: t(".empty_title"), text: t(".empty_body")) %>
     <% else %>
-      <%= render ListGroupComponent.new do |list| %>
+      <%= render Ui::GroupComponent.new do |list| %>
         <% @stores.each do |store| %>
           <% list.with_row do %>
-            <div class="flex min-h-14 items-center gap-3 px-3">
-              <div class="min-w-0 flex-1">
-                <p class="font-medium"><%= store.name %></p>
-                <p class="text-xs text-muted"><%= t(".count", count: @counts.fetch(store.id, 0)) %></p>
-              </div>
-              <%= link_to t(".edit"), edit_store_path(store), class: small_action_class,
-                    aria: { label: t(".edit_label", name: store.name) } %>
-            </div>
+            <%= render Ui::RowComponent.new(
+              title: store.name,
+              detail: t(".count", count: @counts.fetch(store.id, 0)),
+              href: edit_store_path(store)
+            ) do |row| %>
+              <% row.with_action do %>
+                <%= render Ui::IconButtonComponent.new(icon: :pencil, label: t(".edit_label", name: store.name),
+                                                       href: edit_store_path(store)) %>
+              <% end %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>

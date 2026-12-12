@@ -1,0 +1,19 @@
+<%# locals: (section:, poster:) %>
+<%= render Ui::PosterComponent.new(
+      ink: section.ink,
+      drawing: (section.drawing if @shopping_names.empty?),
+      drawing_class: "right-[-8%] bottom-[-10%] h-[70%] aspect-square",
+      **poster
+    ) do %>
+  <%= render "wall/title", section: %>
+  <% if @shopping_names.any? %>
+    <ul class="mt-1 text-xl leading-[.95] tracking-tighter md:mt-2 md:text-[2.5rem]">
+      <% @shopping_names.each do |name| %><li class="truncate pb-0.5"><%= name %></li><% end %>
+    </ul>
+    <% if @shopping_count > @shopping_names.size %>
+      <p class="mt-1 text-sm md:text-lg"><%= t(".more", count: @shopping_count - @shopping_names.size) %></p>
+    <% end %>
+  <% else %>
+    <p class="mt-1 text-sm md:text-lg"><%= t(".empty") %></p>
+  <% end %>
+<% end %>

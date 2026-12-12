@@ -1,0 +1,29 @@
+<%# locals: (section:, poster:) %>
+<%# What to do first today, or that nothing is left. %>
+<% add = capture do %>
+  <% if policy(@household).manage? %>
+    <div class="absolute top-3 right-3 z-10 md:top-5 md:right-5">
+      <%= link_to icon(:plus, size: 26), new_house_item_path, aria: { label: t(".add") }, title: t(".add"),
+            class: "grid size-12 place-items-center rounded-full bg-(--ink-text) text-(--ink-background) md:size-15" %>
+    </div>
+  <% end %>
+<% end %>
+<% if @items.any? %>
+  <%= render TodayPosterComponent.new(item: @items.first, can_do: can_do_tasks?(@household.id), **poster) do %>
+    <%= add %>
+    <p class="mt-1 text-[15px] underline underline-offset-4 md:text-xl">
+      <%= @items.many? ? t(".more", count: @items.size - 1) : t(".last") %>
+    </p>
+  <% end %>
+<% else %>
+  <%= render Ui::PosterComponent.new(
+        ink: section.ink,
+        drawing: section.drawing,
+        drawing_class: "right-[-5%] bottom-[-6%] h-[72%] aspect-square",
+        **poster
+      ) do %>
+    <p class="text-base md:text-2xl"><%= l(@today, format: :long).upcase_first %></p>
+    <p class="mt-2 max-w-[60%] text-5xl leading-[.9] tracking-tighter md:text-8xl"><%= t(".nothing") %></p>
+    <%= add %>
+  <% end %>
+<% end %>

@@ -34,7 +34,7 @@ RSpec.describe "Add a task", type: :system do
     expect(page).to have_css("#week-title", text: "Du 7 déc. au 13 déc.")
     within("a#day-2026-12-12") { expect(page).to have_content("Vider le panier du skimmer") }
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     click_on "Ajouter une tâche"
     expect(page).to have_select("Pour", selected: "La maison")
     fill_in "Tâche", with: "Changer les draps"

@@ -1,14 +1,13 @@
 # What the household maintains (ADR 0016): the list (Maison → Équipements), the page of one (its tasks and what is
 # good to know, its history), and its plain CRUD. Deleting one deletes its tasks and their history.
 class EquipmentController < ApplicationController
-  TABS = %w[care photos history].freeze
+  TABS = [ "care", "photos", "comments", "history" ].freeze
 
   def index
     @household = current_household
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
-    @inventory = house_inventory(@household)
     @equipment = policy_scope(Equipment).where(household: @household).order(:name).to_a
     # The next due date of each, in one query.
     @next_due = Task.to_do.where(subject: @equipment).group(:subject_id).minimum("task_occurrences.due_at")
@@ -23,11 +22,9 @@ class EquipmentController < ApplicationController
     @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id)
     @on_demand_tasks = @equipment.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
-    # On a computer, which has no tabs, all the parts of the sheet.
-    @history = SubjectHistoryQuery.new.call(subject: @equipment)
+    @history = SubjectHistoryQuery.new.call(subject: @equipment) if @tab == "history"
     @comments = comments_of(@equipment)
     @photos = @equipment.photos.with_attached_image.to_a
-    @photos_count = @equipment.photos.count
     @face = @equipment.face
   end
 

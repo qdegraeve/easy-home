@@ -33,19 +33,20 @@ RSpec.describe "Plants", type: :system do
     click_on "Ajouter la plante"
     expect(page).to have_content("Plante « Basilic » ajoutée.")
     expect(page).to have_content("Tous les 2 jours")
-    expect(page).to have_content("Prochain arrosage : aujourd'hui")
+    expect(page).to have_content("Prochain arrosage :\naujourd'hui")
     expect(page).to have_content("Dernier arrosage : sam 14 nov.")
     expect(page).to have_content(/Terrasse ·\s+Mi-ombre/)
 
     # Watering from the home page, once a day.
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Aujourd'hui · 1")
     click_on "J'ai arrosé : Basilic"
     expect(page).to have_content("Arrosage noté pour « Basilic ».")
     expect(page).to have_content("Rien à faire aujourd'hui.")
 
     # Back to the home page: the message of the watering is not shown again from Turbo's cache.
-    go_to_tab("Maison")
+    click_link "Le mur"
+    expect(page).to have_css("#wall")
     page.go_back
     expect(page).to have_content("Rien à faire aujourd'hui.")
     expect(page).to have_no_content("Arrosage noté pour « Basilic ».")
@@ -54,7 +55,7 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_no_css("html[aria-busy]")
 
     open_plant("Basilic")
-    expect(page).to have_content("Prochain arrosage : dans 2 j")
+    expect(page).to have_content("Prochain arrosage :\ndans 2 j")
     expect(page).to have_content("Arrosée aujourd'hui")
     expect(page).to have_no_button("J'ai arrosé : Basilic")
 
@@ -63,9 +64,18 @@ RSpec.describe "Plants", type: :system do
     click_on "Annuler l'arrosage du lun 16 nov."
     within("dialog", text: "Le prochain arrosage sera recalculé.") { click_on "Retirer" }
     expect(page).to have_content("Arrosage annulé, prochaine échéance recalculée.")
-    expect(page).to have_content("Prochain arrosage : aujourd'hui")
+    expect(page).to have_content("Prochain arrosage :\naujourd'hui")
     expect(page).to have_content("Dernier arrosage : sam 14 nov.")
     expect(page).to have_button("J'ai arrosé : Basilic")
+
+    # Watered from the list of the plants too, and undone from the toast.
+    open_section("Plantes")
+    click_on "J'ai arrosé : Basilic"
+    expect(page).to have_content("Tous les 2 jours · dans 2 j")
+    expect(page).to have_no_button("J'ai arrosé : Basilic")
+    within("[data-controller=toast]") { click_on "Annuler" }
+    expect(page).to have_button("J'ai arrosé : Basilic")
+    open_plant("Basilic")
 
     # New interval: the occurrence is rescheduled from the last watering (Nov 14 + 5 days).
     click_on "Modifier"
@@ -73,9 +83,10 @@ RSpec.describe "Plants", type: :system do
     click_on "Enregistrer"
     expect(page).to have_content("Plante enregistrée.")
     expect(page).to have_content("Tous les 5 jours")
-    expect(page).to have_content("Prochain arrosage : dans 3 j")
+    expect(page).to have_content("Prochain arrosage :\ndans 3 j")
 
     # Archiving: no more reminders, the log remains.
+    click_on "Modifier"
     click_on "Archiver"
     within("dialog") { click_on "Revenir" }
     expect(page).to have_no_css("dialog[open]")
@@ -100,7 +111,7 @@ RSpec.describe "Plants", type: :system do
     expect(page).to have_no_css("html[data-turbo-preview]")
     click_on "Restaurer"
     expect(page).to have_content("Plante « Basilic » restaurée.")
-    expect(page).to have_content("Prochain arrosage : prévu hier")
+    expect(page).to have_content("Prochain arrosage :\nprévu hier")
     expect(page).to have_button("J'ai arrosé : Basilic")
   end
 end

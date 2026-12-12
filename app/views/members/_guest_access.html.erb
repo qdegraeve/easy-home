@@ -2,52 +2,53 @@
     ADR 0024) and an optional period. Fields under guest_access[...] (GuestAccessParams). Locals: subjects
     (GuestAccessOptions), member. %>
 <% selected = subjects.selected(member) %>
-<fieldset class="space-y-3">
-  <legend class="text-sm font-semibold"><%= t("members.guest_access.title") %></legend>
-  <p class="text-sm text-muted"><%= t("members.guest_access.help") %></p>
+<fieldset class="space-y-4">
+  <legend class="text-2xl font-extrabold tracking-tight"><%= t("members.guest_access.title") %></legend>
+  <p class="text-muted"><%= t("members.guest_access.help") %></p>
 
-  <label class="flex items-center gap-3 rounded-xl border border-field p-3 font-medium">
+  <div>
     <%= hidden_field_tag "guest_access[full_access]", "0", id: nil %>
-    <%= check_box_tag "guest_access[full_access]", "1", member.guest_full_access, class: "h-5 w-5" %>
-    <%= t("members.guest_access.full_access") %>
-  </label>
+    <%= render Ui::OptionComponent.new(title: t("members.guest_access.full_access")) do %>
+      <%= check_box_tag "guest_access[full_access]", "1", member.guest_full_access %>
+    <% end %>
 
-  <%# The shopping list, apart from "Tout ouvrir" (docs/conception/liste-de-courses.md, § 4). %>
-  <label class="flex items-start gap-3 rounded-xl border border-field p-3">
+    <%# The shopping list, apart from "Tout ouvrir" (docs/conception/liste-de-courses.md, § 4). %>
     <%= hidden_field_tag "guest_access[shopping_access]", "0", id: nil %>
-    <%= check_box_tag "guest_access[shopping_access]", "1", member.guest_shopping_access, class: "mt-0.5 h-5 w-5",
-          aria: { describedby: "guest_access_shopping_help" } %>
-    <span>
-      <span class="block font-medium"><%= t("members.guest_access.shopping_access") %></span>
-      <span id="guest_access_shopping_help" class="block text-[13px] text-muted">
-        <%= t("members.guest_access.shopping_access_help") %>
-      </span>
-    </span>
-  </label>
-
-  <div class="space-y-1">
-    <%= hidden_field_tag "guest_access[subjects][]", "", id: nil %>
-    <% subjects.each do |option| %>
-      <label class="flex min-h-11 items-center gap-3 px-1">
-        <%= check_box_tag "guest_access[subjects][]", option.key, selected.include?(option.key),
-              id: "guest_access_#{option.key.parameterize}", class: "h-5 w-5" %>
-        <span><%= option.label %></span>
-        <span class="text-sm text-muted"><%= t("members.guest_access.groups.#{option.group}") %></span>
-      </label>
+    <%= render Ui::OptionComponent.new(
+          title: t("members.guest_access.shopping_access"),
+          help: t("members.guest_access.shopping_access_help"),
+          help_id: "guest_access_shopping_help"
+        ) do %>
+      <%= check_box_tag "guest_access[shopping_access]", "1", member.guest_shopping_access,
+            aria: { describedby: "guest_access_shopping_help" } %>
     <% end %>
   </div>
 
-  <fieldset class="space-y-2">
-    <legend class="text-sm font-semibold"><%= t("members.guest_access.can_do") %></legend>
+  <%= hidden_field_tag "guest_access[subjects][]", "", id: nil %>
+  <ul class="divide-y-2 divide-subtle border-y-2 border-subtle">
+    <% subjects.each do |option| %>
+      <li>
+        <%= render Ui::OptionComponent.new(
+              title: option.label,
+              help: t("members.guest_access.groups.#{option.group}")
+            ) do %>
+          <%= check_box_tag "guest_access[subjects][]", option.key, selected.include?(option.key),
+                id: "guest_access_#{option.key.parameterize}" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <fieldset>
+    <legend class="font-extrabold"><%= t("members.guest_access.can_do") %></legend>
     <% { do_tasks: false, read_only: true }.each do |key, read_only| %>
-      <label class="flex items-start gap-3 rounded-xl border border-field p-3">
+      <%= render Ui::OptionComponent.new(
+            title: t("members.guest_access.#{key}.label"),
+            help: t("members.guest_access.#{key}.help")
+          ) do %>
         <%= radio_button_tag "guest_access[read_only]", read_only ? "1" : "0", member.guest_read_only == read_only,
-              id: "guest_access_#{key}", class: "mt-1 h-5 w-5" %>
-        <span>
-          <span class="block font-medium"><%= t("members.guest_access.#{key}.label") %></span>
-          <span class="block text-sm text-muted"><%= t("members.guest_access.#{key}.help") %></span>
-        </span>
-      </label>
+              id: "guest_access_#{key}" %>
+      <% end %>
     <% end %>
   </fieldset>
 
@@ -56,20 +57,20 @@
       <%= label_tag(
         "guest_access_starts_on",
         t("members.guest_access.starts_on"),
-        class: "block text-sm font-semibold"
+        class: "block font-extrabold"
       ) %>
       <%= date_field_tag "guest_access[starts_on]", member.access_starts_on, id: "guest_access_starts_on",
-            class: "mt-1 w-full rounded-xl border border-field px-3 py-3" %>
+            class: "mt-1 w-full" %>
     </div>
     <div>
       <%= label_tag(
         "guest_access_ends_on",
         t("members.guest_access.ends_on"),
-        class: "block text-sm font-semibold"
+        class: "block font-extrabold"
       ) %>
       <%= date_field_tag "guest_access[ends_on]", member.access_ends_on, id: "guest_access_ends_on",
-            class: "mt-1 w-full rounded-xl border border-field px-3 py-3" %>
+            class: "mt-1 w-full" %>
     </div>
   </div>
-  <p class="text-[13px] text-muted"><%= t("members.guest_access.period_help") %></p>
+  <p class="text-[15px] text-muted"><%= t("members.guest_access.period_help") %></p>
 </fieldset>

@@ -15,18 +15,19 @@ RSpec.describe "Households", type: :system do
     click_on "Créer le foyer"
 
     expect(page).to have_content("Foyer « Maison » créé.")
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    expect(page).to have_css("#wall")
 
-    within("main") { click_on "Maison" }
+    visit settings_path # the toast is over its poster for a moment
+    click_on "Mes foyers"
     click_on "+ Nouveau foyer"
     fill_in "Nom du foyer", with: "Case des Hauts"
     click_on "Créer le foyer"
-    expect(page).to have_link("Case des Hauts")
+    within("#wall section", text: "Réglages") { expect(page).to have_content("Case des Hauts") }
 
-    click_on "Case des Hauts"
+    visit households_path
     click_on "Choisir"
 
-    within("main") { expect(page).to have_link("Maison") }
-    expect(page).to have_css("h1", text: "Aujourd'hui")
+    within("#wall section", text: "Réglages") { expect(page).to have_content("Maison") }
+    expect(page).to have_no_content("Case des Hauts")
   end
 end

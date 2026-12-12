@@ -1,35 +1,33 @@
 <%# locals: (location:, plants:) %>
-<%# A location of the household (location nil: "Sans emplacement") as a block, as a store of the shopping list: its
-    plants, each with its face, its watering rhythm and its next watering. %>
-<% group_id = location ? "location-#{location.id}" : "location-none" %>
+<%# The plants of a location (location nil: "Sans emplacement"): each with its face, its watering rhythm and its next
+    watering, done from here when it is time. %>
 <% title = location ? safe_join([ location.name, exposure_label(location.exposure) ], " · ")
                     : t("plants.index.no_location") %>
-<%= tag.section aria: { labelledby: group_id }, class: "overflow-hidden rounded-2xl bg-surface px-1 pb-1 pt-3" do %>
-  <h2 id="<%= group_id %>" class="px-3 text-lg font-bold">
-    <%= title %>
-    <span class="ml-1 text-sm font-semibold text-muted"><%= plants.size %></span>
-  </h2>
-  <ul class="mt-1 divide-y divide-ink/10">
-    <% plants.each do |plant| %>
-      <li>
-        <%= link_to plant, class: "flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 hover:bg-subtle" do %>
-          <%= plant_thumbnail(plant) %>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate font-medium"><%= plant.name %></span>
-            <% if plant.place_change_since_analysis %>
-              <span class="block text-sm font-semibold text-warn"><%= t("plants.index.to_review") %></span>
+<% title = safe_join([ title, tag.span(plants.size, class: "text-lg") ], " ") %>
+<%= render Ui::GroupComponent.new(title:, id: location ? "location-#{location.id}" : "location-none") do |group| %>
+  <% plants.each do |plant| %>
+    <% group.with_row do %>
+      <%= render Ui::RowComponent.new(title: plant.name, href: plant_path(plant)) do |row| %>
+        <% row.with_tile { plant_thumbnail(plant) } %>
+        <% if plant.watering_task %>
+          <% row.with_detail_content do %>
+            <%= rhythm_label(plant.watering_task) %>
+            <% if plant.next_watering_at %>
+              · <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
             <% end %>
-            <% if plant.watering_task %>
-              <span class="block truncate text-sm text-muted"><%= rhythm_label(plant.watering_task) %></span>
-            <% end %>
-          </span>
-          <% if plant.next_watering_at %>
-            <span class="shrink-0 text-sm text-muted">
-              <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
-            </span>
           <% end %>
         <% end %>
-      </li>
+        <% if plant.place_change_since_analysis %>
+          <% row.with_below { tag.p(t("plants.index.to_review"), class: "pb-1 font-extrabold text-warn") } %>
+        <% end %>
+        <% occurrence = plant.watering_task&.pending_occurrence %>
+        <% if occurrence&.due_by? && can_do_tasks?(plant.household_id) %>
+          <% row.with_action do %>
+            <%= render CompleteButtonComponent.new(url: task_occurrence_completion_path(occurrence),
+                                                   label: t("task_row_component.done_watering", name: plant.name)) %>
+          <% end %>
+        <% end %>
+      <% end %>
     <% end %>
-  </ul>
+  <% end %>
 <% end %>

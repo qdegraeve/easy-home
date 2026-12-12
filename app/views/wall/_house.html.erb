@@ -1,0 +1,16 @@
+<%# locals: (section:, poster:) %>
+<%= render Ui::PosterComponent.new(
+      ink: section.ink,
+      drawing: section.drawing,
+      drawing_class: "right-[-5%] bottom-[-22%] h-[80%] aspect-square",
+      **poster
+    ) do %>
+  <%= render "wall/title", section: %>
+  <ul class="mt-1 max-w-[78%] text-sm leading-tight md:text-lg">
+    <% @house_tasks.each do |task| %>
+      <li class="truncate">
+        <%= task.title %>, <%= render DueLabelComponent.new(due_at: task.pending_occurrence.due_at, plain: true) %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

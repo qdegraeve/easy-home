@@ -10,7 +10,7 @@ RSpec.describe "Unchecking in the basket", type: :system do
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    go_to_tab("Courses")
+    open_section("Courses")
   end
 
   [ [ 390, 844, true ], [ 1280, 900, false ] ].each do |width, height, phone|

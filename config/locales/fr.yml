@@ -231,14 +231,19 @@ fr:
       ago:
         one: "il y a %{count} jour"
         other: "il y a %{count} jours"
-    late_badge:
-      one: "%{count} en retard"
-      other: "%{count} en retard"
+    late: "en retard"
+    today: "Aujourd'hui"
+    views:
+      label: "Vues de l'agenda"
+      week: "Semaine"
+      month: "Mois"
     key:
-      planned: "à faire"
-      probable: "probable"
-      late: "en retard"
-      closed: "fait ou passé"
+      plants: "Plantes"
+      equipment: "Équipements"
+      house: "Maison"
+      probable: "Probable"
+      late: "En retard"
+      done: "Fait ou passé"
     chips:
       water:
         one: "Arroser"
@@ -274,6 +279,7 @@ fr:
       guest_over: "Ton accès à %{household} s'est terminé le %{date}."
       guest_nothing: "Rien ne t'est encore confié dans %{household}."
       title: "Aujourd'hui"
+      posters: "À faire aujourd'hui"
       late: "En retard · %{count}"
       on_demand: "Quand il le faut"
       hello: "Bonjour %{name}."
@@ -295,41 +301,8 @@ fr:
     next_days:
       title: "Les prochains jours"
       nothing: "Rien de prévu"
-  house_columns:
-    breadcrumb: "Fil d'Ariane"
-    up: "Remonter d'un niveau"
-    escape_key: "Échap"
-    escape_hint: "pour remonter"
   house:
-    show:
-      title: "Maison"
-    inventory:
-      inventory: "Inventaire"
-      plants: "Plantes"
-      plants_count:
-        zero: "Aucune plante"
-        one: "%{count} plante"
-        other: "%{count} plantes"
-      to_review:
-        one: "%{count} analyse à revoir"
-        other: "%{count} analyses à revoir"
-      equipment: "Équipements"
-      equipment_count:
-        one: "%{count} équipement"
-        other: "%{count} équipements"
-      house_tasks: "Tâches de la maison"
-      house_tasks_count:
-        one: "%{count} tâche"
-        other: "%{count} tâches"
-      add: "Ajouter"
-      add_label: "Ajouter une plante, un équipement, une tâche ou une info"
-      empty: "Rien pour l'instant."
-      infos: "Infos pratiques"
-      infos_count:
-        one: "%{count} info"
-        other: "%{count} infos"
     new:
-      back: "← Maison"
       title: "Ajouter"
       choose: "Que veux-tu ajouter ?"
       plant: "Une plante"
@@ -412,7 +385,6 @@ fr:
         zero: "Aucun article à acheter"
         one: "%{count} article à acheter"
         other: "%{count} articles à acheter"
-      edit: "Modifier"
       edit_label: "Modifier « %{name} »"
       add: "Ajouter un magasin"
     form:
@@ -448,7 +420,6 @@ fr:
       empty_title: "Aucune info pour l'instant"
       empty_body: "Le Wi-Fi, le code du portail, le compteur d'eau."
       add: "Ajouter une info"
-      add_label: "Info"
     info:
       show: "Afficher"
       hide: "Masquer"
@@ -488,27 +459,20 @@ fr:
       title: "Équipements"
       empty: "Aucun équipement pour l'instant."
       add: "Ajouter un équipement"
-      add_label: "Équipement"
-    table:
-      equipment: "Équipement"
-      kind: "Type"
-      next: "Prochain entretien"
     show:
       tabs_label: "Parties de l'équipement"
       tabs:
         care: "Entretien"
         photos: "Photos"
+        comments: "Échanges"
         history: "Historique"
-      photos: "Photos"
-      no_photos: "Pas encore de photo."
       face_alt: "Photo de %{name}"
-      tasks: "Entretien"
+      tasks: "Tâches"
       no_tasks: "Aucune tâche d'entretien pour l'instant."
       add_task: "Ajouter une tâche"
       add_task_label: "Tâche"
       no_notes: "Rien de noté pour l'instant."
       add_notes: "Ajouter ce qui est bon à savoir"
-      history: "Historique"
       no_history: "Rien de fait pour l'instant."
       edit: "Modifier"
     new:
@@ -526,23 +490,38 @@ fr:
     destroy:
       success: "Équipement « %{name} » supprimé."
   photos:
+    gallery:
+      empty: "Aucune photo pour l'instant."
+    create:
+      success: "Photo ajoutée."
+      subject_archived: "C'est archivé : pas de nouvelle photo."
+    show:
+      title: "Photo du %{date}"
+      page_title: "Photos de %{name}"
+      photos: "Photos de %{name}"
+      alt: "%{name}, photo du %{date}"
+      position: "%{position} / %{count}"
+      edit_date: "Modifier la date"
+      destroy: "Supprimer la photo"
+      destroy_confirm: "Supprimer cette photo ?"
+      cover: "Photo de couverture"
+      make_cover: "Utiliser comme photo de couverture"
+      browse: "Autres photos"
+      older: "Plus ancienne"
+      newer: "Plus récente"
+    edit:
+      title: "Date de la photo"
+      back: "← La photo"
+      save_date: "Enregistrer la date"
+    update:
+      success: "Date de la photo enregistrée."
+    destroy:
+      success: "Photo supprimée."
     picker:
       new_photo: "Nouvelle photo"
       add_photo: "Ajouter une photo"
-      add_photo_label: "Photo"
       sending: "Envoi de la photo…"
       failed: "La photo n'est pas partie : vérifie le réseau et réessaie."
-  subject_photos:
-    create:
-      success: "Photo ajoutée."
-      subject_archived: "Cette tâche est arrêtée : pas de nouvelle photo."
-    show:
-      title: "Photo du %{date}"
-      alt: "Photo de %{name} du %{date}"
-      destroy: "Supprimer la photo"
-      destroy_confirm: "Supprimer cette photo ?"
-    destroy:
-      success: "Photo supprimée."
   equipments:
     suggestions:
       new:
@@ -560,14 +539,12 @@ fr:
   house_tasks:
     index:
       back: "← Maison"
-      title: "Tâches de la maison"
-      tasks:
-        zero: "À venir"
-        one: "À venir · %{count}"
-        other: "À venir · %{count}"
+      title: "Maison"
+      late: "En retard · %{count}"
+      tasks: "À venir · %{count}"
+      on_demand: "Quand il le faut · %{count}"
       empty: "Aucune tâche de la maison pour l'instant."
       add: "Ajouter une tâche"
-      add_label: "Tâche"
   history:
     show:
       title: "Historique"
@@ -620,7 +597,7 @@ fr:
       sending: "Envoi du commentaire…"
       photo_again: "Choisis de nouveau la photo."
     section:
-      title: "Commentaires"
+      title: "Échanges"
       empty: "Aucun commentaire pour l'instant."
   comment_component:
     label: "Commentaire de %{author}"
@@ -688,6 +665,7 @@ fr:
       rate_limited: "Trop d'essais. Réessaie dans quelques minutes."
   privacy:
     show:
+      back: "← Retour"
       title: "Confidentialité"
       intro: >-
         Easy Home est une application privée, faite pour un foyer et ses proches. Elle n'affiche aucune publicité et
@@ -739,6 +717,7 @@ fr:
       back: "← Réglages"
       title: "Membres de %{name}"
       you: " (toi)"
+      members: "Membres · %{count}"
       invited: "Invitations en attente"
       unnamed: "Sans nom"
       pending: "%{role}, lien valable jusqu'au %{date}"
@@ -849,23 +828,73 @@ fr:
   settings:
     show:
       title: "Réglages"
-      account: "Compte"
-      preferences: "Préférences"
+      personal: "Pour toi"
+      theme: "Affichage"
+      themes:
+        auto: "Automatique"
+        day: "Jour"
+        night: "Nuit"
       notifications: "Notifications"
+      notifications_detail: "Le résumé du matin, et sur quels téléphones"
       households: "Mes foyers"
+      households_detail: "Changer de foyer, en créer un"
       admin: "Administration"
       members: "Membres du foyer"
+      members_detail: "Les membres, les invités et ce qu'ils voient"
       address: "Adresse de la maison"
+      address_detail: "Pour la pluie et l'ensoleillement"
   places:
     none: "sans emplacement"
     sheltered: "abrité du vent"
     exposed: "exposé au vent"
-  tab_bar:
+  rail_component:
     label: "Sections"
-    tasks: "Tâches"
+  sections:
+    wall: "Le mur"
+    today: "Aujourd'hui"
+    plants: "Plantes"
     agenda: "Agenda"
     shopping: "Courses"
+    equipment: "Équipements"
     house: "Maison"
+    infos: "Infos"
+    settings: "Réglages"
+  today_poster_component:
+    water: "Arroser %{name}"
+    water_many: "Arroser %{count} plantes"
+    done: "C'est fait"
+    done_label: "C'est fait : %{title}"
+    details: "Détails"
+    details_label: "Détails : %{title}"
+    postpone_label: "Reporter : %{title}"
+    stamp: "Fait"
+  wall:
+    show:
+      title: "Easy Home"
+    today:
+      add: "Ajouter"
+      more: "Encore %{count} à faire"
+      last: "C'est la dernière"
+      nothing: "Plus rien à faire"
+    plants:
+      thirsty:
+        zero: "Tout le monde a bu"
+        one: "Une plante a soif"
+        other: "%{count} plantes ont soif"
+    agenda:
+      tomorrow:
+        zero: "Rien demain"
+        one: "Une chose demain"
+        other: "%{count} choses demain"
+    shopping:
+      more:
+        one: "et un autre article"
+        other: "et %{count} autres articles"
+      empty: "Rien à acheter"
+    equipment:
+      fine: "Rien en retard"
+    infos:
+      what: "Wi-Fi, codes, contacts"
   today:
     waterings:
       show:
@@ -887,6 +916,7 @@ fr:
       other: "Tout arroser : %{count} plantes"
     watering: "Arrosage"
     no_location: "sans emplacement"
+    place: "%{place}\u00A0: %{count}"
   names_sentence:
     others:
       one: "%{count} autre"
@@ -930,6 +960,7 @@ fr:
       label: "Parties de la fiche"
       care: "Soins"
       photos: "Photos"
+      comments: "Échanges"
       history: "Historique"
     index:
       back: "← Maison"
@@ -941,7 +972,6 @@ fr:
       empty: "Aucune plante pour l'instant."
       no_location: "Sans emplacement"
       add: "Ajouter une plante"
-      add_label: "Plante"
       archived: "Plantes archivées · %{count}"
       locations: "Gérer les emplacements"
       to_review: "Analyse à revoir : le lieu a changé"
@@ -967,6 +997,8 @@ fr:
     edit:
       title: "Modifier « %{name} »"
       submit: "Enregistrer"
+      archive: "Archiver"
+      archive_confirm: "Archiver cette plante ? Les rappels s'arrêtent, l'historique est conservé."
     update:
       success: "Plante enregistrée."
     destroy:
@@ -986,7 +1018,6 @@ fr:
       watered_today: "Arrosée aujourd'hui"
       done_today: "Fait aujourd'hui"
       tasks: "Autres tâches"
-      photos: "Suivi photo"
       analysis: "Analyse"
       face_alt: "Photo de %{name}"
       analyses: "Analyses"
@@ -998,10 +1029,6 @@ fr:
       no_analysis: "Pas encore d'analyse : ajoute une photo, puis lance une analyse."
       new_analysis: "Nouvelle analyse"
       new_analysis_label: "Analyse"
-      no_photos: "Aucune photo pour l'instant."
-      photos_count:
-        one: "1 photo"
-        other: "%{count} photos"
       no_tasks: "Aucune autre tâche."
       add_task: "Ajouter une tâche"
       add_task_label: "Tâche"
@@ -1020,8 +1047,6 @@ fr:
       keep: "Garder"
       archived_on: "Archivée le %{date} : plus de rappel, l'historique reste consultable."
       edit: "Modifier"
-      archive: "Archiver"
-      archive_confirm: "Archiver cette plante ? Les rappels s'arrêtent, l'historique est conservé."
       restore: "Restaurer"
       destroy: "Supprimer"
       destroy_confirm: "Supprimer définitivement cette plante et tout son historique ?"
@@ -1080,9 +1105,9 @@ fr:
         photos: "Photos analysées"
         photo_alt: "Photo analysée du %{date}"
         accept_species: "Enregistrer l'espèce"
-        species_accepted: "Ajouté"
+        species_accepted: "Retenue"
         accept_watering: "Appliquer"
-        watering_accepted: "Ajouté"
+        watering_accepted: "Appliqué"
         accept_action: "Ajouter aux tâches"
         accept_action_label: "Ajouter « %{title} » aux tâches"
         action_accepted: "Ajouté"
@@ -1127,32 +1152,6 @@ fr:
     covers:
       create:
         success: "Photo de couverture choisie."
-    photos:
-      create:
-        success: "Photo ajoutée."
-        subject_archived: "Cette plante est archivée : restaure-la pour ajouter des photos."
-      show:
-        title: "Photo du %{date}"
-        page_title: "Photos de %{name}"
-        photos: "Photos de %{name}"
-        alt: "%{name}, photo du %{date}"
-        position: "%{position} / %{count}"
-        edit_date: "Modifier la date"
-        destroy: "Supprimer la photo"
-        destroy_confirm: "Supprimer cette photo ?"
-        cover: "Photo de couverture"
-        make_cover: "Utiliser comme photo de couverture"
-        browse: "Autres photos"
-        older: "Plus ancienne"
-        newer: "Plus récente"
-      edit:
-        title: "Date de la photo"
-        back: "← La photo"
-        save_date: "Enregistrer la date"
-      update:
-        success: "Date de la photo enregistrée."
-      destroy:
-        success: "Photo supprimée."
     archives:
       create:
         success: "Plante « %{name} » archivée."
@@ -1167,7 +1166,7 @@ fr:
         not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
         inactive: "Cette tâche est arrêtée."
         already_done_today: "Déjà fait aujourd'hui."
-    back_house: "← Tâches de la maison"
+    back_house: "← Maison"
     rhythm:
       once: "Une fois"
       on_demand: "Quand il le faut"
@@ -1264,7 +1263,7 @@ fr:
       shopping_label: "Ajouter aux courses"
       shopping_name: "Article à ajouter aux courses"
       shopping_add: "Aux courses"
-      add_instructions: "Ajouter le comment faire"
+      add_instructions: "Écrire comment faire"
       last_done: "Dernière fois : %{date}"
       reminder: "Rappel le jour même à %{time}"
       photos: "Photos"
@@ -1330,6 +1329,7 @@ fr:
     update:
       success: "Adresse enregistrée."
     index:
+      back: "← Réglages"
       roles:
         manager: "Gestionnaire"
         member: "Membre"
@@ -1342,6 +1342,7 @@ fr:
       leave_confirm: "Quitter %{name} ? Tu n'y auras plus accès, sauf nouvelle invitation."
       new: "+ Nouveau foyer"
     new:
+      back: "← Mes foyers"
       title: "Créer un foyer"
       intro: "Un foyer regroupe une maison, ses plantes et ses tâches."
       name_placeholder: "Ex. Maison de la plage"
@@ -1357,7 +1358,6 @@ fr:
       rain_exposed: "reçoit la pluie"
       delete: "Supprimer"
       delete_label: "Supprimer l'emplacement « %{name} »"
-      edit_label: "Modifier l'emplacement « %{name} »"
       delete_confirm:
         "0": "Supprimer l'emplacement « %{name} » ?"
         one: "Supprimer l'emplacement « %{name} » ? Sa plante restera, sans emplacement."
@@ -1393,10 +1393,6 @@ fr:
       label: "Vues des tâches"
       today: "Aujourd'hui"
       history: "Historique"
-    agenda_views:
-      label: "Vues de l'agenda"
-      week: "Semaine"
-      month: "Mois"
     account_nav:
       label: "Compte"
       notifications: "Notifications"
@@ -1405,6 +1401,18 @@ fr:
       cancel: "Revenir"
       confirm: "Confirmer"
   layouts:
+    mailer:
+      app_name: "Easy Home"
+      signature: "Easy Home · la maison sans rien oublier"
+      drawings:
+        logo: "Logo Easy Home"
+        sun: "Soleil"
+        monstera: "Feuille"
+        calendar: "Calendrier"
+        cart: "Chariot"
+        house: "Maison"
+        wrench: "Clé"
+        note: "Note"
     flash:
       close: "Fermer le message"
       undo: "Annuler"
@@ -1435,6 +1443,7 @@ fr:
   invitations_mailer:
     sponsor:
       subject: "Invitation à utiliser Easy Home"
+      title: "Bienvenue sur Easy Home"
       intro: "%{inviter} t'invite à utiliser Easy Home, pour ne plus rien oublier de ta maison."
       someone: "Quelqu'un"
       link: "Créer mon compte"
@@ -1442,6 +1451,7 @@ fr:
       ignore: "Tu ne t'attendais pas à cette invitation ? Ignore cet e-mail."
     invite:
       subject: "Invitation à rejoindre %{household} sur Easy Home"
+      title: "Rejoindre %{household}"
       intro: "%{inviter} t'invite à rejoindre %{household} sur Easy Home."
       someone: "Quelqu'un"
       link: "Rejoindre %{household}"
@@ -1450,9 +1460,11 @@ fr:
   passwords_mailer:
     reset:
       subject: "Réinitialisation de ton mot de passe"
-      intro: "Tu peux réinitialiser ton mot de passe sur"
-      link: "cette page"
+      title: "Nouveau mot de passe"
+      intro: "Tu as demandé à changer ton mot de passe : choisis-en un nouveau."
+      link: "Choisir un mot de passe"
       expiration: "Ce lien expire dans %{duration}."
+      ignore: "Tu n'as rien demandé ? Ignore cet e-mail, ton mot de passe ne change pas."
   admin:
     boolean:
       "true": "Oui"

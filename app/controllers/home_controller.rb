@@ -19,6 +19,7 @@ class HomeController < ApplicationController
     @today = Time.zone.today
     due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .includes(task: { subject: :location }).order(:due_at, :id).to_a
+    @items = TodayItem.list(due)
     @late, @due_today = due.partition { |occurrence| occurrence.due_at.to_date < @today }
     load_done_today
     load_on_demand

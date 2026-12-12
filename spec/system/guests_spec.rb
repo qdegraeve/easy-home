@@ -26,7 +26,7 @@ RSpec.describe "Guests", type: :system do
     fill_in "Ton adresse e-mail", with: manager.email
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Membres du foyer"
     click_on "Inviter quelqu'un"
     fill_in "E-mail", with: "marc@example.com"
@@ -39,7 +39,7 @@ RSpec.describe "Guests", type: :system do
     click_on "Envoyer l'invitation"
     expect(page).to have_content("Invitation envoyée à marc@example.com.")
     link = URI(ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{http\S+/invitations/\S+}]).path
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
@@ -51,21 +51,21 @@ RSpec.describe "Guests", type: :system do
     click_on "Créer mon compte et rejoindre Maison"
 
     expect(page).to have_content("Bienvenue dans Maison.")
+    open_section("Aujourd'hui")
     within("[aria-labelledby=due-today]") do
       expect(page).to have_content("Ficus")
       expect(page).to have_no_content("Orchidée")
     end
 
-    go_to_tab("Maison")
-    click_on "Plantes"
+    open_section("Plantes")
     expect(page).to have_link("Ficus")
     expect(page).to have_no_link("Orchidée")
-    click_on "Ficus"
+    click_link "Ficus"
     expect(page).to have_no_link("Modifier")
     expect(page).to have_no_link("Ajouter une tâche")
 
     travel_to(Time.zone.parse("2027-01-06 09:00"))
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Ton accès à Maison s'est terminé le")
     expect(page).to have_no_content("Ficus")
   end
@@ -76,7 +76,7 @@ RSpec.describe "Guests", type: :system do
     landlord = create(:household_member, household:, role: :guest, user: create(:user, name: "Paul"))
 
     sign_in_as(manager)
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Membres du foyer"
     click_on "Gérer Paul"
     expect(page).to have_content("Ce que cette personne peut faire")
@@ -85,16 +85,17 @@ RSpec.describe "Guests", type: :system do
     click_on "Enregistrer les accès"
     expect(page).to have_content("Accès de Paul enregistrés.")
     expect(page).to have_content("Invité en lecture seule")
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
 
     sign_in_as(landlord.user)
+    open_section("Aujourd'hui")
     within("[aria-labelledby=due-today]") do
       expect(page).to have_content("Ficus")
       expect(page).to have_no_button("J'ai arrosé : Ficus")
     end
-    click_on "Ficus"
+    within("section[aria-labelledby=due-today]") { click_on "Ficus" }
     expect(page).to have_content("Arrosage")
     expect(page).to have_no_button("J'ai arrosé")
   end
@@ -106,23 +107,22 @@ RSpec.describe "Guests", type: :system do
     neighbour = create(:household_member, household:, role: :guest, user: create(:user, name: "Marc"))
 
     sign_in_as(manager)
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Membres du foyer"
     click_on "Gérer Marc"
     check "Toutes les plantes"
     click_on "Enregistrer les accès"
     expect(page).to have_content("Accès de Marc enregistrés.")
-    click_on "Réglages"
+    open_section("Réglages")
     click_on "Se déconnecter"
     within("dialog", text: "Se déconnecter ?") { click_on "Se déconnecter" }
     create(:plant, :watered, household:, name: "Monstera")
 
     sign_in_as(neighbour.user)
-    go_to_tab("Maison")
-    click_on "Plantes"
+    open_section("Plantes")
     expect(page).to have_link("Ficus")
     expect(page).to have_link("Monstera")
-    go_to_tab("Maison")
+    open_section("Maison")
     expect(page).to have_no_content("Piscine")
   end
 end

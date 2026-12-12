@@ -1,0 +1,5 @@
+<div class="flex flex-wrap gap-2">
+  <%= render(Ui::ChipComponent.new(selected: true)) { "Tout" } %>
+  <%= render(Ui::ChipComponent.new) { "Supermarché" } %>
+  <%= render(Ui::ChipComponent.new(href: "#")) { "Jardinerie" } %>
+</div>

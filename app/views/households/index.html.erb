@@ -1,30 +1,35 @@
-<h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<% page_banner(t(".title"), back: [ t(".back"), settings_path ]) %>
 
-<%= render ListGroupComponent.new do |group| %>
-  <% @households.each do |household| %>
-    <% group.with_row do %>
-      <div class="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
-        <span>
-          <span class="block font-medium"><%= household.name %></span>
-          <span class="text-sm text-muted"><%= member_role_label(@memberships[household.id]) %></span>
-        </span>
-        <span class="flex items-center gap-2">
-          <% if household == @current_household %>
-            <span class="text-sm text-muted"><%= t(".current") %></span>
-          <% else %>
-            <%= button_to t(".select"), household_selection_path(household), class: button_class(:secondary) %>
+<div class="max-w-2xl space-y-6">
+  <%= render Ui::GroupComponent.new do |group| %>
+    <% @households.each do |household| %>
+      <% group.with_row do %>
+        <%= render Ui::RowComponent.new(
+              title: household.name,
+              detail: member_role_label(@memberships[household.id])
+            ) do |row| %>
+          <% row.with_action do %>
+            <% if household == @current_household %>
+              <span class="text-muted"><%= t(".current") %></span>
+            <% else %>
+              <%= button_to t(".select"), household_selection_path(household), class: button_class(:secondary) %>
+            <% end %>
           <% end %>
-          <%= button_to(
-            t(".leave"),
-            member_path(@memberships.fetch(household.id)),
-            method: :delete,
-            class: small_action_class(:danger),
-            form: { data: confirm_data(t(".leave_confirm", name: household.name), button: t(".leave"), danger: true) }
-          ) %>
-        </span>
-      </div>
+          <% row.with_below do %>
+            <%= button_to(
+              t(".leave"),
+              member_path(@memberships.fetch(household.id)),
+              method: :delete,
+              class: small_action_class(:danger),
+              form: {
+                data: confirm_data(t(".leave_confirm", name: household.name), button: t(".leave"), danger: true)
+              }
+            ) %>
+          <% end %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
-<% end %>
 
-<%= link_to t(".new"), new_household_path, class: "mt-4 #{button_class(:tertiary, block: true)}" %>
+  <%= link_to t(".new"), new_household_path, class: button_class(:secondary, block: true) %>
+</div>

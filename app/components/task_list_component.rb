@@ -1,7 +1,13 @@
 # The open occurrences of a list (home page), one row per gesture rather than per object (UX review): all the
 # waterings of the list on a single line, "Arroser · 4", done in one tap or detailed by location; the other tasks one
 # row each. A single watering keeps its own row, with the plant's name. The tasks that must not be missed come first.
-class TaskListComponent < ViewComponent::Base
+class TaskListComponent < ApplicationComponent
+  # The rows shown, for the count in the title: several waterings make one.
+  def self.row_count(occurrences)
+    waterings = occurrences.count { |occurrence| occurrence.task.watering? }
+    occurrences.size - waterings + [ waterings, 1 ].min
+  end
+
   def initialize(occurrences:, title:, id:, empty: nil)
     @title = title
     @id = id
@@ -48,19 +54,15 @@ class TaskListComponent < ViewComponent::Base
   # The page of the list ("Tout arroser" and the detail of the waterings come back to it): in the dialog over the
   # agenda (a frame request), the agenda behind it.
   def return_to
-    request = helpers.request
-    return request.fullpath unless request.headers["Turbo-Frame"] && request.referer
-
-    helpers.safe_return_path(URI(request.referer).request_uri) || request.fullpath
-  rescue URI::InvalidURIError
-    request.fullpath
+    helpers.page_behind_dialog(helpers.request.fullpath)
   end
 
-  # "Terrasse 3 · salon 1": where the plants to water are, by location (plants without location last).
+  # "Terrasse : 3 · Salon : 1": where the plants to water are, by location (plants without location last). The count
+  # apart, so that it never reads as the name of a room ("Salon 2").
   def watering_places
     counts = waterings.map { |occurrence| occurrence.task.subject.location&.name }.tally
     counts.sort_by { |name, _| [ name ? 0 : 1, name.to_s ] }.map do |name, count|
-      "#{name || t('.no_location')} #{count}"
+      t(".place", place: name || t(".no_location"), count:)
     end.join(" · ").upcase_first
   end
 end

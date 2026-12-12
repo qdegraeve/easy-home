@@ -1,0 +1,4 @@
+<%= render Ui::SheetComponent.new(title: "Soins", id: "care") do %>
+  <%= render(Ui::BlockComponent.new(title: "Analyse", id: "analysis", ink: :yellow)) { "En forme" } %>
+  <%= render(Ui::BlockComponent.new(title: "Autres tâches", id: "tasks", ink: :yellow)) { "Aucune" } %>
+<% end %>

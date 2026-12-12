@@ -1,11 +1,11 @@
 <%# One analysis in full: pending, failed (with a restart button) or done, with its proposals and questions. Rendered
     on its own page; the plant page shows a summary (_summary). %>
-<article class="space-y-3 rounded-2xl bg-surface p-4">
-  <header class="flex items-center justify-between gap-3 text-sm text-muted">
+<article class="space-y-4">
+  <header class="flex items-center justify-between gap-3">
     <span><%= t("plants.analyses.analysis.requested_on", date: l(analysis.created_at.to_date, format: :day)) %></span>
     <% if analysis.done? %>
       <% health_icon, health_class = ApplicationHelper::HEALTH_ICONS.fetch(analysis.health) %>
-      <span class="inline-flex items-center gap-1 rounded-full bg-subtle px-3 py-1 font-semibold text-ink">
+      <span class="inline-flex items-center gap-1 rounded-full bg-subtle px-3 py-1 font-extrabold">
         <%= icon(health_icon, size: 16, class: health_class) %>
         <%= t("plants.analyses.analysis.health.#{analysis.health}") %>
       </span>
@@ -19,7 +19,7 @@
     <% if restart && analysis.photos.any? %>
       <%= button_to t("plants.analyses.analysis.restart"), plant_analyses_path(analysis.plant),
             params: { plant_analysis: { note: analysis.user_note, photo_ids: analysis.photo_ids } },
-            class: button_class(:secondary) %>
+            class: button_class(:secondary), form: { data: modal_stay_data } %>
     <% end %>
   <% else %>
     <% acceptable = policy(analysis).accept? %>
@@ -29,7 +29,7 @@
         <p class="min-w-0 break-words">
           <span class="italic"><%= analysis.species_name %></span>
           <% if analysis.species_common_name %>(<%= analysis.species_common_name %>)<% end %>
-          <span class="text-sm text-muted">
+          <span class="text-muted">
             · <%= t("plants.analyses.analysis.confidence.#{analysis.species_confidence}") %>
           </span>
         </p>
@@ -41,10 +41,10 @@
       </div>
     <% end %>
     <%# Escaped first: AI text is plain text, never HTML (links or images could come from a prompt injection). %>
-    <%= simple_format(h(analysis.observations), class: "text-sm") %>
+    <%= simple_format(h(analysis.observations), class: "space-y-2") %>
     <% if analysis.watering_interval_days %>
       <div class="flex items-center justify-between gap-3">
-        <p class="min-w-0 break-words text-sm">
+        <p class="min-w-0 break-words font-extrabold">
           <%= heading_with_icon(
             :droplet,
             t("plants.analyses.analysis.watering", count: analysis.watering_interval_days),
@@ -59,12 +59,12 @@
       </div>
     <% end %>
     <% if analysis.actions.any? %>
-      <h3 class="text-sm font-semibold"><%= t("plants.analyses.analysis.actions") %></h3>
-      <ul class="space-y-2 text-sm">
+      <h2 class="text-2xl"><%= t("plants.analyses.analysis.actions") %></h2>
+      <ul class="divide-y-2 divide-line border-y-2 border-line">
         <% analysis.actions.each_with_index do |action, index| %>
-          <li class="flex items-start justify-between gap-3">
+          <li class="flex items-start justify-between gap-3 py-3">
             <div class="min-w-0 break-words">
-              <p class="font-medium">
+              <p class="font-extrabold">
                 <%= action["title"] %>
                 <span class="font-normal text-muted">
                   · <%= t("plants.analyses.analysis.due_in", count: action["due_in_days"]) %>
@@ -84,14 +84,14 @@
     <% end %>
   <% end %>
 
-  <footer class="space-y-2 border-t border-line pt-3 text-[13px] text-muted">
+  <footer class="space-y-2 border-t-2 border-line pt-3">
     <% if analysis.user_note.present? %>
       <p><%= t("plants.analyses.analysis.note", note: analysis.user_note) %></p>
     <% end %>
     <ul class="flex gap-2" aria-label="<%= t("plants.analyses.analysis.photos") %>">
       <% analysis.photos_oldest_first.each do |photo| %>
         <li>
-          <%= image_tag photo.image.variant(:thumb), class: "h-12 w-12 rounded-xl object-cover",
+          <%= image_tag photo.image.variant(:thumb), class: "size-16 object-cover",
                 alt: t("plants.analyses.analysis.photo_alt", date: l(photo.taken_at.to_date, format: :day)) %>
         </li>
       <% end %>

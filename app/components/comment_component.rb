@@ -2,19 +2,21 @@
 # then the date), the task it was written from when shown on the element ("via Tailler"), the text, the photo, and
 # "Modifier" (in place, a Turbo Frame) and "Supprimer" for whoever may. Links leave the frame for the whole page.
 #
-#   render CommentComponent.new(comment:, return_to: request.fullpath, via_task: true)
-class CommentComponent < ViewComponent::Base
+#   render CommentComponent.new(comment:, return_to: request.fullpath, via_task: true, editable: true)
+class CommentComponent < ApplicationComponent
   RELATIVE_FOR = 7.days
 
-  def initialize(comment:, return_to:, via_task: false)
+  def initialize(comment:, return_to:, via_task: false, editable: false, deletable: false)
     @comment = comment
     @return_to = return_to
     @via_task = via_task
+    @editable = editable
+    @deletable = deletable
   end
 
   private
 
-  attr_reader :comment, :return_to
+  attr_reader :comment, :return_to, :editable, :deletable
 
   def via_task
     comment.task if @via_task && comment.via_task?
@@ -39,13 +41,5 @@ class CommentComponent < ViewComponent::Base
 
   def photo_path
     helpers.polymorphic_path([ comment.subject, comment.photo ])
-  end
-
-  def editable?
-    helpers.policy(comment).update?
-  end
-
-  def deletable?
-    helpers.policy(comment).destroy?
   end
 end

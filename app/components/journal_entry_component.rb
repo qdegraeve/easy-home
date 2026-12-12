@@ -5,7 +5,7 @@
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
-class JournalEntryComponent < ViewComponent::Base
+class JournalEntryComponent < ApplicationComponent
   def initialize(entry:, user:, avatar: false)
     @entry = entry
     @task = entry.task
@@ -51,12 +51,6 @@ class JournalEntryComponent < ViewComponent::Base
     return t(".by_you") if entry.completed_by == user
 
     t(".by", name: entry.completed_by.display_name)
-  end
-
-  # What the task is about, like the other rows; the rain keeps its cloud, the cause of the entry. Missed or postponed
-  # is said by the greyed tile and the text.
-  def icon_name
-    entry.by_rain? ? :cloud_rain : helpers.task_icon(task)
   end
 
   # "Arrosage · Basilic", "Tailler · Citronnier": names the line in the cancel button and its confirmation.

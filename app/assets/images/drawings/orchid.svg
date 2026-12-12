@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle class="ink-a" cx="100" cy="48" r="36"/>
+  <circle class="ink-a" cx="54" cy="84" r="36"/>
+  <circle class="ink-a" cx="146" cy="84" r="36"/>
+  <circle class="ink-a" cx="72" cy="132" r="32"/>
+  <circle class="ink-a" cx="128" cy="132" r="32"/>
+  <circle class="ink-b" cx="100" cy="94" r="22"/>
+</svg>

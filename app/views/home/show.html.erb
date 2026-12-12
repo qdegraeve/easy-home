@@ -3,48 +3,70 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 
-<%# The honey band (ADR 0022): which day and a hello. On a large screen, a plain header instead: the title, the day on
-    one line, Historique and "Ajouter une tâche" on the right (desktop mockups). %>
-<div class="rounded-3xl bg-sun-soft px-4 py-4 md:flex md:items-start md:gap-3 lg:rounded-none lg:bg-transparent lg:p-0">
-  <div class="min-w-0 flex-1">
-    <div class="flex items-baseline justify-between gap-3">
-      <h1 class="text-3xl font-extrabold" data-screen-title><%= page_title t(".title") %></h1>
-      <%# On a computer the household is at the foot of the sidebar, and the header holds "Ajouter une tâche". %>
-      <%= link_to @household.name, households_path,
-            class: "truncate text-sm font-semibold text-action-strong underline-offset-2 hover:underline md:hidden" %>
-    </div>
-    <div class="lg:mt-1 lg:flex lg:gap-1 lg:text-muted">
-      <p class="mt-1 font-semibold lg:mt-0 lg:font-normal"><%= l(@today, format: :long).upcase_first %></p>
-      <span class="hidden lg:inline" aria-hidden="true">·</span>
-      <p class="text-sm lg:text-base"><%= t(".hello", name: Current.user.display_name) %></p>
-    </div>
-  </div>
-  <div class="flex shrink-0 gap-2">
-    <%# On a large screen the history is a button of the header, in place of the Aujourd'hui | Historique control. %>
-    <div class="hidden lg:block"><%= link_to t(".history"), history_path, class: button_class(:tertiary) %></div>
-    <%= render "shared/add_task_button", return_to: root_path %>
-  </div>
-</div>
-<div class="mt-3 lg:hidden"><%= render "shared/tasks_views", current: :today %></div>
-<%= render "shared/add_task", return_to: root_path %>
+<% page_banner(t(".title"), actions: [ add_task_action(today_path) ]) %>
+<%# What to do, a poster each: side by side on a phone, the finger goes from one to the next; the first only on a
+    computer, whose list has them all in sight. %>
+<% content_for(:banner) do %>
+  <% if @items.any? %>
+    <ul class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+        aria-label="<%= t(".posters") %>" role="list">
+      <% @items.each_with_index do |item, index| %>
+        <li class="<%= class_names("grid w-full shrink-0 snap-center snap-always", "lg:hidden": index.positive?) %>"
+            id="today-<%= item.key %>">
+          <%= render TodayPosterComponent.new(item:, can_do: can_do_tasks?(@household.id), details: true, index:,
+                                              count: @items.size, class: "grid min-h-59 px-4 md:min-h-64 md:px-8") %>
+        </li>
+      <% end %>
+    </ul>
+  <% elsif @has_content %>
+    <%# Nothing left today: said clearly, with what comes next, so that the screen never looks empty by mistake. %>
+    <%= render Ui::PosterComponent.new(ink: :yellow, drawing: :sun, class: "grid min-h-59 px-4 md:min-h-64 md:px-8",
+                                       drawing_class:
+                                         "top-[-1.75rem] right-[-2rem] w-40 md:top-auto md:right-12 md:bottom-[-1rem] md:w-64",
+                                       aria: { labelledby: "due-today" }) do %>
+      <div class="flex h-full flex-col justify-end">
+        <h2 id="due-today" class="max-w-[80%] text-[2.6rem] md:max-w-[70%] leading-[.9] tracking-tighter md:text-7xl">
+          <%= t(".nothing_due") %>
+        </h2>
+        <% if @next_occurrence %>
+          <p class="mt-3 max-w-[65%]"><%= render "next_task", occurrence: @next_occurrence %></p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+<%= render "shared/tasks_views", current: :today %>
+<p class="mt-4 text-lg font-extrabold">
+  <%= l(@today, format: :long).upcase_first %>
+  <span class="font-medium">· <%= t(".hello", name: Current.user.display_name) %></span>
+  <%# Which household, for whom has several. %>
+  <% if policy_scope(Household).many? %>
+    <span class="font-medium">
+      · <%= link_to @household.name, households_path, class: "underline underline-offset-4" %>
+    </span>
+  <% end %>
+</p>
 
 <%# One column on a phone; on a large screen what is to do on the left, the next days and the rest of the day on the
-    right (desktop mockups). %>
-<div class="mt-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8">
+    right (desktop mockups); one column there too once nothing is left to do. %>
+<% two_columns = @items.any? || !@has_content %>
+<div class="<%= class_names("mt-6",
+                            two_columns ? "lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8"
+                                        : "lg:max-w-3xl") %>">
   <div class="space-y-6">
     <% if @guest && (state = @guest.access_period_state) %>
-      <p class="rounded-2xl bg-surface px-3 py-3" id="guest-period">
+      <p class="bg-subtle p-4" id="guest-period">
         <%= t(".guest_#{state}", household: @household.name,
               date: l(state == :upcoming ? @guest.access_starts_on : @guest.access_ends_on, format: :day)) %>
       </p>
     <% elsif @guest && !@has_content %>
-      <p class="rounded-2xl bg-surface px-3 py-3" id="guest-period">
+      <p class="bg-subtle p-4" id="guest-period">
         <%= t(".guest_nothing", household: @household.name) %>
       </p>
     <% end %>
     <% if @rain %>
       <% rainfall = @rain[:rainfall] %>
-      <p class="flex items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-sm" id="rain">
+      <p class="flex items-center gap-3 bg-subtle p-4" id="rain">
         <%= domain_tile(:cloud_rain, :action) %>
         <span class="min-w-0 flex-1">
           <%= t(
@@ -53,37 +75,36 @@
             when: t(rainfall.fell_on == @today ? ".rain.today" : ".rain.yesterday")
           ) %>
           <%= link_to t(".rain.see_day"), agenda_day_path(rainfall.fell_on.iso8601), data: modal_link_data,
-                class: "font-semibold text-action underline" %>
+                class: "font-extrabold underline underline-offset-4" %>
         </span>
       </p>
     <% end %>
     <% if @has_content %>
       <%# What is late first, then today: the morning gesture needs no other tap. %>
       <% if @late.any? %>
-        <%= render TaskListComponent.new(occurrences: @late, title: t(".late", count: @late.size), id: "late") %>
+        <%= render TaskListComponent.new(
+          occurrences: @late,
+          title: t(".late", count: TaskListComponent.row_count(@late)),
+          id: "late"
+        ) %>
       <% end %>
       <% if @due_today.any? %>
         <%= render TaskListComponent.new(
           occurrences: @due_today,
-          title: t(".due_today", count: @due_today.size),
+          title: t(".due_today", count: TaskListComponent.row_count(@due_today)),
           id: "due-today"
         ) %>
-      <% else %>
-        <%# Nothing left today: said clearly, with what comes next, so that the screen never looks empty by mistake. %>
-        <section class="rounded-2xl bg-surface px-4 py-8 text-center" aria-labelledby="due-today">
-          <div class="flex justify-center"><%= domain_tile(:check, :action, size: :lg) %></div>
-          <h2 id="due-today" class="mt-3 text-lg font-semibold"><%= t(".nothing_due") %></h2>
-          <% if @next_occurrence %>
-            <% task = @next_occurrence.task %>
-            <p class="mt-1 text-sm text-muted">
-              <%= t(".next_task", what: task.watering? ? t(".water_plant", name: task.subject.name) : task.title) %>
-              <%= render DueLabelComponent.new(due_at: @next_occurrence.due_at) %>
-            </p>
-          <% end %>
+      <% elsif @late.any? %>
+        <%# Nothing more today, once what is late is done. %>
+        <section aria-labelledby="due-today">
+          <h2 id="due-today" class="text-2xl"><%= t(".nothing_due") %></h2>
+          <% if @next_occurrence %><p><%= render "next_task", occurrence: @next_occurrence %></p><% end %>
         </section>
       <% end %>
     <% else %>
-      <%= render EmptyStateComponent.new(icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")) do %>
+      <%= render Ui::EmptyStateComponent.new(
+        icon: :calendar_check, title: t(".empty_title"), text: t(".empty_body")
+      ) do %>
         <% if policy(Task.new(household: @household)).create? %>
           <%= link_to t(".add"), new_house_item_path, class: button_class(:secondary) %>
         <% end %>
@@ -100,7 +121,7 @@
       <%# Done today stays in view, with who did it and "Annuler": a task gone from the list is found again here. %>
       <% if @done_today.any? %>
         <% done_title = t(".done_today_list", count: @done_today.size) %>
-        <%= render ListGroupComponent.new(title: done_title, id: "done-today") do |group| %>
+        <%= render Ui::GroupComponent.new(title: done_title, id: "done-today") do |group| %>
           <% @done_today.each do |entry| %>
             <% group.with_row { render JournalEntryComponent.new(entry:, user: Current.user, avatar: true) } %>
           <% end %>
@@ -109,7 +130,7 @@
 
       <%# Done when needed: no date, so neither late nor due; "Fait" records it, the last time says when. %>
       <% if @on_demand_tasks.any? %>
-        <%= render ListGroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
+        <%= render Ui::GroupComponent.new(title: t(".on_demand"), id: "on-demand") do |group| %>
           <% @on_demand_tasks.each do |task| %>
             <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
           <% end %>

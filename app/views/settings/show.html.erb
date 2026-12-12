@@ -1,48 +1,90 @@
-<div class="mx-auto max-w-2xl">
-  <h1 class="text-2xl font-bold" data-screen-title><%= page_title t(".title") %></h1>
+<% chevron = icon(:chevron_right, size: 24) %>
+<div class="max-w-2xl space-y-8">
+  <% page_banner(t(".title")) %>
 
-  <div class="mt-6 space-y-6">
-    <%= render ListGroupComponent.new(title: t(".account"), id: "account") do |group| %>
-      <% group.with_row do %>
-        <%= link_to edit_account_path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-          <%= avatar(Current.user) %>
-          <span class="min-w-0 flex-1">
-            <span class="block font-medium"><%= Current.user.display_name %></span>
-            <span class="block break-words text-sm text-muted"><%= Current.user.email %></span>
-          </span>
-          <%= icon(:chevron_right, class: "text-muted") %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-    <%= render ListGroupComponent.new(title: t(".preferences"), id: "preferences") do |group| %>
+  <% if @household %>
+    <%= render Ui::GroupComponent.new(title: @household.name, id: "household") do |group| %>
       <% [
-        ([ :map_pin, t(".address"), edit_household_path(@household) ] if @address_visible),
-        ([ :users, t(".members"), members_path ] if @members_visible),
-        [ :bell, t(".notifications"), edit_notification_settings_path ],
-        [ :house, t(".households"), households_path ],
-        # The admin panel, for the admins of the app (ADR 0025).
-        ([ :shield, t(".admin"), admin_root_path ] if Current.user.admin?)
-      ].compact.each do |icon_name, label, path| %>
+        ([ t(".members"), t(".members_detail"), members_path ] if @members_visible),
+        ([ t(".address"), t(".address_detail"), edit_household_path(@household) ] if @address_visible),
+        [ t(".households"), t(".households_detail"), households_path ]
+      ].compact.each do |title, detail, path| %>
         <% group.with_row do %>
-          <%= link_to path, class: "flex min-h-14 items-center gap-3 px-3 py-2" do %>
-            <%= domain_tile(icon_name, :neutral) %>
-            <span class="flex-1 font-medium"><%= label %></span>
-            <%= icon(:chevron_right, class: "text-muted") %>
+          <%= render Ui::RowComponent.new(title:, detail:, href: path) do |row| %>
+            <% row.with_action { chevron } %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
+  <% end %>
 
-    <%= button_to(
-      session_path,
-      method: :delete,
-      form: {
-        data: confirm_data(t("layouts.application.sign_out_confirm"), button: t("layouts.application.sign_out"))
-      },
-      class: button_class(:danger, block: true)
-    ) do %>
-      <%= icon(:log_out) %><%= t("layouts.application.sign_out") %>
+  <%= render Ui::GroupComponent.new(title: t(".personal"), id: "personal") do |group| %>
+    <% group.with_row do %>
+      <%= render Ui::RowComponent.new(
+            title: Current.user.display_name,
+            detail: Current.user.email,
+            href: edit_account_path
+          ) do |row| %>
+        <% row.with_tile { avatar(Current.user) } %>
+        <% row.with_action { chevron } %>
+      <% end %>
     <% end %>
-  </div>
+    <% group.with_row do %>
+      <%= render Ui::RowComponent.new(
+            title: t(".notifications"),
+            detail: t(".notifications_detail"),
+            href: edit_notification_settings_path
+          ) do |row| %>
+        <% row.with_action { chevron } %>
+      <% end %>
+    <% end %>
+    <%# No household yet: the way to one's own. %>
+    <% unless @household %>
+      <% group.with_row do %>
+        <%= render Ui::RowComponent.new(title: t(".households"), href: households_path) %>
+      <% end %>
+    <% end %>
+    <%# The admin panel, for the admins of the app (ADR 0025). %>
+    <% if Current.user.admin? %>
+      <% group.with_row do %>
+        <%= render Ui::RowComponent.new(title: t(".admin"), href: admin_root_path) do |row| %>
+          <% row.with_action { chevron } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%# Kept on this phone, at once (theme_controller.js). %>
+    <% group.with_row do %>
+      <div class="py-3">
+        <fieldset data-controller="theme" data-action="change->theme#choose">
+          <legend class="mb-2 text-lg leading-tight font-extrabold"><%= t(".theme") %></legend>
+          <div class="flex rounded-full border-[2.5px] border-ink md:inline-flex">
+            <% ApplicationHelper::THEMES.each do |name| %>
+              <%= render Ui::ChoiceComponent.new(shape: :segment) do %>
+                <%= radio_button_tag(
+                  :theme,
+                  name,
+                  theme == name,
+                  class: "sr-only",
+                  autocomplete: "off",
+                  data: { "theme-target": "choice" }
+                ) %>
+                <%= t(".themes.#{name}") %>
+              <% end %>
+            <% end %>
+          </div>
+        </fieldset>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= button_to(
+    session_path,
+    method: :delete,
+    form: {
+      data: confirm_data(t("layouts.application.sign_out_confirm"), button: t("layouts.application.sign_out"))
+    },
+    class: button_class(:secondary, block: true)
+  ) do %>
+    <%= icon(:log_out) %><%= t("layouts.application.sign_out") %>
+  <% end %>
 </div>

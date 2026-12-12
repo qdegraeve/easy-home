@@ -49,7 +49,8 @@ describe("the store chips of the shopping list", () => {
     link.dispatchEvent(click)
     return click
   }
-  const kept = () => document.cookie.split("; ").find((cookie) => cookie.startsWith("shopping_store="))
+  // Happy DOM drops a cookie just expired (max-age=0) only once its millisecond is over: empty until then.
+  const kept = () => document.cookie.split("; ").find((cookie) => /^shopping_store=./.test(cookie))
 
   beforeEach(() => {
     document.cookie = "shopping_store=; path=/; max-age=0"

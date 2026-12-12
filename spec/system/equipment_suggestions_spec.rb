@@ -17,8 +17,7 @@ RSpec.describe "Equipment suggestions", type: :system do
     fill_in "Ton mot de passe", with: "passwordpassword"
     click_on "Se connecter"
 
-    go_to_tab("Maison")
-    click_on "Ajouter"
+    open_add_menu
     click_on "Un équipement"
     find("label", text: "Lave-vaisselle").click
     click_on "Ajouter l'équipement"
@@ -40,7 +39,7 @@ RSpec.describe "Equipment suggestions", type: :system do
     click_link "Remettre du sel"
     expect(page).to have_content("Quand le voyant sel s'allume")
 
-    go_to_tab("Tâches")
+    open_section("Aujourd'hui")
     expect(page).to have_content("Rien à faire aujourd'hui.")
     within("section[aria-labelledby=on-demand]") { expect(page).to have_content("Remettre du sel") }
   end

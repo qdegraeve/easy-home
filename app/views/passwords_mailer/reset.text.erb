@@ -1,4 +1,6 @@
 <%= t(".intro") %>
-<%= edit_password_url(@user.password_reset_token) %>
+
+<%= @url %>
 
 <%= t(".expiration", duration: distance_of_time_in_words(0, @user.password_reset_token_expires_in)) %>
+<%= t(".ignore") %>

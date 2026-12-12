@@ -1,40 +1,45 @@
-<%# locals: (store:, aisles:, tint:, add_here:) %>
-<%# A store of the list (store nil: "N'importe où"), in its tint: its articles by aisle, the titles in bold, the rows
-    on the tint itself, a hairline between two. Without articles, it says so (a computer shows every store, to add into
+<%# locals: (store:, aisles:, ink:, add_here:) %>
+<%# A store of the list (store nil: "N'importe où"), a poster in its ink: its articles by aisle, the titles in bold,
+    a line between two. Without articles, it says so (a computer shows every store, to add into
     it). On a computer, a field at its foot adds into that store, hidden while a chip is chosen (add_here: none chosen
     when rendered; then the chips are hidden). %>
 <% group_id = store ? "store-#{store.id}" : "store-anywhere" %>
 <% count = aisles.sum { |_aisle, items| items.size } %>
-<%= tag.section aria: { labelledby: group_id }, class: ["overflow-hidden rounded-2xl px-1 pb-1 pt-3", tint] do %>
-  <h2 id="<%= group_id %>" class="px-3 text-lg font-bold">
+<%= render Ui::PosterComponent.new(
+      ink:,
+      drawing: (:cart unless store),
+      drawing_text: store&.name,
+      drawing_class: "top-1 right-2 size-16",
+      class: "poster-work px-4 lg:px-5",
+      "aria-labelledby": group_id
+    ) do %>
+  <h2 id="<%= group_id %>" class="mr-18 min-h-15 pt-1 text-3xl leading-none tracking-tighter wrap-break-word">
     <%= store&.name || t("shopping_items.index.anywhere") %>
-    <% if count.positive? %><span class="ml-1 text-sm font-semibold text-muted"><%= count %></span><% end %>
+    <% if count.positive? %><span class="text-lg"><%= count %></span><% end %>
   </h2>
   <% aisles.each do |aisle, items| %>
     <% if aisles.size > 1 || aisle %>
-      <h3 class="mx-3 mt-3 text-sm font-bold"><%= aisle || t("shopping_items.index.no_aisle") %></h3>
+      <h3 class="mt-4 text-lg font-extrabold"><%= aisle || t("shopping_items.index.no_aisle") %></h3>
     <% end %>
-    <ul class="mt-1 divide-y divide-ink/10">
+    <ul class="divide-y-2 divide-line border-b-2 border-line">
       <% items.each do |item| %>
         <li><%= render "shopping_items/item", item: %></li>
       <% end %>
     </ul>
   <% end %>
   <% if count.zero? %>
-    <p class="px-3 py-2 text-sm text-muted"><%= t("shopping_items.index.nothing_here") %></p>
+    <p class="py-2"><%= t("shopping_items.index.nothing_here") %></p>
   <% end %>
   <% if store %>
     <% placeholder = t("shopping_items.index.placeholder_store", store: store.name) %>
     <%= form_with model: ShoppingItem.new, url: shopping_items_path, html: { hidden: !add_here },
           data: { store_filter_target: "addHere" },
-          class: "mt-1 hidden min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-muted lg:flex
-                  focus-within:bg-paper focus-within:text-ink focus-within:ring-1 focus-within:ring-field" do |f| %>
-      <%= icon(:plus, size: 18) %>
+          class: "mt-2 hidden items-center gap-2 lg:flex" do |f| %>
       <%= f.hidden_field :store_id, value: store.id, id: nil %>
       <%= f.text_field :name, id: nil, required: true, maxlength: ShoppingItem::NAME_MAX + 4, autocomplete: "off",
             enterkeyhint: "enter", placeholder:, aria: { label: placeholder },
             data: { background_submit_target: "field" },
-            class: "min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" %>
+            class: "min-w-0 flex-1" %>
     <% end %>
   <% end %>
 <% end %>

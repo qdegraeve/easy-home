@@ -1,0 +1,13 @@
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title"), back: [ t("photos.edit.back"), polymorphic_path([ @subject, @photo ]) ]) %>
+
+  <%= form_with model: @photo, url: polymorphic_path([ @subject, @photo ]), method: :patch, class: "mt-6 space-y-4" do |f| %>
+    <%= render "shared/errors", record: @photo %>
+    <div>
+      <%= f.label :taken_at, class: "block font-extrabold" %>
+      <%= f.date_field :taken_at, required: true, max: Time.zone.today,
+            class: "mt-1 w-full" %>
+    </div>
+    <%= f.submit t(".save_date"), class: button_class(:primary, block: true) %>
+  <% end %>
+</div>

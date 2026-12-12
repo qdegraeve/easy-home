@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Press+Start+2P&family=VT323&family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .card { display: flex; flex-direction: column; gap: 8px; }
+  .label { font: 600 14px var(--font-sans); color: var(--foreground); }
+  .label small { display: block; font-weight: 400; color: var(--muted-foreground); margin-top: 2px; line-height: 1.35; }
+  .phone { height: 520px; border-radius: 28px; overflow: hidden; position: relative; padding: 22px 18px; }
+  .task { cursor: pointer; user-select: none; }
+  .hint { font: 12px var(--font-sans); color: var(--muted-foreground); }
+
+  /* A — Néo-brutal */
+  .brut { background: #fff6d6; color: #111; font-family: "Space Mono", monospace; border: 3px solid #111; }
+  .brut h1 { font: 34px/0.95 "Archivo Black"; margin: 6px 0 4px; text-transform: uppercase; }
+  .brut .date { font-size: 12px; background: #111; color: #ffd400; display: inline-block; padding: 2px 6px; }
+  .brut .hero { background: #ffd400; border: 3px solid #111; box-shadow: 6px 6px 0 #111; padding: 12px; margin: 16px 0;
+    transform: rotate(-1.5deg); }
+  .brut .hero b { font: 22px "Archivo Black"; display: block; }
+  .brut .task { border: 3px solid #111; background: #fff; padding: 10px 12px; margin-bottom: 10px; display: flex;
+    justify-content: space-between; box-shadow: 4px 4px 0 #111; transition: transform .12s, box-shadow .12s; font-weight: 700; }
+  .brut .task:nth-child(2) { background: #ff6b9d; } .brut .task:nth-child(3) { background: #5ce1e6; }
+  .brut .task:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #111; }
+  .brut .task.done { background: #111 !important; color: #fff; text-decoration: line-through; }
+
+  /* B — Pixel quest */
+  .pix { background: #1b1b3a; color: #f4f4e0; font: 20px/1 "VT323", monospace; image-rendering: pixelated;
+    background-image: radial-gradient(#2c2c5c 1px, transparent 1px); background-size: 8px 8px; }
+  .pix h1 { font: 13px/1.6 "Press Start 2P"; color: #ffcc00; text-shadow: 3px 3px 0 #b8336a; margin: 0 0 10px; }
+  .pix .bar { height: 14px; border: 3px solid #f4f4e0; margin: 4px 0 14px; position: relative; }
+  .pix .bar i { position: absolute; inset: 0; width: 62%; background: repeating-linear-gradient(90deg, #4ade80 0 8px, #22a35a 8px 10px);
+    transition: width .4s steps(6); }
+  .pix .task { border: 3px solid #f4f4e0; box-shadow: inset -3px -3px 0 #55557a; padding: 8px 10px; margin-bottom: 10px;
+    background: #2a2a55; display: flex; gap: 10px; align-items: center; }
+  .pix .task .ico { font-size: 22px; }
+  .pix .task .xp { margin-left: auto; color: #ffcc00; }
+  .pix .task.done { animation: blink .5s steps(2) 3; background: #14532d; }
+  .pix .task.done .xp::after { content: " ✓"; }
+  .pix .boss { border: 3px dashed #ff4d6d; color: #ff4d6d; padding: 8px; margin-top: 14px; animation: shake 1.2s steps(3) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes shake { 0%, 90% { transform: none; } 95% { transform: translateX(-3px); } }
+
+  /* C — HUD néon */
+  .hud { background: #05060a; color: #cfe9ff; font-family: "JetBrains Mono", monospace; font-size: 12px;
+    background-image: linear-gradient(#0d1b2a 1px, transparent 1px), linear-gradient(90deg, #0d1b2a 1px, transparent 1px);
+    background-size: 24px 24px; }
+  .hud::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); }
+  .hud h1 { font: 700 26px "Chakra Petch"; letter-spacing: 2px; margin: 0; color: #fff; text-shadow: 0 0 12px #00e5ff; }
+  .hud .sys { color: #00e5ff; letter-spacing: 3px; font-size: 10px; }
+  .hud .ring { width: 120px; height: 120px; margin: 16px auto; border-radius: 50%;
+    background: conic-gradient(#ff2bd6 0 68%, #1a1f2e 68%); display: grid; place-items: center;
+    filter: drop-shadow(0 0 10px #ff2bd6); animation: spin 8s linear infinite; }
+  .hud .ring span { width: 100px; height: 100px; border-radius: 50%; background: #05060a; display: grid; place-items: center;
+    font: 700 28px "Chakra Petch"; color: #fff; animation: spin 8s linear infinite reverse; }
+  .hud .task { border-left: 2px solid #00e5ff; padding: 8px 10px; margin-bottom: 8px; background: linear-gradient(90deg, #00e5ff14, transparent);
+    display: flex; justify-content: space-between; clip-path: polygon(0 0, 100% 0, 100% 70%, 94% 100%, 0 100%);
+    transition: all .3s; }
+  .hud .task.late { border-color: #ff2bd6; color: #ff9bea; }
+  .hud .task.done { opacity: .35; letter-spacing: 3px; border-color: #39ff88; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* D — Éditorial */
+  .edit { background: #f2efe8; color: #111; font-family: "Archivo", sans-serif; }
+  .edit .num { font: 150px/0.8 "Instrument Serif"; letter-spacing: -6px; margin: 8px 0 0 -6px; }
+  .edit .num em { color: #e63312; }
+  .edit .kicker { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; border-top: 2px solid #111; padding-top: 6px;
+    display: flex; justify-content: space-between; }
+  .edit h1 { font: italic 32px/1 "Instrument Serif"; margin: 10px 0 16px; }
+  .edit .task { display: grid; grid-template-columns: 28px 1fr auto; border-top: 1px solid #111; padding: 10px 0;
+    font-weight: 800; font-size: 15px; position: relative; overflow: hidden; }
+  .edit .task small { font-weight: 400; }
+  .edit .task::before { content: ""; position: absolute; left: 0; top: 50%; height: 2px; width: 0; background: #e63312;
+    transition: width .35s cubic-bezier(.7,0,.2,1); }
+  .edit .task.done::before { width: 100%; }
+  .edit .task.done { color: #999; }
+
+  /* E — Riso tropical */
+  .riso { background: #f7f1e3; color: #1d3bd1; font-family: "Bricolage Grotesque", sans-serif; }
+  .riso::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+  .riso .blob { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: #ff48b0; mix-blend-mode: multiply;
+    top: -60px; right: -70px; animation: float 6s ease-in-out infinite; }
+  .riso .blob.b2 { background: #ffe800; width: 150px; height: 150px; top: 40px; right: 40px; animation-delay: -3s; }
+  .riso h1 { font: 800 44px/0.9 "Bricolage Grotesque"; margin: 50px 0 20px; position: relative; letter-spacing: -2px; }
+  .riso .task { position: relative; padding: 12px 14px; margin-bottom: 10px; border-radius: 40px; border: 2px solid #1d3bd1;
+    font-weight: 800; display: flex; justify-content: space-between; transition: transform .4s cubic-bezier(.3,1.6,.5,1), background .2s; }
+  .riso .task:hover { transform: rotate(-2deg) scale(1.03); }
+  .riso .task.done { background: #1d3bd1; color: #f7f1e3; transform: scale(.94); }
+  @keyframes float { 50% { transform: translate(-14px, 18px) scale(1.06); } }
+</style>
+</head>
+<body>
+<p class="hint">Clique sur les tâches pour voir la transition de chaque thème.</p>
+<div class="grid">
+
+  <div class="card">
+    <div class="label">A · Néo-brutal<small>Jaune poubelle, contours épais, ombres dures, boutons qui s'enfoncent. Assumé, drôle, zéro gradient.</small></div>
+    <div class="phone brut">
+      <span class="date">MAR. 08 DÉC</span>
+      <h1>4 trucs<br>à faire</h1>
+      <div class="hero">CE SOIR 19H<b>🗑 POUBELLE JAUNE</b></div>
+      <div class="list">
+        <div class="task"><span>Arroser le monstera</span><span>→</span></div>
+        <div class="task"><span>Chlore piscine</span><span>!!</span></div>
+        <div class="task"><span>Filtre clim</span><span>→</span></div>
+        <div class="task done"><span>Nourrir le chat</span><span>✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">B · Quête pixel<small>Les tâches deviennent des quêtes, de l'XP par foyer, la tâche en retard est un boss. Animations en <code>steps()</code>.</small></div>
+    <div class="phone pix">
+      <h1>QUÊTES DU JOUR</h1>
+      <div>FOYER LV.7 — 620/1000 XP</div>
+      <div class="bar"><i></i></div>
+      <div class="task"><span class="ico">🗑</span>Poubelle jaune<span class="xp">+50</span></div>
+      <div class="task"><span class="ico">🌿</span>Arroser monstera<span class="xp">+20</span></div>
+      <div class="task"><span class="ico">🐈</span>Nourrir le chat<span class="xp">+10</span></div>
+      <div class="boss">⚠ BOSS : CHLORE PISCINE<br>EN RETARD DEPUIS 2 JOURS</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">C · HUD néon<small>Tableau de bord de vaisseau : grille, scanlines, glow cyan/magenta, anneau de progression qui tourne.</small></div>
+    <div class="phone hud">
+      <div class="sys">SYS://MAISON · 08.12 · 18:42</div>
+      <h1>STATUT FOYER</h1>
+      <div class="ring"><span>68%</span></div>
+      <div class="task"><span>&gt; POUBELLE_JAUNE</span><span>T-00:18</span></div>
+      <div class="task late"><span>&gt; CHLORE_PISCINE</span><span>+2J</span></div>
+      <div class="task"><span>&gt; ARROSAGE.MONSTERA</span><span>OK?</span></div>
+      <div class="task done"><span>&gt; CHAT.NOURRI</span><span>DONE</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">D · Éditorial<small>Mise en page magazine : un chiffre géant, serif italique, filets noirs, un seul rouge. Tâche barrée au trait.</small></div>
+    <div class="phone edit">
+      <div class="kicker"><span>Mardi 8 décembre</span><span>N° 342</span></div>
+      <div class="num">3<em>.</em></div>
+      <h1>choses t'attendent<br>ce soir.</h1>
+      <div class="task"><span>01</span><span>Poubelle jaune</span><small>19h</small></div>
+      <div class="task"><span>02</span><span>Chlore piscine</span><small>retard</small></div>
+      <div class="task"><span>03</span><span>Arroser le monstera</span><small>auj.</small></div>
+      <div class="task done"><span>04</span><span>Nourrir le chat</span><small>fait</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">E · Riso tropical<small>Impression risographie : bleu + rose fluo + jaune en surimpression, grain papier, formes qui flottent, rebonds.</small></div>
+    <div class="phone riso">
+      <div class="blob"></div><div class="blob b2"></div>
+      <h1>Salut,<br>ce soir c'est<br>poubelle jaune.</h1>
+      <div class="task"><span>Poubelle jaune</span><span>19h</span></div>
+      <div class="task"><span>Chlore piscine</span><span>↺ 2j</span></div>
+      <div class="task"><span>Arroser le monstera</span><span>☀</span></div>
+      <div class="task done"><span>Nourrir le chat</span><span>✓</span></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  document.querySelectorAll(".task").forEach((task) => {
+    task.addEventListener("click", () => task.classList.toggle("done"));
+  });
+</script>
+</body>
+</html>

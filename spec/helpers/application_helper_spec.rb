@@ -19,7 +19,7 @@ RSpec.describe ApplicationHelper, type: :helper do
 
       expect(avatar.text).to eq("L")
       expect(avatar["aria-hidden"]).to eq("true")
-      expect(avatar["class"]).to include(ApplicationHelper::AVATAR_COLORS[7 % 6])
+      expect(avatar["data-ink"]).to eq("green")
       expect(helper.avatar(lea)).to eq(helper.avatar(lea))
     end
   end
@@ -33,40 +33,24 @@ RSpec.describe ApplicationHelper, type: :helper do
     end
   end
 
-  describe "#task_icon" do
-    it "shows what a task is about: a watering, a bin, a plant, an equipment, else the house" do
-      plant = build_stubbed(:plant)
-
-      expect(helper.task_icon(build_stubbed(:task, subject: plant, template_key: Plant::WATERING_TEMPLATE_KEY)))
-        .to eq(:droplet)
-      bins = build_stubbed(:task, subject: nil, template_key: nil, suggestion_key: "bins.yellow")
-      expect(helper.task_icon(bins)).to eq(:trash_2)
-      expect(helper.task_icon(build_stubbed(:task, subject: plant, template_key: nil))).to eq(:sprout)
-      pool = build_stubbed(:equipment, kind: "pool")
-      expect(helper.task_icon(build_stubbed(:task, subject: pool, template_key: nil))).to eq(:waves)
-      expect(helper.task_icon(build_stubbed(:task, subject: nil, template_key: nil))).to eq(:house)
-      # A suggestion without icon, or a task made by hand: what it is about.
-      expect(helper.task_icon(build_stubbed(:task, subject: pool, template_key: nil, suggestion_key: "pool.ph")))
-        .to eq(:waves)
-    end
-  end
-
   describe "#task_tile" do
     it "keeps the colour of the domain for a task that must not be missed, with a red mark said to screen readers" do
-      bins = build_stubbed(:task, subject: nil, template_key: nil, suggestion_key: "bins.grey", importance: :critical)
+      bins = build_stubbed(
+        :task, subject: nil, template_key: nil, title: "Sortir la poubelle grise", importance: :critical
+      )
 
       tile = Capybara.string(helper.task_tile(bins))
 
-      expect(tile).to have_css("span.bg-waste-soft svg[data-icon=trash-2]")
-      expect(tile).to have_css("span.bg-alert svg[data-icon=triangle-alert][aria-label='À ne pas rater']")
+      expect(tile).to have_css("span[data-ink=lilac] svg[data-drawing=bin]")
+      expect(tile).to have_css("span.bg-danger svg[data-icon=triangle-alert][aria-label='À ne pas rater']")
     end
 
     it "has no mark for another task, and greys a row out on demand" do
       task = build_stubbed(:task, subject: nil, template_key: nil, importance: :flexible)
 
-      expect(Capybara.string(helper.task_tile(task))).to have_no_css("span.bg-alert")
+      expect(Capybara.string(helper.task_tile(task))).to have_no_css("span.bg-danger")
       expect(Capybara.string(helper.task_tile(task, domain: :neutral)))
-        .to have_css("span.bg-subtle svg[data-icon=house]")
+        .to have_css("span[data-ink=cream]")
     end
   end
 end

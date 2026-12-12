@@ -58,6 +58,16 @@ describe("photo picker controller", () => {
     expect(status().textContent).toBe("Sending")
   })
 
+  it("empties the field once the photo is sent, so that the same one can be chosen again", async () => {
+    await mount()
+    form().requestSubmit = vi.fn()
+    form().reset = vi.fn()
+    await choose(photo())
+
+    submitEnd({ success: true })
+    expect(form().reset).toHaveBeenCalledOnce()
+  })
+
   it("says when the photo did not arrive (no answer at all), and gives the button back", async () => {
     await mount()
     form().requestSubmit = vi.fn()

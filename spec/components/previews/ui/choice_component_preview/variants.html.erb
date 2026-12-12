@@ -1,0 +1,19 @@
+<div class="flex flex-wrap gap-2">
+  <% { "Une fois" => true, "Tous les…" => false }.each do |text, checked| %>
+    <%= render Ui::ChoiceComponent.new do %>
+      <%= radio_button_tag :kind, text, checked, class: "sr-only" %><%= text %>
+    <% end %>
+  <% end %>
+  <% { "L" => true, "M" => false }.each do |text, checked| %>
+    <%= render Ui::ChoiceComponent.new(shape: :round) do %>
+      <%= check_box_tag "days[]", text, checked, class: "sr-only" %><%= text %>
+    <% end %>
+  <% end %>
+</div>
+<div class="mt-4 flex rounded-full border-[2.5px] border-ink md:inline-flex">
+  <% { "Automatique" => false, "Jour" => true, "Nuit" => false }.each do |text, checked| %>
+    <%= render Ui::ChoiceComponent.new(shape: :segment) do %>
+      <%= radio_button_tag :theme, text, checked, class: "sr-only" %><%= text %>
+    <% end %>
+  <% end %>
+</div>

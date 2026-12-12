@@ -1,0 +1,39 @@
+<%# The bar of the sheet of a plant: its next watering, and the button to do it. %>
+<section aria-labelledby="watering" class="min-w-0 flex-1 basis-44 md:flex-none">
+  <h2 id="watering" class="sr-only"><%= t("plants.show.watering") %></h2>
+  <% if (occurrence = @watering_task.pending_occurrence) %>
+    <p class="text-xl leading-tight font-extrabold">
+      <span class="block text-base"><%= t("plants.show.next") %></span>
+      <span class="<%= class_names("text-2xl",
+                                           "bg-danger px-1.5 text-white": occurrence.due_at.to_date < Time.zone.today) %>">
+        <%= render DueLabelComponent.new(due_at: occurrence.due_at, plain: true) %></span>
+    </p>
+  <% end %>
+  <p class="leading-snug">
+    <%= t("plants.show.every", count: @watering_task.recurrence.interval_days) %>
+    <%# Said under the date, which would otherwise look wrong. %>
+    <% if @watering_task.moved_by_rain? %>· <%= t("plants.show.postponed_by_rain_note") %><% end %>
+  </p>
+  <% if @last_watering %>
+    <p class="leading-snug">
+      <%= t(@last_watering.by_rain? ? "plants.show.last_watered_by_rain" : "plants.show.last_watered",
+            date: l(@last_watering.completed_at.to_date, format: :day)) %>
+    </p>
+  <% end %>
+</section>
+<% if occurrence && @done_today_task_ids.include?(@watering_task.id) %>
+  <span class="inline-flex items-center gap-1 font-extrabold">
+    <%= icon(:check, size: 20) %><%= t("plants.show.watered_today") %>
+  </span>
+<% elsif occurrence && can_do_tasks?(@watering_task.household_id) %>
+  <%# The main action when due or late; before, watering early stays possible, as a secondary button. The accessible
+      name starts with the visible text (voice control). %>
+  <%= render Ui::ButtonComponent.new(
+    variant: occurrence.due_by? ? :on_ink : :outline,
+    href: task_occurrence_completion_path(occurrence),
+    method: :post,
+    aria: { label: t("task_row_component.done_watering", name: @plant.name) }
+  ) do %>
+    <%= icon(:check) %><%= t("plants.water") %>
+  <% end %>
+<% end %>
