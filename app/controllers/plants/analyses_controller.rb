@@ -20,8 +20,17 @@ module Plants
         redirect_to plant_analysis_path(@plant, result.value!), notice: t(".success")
       else
         code, @request = result.failure
-        return redirect_to(@plant, alert: t(".#{code}")) unless code == :invalid
+        return render(:new, status: :unprocessable_content) if code == :invalid
+        return redirect_to(@plant, alert: t(".#{code}")) unless turbo_frame_request?
 
+        # In the panel over the plant: told there, the form kept (the plant page would land as an empty panel).
+        flash.now[:alert] = t(".#{code}")
+        @request = AnalysisRequest.new(
+          plant: @plant,
+          photo_ids: analysis_params[:photo_ids],
+          new_photos: analysis_params[:new_photos],
+          note: analysis_params[:note]
+        )
         render :new, status: :unprocessable_content
       end
     end
@@ -54,13 +63,13 @@ module Plants
       @analysis = @plant.analyses.find(params[:id]).tap { |analysis| authorize analysis, :accept? }
     end
 
-    # Back to the page of the button: the analysis page (where the proposals are).
+    # Back to the analysis, where the proposals are: in the panel over the plant page, or as a page.
     def respond_to_acceptance(result, **values)
       analysis_page = plant_analysis_path(@plant, @analysis)
       if result.success?
-        redirect_back_or_to analysis_page, notice: t(".success", **values)
+        redirect_to analysis_page, notice: t(".success", **values)
       else
-        redirect_back_or_to analysis_page, alert: t("plants.analyses.accept.#{result.failure.first}")
+        redirect_to analysis_page, alert: t("plants.analyses.accept.#{result.failure.first}")
       end
     end
 

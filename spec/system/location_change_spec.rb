@@ -34,15 +34,20 @@ RSpec.describe "Change of a location", type: :system do
       "Lors de la dernière analyse : mi-ombre, abrité du vent. Maintenant : plein soleil, exposé au vent."
     )
 
+    # In the panel over the plant page, the note prefilled.
     click_on "Relancer l'analyse"
-    expect(page).to have_field(
-      "Une question, une remarque ? (facultatif)",
-      with: "Lieu changé depuis la dernière analyse : avant mi-ombre, abrité du vent, maintenant plein soleil, " \
-            "exposé au vent."
-    )
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_field(
+        "Une question, une remarque ? (facultatif)",
+        with: "Lieu changé depuis la dernière analyse : avant mi-ombre, abrité du vent, maintenant plein soleil, " \
+              "exposé au vent."
+      )
+      click_on "Lancer l'analyse"
+      expect(page).to have_content("Analyse en cours")
+    end
 
     # While the new analysis runs, the restart is not offered again; once done in the new place, the signal goes.
-    click_on "Lancer l'analyse"
+    close_dialog
     expect(page).to have_content("Analyse en cours")
     expect(page).to have_no_content("Analyse à revoir")
     perform_enqueued_jobs

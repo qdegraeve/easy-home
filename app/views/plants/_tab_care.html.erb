@@ -16,7 +16,7 @@
         <% if policy(PlantAnalysis.new(plant: @plant)).create? %>
           <%= link_to t("plants.show.reanalyse"),
                 new_plant_analysis_path(@plant, note: t("plants.show.reanalyse_note", **places)),
-                class: "mt-3 #{button_class(:secondary)}" %>
+                data: modal_link_data, class: "mt-3 #{button_class(:secondary)}" %>
         <% end %>
       </div>
     <% end %>
@@ -29,7 +29,7 @@
     <% end %>
     <% if !latest&.pending? && policy(PlantAnalysis.new(plant: @plant)).create? %>
       <% block.with_foot do %>
-        <%= link_to t("plants.show.new_analysis"), new_plant_analysis_path(@plant),
+        <%= link_to t("plants.show.new_analysis"), new_plant_analysis_path(@plant), data: modal_link_data,
               class: button_class(:secondary, block: true) %>
       <% end %>
     <% end %>

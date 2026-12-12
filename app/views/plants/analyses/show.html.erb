@@ -3,13 +3,15 @@
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
 <%= turbo_stream_from @plant %>
+<% title = t(".title", name: @plant.name) %>
+<% page_banner(title, back: [ t("shared.back_to", name: @plant.name), @plant ]) unless turbo_frame_request? %>
 
-<div class="mx-auto max-w-2xl md:mx-0">
-  <% page_banner(t(".title", name: @plant.name), back: [ t("shared.back_to", name: @plant.name), @plant ]) %>
-
-  <div>
+<%# In the panel over the plant, opened from its sheet; a page of its own when opened from elsewhere. %>
+<%= modal_frame do %>
+  <div class="mx-auto max-w-2xl space-y-4 md:mx-0">
+    <%= render "shared/modal_head", title: title if turbo_frame_request? %>
     <%# A failed analysis is restarted here, where the user waited for it. %>
     <%= render "plants/analyses/analysis", analysis: @analysis,
           restart: @analysis.failed? && policy(PlantAnalysis.new(plant: @plant)).create? %>
   </div>
-</div>
+<% end %>

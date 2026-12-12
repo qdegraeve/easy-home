@@ -168,6 +168,24 @@ RSpec.describe "Plant analyses", type: :request do
     expect(plant.analyses.count).to eq(1)
   end
 
+  # Redirected to the plant, the panel would show nothing (the plant page has an empty frame of its own).
+  it "tells a refused analysis in the panel, its form and its note kept" do
+    sign_in(user)
+    post plant_analyses_path(plant)
+
+    post(
+      plant_analyses_path(plant),
+      params: { plant_analysis: { photo_ids: [ photo.id ], note: "Taches ?" } },
+      headers: { "Turbo-Frame" => "modal", "Referer" => plant_url(plant) }
+    )
+
+    expect(response).to have_http_status(:unprocessable_content)
+    frame = response.parsed_body.at_css("turbo-frame#modal")
+    expect(frame.at_css("[role=alert]").text).to eq("Une analyse est déjà en cours pour cette plante.")
+    expect(frame.at_css("textarea").text).to eq("Taches ?")
+    expect(plant.analyses.count).to eq(1)
+  end
+
   it "shows a previous analysis on its own page" do
     analysis = create(:plant_analysis, :done, plant:, photos: [ photo ])
     sign_in(user)
@@ -175,6 +193,19 @@ RSpec.describe "Plant analyses", type: :request do
     get plant_analysis_path(plant, analysis)
 
     expect(response.body).to include("Analyse de « Citronnier »", "En forme", "Plante en forme.")
+  end
+
+  # Opened from the plant page: in the panel over it, without the banner of a page, its forms staying in it.
+  it "shows an analysis in the frame of the panel, with its title, its forms answering in it" do
+    analysis = create(:plant_analysis, :with_proposals, plant:, photos: [ photo ])
+    sign_in(user)
+
+    get plant_analysis_path(plant, analysis), headers: { "Turbo-Frame" => "modal" }
+
+    frame = response.parsed_body.at_css("turbo-frame#modal")
+    expect(frame.at_css("h1").text).to eq("Analyse de « Citronnier »")
+    expect(frame.css("form").map { |form| form["data-turbo-frame"] }.uniq).to eq([ "modal" ])
+    expect(response.parsed_body.css("h1").size).to eq(1)
   end
 
   describe "accepting the proposals" do
@@ -196,11 +227,14 @@ RSpec.describe "Plant analyses", type: :request do
       expect(response.body).not_to include("Enregistrer l&#39;espèce", "Ajouter aux tâches")
     end
 
-    it "goes back to the analysis page when accepted from there" do
-      post accept_species_plant_analysis_path(plant, analysis),
-        headers: { "Referer" => plant_analysis_url(plant, analysis) }
+    # The page behind the panel is the referer of a request of its frame: the answer stays in the panel all the same.
+    it "goes back to the analysis when accepted in the panel over the plant page" do
+      post(
+        accept_species_plant_analysis_path(plant, analysis),
+        headers: { "Turbo-Frame" => "modal", "Referer" => plant_url(plant) }
+      )
 
-      expect(response).to redirect_to(plant_analysis_url(plant, analysis))
+      expect(response).to redirect_to(plant_analysis_path(plant, analysis))
     end
 
     it "refuses to add the same action twice" do

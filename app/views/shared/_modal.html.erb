@@ -1,16 +1,20 @@
-<%# The dialog over the page (modal_controller.js): a day or what is late, loaded in its frame by the links with
-    modal_link_data; the page behind neither moves nor reloads. A sheet risen from the bottom on a phone and in the
-    Android app, where the back gesture closes it (bridge/sheet_controller.js); in the middle on a computer. Its
-    content targets the whole page: an action closes it and refreshes the agenda. %>
+<%# The dialog over the page (modal_controller.js): a day, what is late, or a detail of a sheet (an analysis, a form),
+    loaded in its frame by the links with modal_link_data; the page behind neither moves nor reloads. A sheet risen
+    from the bottom on a phone and in the Android app, where the back gesture closes it (bridge/sheet_controller.js); a
+    panel on the right on a computer, the page still in sight. Its content targets the whole page, unless it says
+    otherwise (modal_stay_data): an action closes it and refreshes the page. Refreshed with the page (refresh: morph),
+    so that an answer that comes later (an analysis, a question) shows in it. %>
 <dialog id="modal-dialog" aria-labelledby="modal-title" data-controller="modal bridge--sheet"
         data-action="turbo:frame-load->modal#open turbo:frame-missing->modal#missing click->modal#clickOutside
-                     cancel->modal#cancel close->modal#clear modal:opened->bridge--sheet#opened
-                     close->bridge--sheet#closed"
-        class="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain border-[3px]
-               border-line bg-paper p-0 text-ink backdrop:bg-dark/60 max-md:mb-0 max-md:w-full max-md:max-w-none
-               max-md:border-x-0 max-md:border-b-0">
+                     cancel->modal#cancel close->modal#clear turbo:submit-end->modal#changed
+                     input->modal#editing turbo:submit-start->modal#sent
+                     modal:opened->bridge--sheet#opened close->bridge--sheet#closed"
+        class="m-auto max-h-[85dvh] w-full overflow-y-auto overscroll-contain border-[3px] border-line bg-paper p-0
+               text-ink backdrop:bg-dark/60 max-md:mb-0 max-md:border-x-0 max-md:border-b-0
+               md:my-0 md:mr-0 md:ml-auto md:h-dvh md:max-h-none md:w-xl md:max-w-[calc(100%-4rem)] md:border-y-0
+               md:border-r-0">
   <%# The padding is inside: a click in it is a click in the dialog, never outside. %>
   <div class="p-6">
-    <%= turbo_frame_tag "modal", target: "_top", data: { modal_target: "frame" } %>
+    <%= turbo_frame_tag "modal", target: "_top", refresh: "morph", data: { modal_target: "frame" } %>
   </div>
 </dialog>

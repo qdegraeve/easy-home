@@ -148,6 +148,7 @@ chose partagent le composant, le contrôleur, l'adresse (`…/photos/:id`) et la
 | Photo | Grille, toucher pour agrandir, glisser pour la suivante, mêmes icônes (couverture si elle existe, date, corbeille) |
 | Ajouter une photo | Même bouton, même attente, même erreur |
 | Fiche | Affiche en haut, crayon et corbeille au même endroit, bouton d'action, onglets dans le même ordre |
+| Détail d'une fiche | Une analyse, sa discussion, ses propositions s'ouvrent par-dessus la fiche, qui reste derrière : un volet à droite sur ordinateur, une feuille qui monte sur un téléphone et dans l'app. Fermé (croix, Échap, clic à côté), la fiche se met à jour de ce qu'on y a fait. Une analyse ouverte depuis son adresse reste une page |
 | Onglets | Même composant, l'adresse suit l'onglet, « retour » quitte la fiche et non l'onglet, l'encre de la fiche plus claire d'un onglet à l'autre (jamais celle d'une autre rubrique) |
 | Commentaires | Même fil, crayon et corbeille sur les siens |
 | Ligne | Toucher la ligne ouvre, l'action est à droite |

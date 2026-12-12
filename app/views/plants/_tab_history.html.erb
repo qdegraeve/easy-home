@@ -64,7 +64,7 @@
       <% @analyses.each do |analysis| %>
         <% group.with_row do %>
           <% state = analysis.done? ? "health.#{analysis.health}" : "status.#{analysis.status}" %>
-          <%= link_to plant_analysis_path(@plant, analysis),
+          <%= link_to plant_analysis_path(@plant, analysis), data: modal_link_data,
                 class: "flex min-h-12 items-center justify-between gap-3 px-3 text-sm" do %>
             <span><%= l(analysis.created_at.to_date, format: :day) %></span>
             <span class="text-muted"><%= t("plants.analyses.analysis.#{state}") %></span>

@@ -63,17 +63,32 @@ module AgendaHelper
     t("agenda.chips.water", count: entries.size)
   end
 
-  # The data of a link to a day or to what is late: in the dialog over the page (shared/_modal), which neither moves
-  # nor reloads, in the Android app too (a sheet risen over the agenda, rather than a screen of its own). Never
-  # prefetched on hover: the prefetch would load the whole page, then reused by the dialog.
+  # The data of a link to a day, to what is late or to a detail of a sheet (an analysis): in the dialog over the page
+  # (shared/_modal), which neither moves nor reloads, in the Android app too (a sheet risen over the page, rather than
+  # a screen of its own). Never prefetched on hover: the prefetch would load the whole page, then reused by the dialog.
   def modal_link_data
     { turbo_frame: "modal", turbo_prefetch: false }
   end
 
-  # The content of a day or of what is late: in the frame of the dialog when loaded there (everything in it targets the
-  # page), as is on a page of its own (no second "modal" frame beside the one of the layout).
+  # The content of a day, of what is late or of a detail: in the frame of the dialog when loaded there (everything in
+  # it targets the page), as is on a page of its own (no second "modal" frame beside the one of the layout). In the
+  # dialog, the message of an action that stayed in it ("Espèce enregistrée"), which the toasts of the page never get.
   def modal_frame(&)
-    turbo_frame_request? ? turbo_frame_tag("modal", target: "_top", &) : capture(&)
+    return capture(&) unless turbo_frame_request?
+
+    turbo_frame_tag("modal", target: "_top") do
+      messages = [ [ flash[:notice], "status" ], [ flash[:alert], "alert" ] ].filter_map do |message, role|
+        tag.p(message, role:, class: "mb-4 border-2 border-line bg-sheet px-4 py-3 font-extrabold") if message
+      end
+      safe_join([ *messages, capture(&) ])
+    end
+  end
+
+  # The data of a form whose answer stays in the dialog (accepting a proposal of an analysis, asking a question), the
+  # page behind refreshed once it is closed (modal_controller.js); on a page of its own, a form as any other. A form
+  # of the page with it opens the dialog on its answer.
+  def modal_stay_data
+    turbo_frame_request? ? { turbo_frame: "modal" } : {}
   end
 
   # "Samedi 12 décembre".
