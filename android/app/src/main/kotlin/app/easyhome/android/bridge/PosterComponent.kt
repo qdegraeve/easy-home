@@ -129,8 +129,8 @@ class PosterComponent(
         addView(ink, MATCH_PARENT, MATCH_PARENT)
     }
 
-    // place: in the screen inside the system bars, which it must not go beyond. Without a picture (it failed), the ink instead; then, whatever came,
-    // done.
+    // place: in the screen inside the system bars, which it must not go beyond. Without a picture (it failed), the ink
+    // instead; then, whatever came, done.
     private fun picture(activity: Activity, root: ViewGroup, sheet: FrameLayout, place: Rect, done: () -> Unit) {
         val image = sheet.getChildAt(0) as ImageView
         val ink = sheet.getChildAt(1)

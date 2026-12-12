@@ -1,5 +1,8 @@
 package app.easyhome.android.bridge
 
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import dev.hotwire.core.bridge.BridgeComponent
 import dev.hotwire.core.bridge.BridgeDelegate
@@ -13,6 +16,7 @@ class SheetComponent(
     private val delegate: BridgeDelegate<HotwireDestination>
 ) : BridgeComponent<HotwireDestination>(name, delegate) {
     private var back: OnBackPressedCallback? = null
+    private val handler = Handler(Looper.getMainLooper())
 
     override fun onReceive(message: Message) {
         when (message.event) {
@@ -21,23 +25,44 @@ class SheetComponent(
         }
     }
 
+    // A gesture while the sheet goes down does nothing more. The sheet never said it closed (its page was reloaded
+    // meanwhile): the gesture does what it always does.
     private fun watchBack() {
         forgetBack()
         val fragment = delegate.destination.fragment
         val activity = fragment.activity ?: return
         val callback = object : OnBackPressedCallback(true) {
+            private var closing = false
+
             override fun handleOnBackPressed() {
-                forgetBack()
-                // The page is gone meanwhile (nothing to answer): the gesture does what it always does.
-                if (!replyTo("opened")) activity.onBackPressedDispatcher.onBackPressed()
+                if (closing) return
+
+                closing = true
+                if (replyTo("opened")) {
+                    handler.postDelayed({ goBack(activity) }, CLOSED_TIMEOUT_MS)
+                } else {
+                    goBack(activity)
+                }
             }
         }
         runCatching { activity.onBackPressedDispatcher.addCallback(fragment.viewLifecycleOwner, callback) }
             .onSuccess { back = callback }
     }
 
+    private fun goBack(activity: ComponentActivity) {
+        if (back == null) return
+
+        forgetBack()
+        activity.onBackPressedDispatcher.onBackPressed()
+    }
+
     private fun forgetBack() {
+        handler.removeCallbacksAndMessages(null)
         back?.remove()
         back = null
+    }
+
+    private companion object {
+        const val CLOSED_TIMEOUT_MS = 600L
     }
 }
