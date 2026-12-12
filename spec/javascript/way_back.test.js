@@ -38,4 +38,20 @@ describe("the way back in a browser", () => {
     visit("/today", "restore")
     expect(wayBack.canGoBack()).toBe(false)
   })
+
+  it("never goes back to a page left by sending a form, but does after a form of the dialog", () => {
+    visit("/plants/1")
+    const form = document.createElement("form")
+    document.body.append(form)
+    form.dispatchEvent(new CustomEvent("turbo:submit-end", { bubbles: true, detail: { success: true } }))
+    visit("/plants/1?archived=1")
+    expect(wayBack.canGoBack()).toBe(false)
+
+    visit("/plants/2")
+    document.body.innerHTML = "<turbo-frame id='modal'><form></form></turbo-frame>"
+    document.querySelector("form")
+      .dispatchEvent(new CustomEvent("turbo:submit-end", { bubbles: true, detail: { success: true } }))
+    visit("/plants/3")
+    expect(wayBack.canGoBack()).toBe(true)
+  })
 })
