@@ -62,8 +62,10 @@ export default class extends Controller {
     this.frameTarget.removeAttribute("data-turbo-permanent")
   }
 
-  // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept.
+  // Even while it was going down, or left open but not modal in a copy of the page: its frame is kept. What it loaded
+  // replaces a form being filled (a link followed in it): refreshed with the page again.
   open() {
+    this.sent()
     this.stopClosing?.()
     this.stopClosing = null
     this.element.classList.remove("closing")

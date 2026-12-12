@@ -126,6 +126,10 @@ describe("modal dialog over the agenda", () => {
     expect(frame.hasAttribute("data-turbo-permanent")).toBe(false)
 
     document.getElementById("note").dispatchEvent(new Event("input", { bubbles: true }))
+    frame.dispatchEvent(new Event("turbo:frame-load", { bubbles: true })) // a link followed in it
+    expect(frame.hasAttribute("data-turbo-permanent")).toBe(false)
+
+    document.getElementById("note").dispatchEvent(new Event("input", { bubbles: true }))
     dialog().close()
     expect(frame.hasAttribute("data-turbo-permanent")).toBe(false)
   })

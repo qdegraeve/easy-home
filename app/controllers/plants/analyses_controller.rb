@@ -28,6 +28,7 @@ module Plants
         @request = AnalysisRequest.new(
           plant: @plant,
           photo_ids: analysis_params[:photo_ids],
+          new_photos: analysis_params[:new_photos],
           note: analysis_params[:note]
         )
         render :new, status: :unprocessable_content
