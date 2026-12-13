@@ -8,6 +8,6 @@ class AgendaLateController < ApplicationController
     authorize @household, :show?
     @late = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .where(due_at: ...Time.zone.today.beginning_of_day)
-      .includes(task: { subject: :location }).order(:due_at, :id).to_a
+      .includes(task: { subject: [ :location, Photo::FACE_INCLUDES ] }).order(:due_at, :id).to_a
   end
 end

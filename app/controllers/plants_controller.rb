@@ -1,10 +1,4 @@
 class PlantsController < ApplicationController
-  # What the thumbnail of a plant needs (Plant#face): its cover photo, else its latest photo, with their images.
-  FACE_INCLUDES = {
-    cover_photo: { image_attachment: :blob },
-    photos: { image_attachment: :blob }
-  }.freeze
-
   # The plants of the household by location, with their next watering; archived ones apart (Maison > Plantes).
   def index
     @household = current_household
@@ -12,7 +6,7 @@ class PlantsController < ApplicationController
 
     authorize @household, :show?
     plants = policy_scope(Plant).where(household: @household).order(:name)
-    @plants = plants.active.includes(:location, :analyses, watering_task: :pending_occurrence, **FACE_INCLUDES)
+    @plants = plants.active.includes(:location, :analyses, watering_task: :pending_occurrence, **Photo::FACE_INCLUDES)
     # The locations by name, "Sans emplacement" last.
     @plants_by_location = @plants
       .group_by(&:location)
@@ -27,7 +21,7 @@ class PlantsController < ApplicationController
     @tab = params[:tab].presence_in(TABS) || "care"
     # On a computer, the plants of the household beside the sheet.
     @plants = policy_scope(Plant).where(household: @plant.household).active.order(:name)
-      .includes(:location, watering_task: :pending_occurrence, **FACE_INCLUDES)
+      .includes(:location, watering_task: :pending_occurrence, **Photo::FACE_INCLUDES)
     @watering_task = @plant.watering_task
     @photos = @plant.photos.with_attached_image
     @analyses = @plant.analyses.recent_first

@@ -1,17 +1,19 @@
 # A task done when needed (Recurrence::OnDemand) in a list: what to do and when it was last done ("dernière fois :
 # sam 14 nov.", "jamais fait"), opening its sheet, with a "Fait" button that records it (Tasks::RecordDone); once done
-# today, a calm "done today" instead. Under "Quand il le faut" in "Aujourd'hui", never due: it has no date.
+# today, a calm "done today" instead. Under "Quand il le faut" in "Aujourd'hui", never due: it has no date. tile:
+# false in the sheet of its plant or equipment.
 #
 #   render OnDemandTaskRowComponent.new(task:, last_done_at: nil)
 class OnDemandTaskRowComponent < ApplicationComponent
-  def initialize(task:, last_done_at:)
+  def initialize(task:, last_done_at:, tile: true)
     @task = task
     @last_done_at = last_done_at
+    @tile = tile
   end
 
   private
 
-  attr_reader :task, :last_done_at
+  attr_reader :task, :last_done_at, :tile
 
   def done_today?
     last_done_at&.to_date == Time.zone.today

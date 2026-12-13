@@ -45,6 +45,21 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(tile).to have_css("span.bg-danger svg[data-icon=triangle-alert][aria-label='À ne pas rater']")
     end
 
+    it "shows the plant or the equipment of a task, whatever its title; draws the title of a task about nothing" do
+      title = "Sortir la poubelle grise"
+      plant = create(:plant)
+      create(:photo, plant:)
+
+      expect(Capybara.string(helper.task_tile(build_stubbed(:task, subject: plant, title:))))
+        .to have_css("span[data-ink=green] img[aria-hidden=true]")
+      expect(Capybara.string(helper.task_tile(build_stubbed(:task, subject: create(:plant), title:))))
+        .to have_css("span[data-ink=green] svg[data-drawing=monstera]")
+      expect(Capybara.string(helper.task_tile(build_stubbed(:task, subject: create(:equipment, kind: "pool"), title:))))
+        .to have_css("span[data-ink=sky] svg[data-drawing=pool]")
+      expect(Capybara.string(helper.task_tile(build_stubbed(:task, subject: nil, template_key: nil, title:))))
+        .to have_css("span[data-ink=lilac] svg[data-drawing=bin]")
+    end
+
     it "has no mark for another task, and greys a row out on demand" do
       task = build_stubbed(:task, subject: nil, template_key: nil, importance: :flexible)
 

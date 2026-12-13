@@ -85,7 +85,9 @@ RSpec.describe "Subject photos", type: :request do
     get equipment_path(equipment)
     expect(response.body).to include(equipment_photo_path(equipment, photo))
     get equipment_path(equipment, tab: "photos")
-    expect(response.parsed_body.css("img[loading=lazy]").size).to eq(1)
+    # The gallery, and the tile of the equipment in its column beside the sheet.
+    expect(response.parsed_body.css("li a[href='#{equipment_photo_path(equipment, photo)}'] img").size).to eq(1)
+    expect(response.parsed_body.css("[data-tile] img[aria-hidden=true]").size).to eq(1)
     get equipment_photo_path(equipment, photo)
     expect(response.parsed_body.text.squish).to include("Photo du 16 novembre 2026")
 

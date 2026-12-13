@@ -1,21 +1,23 @@
 # One line of the journal (UX review, "qui a fait quoi"): what changes from a line to the next first (the plant
 # watered, the task done), then what happened, who did it and when. A completion can be undone from here; a postponed
 # or missed occurrence is a discreet line, nothing to undo. Used by the journal and by the agenda (today, yesterday),
-# where the avatar of who did it comes before (UX review v3, "on y voit les gens").
+# where the avatar of who did it comes before (UX review v3, "on y voit les gens"). tile: false in the sheet of an
+# equipment, whose tile it would repeat.
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
 class JournalEntryComponent < ApplicationComponent
-  def initialize(entry:, user:, avatar: false)
+  def initialize(entry:, user:, avatar: false, tile: true)
     @entry = entry
     @task = entry.task
     @user = user
     @avatar = avatar
+    @tile = tile
   end
 
   private
 
-  attr_reader :entry, :task, :user
+  attr_reader :entry, :task, :user, :tile
 
   # The person who did it, a member still there.
   # "Annuler" a completion: not for a read-only guest (ADR 0024).

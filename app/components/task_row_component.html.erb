@@ -1,5 +1,5 @@
 <%= render Ui::RowComponent.new(href:) do |row| %>
-  <% row.with_tile { helpers.task_tile(task) } %>
+  <% row.with_tile { helpers.task_tile(task) } if tile %>
   <% row.with_title_content do %>
     <%= title %>
     <% if task.instructions.present? %>

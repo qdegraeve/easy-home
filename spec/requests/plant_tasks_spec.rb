@@ -27,6 +27,8 @@ RSpec.describe "Plant tasks", type: :request do
     follow_redirect!
     expect(response.body).to include("Tâche « Tailler » ajoutée.", "Une fois", "dans 14 j")
     expect(response.body).to include("Marquer comme fait : Tailler (Citronnier)")
+    # Without tile: it would be the plant's again.
+    expect(response.parsed_body.css("section[aria-labelledby=tasks] [data-tile]")).to be_empty
   end
 
   it "renders the form again without a title" do
