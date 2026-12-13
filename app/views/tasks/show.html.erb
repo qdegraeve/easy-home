@@ -1,5 +1,5 @@
-<%# The task sheet (a modal in the Android app), in four blocks: when, with "Fait", "Reporter" and the shopping list at
-    hand; how ("Comment faire": its words and its photos); its comments; its passages. The instructions are user
+<%# The task sheet (a modal in the Android app), in four blocks: when, with "Fait", "Reporter" and the shopping list
+    at hand; how ("Comment faire": its words and its photos); its comments; its passages. The instructions are user
     text: escaped, line breaks kept. %>
 <% content_for :head do %>
   <%# A comment added or deleted refreshes the sheet in place (ADR 0026). %>
@@ -124,7 +124,8 @@
             </p>
           <% end %>
           <% if @photos.any? %>
-            <%= render PhotoGridComponent.new(subject: @task, photos: @photos, by_month: false) %>
+            <%# Wrapped: the block pulls the lists right under it to its frame, not this grid. %>
+            <div><%= render PhotoGridComponent.new(subject: @task, photos: @photos, by_month: false) %></div>
           <% end %>
           <% if can_add_photo %>
             <%= render "photos/picker", url: task_photos_path(@task) %>
