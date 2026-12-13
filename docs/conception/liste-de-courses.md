@@ -240,8 +240,8 @@ JavaScript, dans le téléphone.
 
 ## 8. Lien avec les tâches
 
-Sur la feuille d'une tâche (par exemple « Sel du lave-vaisselle », quand il le faut), un bouton **« Ajouter aux
-courses »** ajoute le nom saisi (par défaut le nom de la tâche, modifiable) avec les règles du § 3. C'est ce qui
+Sur la feuille d'une tâche (par exemple « Sel du lave-vaisselle », quand il le faut), une puce **« Ajouter aux
+courses »**, sous « Fait » (2026-12-13 : plus de bloc à part, la plupart des tâches n'ont besoin de rien), ajoute le nom saisi (par défaut le nom de la tâche, modifiable) avec les règles du § 3. C'est ce qui
 distingue la liste d'Easy Home d'une application de courses à part. Rien n'est stocké sur la tâche.
 
 ## 9. Hors de cette série

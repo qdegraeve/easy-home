@@ -1,5 +1,7 @@
 <% months.each do |month, month_photos| %>
-  <h3 class="mt-4 mb-2 text-lg font-extrabold"><%= l(month, format: :month_year) %></h3>
+  <% if month %>
+    <h3 class="mt-4 mb-2 text-lg font-extrabold"><%= l(month, format: :month_year) %></h3>
+  <% end %>
   <ul class="-mx-4 grid grid-cols-3 gap-0.5 lg:grid-cols-5 sm:mx-0 sm:gap-1">
     <% month_photos.each do |photo| %>
       <li class="relative">
