@@ -70,7 +70,10 @@
                   · <%= t("plants.analyses.analysis.due_in", count: action["due_in_days"]) %>
                 </span>
               </p>
-              <% if action["details"].present? %><p class="text-muted"><%= action["details"] %></p><% end %>
+              <%# How to do it, a few lines at times: escaped, line breaks kept. %>
+              <% if action["details"].present? %>
+                <div class="text-muted"><%= simple_format(h(action["details"])) %></div>
+              <% end %>
             </div>
             <%= render "plants/analyses/accept_button",
                   accepted: analysis.action_accepted?(index), acceptable:,

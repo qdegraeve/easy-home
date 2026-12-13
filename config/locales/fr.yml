@@ -977,6 +977,7 @@ fr:
       to_review: "Analyse à revoir : le lieu a changé"
     water: "J'ai arrosé"
     watering_task_title: "Arrosage"
+    action_task_origin: "Proposée par l’analyse du %{date}."
     form:
       name_placeholder: "Ex. Hibiscus de l'entrée"
       species_placeholder: "Facultatif, ex. Hibiscus rosa-sinensis"

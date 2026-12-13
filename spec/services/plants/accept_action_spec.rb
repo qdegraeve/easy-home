@@ -19,6 +19,26 @@ RSpec.describe Plants::AcceptAction do
     expect(analysis.reload).to be_action_accepted(0)
   end
 
+  it "keeps how to do it and the date of the analysis in the task's instructions" do
+    analysis.actions.first["details"] = "- Couper au-dessus d'un nœud.\n- Sécateur propre."
+    analysis.save!
+
+    task = described_class.new.call(analysis:, index: 0).value!
+
+    expect(task.instructions).to eq(
+      "- Couper au-dessus d'un nœud.\n- Sécateur propre.\n\nProposée par l’analyse du 16 novembre 2026."
+    )
+  end
+
+  it "gives the date of the analysis alone when the action has no details" do
+    analysis.actions.first["details"] = ""
+    analysis.save!
+
+    task = described_class.new.call(analysis:, index: 0).value!
+
+    expect(task.instructions).to eq("Proposée par l’analyse du 16 novembre 2026.")
+  end
+
   it "makes the task due today when the proposed date is already past" do
     travel_to(Time.zone.parse("2026-11-25 10:00"))
 
