@@ -159,6 +159,13 @@ RSpec.describe "Plant analyses", type: :system do
     within("section[aria-labelledby='watering']") { expect(page).to have_content("Tous les 4 jours") }
     within("section[aria-labelledby='tasks']") { expect(page).to have_content("Pailler le pied") }
     expect(page).to have_no_content("propositions à valider")
+
+    # The task keeps how to do it, read weeks later.
+    within("section[aria-labelledby='tasks']") { click_link "Pailler le pied" }
+    within("section[aria-labelledby='task-how']") do
+      expect(page).to have_content("Une couche de paillis garde la terre fraîche.")
+      expect(page).to have_content("Proposée par l’analyse du")
+    end
   end
 
   it "asks follow-up questions on an analysis, one of them with a new photo" do

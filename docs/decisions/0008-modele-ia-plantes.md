@@ -26,11 +26,16 @@ Contrainte : coût nul ou minimal.
   (`broadcast_refresh`, rafraîchissement Turbo par morphing). Un rafraîchissement plutôt qu'un fragment diffusé : les
   formulaires de la page gardent un jeton CSRF valide.
 - Une analyse reste **courte** (2026-12-03) : un diagnostic de 1 à 3 phrases (600 caractères au plus) et seulement
-  les actions qui comptent, **3 au plus** (le plus souvent 0 ou 1), chacune avec une phrase de détail (250 caractères
-  au plus). Les premières analyses étaient trop bavardes et proposaient trop d'actions. Les bornes
-  (`PlantAnalyzer::MAX_*`) servent au schéma imposé au modèle comme à la validation de la réponse.
+  les actions qui comptent, **3 au plus** (le plus souvent 0 ou 1). Les premières analyses étaient trop bavardes et
+  proposaient trop d'actions. Les bornes (`PlantAnalyzer::MAX_*`) servent au schéma imposé au modèle comme à la
+  validation de la réponse.
+- Chaque action dit **comment la faire** (2026-12-13) : une phrase pour un geste simple, quelques lignes courtes quand
+  le geste le demande (tailler : où couper, avec quoi, ce qu'il faut éviter), 700 caractères au plus. Une phrase seule
+  (250 caractères) ne suffisait pas pour une taille, relue des semaines plus tard.
 - Une analyse **ne modifie rien d'elle-même** : l'espèce, l'intervalle d'arrosage et les actions conseillées sont des
-  propositions que l'utilisateur accepte une à une, d'un bouton. Une action acceptée devient une tâche ponctuelle.
+  propositions que l'utilisateur accepte une à une, d'un bouton. Une action acceptée devient une tâche ponctuelle, son
+  explication devient le Comment faire de la tâche, avec la date de l'analyse : le titre seul ne dit plus grand-chose
+  quand on fait la tâche.
   L'IA aide à remplir la fiche sans jamais l'écrire seule (une réponse détournée ne change pas la plante).
 - On peut **poser des questions** sur une analyse terminée, comme dans une discussion, avec une photo jointe
   facultative (ajoutée au suivi photo). Le même jardinier répond en texte libre (`answer(images:, text:)`,
