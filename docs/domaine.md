@@ -341,9 +341,10 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - Une tâche sans sujet appartient à la maison (poubelles, aérer la cave) : `Tasks::Add` la crée pour le foyer
   courant (`TasksController`, `/tasks/new`), elle se liste dans « Maison → Tâches de la maison » (une tâche unique déjà
   faite en sort, elle reste au journal) et apparaît dans « Aujourd'hui » sans sous-titre.
-- Toute tâche a sa **feuille** (`tasks#show`, modale dans l'app) : le titre, la plante ou « Tâche de la maison », la
-  prochaine échéance avec « Fait » et « Reporter », la dernière fois, et le **Comment faire** (texte de l'utilisateur,
-  échappé, retours à la ligne gardés). Une ligne d'« Aujourd'hui » ou de la fiche plante ouvre la feuille (sauf
+- Toute tâche a sa **feuille** (`tasks#show`, modale dans l'app), en quatre blocs (2026-12-13) : l'échéance avec
+  « Fait », « Reporter », la dernière fois et la puce « Ajouter aux courses » ; le **Comment faire**, texte de
+  l'utilisateur (échappé, retours à la ligne gardés) et photos de la feuille au même endroit (ADR 0028) ; les
+  échanges ; les passages. Une ligne d'« Aujourd'hui » ou de la fiche plante ouvre la feuille (sauf
   l'arrosage, qui mène à la plante) ; une icône livre signale un Comment faire. La feuille mène à la modification ; la
   tâche se supprime depuis l'une ou l'autre, après confirmation (jamais l'arrosage).
 - « Aujourd'hui » liste les tâches dès que le foyer suit quelque chose (une plante ou une tâche), même sans plante.

@@ -1,5 +1,6 @@
-<%# The task sheet (a modal in the Android app): what to do, for what, when, and how ("Comment faire"), with "Fait"
-    and "Reporter" at hand. The instructions are user text: escaped, line breaks kept. %>
+<%# The task sheet (a modal in the Android app), in four blocks: when, with "Fait", "Reporter" and the shopping list at
+    hand; how ("Comment faire": its words and its photos); its comments; its passages. The instructions are user
+    text: escaped, line breaks kept. %>
 <% content_for :head do %>
   <%# A comment added or deleted refreshes the sheet in place (ADR 0026). %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
@@ -83,37 +84,17 @@
           <% if @last_done_at %>
             <p class="text-sm text-muted"><%= t(".last_done", date: l(@last_done_at.to_date, format: :day)) %></p>
           <% end %>
-        </section>
-
-        <%= render Ui::BlockComponent.new(title: t(".instructions"), id: "task-how", ink:, heading: :h2) do %>
-          <% if @task.instructions.present? %>
-            <div class="space-y-2"><%= simple_format(h(@task.instructions)) %></div>
-          <% else %>
-            <p class="text-muted">
-              <%= t(".no_instructions") %>
-              <% if editable %>
-                <%= link_to t(".add_instructions"), edit_task_path(@task), class: "font-extrabold text-ink underline" %>
-              <% end %>
-            </p>
-          <% end %>
-        <% end %>
-
-        <%# Its photos (the filter to unscrew), with how to do it. %>
-        <% if @photos.any? || policy(Photo.new(subject: @task)).create? %>
-          <%= render Ui::BlockComponent.new(title: t(".photos"), id: "task-photos", ink:, heading: :h2) do %>
-            <%= render "photos/gallery", subject: @task, photos: @photos %>
-          <% end %>
-        <% end %>
-
-        <%# What the task needs, on the shopping list (the salt of the dishwasher): a section of its own, the field
-            opened by a tap only, since most tasks need nothing; the name of the task by default, to change. The list
-            is the current household's: shown only for a task of that household. %>
-        <% if @task.household == current_household && policy(ShoppingItem.new(household: @task.household)).create? %>
-          <%= render Ui::BlockComponent.new(title: t(".shopping"), id: "task-shopping", ink:, heading: :h2) do %>
+          <%# What the task needs, on the shopping list (the salt of the dishwasher): a chip, the field opened by a tap
+              only, since most tasks need nothing; the name of the task by default, to change. The list is the
+              current household's: offered only for a task of that household. %>
+          <% if @task.household == current_household &&
+                policy(ShoppingItem.new(household: @task.household)).create? %>
             <details class="group">
-              <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-extrabold
-                              text-ink hover:underline group-open:hidden [&::-webkit-details-marker]:hidden">
-                <%= icon(:shopping_cart, size: 18) %><%= t(".shopping_label") %>
+              <summary class="<%= chip_class %> cursor-pointer list-none group-open:hidden
+                              [&::-webkit-details-marker]:hidden">
+                <span class="<%= chip_inner_class %>">
+                  <%= icon(:shopping_cart, size: 16) %><%= t(".shopping_label") %>
+                </span>
               </summary>
               <%= form_with url: shopping_items_path, class: "flex gap-2", aria: { label: t(".shopping_label") } do %>
                 <%= hidden_field_tag :return_to, task_path(@task), id: nil %>
@@ -125,6 +106,28 @@
                 </button>
               <% end %>
             </details>
+          <% end %>
+        </section>
+
+        <%# How to do it: its words and the photos of its sheet, in one place (ADR 0028). The photos of its comments
+            are remarks: they stay in the comments. %>
+        <% can_add_photo = policy(Photo.new(subject: @task.subject || @task, task: @task)).create? %>
+        <%= render Ui::BlockComponent.new(title: t(".instructions"), id: "task-how", ink:, heading: :h2) do %>
+          <% if @task.instructions.present? %>
+            <div class="space-y-2"><%= simple_format(h(@task.instructions)) %></div>
+          <% elsif @photos.empty? || editable %>
+            <p class="text-muted">
+              <%= t(".no_instructions") if @photos.empty? %>
+              <% if editable %>
+                <%= link_to t(".add_instructions"), edit_task_path(@task), class: "font-extrabold text-ink underline" %>
+              <% end %>
+            </p>
+          <% end %>
+          <% if @photos.any? %>
+            <%= render PhotoGridComponent.new(subject: @task, photos: @photos, by_month: false) %>
+          <% end %>
+          <% if can_add_photo %>
+            <%= render "photos/picker", url: task_photos_path(@task) %>
           <% end %>
         <% end %>
       </div>

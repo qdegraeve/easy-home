@@ -40,13 +40,13 @@ RSpec.describe "Equipment", type: :system do
     expect(page).to have_content("Ouvrir le capot, rincer le filtre.")
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s # sent once chosen
     expect(page).to have_content("Photo ajoutée.")
-    expect(page).to have_css("section[aria-labelledby=task-photos] img")
-    find("section[aria-labelledby=task-photos] a").click
+    expect(page).to have_css("section[aria-labelledby=task-how] img")
+    find("section[aria-labelledby=task-how] li a").click
     click_on "Supprimer la photo"
     within("dialog", text: "Supprimer cette photo ?") { click_on "Supprimer la photo" }
     expect(page).to have_content("Photo supprimée.")
     expect(page).to have_css("h1", text: "Nettoyer le filtre") # back on the sheet
-    expect(page).to have_no_css("section[aria-labelledby=task-photos] img")
+    expect(page).to have_no_css("section[aria-labelledby=task-how] img")
     attach_file "Nouvelle photo", file_fixture("plant.png").expand_path.to_s
     expect(page).to have_content("Photo ajoutée.")
     click_on "Marquer comme fait : Nettoyer le filtre"

@@ -189,6 +189,48 @@ RSpec.describe "Tasks", type: :request do
   end
 
   describe "the sheet" do
+    def picture
+      Rack::Test::UploadedFile.new(file_fixture("plant.png"))
+    end
+
+    def block_titles
+      response.parsed_body.css("main section h2:not(.sr-only)").map { |title| title.text.squish }
+    end
+
+    it "keeps four blocks: when with the shopping chip, how with its words and photos, comments, passages" do
+      plant = create(:plant, household:)
+      pruning = Tasks::Add.new.call(
+        subject: plant, params: { title: "Tailler", due_on: "2026-11-16", instructions: "Au-dessus d'un nœud." }
+      ).value!
+      of_sheet = Photos::Add.new.call(subject: plant, task: pruning, file: picture).value!
+      remark = Comments::Add.new.call(author: user, on: pruning, params: { body: "Cochenilles.", photo: picture })
+        .value!
+      Tasks::Complete.new.call(occurrence: pruning.pending_occurrence, user:)
+      sign_in(user)
+
+      get task_path(pruning)
+
+      expect(block_titles).to eq([ "Comment faire", "Échanges", "Son passage" ])
+      when_block = response.parsed_body.at_css("section[aria-labelledby=task-when]")
+      expect(when_block.at_css("summary").text.squish).to eq("Ajouter aux courses")
+      how = response.parsed_body.at_css("section[aria-labelledby=task-how]")
+      expect(how.text).to include("Au-dessus d'un nœud.")
+      expect(how.css("li a").map { |link| link["href"] }).to eq([ task_photo_path(pruning, of_sheet) ])
+      expect(how.at_css("form[action='#{task_photos_path(pruning)}']")).to be_present
+      expect(response.parsed_body.at_css("section[aria-labelledby=comments]").to_html)
+        .to include(plant_photo_path(plant, remark.photo))
+    end
+
+    it "offers to write how to do it while it has neither words nor photos" do
+      task = Tasks::Add.new.call(household:, params: { title: "Détartrer", due_on: "2026-11-20" }).value!
+      sign_in(user)
+
+      get task_path(task)
+
+      how = response.parsed_body.at_css("section[aria-labelledby=task-how]")
+      expect(how.text.squish).to include("Pas encore de « Comment faire ». Écrire comment faire")
+    end
+
     it "does the task from the sheet and shows it done, in a browser" do
       task = Tasks::Add.new.call(household:, params: { title: "Aérer", recurrence_type: "sliding", due_on: "2026-11-16",
                                                        interval: "7", unit: "days" }).value!
