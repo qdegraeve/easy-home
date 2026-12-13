@@ -22,7 +22,9 @@ RSpec.describe AddTaskToPhotos do
     of_bins_comment = create(:photo, plant: nil, subject: bins)
     create(:comment, subject: bins, task: bins, photo: of_bins_comment)
     of_plant = create(:photo, plant:)
+    orphan = create(:photo, plant:)
     migration.down # the photos of a task as they were: the task is their subject
+    connection.execute("UPDATE photos SET subject_type = 'Task', subject_id = 0 WHERE id = #{orphan.id}")
 
     migration.up
 
@@ -30,6 +32,7 @@ RSpec.describe AddTaskToPhotos do
     expect(columns_of(of_bins)).to eq("subject_type" => "Task", "subject_id" => bins.id, "task_id" => bins.id)
     expect(columns_of(of_bins_comment)).to eq("subject_type" => "Task", "subject_id" => bins.id, "task_id" => nil)
     expect(columns_of(of_plant)).to eq("subject_type" => "Plant", "subject_id" => plant.id, "task_id" => nil)
+    expect(columns_of(orphan)).to include("task_id" => nil) # its task is gone: it names none
   end
 
   it "gives the photos back to their task on the way down" do

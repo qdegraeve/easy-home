@@ -26,7 +26,7 @@ class PhotosController < ApplicationController
   # All the photos of the subject, the oldest first (left is the past): the viewer scrolls through them.
   def show
     @photo = find_photo
-    @photos = @subject.photos.with_attached_image.to_a.reverse
+    @photos = viewer_photos.with_attached_image.to_a.reverse
     @index = @photos.index(@photo)
     @older = @photos[@index - 1] if @index.positive?
     @newer = @photos[@index + 1]
@@ -72,12 +72,17 @@ class PhotosController < ApplicationController
   end
 
   def find_photo
-    @subject.photos.find(params[:id]).tap { |photo| authorize photo }
+    viewer_photos.find(params[:id]).tap { |photo| authorize photo }
+  end
+
+  # A task shows those of its sheet, and for a task of the house those of its comments too (Task#viewer_photos).
+  def viewer_photos
+    @subject.is_a?(Task) ? @subject.viewer_photos : @subject.photos
   end
 
   # The photos of a subject are newest first.
   def next_photo_after(photo)
-    photos = @subject.photos.to_a
+    photos = viewer_photos.to_a
     index = photos.index(photo)
     index.positive? ? photos[index - 1] : photos[index + 1]
   end

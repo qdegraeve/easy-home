@@ -10,6 +10,7 @@ class AddTaskToPhotos < ActiveRecord::Migration[8.1]
     execute(<<~SQL.squish)
       UPDATE photos SET task_id = subject_id
       WHERE subject_type = 'Task'
+        AND EXISTS (SELECT 1 FROM tasks WHERE tasks.id = photos.subject_id)
         AND NOT EXISTS (SELECT 1 FROM comments WHERE comments.photo_id = photos.id)
     SQL
     execute(<<~SQL.squish)

@@ -48,6 +48,19 @@ RSpec.describe "Subject photos", type: :request do
     expect(response.body).to include(equipment_photo_path(equipment, photo))
   end
 
+  it "opens the photo of a comment on a task of the house, beside the photos of its sheet" do
+    bins = create(:task, household:, subject: nil, template_key: nil, title: "Poubelle jaune")
+    of_sheet = create(:photo, plant: nil, subject: bins, task: bins, taken_at: 1.day.ago)
+    comment = Comments::Add.new.call(author: user, on: bins, params: { body: "Bac cassé.", photo: picture }).value!
+    sign_in(user)
+
+    get task_photo_path(bins, comment.photo)
+
+    expect(response).to have_http_status(:ok)
+    urls = response.parsed_body.css("[data-photo-viewer-target=slide]").map { |slide| slide["data-url"] }
+    expect(urls).to eq([ task_photo_path(bins, of_sheet), task_photo_path(bins, comment.photo) ])
+  end
+
   it "keeps the photo on the element once the task is deleted" do
     photo = Photos::Add.new.call(subject: equipment, task:, file: picture).value!
 
