@@ -41,6 +41,9 @@ RSpec.describe JournalEntryComponent, type: :component do
 
     expect(tile.(entry(pruning, by: me))["data-ink"]).to eq("green")
     expect(tile.(entry(pruning, by: me)).at_css("svg")["data-drawing"]).to eq("monstera")
+    expect(tile.(entry(pruning, by: me)).ancestors(".grayscale")).to be_empty
+    expect(tile.(entry(pruning, status: :missed)).ancestors(".grayscale")).to be_present
+    expect(tile.(entry(watering, status: :postponed)).ancestors(".grayscale")).to be_present
     expect(tile.(entry(bins, status: :missed))["data-ink"]).to eq("cream")
     expect(tile.(entry(bins, status: :missed)).at_css("svg")["data-drawing"]).to eq("bin")
     expect(tile.(entry(watering, source: :rain)).at_css("svg")["data-icon"]).to eq("cloud-rain")

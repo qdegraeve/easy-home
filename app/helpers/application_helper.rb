@@ -98,11 +98,14 @@ module ApplicationHelper
   end
 
   # The tile in front of a task row: the tile of its plant or equipment (its photo, else its drawing), the task has
-  # none of its own; a task about nothing draws its title on the ink of the house (domain: :neutral for a row greyed
-  # out: missed, postponed). A small red mark when it must not be missed, so that the tile stays readable.
+  # none of its own; a task about nothing draws its title on the ink of the house. domain: :neutral for a row greyed
+  # out (missed, postponed): the cream ink, the tile of an element faded. A small red mark when it must not be missed,
+  # so that the tile stays readable.
   def task_tile(task, domain: task_domain(task), by_rain: false)
     tile = if by_rain
       domain_tile(:cloud_rain, :action)
+    elsif task.subject && domain == :neutral
+      tag.span(subject_tile(task.subject), class: "shrink-0 opacity-50 grayscale")
     elsif task.subject
       subject_tile(task.subject)
     else
