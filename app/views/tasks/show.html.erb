@@ -26,7 +26,7 @@
   <% if policy(@task).destroy? %>
     <% head.with_action do %>
       <%= sheet_destroy_action(task_path(@task), label: t("tasks.edit.destroy"), params: { from: "sheet" },
-                               confirm: t("tasks.edit.destroy_confirm", title: @task.title)) %>
+                               confirm: task_destroy_confirm(@task)) %>
     <% end %>
   <% end %>
 <% end %>

@@ -86,7 +86,9 @@ HouseholdInfo                    # info pratique (ADR 0023) : Wi-Fi, code d'entr
   sensitive : boolean            # masquée jusqu'à « Afficher » ; plus tard, ouverte à un invité une par une
 
 Photo
-  subject (polymorphe : Plant, Equipment, Task)   # requis en base ; ancienne colonne plant_id ignorée, supprimée ensuite
+  subject (polymorphe : Plant, Equipment, Task de la maison)   # requis en base ; ancienne colonne plant_id ignorée
+  task (optionnelle)             # la tâche d'où elle a été prise, montrée avec son Comment faire (ADR 0028) ;
+                                 # sur une tâche d'élément, le sujet est l'élément ; tâche supprimée -> null
   taken_at                       # date de prise de vue (EXIF, sinon envoi), modifiable
   image (Active Storage)         # JPEG, PNG ou WebP, 15 Mo maximum, validés sur le contenu ;
                                  # stockée normalisée : 2048 px max, JPEG sans métadonnées (ADR 0011)
@@ -329,7 +331,8 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - Pas d'archivage : supprimer un équipement (depuis sa modification, avec confirmation) supprime ses tâches et leur
   historique.
 - Photos (`SubjectPhotosController`) : un onglet Photos sur la fiche de l'équipement (la plus récente lui sert de
-  visage), et des photos dans la feuille d'une tâche, avec son Comment faire (le filtre à dévisser). Ajoutées en un
+  visage), et des photos dans la feuille d'une tâche, avec son Comment faire (le filtre à dévisser), qui sont aussi
+  celles de l'équipement (ADR 0028). Ajoutées en un
   geste, vues en grand, supprimées après confirmation ; pas de nouvelle photo pour une tâche arrêtée. Les photos d'une
   plante gardent leur visionneuse.
 

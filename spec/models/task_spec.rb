@@ -3,8 +3,32 @@ require "rails_helper"
 RSpec.describe Task, type: :model do
   include ActiveJob::TestHelper
 
-  it_behaves_like "a photo subject" do
-    subject { create(:task, subject: nil, template_key: nil) }
+  it "deletes the photos of a task of the house with it, files included: those of its sheet and of its comments" do
+    bins = create(:task, subject: nil, template_key: nil)
+    of_sheet = create(:photo, plant: nil, subject: bins, task: bins)
+    of_comment = create(:photo, plant: nil, subject: bins)
+    blob_ids = [ of_sheet, of_comment ].map { _1.image.blob.id }
+
+    expect(bins.photos).to eq([ of_sheet ])
+    perform_enqueued_jobs { bins.destroy! }
+
+    expect(Photo.where(id: [ of_sheet.id, of_comment.id ])).to be_empty
+    expect(ActiveStorage::Blob.where(id: blob_ids)).to be_empty
+  end
+
+  it "names the photos taken from it, and leaves them to its element once deleted" do
+    plant = create(:plant)
+    pruning = create(:task, household: plant.household, subject: plant, template_key: nil)
+    older = create(:photo, plant:, task: pruning, taken_at: 2.days.ago)
+    newer = create(:photo, plant:, task: pruning, taken_at: 1.day.ago)
+    create(:photo, plant:)
+
+    expect(pruning.photos).to eq([ newer, older ])
+
+    pruning.destroy!
+
+    expect(plant.photos.where(id: [ older.id, newer.id ]).count).to eq(2)
+    expect(older.reload.task).to be_nil
   end
 
   it "takes no new photo once stopped" do

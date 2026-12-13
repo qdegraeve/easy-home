@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -164,7 +164,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.datetime "updated_at", null: false
     t.string "subject_type", null: false
     t.bigint "subject_id", null: false
+    t.bigint "task_id"
     t.index ["subject_type", "subject_id", "taken_at"], name: "index_photos_on_subject_type_and_subject_id_and_taken_at"
+    t.index ["task_id", "taken_at"], name: "index_photos_on_task_id_and_taken_at"
   end
 
   create_table "plant_analyses", force: :cascade do |t|
@@ -363,6 +365,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   add_foreign_key "invitations", "household_members", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "locations", "households"
+  add_foreign_key "photos", "tasks", on_delete: :nullify
   add_foreign_key "plant_analyses", "plants"
   add_foreign_key "plant_analyses", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "plant_analysis_photos", "photos"

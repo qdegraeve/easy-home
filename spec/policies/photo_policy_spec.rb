@@ -42,8 +42,10 @@ RSpec.describe PhotoPolicy do
     let(:member) { create(:household_member, household: plant.household, role: :member).user }
     let(:guest) { create(:household_member, household: plant.household, role: :guest).user }
 
-    def policy(user, subject)
-      described_class.new(user, Photo.new(subject:))
+    # A photo taken from a task belongs to the element of the task, if any (Photo#task).
+    def policy(user, owner)
+      photo = owner.is_a?(Task) ? Photo.new(subject: owner.subject || owner, task: owner) : Photo.new(subject: owner)
+      described_class.new(user, photo)
     end
 
     it "lets a member see and change the photos of a manual task, and only see those of a watering" do

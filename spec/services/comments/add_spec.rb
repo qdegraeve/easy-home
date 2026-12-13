@@ -42,7 +42,8 @@ RSpec.describe Comments::Add do
     comment = add(bins, body: "Bac cassé, à signaler.", photo: picture).value!
 
     expect(comment).to have_attributes(subject: bins, task: bins)
-    expect(bins.photos).to eq([ comment.photo ])
+    expect(bins.subject_photos).to eq([ comment.photo ])
+    expect(bins.photos).to be_empty # a remark, not how to do the task
   end
 
   it "refuses an empty text, and keeps nothing" do

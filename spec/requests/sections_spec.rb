@@ -22,7 +22,7 @@ RSpec.describe "Sections", type: :request do
     expect(lit_links).to eq([ [ "Plantes", "true" ] ])
 
     task = create(:task, household: user.households.sole, subject: create(:equipment, household: user.households.sole))
-    photo = create(:photo, plant: nil, subject: task)
+    photo = create(:photo, plant: nil, subject: task.subject, task:)
     get task_photo_path(task, photo)
     expect(lit_links).to eq([ [ "Équipements", "true" ] ])
   end

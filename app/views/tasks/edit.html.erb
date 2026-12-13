@@ -13,7 +13,7 @@
           class: "mt-6",
           data: {
             turbo_action: "replace", # "back" never shows the deleted task again
-            **confirm_data(t(".destroy_confirm", title: @task.title), button: t(".destroy"), danger: true)
+            **confirm_data(task_destroy_confirm(@task), button: t(".destroy"), danger: true)
           }
         },
         class: button_class(:danger, block: true) %>

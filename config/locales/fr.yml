@@ -1244,6 +1244,8 @@ fr:
       submit: "Enregistrer"
       destroy: "Supprimer la tâche"
       destroy_confirm: "Supprimer « %{title} » ? Son historique et ses photos partent aussi."
+      destroy_confirm_with_subject: >-
+        Supprimer « %{title} » ? Son historique part aussi ; ses photos et commentaires restent sur « %{subject} ».
     update:
       success: "Tâche « %{title} » enregistrée."
     destroy:

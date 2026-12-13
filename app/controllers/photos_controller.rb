@@ -1,14 +1,18 @@
 # The photo gallery, the same for a plant, an equipment and a task (ADR 0016): a photo added in one gesture, seen in
 # large among the others, dated, deleted. The subject comes from the URL only (plants/:plant_id/photos…), through
-# policy_scope; each photo is looked up among the subject's own.
+# policy_scope; each photo is looked up among the subject's own. The photos of a task are those taken from its sheet,
+# even when they belong to its element (Task#photos).
 class PhotosController < ApplicationController
   SUBJECTS = { plant_id: Plant, equipment_id: Equipment, task_id: Task }.freeze
 
   before_action :set_subject
 
+  # Added from the sheet of a task, a photo names it; on a task of an element, it belongs to the element (Photo#task).
   def create
-    authorize Photo.new(subject: @subject)
-    result = Photos::Add.new.call(subject: @subject, file: params.expect(photo: [ :file ])[:file])
+    task = @subject if @subject.is_a?(Task)
+    subject = task&.subject || @subject
+    authorize Photo.new(subject:, task:)
+    result = Photos::Add.new.call(subject:, task:, file: params.expect(photo: [ :file ])[:file])
 
     if result.success?
       redirect_to helpers.photos_home_path(@subject), notice: t(".success")
