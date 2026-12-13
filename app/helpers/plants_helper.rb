@@ -7,17 +7,7 @@ module PlantsHelper
     render(Ui::TileComponent.new(ink: :green, name: :monstera)) do |tile|
       next unless face
 
-      tile.with_photo do
-        image_tag(
-          face.image.variant(:thumb),
-          alt: plant.name,
-          width: 48,
-          height: 48,
-          loading: "lazy",
-          decoding: "async",
-          "aria-hidden": "true"
-        )
-      end
+      tile.with_photo { tile_photo(face) }
     end
   end
 end

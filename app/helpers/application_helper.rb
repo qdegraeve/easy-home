@@ -97,14 +97,19 @@ module ApplicationHelper
     path if path.start_with?("/") && !path.start_with?("//") && !path.match?(/[\\\x00-\x20\x7f]/)
   end
 
-  # The tile in front of a task row: its drawing on the ink of its domain (the same as its chip in the agenda), and a
-  # small red mark when it must not be missed, so that the domain stays readable. domain: :neutral for a row greyed
-  # out (missed, postponed).
+  # The tile in front of a task row: the tile of its plant or equipment (its photo, else its drawing), the task has
+  # none of its own; a task about nothing draws its title on the ink of the house. domain: :neutral for a row greyed
+  # out (missed, postponed): the cream ink, the tile of an element faded. A small red mark when it must not be missed,
+  # so that the tile stays readable.
   def task_tile(task, domain: task_domain(task), by_rain: false)
     tile = if by_rain
       domain_tile(:cloud_rain, :action)
+    elsif task.subject && domain == :neutral
+      tag.span(subject_tile(task.subject), class: "shrink-0 opacity-50 grayscale")
+    elsif task.subject
+      subject_tile(task.subject)
     else
-      render(Ui::TileComponent.new(ink: DOMAIN_INKS.fetch(domain), text: task.watering? ? "arroser" : task.title))
+      render(Ui::TileComponent.new(ink: DOMAIN_INKS.fetch(domain), text: task.title))
     end
     return tile unless task.critical?
 
@@ -135,9 +140,33 @@ module ApplicationHelper
     equipment.kind == "pool" ? :pool : :gear
   end
 
-  # The tile of an equipment: the drawing of its kind.
+  # The tile of a plant or an equipment, as in its own list.
+  def subject_tile(subject)
+    case subject
+    when Plant then plant_thumbnail(subject)
+    when Equipment then equipment_tile(subject)
+    end
+  end
+
+  # The tile of an equipment: its face (its latest photo), else the drawing of its kind.
   def equipment_tile(equipment)
-    render(Ui::TileComponent.new(ink: :sky, text: equipment.kind_info.name))
+    face = equipment.face
+    render(Ui::TileComponent.new(ink: :sky, text: equipment.kind_info.name)) do |tile|
+      tile.with_photo { tile_photo(face) } if face
+    end
+  end
+
+  # The photo of a tile, decorative: the name of its plant or equipment follows it.
+  def tile_photo(photo)
+    image_tag(
+      photo.image.variant(:thumb),
+      alt: "",
+      width: 48,
+      height: 48,
+      loading: "lazy",
+      decoding: "async",
+      "aria-hidden": "true"
+    )
   end
 
   # Section heading content: an icon then the text.

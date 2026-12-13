@@ -21,7 +21,7 @@ class TaskHistoryQuery
   end
 
   def call(household_ids:, today: Time.zone.today)
-    tasks = @tasks.where(household_id: household_ids).active.includes(:subject).to_a
+    tasks = @tasks.where(household_id: household_ids).active.includes(subject: Photo::FACE_INCLUDES).to_a
     last_done = last_done_by_task(tasks)
     late = late_counts(tasks, today)
     rows = tasks.map do |task|

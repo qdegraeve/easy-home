@@ -8,7 +8,8 @@ class EquipmentController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :show?
-    @equipment = policy_scope(Equipment).where(household: @household).order(:name).to_a
+    @equipment = policy_scope(Equipment).where(household: @household).includes(photos: { image_attachment: :blob })
+      .order(:name).to_a
     # The next due date of each, in one query.
     @next_due = Task.to_do.where(subject: @equipment).group(:subject_id).minimum("task_occurrences.due_at")
   end
@@ -17,7 +18,8 @@ class EquipmentController < ApplicationController
     @equipment = find_equipment
     @tab = params[:tab].presence_in(TABS) || "care"
     # On a computer, the equipment of the household beside the sheet.
-    @equipment_list = policy_scope(Equipment).where(household: @equipment.household).order(:name).to_a
+    @equipment_list = policy_scope(Equipment).where(household: @equipment.household)
+      .includes(photos: { image_attachment: :blob }).order(:name).to_a
     @next_due = Task.to_do.where(subject: @equipment_list).group(:subject_id).minimum("task_occurrences.due_at")
     @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id)
     @on_demand_tasks = @equipment.tasks.active.on_demand.order(:title).to_a

@@ -46,12 +46,15 @@
           title: task.title,
           href: task_path(task),
           detail: rhythm_label(task),
-          done_today: @done_today_task_ids.include?(task.id)
+          done_today: @done_today_task_ids.include?(task.id),
+          tile: false
         ) %>
       <% end %>
     <% end %>
     <% @on_demand_tasks.each do |task| %>
-      <% group.with_row { render(OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id])) } %>
+      <% group.with_row do %>
+        <%= render OnDemandTaskRowComponent.new(task:, last_done_at: @last_done_at[task.id], tile: false) %>
+      <% end %>
     <% end %>
     <%= render Ui::EmptyStateComponent.new(text: t("plants.show.no_tasks")) %>
   <% end %>

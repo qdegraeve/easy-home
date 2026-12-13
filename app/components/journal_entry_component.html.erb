@@ -1,6 +1,12 @@
 <%= render Ui::RowComponent.new(title:, muted: !entry.done?) do |row| %>
-  <% row.with_tile do %>
-    <%= helpers.task_tile(task, domain: entry.done? ? helpers.task_domain(task) : :neutral, by_rain: entry.by_rain?) %>
+  <% if tile %>
+    <% row.with_tile do %>
+      <%= helpers.task_tile(
+        task,
+        domain: entry.done? ? helpers.task_domain(task) : :neutral,
+        by_rain: entry.by_rain?
+      ) %>
+    <% end %>
   <% end %>
   <% row.with_detail_content do %>
     <span class="flex items-center gap-1.5">

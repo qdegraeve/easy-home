@@ -17,13 +17,15 @@ class AgendaDayQuery
   end
 
   def call(household_ids:, day:, today: Time.zone.today)
-    by_kind = @calendar.call(household_ids:, from: day, to: day, today:).fetch(day, []).group_by(&:kind)
+    entries = @calendar.call(household_ids:, from: day, to: day, today:).fetch(day, [])
+    preload_subjects(entries)
+    by_kind = entries.group_by(&:kind)
     # What is due is done from today or what is late; a day ahead only says it is planned (it may have been done
     # early today: "Fait" again would be refused).
     ahead = day > today
     Day.new(
       date: day,
-      due: ahead ? [] : with_places(by_kind.fetch(:due, []).map(&:occurrence)),
+      due: ahead ? [] : by_kind.fetch(:due, []).map(&:occurrence),
       done: by_kind.fetch(:done, []).map(&:occurrence).sort_by { |occurrence| -occurrence.completed_at.to_i },
       not_done: by_kind.values_at(:missed, :postponed).compact.flatten.map(&:occurrence),
       planned: by_kind.values_at(*(ahead ? %i[due planned probable] : %i[planned probable])).compact.flatten
@@ -32,10 +34,13 @@ class AgendaDayQuery
 
   private
 
-  # The places of the plants to water ("Terrasse 2 · salon 1" on the watering line), loaded at once.
-  def with_places(occurrences)
-    plants = occurrences.map { |occurrence| occurrence.task.subject }.grep(Plant)
-    ActiveRecord::Associations::Preloader.new(records: plants, associations: :location).call
-    occurrences
+  # Loaded at once: the places of the plants to water ("Terrasse 2 · salon 1" on the watering line), and the faces
+  # of the plants and equipment, for the tiles of their tasks.
+  def preload_subjects(entries)
+    subjects = entries.filter_map { |entry| entry.task.subject }.uniq
+    plants, equipment = subjects.grep(Plant), subjects.grep(Equipment)
+    ActiveRecord::Associations::Preloader.new(records: plants, associations: [ :location, Photo::FACE_INCLUDES ]).call
+    ActiveRecord::Associations::Preloader.new(records: equipment, associations: { photos: { image_attachment: :blob } })
+      .call
   end
 end
