@@ -10,13 +10,15 @@ module Photos
     EXIF_OFFSET = "exif-ifd2-OffsetTimeOriginal".freeze
     OLDEST_PLAUSIBLE = Time.utc(2000)
 
-    def call(subject:, file:)
+    # task: the task it is taken from, shown there with how to do it (Photo#task).
+    def call(subject:, file:, task: nil)
       yield check_subject(subject)
+      yield check_subject(task) if task
       upload = yield validate_upload(file)
       normalized = yield normalize(upload)
       image = upload_image(subject, normalized)
 
-      Success(subject.photos.create!(taken_at: shooting_time(file), image:))
+      Success(Photo.create!(subject:, task:, taken_at: shooting_time(file), image:))
     ensure
       normalized&.close!
     end

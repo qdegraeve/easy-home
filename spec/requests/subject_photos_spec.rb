@@ -30,11 +30,47 @@ RSpec.describe "Subject photos", type: :request do
     it_behaves_like "a photo gallery" do
       let(:subject_record) { task }
       let(:home_path) { task_path(task) }
+      let(:photo_attributes) { { subject: equipment, task: } }
     end
   end
 
+  it "adds a photo from the sheet of a task to its element, shown in both" do
+    sign_in(user)
+
+    post task_photos_path(task), params: { photo: { file: picture } }
+
+    photo = Photo.sole
+    expect(photo).to have_attributes(subject: equipment, task:)
+    expect(response).to redirect_to(task_path(task))
+    follow_redirect!
+    expect(response.body).to include(task_photo_path(task, photo))
+    get equipment_path(equipment, tab: "photos")
+    expect(response.body).to include(equipment_photo_path(equipment, photo))
+  end
+
+  it "opens the photo of a comment on a task of the house, beside the photos of its sheet" do
+    bins = create(:task, household:, subject: nil, template_key: nil, title: "Poubelle jaune")
+    of_sheet = create(:photo, plant: nil, subject: bins, task: bins, taken_at: 1.day.ago)
+    comment = Comments::Add.new.call(author: user, on: bins, params: { body: "Bac cassé.", photo: picture }).value!
+    sign_in(user)
+
+    get task_photo_path(bins, comment.photo)
+
+    expect(response).to have_http_status(:ok)
+    urls = response.parsed_body.css("[data-photo-viewer-target=slide]").map { |slide| slide["data-url"] }
+    expect(urls).to eq([ task_photo_path(bins, of_sheet), task_photo_path(bins, comment.photo) ])
+  end
+
+  it "keeps the photo on the element once the task is deleted" do
+    photo = Photos::Add.new.call(subject: equipment, task:, file: picture).value!
+
+    task.destroy!
+
+    expect(photo.reload).to have_attributes(subject: equipment, task: nil)
+  end
+
   it "goes back to the sheet of the task in the app, once its last photo is deleted" do
-    photo = Photos::Add.new.call(subject: task, file: picture).value!
+    photo = Photos::Add.new.call(subject: equipment, task:, file: picture).value!
     sign_in(user)
 
     delete task_photo_path(task, photo), headers: { "User-Agent" => "Hotwire Native Android" }
@@ -63,7 +99,7 @@ RSpec.describe "Subject photos", type: :request do
 
   it "changes nothing to the photos of a task set up from its subject (the watering of a plant)" do
     watering = create(:plant, :watered, household:).watering_task
-    photo = create(:photo, plant: nil, subject: watering)
+    photo = create(:photo, plant: nil, subject: watering.subject, task: watering)
     sign_in(user)
 
     get edit_task_photo_path(watering, photo)
@@ -94,16 +130,6 @@ RSpec.describe "Subject photos", type: :request do
     delete equipment_photo_path(equipment, photo)
     expect(response).to redirect_to(equipment_path(equipment, tab: "photos"))
     expect(Photo.count).to eq(0)
-  end
-
-  it "adds a photo to a task, shown in its sheet with how to do it" do
-    sign_in(user)
-
-    post task_photos_path(task), params: { photo: { file: picture } }
-
-    expect(response).to redirect_to(task_path(task))
-    follow_redirect!
-    expect(response.body).to include(task_photo_path(task, task.photos.sole))
   end
 
   it "refuses a file that is not a picture, and a photo of a stopped task" do

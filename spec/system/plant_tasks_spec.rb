@@ -80,7 +80,7 @@ RSpec.describe "Plant tasks", type: :system do
     click_on "Modifier"
     expect(page).to have_field("Tâche", with: "Tailler les gourmands")
     click_on "Supprimer la tâche" # from its edit screen
-    within("dialog", text: "Son historique et ses photos partent aussi.") { click_on "Supprimer la tâche" }
+    within("dialog", text: "Son historique part aussi ; ses photos et commentaires restent sur") { click_on "Supprimer la tâche" }
     expect(page).to have_content("Tâche « Tailler les gourmands » supprimée.")
     expect(page).to have_no_link("Tailler les gourmands")
   end

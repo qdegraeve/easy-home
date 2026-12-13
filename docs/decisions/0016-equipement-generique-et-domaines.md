@@ -34,7 +34,8 @@ chaque nouvel objet.
   comportement. Le catalogue s'enrichit par une PR.
 - `Task#subject` reste polymorphe : `Plant`, `Equipment`, ou nul (tâche de la maison). **`Photo#subject` devient
   polymorphe** de la même façon (`Plant`, `Equipment`, `Task` pour les photos d'une tâche) ; la clé étrangère
-  `photos.plant_id` disparaît, remplacée par des validations comme pour `tasks.subject`.
+  `photos.plant_id` disparaît, remplacée par des validations comme pour `tasks.subject`. Depuis l'ADR 0028, les
+  photos d'une tâche d'élément appartiennent à l'élément et nomment la tâche.
 - **Contrat d'un sujet**, vérifié par une spec partagée : `household_id` (lecture seule), `name`, `archived?`,
   `tasks` et `photos` (`dependent: :destroy`), `face` (photo d'en-tête).
 - `template_key` reste réservé aux tâches **gérées par leur sujet** (`plant.watering`, réglée depuis la plante).

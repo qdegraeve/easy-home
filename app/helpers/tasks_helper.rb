@@ -1,5 +1,12 @@
 # Labels of tasks shared by the lists, the sheet and the forms.
 module TasksHelper
+  # What deleting a task takes away: the photos and comments of a task of an element stay on the element.
+  def task_destroy_confirm(task)
+    return t("tasks.edit.destroy_confirm", title: task.title) unless task.subject
+
+    t("tasks.edit.destroy_confirm_with_subject", title: task.title, subject: task.subject.name)
+  end
+
   # The rhythm of a task, in words: "Une fois", "Tous les 14 jours", "Tous les 3 mois", "Toutes les 2 semaines, le
   # mardi", "Chaque semaine, le lundi, mercredi et samedi", "Chaque mois, le 15", "Chaque année, le 1er novembre". The
   # day of the month and of the year come from the anchor of fixed dates.

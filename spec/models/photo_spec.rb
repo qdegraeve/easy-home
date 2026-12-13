@@ -34,6 +34,19 @@ RSpec.describe Photo, type: :model do
     expect(photo).not_to be_valid
   end
 
+  it "names the task it is taken from: of its element, or the task of the house it belongs to" do
+    plant = create(:plant)
+    pruning = create(:task, household: plant.household, subject: plant, template_key: nil)
+    bins = create(:task, household: plant.household, subject: nil, template_key: nil)
+
+    expect(build(:photo, plant:, task: pruning)).to be_valid
+    expect(build(:photo, plant: nil, subject: bins, task: bins)).to be_valid
+    expect(build(:photo, plant: create(:plant, household: plant.household), task: pruning)).not_to be_valid
+    expect(build(:photo, plant: nil, subject: pruning, task: pruning)).not_to be_valid
+    expect(build(:photo, plant: nil, subject: pruning)).not_to be_valid
+    expect(build(:photo, plant:, task: bins)).not_to be_valid
+  end
+
   it "prepares its thumbnail and large versions in the background as soon as it is saved, not on first display" do
     expect { create(:photo) }.to have_enqueued_job(ActiveStorage::TransformJob).twice
   end

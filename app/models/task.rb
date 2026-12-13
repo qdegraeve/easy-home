@@ -3,8 +3,12 @@ class Task < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true
   has_many :occurrences, class_name: "TaskOccurrence", dependent: :destroy
   has_one :pending_occurrence, -> { pending }, class_name: "TaskOccurrence", inverse_of: :task
-  # Photos of the task, shown in its sheet with how to do it ("the filter to unscrew").
-  has_many :photos, -> { order(taken_at: :desc, id: :desc) }, as: :subject, dependent: :destroy, inverse_of: :subject
+  # Photos taken from its sheet, shown with how to do it ("the filter to unscrew"). On a task of an element, they belong
+  # to the element and stay there once the task is deleted (foreign key, on delete null).
+  has_many :photos, -> { order(taken_at: :desc, id: :desc) }, dependent: :nullify, inverse_of: :task
+  # Photos of a task of the house, its subject: those of its sheet and those joined to its comments, deleted with it.
+  has_many :subject_photos, -> { order(taken_at: :desc, id: :desc) }, class_name: "Photo", as: :subject,
+    dependent: :destroy, inverse_of: :subject
   # The comments of a task of the house, which is their subject (ADR 0026). The comments written from a task of an
   # element belong to the element: deleting the task only removes their mention of it (foreign key, on delete null).
   has_many :comments, -> { newest_first }, as: :subject, dependent: :destroy, inverse_of: :subject
@@ -55,6 +59,12 @@ class Task < ApplicationRecord
     return false unless last_closed&.postponed? && last_closed.by_rain? && pending_occurrence
 
     pending_occurrence.due_at.to_date == [ last_closed.due_at.to_date, last_closed.completed_at.to_date ].max + 1
+  end
+
+  # The photos its viewer scrolls through: those of its sheet; for a task of the house, also those of its comments,
+  # which belong to it (the photos of the comments of a task of an element are in the element's viewer).
+  def viewer_photos
+    subject ? photos : subject_photos
   end
 
   # A stopped task (its plant archived) takes no new photo (contract of a photo subject).

@@ -1,14 +1,18 @@
 # The photo gallery, the same for a plant, an equipment and a task (ADR 0016): a photo added in one gesture, seen in
 # large among the others, dated, deleted. The subject comes from the URL only (plants/:plant_id/photos…), through
-# policy_scope; each photo is looked up among the subject's own.
+# policy_scope; each photo is looked up among the subject's own. The photos of a task are those taken from its sheet,
+# even when they belong to its element (Task#photos).
 class PhotosController < ApplicationController
   SUBJECTS = { plant_id: Plant, equipment_id: Equipment, task_id: Task }.freeze
 
   before_action :set_subject
 
+  # Added from the sheet of a task, a photo names it; on a task of an element, it belongs to the element (Photo#task).
   def create
-    authorize Photo.new(subject: @subject)
-    result = Photos::Add.new.call(subject: @subject, file: params.expect(photo: [ :file ])[:file])
+    task = @subject if @subject.is_a?(Task)
+    subject = task&.subject || @subject
+    authorize Photo.new(subject:, task:)
+    result = Photos::Add.new.call(subject:, task:, file: params.expect(photo: [ :file ])[:file])
 
     if result.success?
       redirect_to helpers.photos_home_path(@subject), notice: t(".success")
@@ -22,7 +26,7 @@ class PhotosController < ApplicationController
   # All the photos of the subject, the oldest first (left is the past): the viewer scrolls through them.
   def show
     @photo = find_photo
-    @photos = @subject.photos.with_attached_image.to_a.reverse
+    @photos = viewer_photos.with_attached_image.to_a.reverse
     @index = @photos.index(@photo)
     @older = @photos[@index - 1] if @index.positive?
     @newer = @photos[@index + 1]
@@ -68,12 +72,17 @@ class PhotosController < ApplicationController
   end
 
   def find_photo
-    @subject.photos.find(params[:id]).tap { |photo| authorize photo }
+    viewer_photos.find(params[:id]).tap { |photo| authorize photo }
+  end
+
+  # A task shows those of its sheet, and for a task of the house those of its comments too (Task#viewer_photos).
+  def viewer_photos
+    @subject.is_a?(Task) ? @subject.viewer_photos : @subject.photos
   end
 
   # The photos of a subject are newest first.
   def next_photo_after(photo)
-    photos = @subject.photos.to_a
+    photos = viewer_photos.to_a
     index = photos.index(photo)
     index.positive? ? photos[index - 1] : photos[index + 1]
   end

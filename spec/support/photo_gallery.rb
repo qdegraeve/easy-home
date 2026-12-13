@@ -1,9 +1,12 @@
 # The photo gallery, the same for every subject of photos: a plant, an equipment, a task ("une chose, un geste",
 # docs/conception/affiches-composants.md). The including spec gives subject_record, home_path (where its photos are),
-# household, user (a member), picture and sign_in, at a frozen date of 2026-11-16.
+# household, user (a member), picture and sign_in, at a frozen date of 2026-11-16. photo_attributes: how a photo of the
+# gallery is made, its subject by default (a task names itself, on its element).
 RSpec.shared_examples "a photo gallery" do
+  let(:photo_attributes) { { subject: subject_record } }
+
   def gallery_photo(days_ago: 0)
-    create(:photo, plant: nil, subject: subject_record, taken_at: days_ago.days.ago)
+    create(:photo, plant: nil, **photo_attributes, taken_at: days_ago.days.ago)
   end
 
   def path_of(photo, action = nil)
