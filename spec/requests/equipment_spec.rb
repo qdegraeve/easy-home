@@ -47,16 +47,23 @@ RSpec.describe "Equipment", type: :request do
 
     follow_redirect!
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Tous les mois · aujourd'hui")
+    # In its sheet, its tasks have no tile: it would be the equipment's again.
+    expect(response.parsed_body.css("section[aria-labelledby=tasks] [data-tile]")).to be_empty
     # The next one in the bar of the sheet, to be done at once.
     expect(response.parsed_body.at_css("section[aria-labelledby=next-task]").text.squish)
       .to eq("Nettoyer le filtre aujourd'hui · Tous les mois")
     expect(response.parsed_body.at_css("button[aria-label=\"C'est fait : Nettoyer le filtre\"]")).to be_present
+    create(:photo, subject: equipment)
     get today_path
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · aujourd'hui")
+    # Elsewhere, the tile of the equipment: its photo, not a drawing of the title of the task (a filter, a wrench).
+    row = response.parsed_body.css("[data-row]").find { |line| line.text.include?("Nettoyer le filtre") }
+    expect(row.at_css("[data-tile] img")).to be_present
 
     Tasks::Complete.new.call(occurrence: task.pending_occurrence, user:)
     get equipment_path(equipment, tab: "history")
     expect(response.parsed_body.text.squish).to include("Nettoyer le filtre Lave-vaisselle · par toi")
+    expect(response.parsed_body.css("main [data-row] [data-tile]")).to be_empty
   end
 
   it "draws the tabs and the blocks of the open one in the sky of the equipment, lighter from one tab to the next" do

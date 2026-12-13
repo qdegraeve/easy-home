@@ -20,7 +20,9 @@ Conception : `docs/conception/affiches-composants.md`.
   posé en `data-theme` sur `<html>` ; automatique suit le téléphone (`prefers-color-scheme`).
 - **Une même chose s'ouvre, se parcourt et se ferme partout de la même façon**, prouvé par des exemples RSpec partagés.
 - **Des dessins en SVG** dans le dépôt, choisis d'après le texte (`Drawings::Dictionary`), ou un motif calculé, toujours
-  le même pour le même texte (`Drawings::Pattern`).
+  le même pour le même texte (`Drawings::Pattern`). Une tâche n'a pas de vignette à elle : elle reprend celle de sa
+  plante ou de son équipement (sa photo, sinon son dessin) ; seule une tâche liée à rien dessine son titre. Dans la
+  fiche d'un élément, ses tâches n'ont pas de vignette : ce serait encore la sienne.
 - **Bricolage Grotesque** (licence OFL) servie par l'app, jamais par Google (ADR 0022).
 - **Une galerie** : les previews de ViewComponent (`/rails/view_components`), en développement et en test.
 

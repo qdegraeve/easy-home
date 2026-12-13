@@ -16,6 +16,15 @@ RSpec.describe TaskRowComponent, type: :component do
     expect(page).to have_button("J'ai arrosé : Citronnier")
   end
 
+  it "shows the tile of its plant, but not in the sheet of the plant, which would repeat it" do
+    render_inline(described_class.new(occurrence:, title: "Citronnier"))
+    expect(page).to have_css("[data-tile] svg[data-drawing=monstera]", visible: :all)
+
+    render_inline(described_class.new(occurrence:, title: "Citronnier", tile: false))
+    expect(page).to have_no_css("[data-tile]", visible: :all)
+    expect(page).to have_button("J'ai arrosé : Citronnier")
+  end
+
   it "names the button of a task without subject (bins, to come) by its title" do
     task = create(:task, subject: nil, title: "Sortir la poubelle jaune", template_key: nil, recurrence_type: :once,
                          recurrence_config: { "due_on" => "2026-11-16" })

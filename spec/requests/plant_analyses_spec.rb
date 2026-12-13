@@ -110,6 +110,20 @@ RSpec.describe "Plant analyses", type: :request do
     expect(response.body).to include("&lt;a href=")
   end
 
+  it "shows how to do an action on its lines, escaped" do
+    sign_in(user)
+    analysis = create(:plant_analysis, :with_proposals, plant:)
+    analysis.actions.first["details"] = "- Couper au-dessus d'un nœud.\n- <b>Sécateur</b> propre."
+    analysis.save!
+
+    get plant_analysis_path(plant, analysis)
+
+    details = response.parsed_body.css("p").find { |paragraph| paragraph.text.include?("Couper") }
+    expect(details.css("br").size).to eq(1)
+    expect(details.css("b")).to be_empty
+    expect(details.text).to include("- <b>Sécateur</b> propre.")
+  end
+
   it "offers the analysis of a plant without photo, its form leading to taking one" do
     bare = create(:plant, :watered, household:, name: "Ficus")
     sign_in(user)

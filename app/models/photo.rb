@@ -3,6 +3,12 @@
 # belongs to the element, in its photos, like a comment (ADR 0026).
 class Photo < ApplicationRecord
   SUBJECT_TYPES = %w[Plant Equipment Task].freeze
+  # What the face of a plant or an equipment needs (#face, for its tile), loaded at once: the cover photo of a plant,
+  # else the latest photo, with their images. Through a polymorphic subject, an equipment just has no cover photo.
+  FACE_INCLUDES = {
+    cover_photo: { image_attachment: :blob },
+    photos: { image_attachment: :blob }
+  }.freeze
 
   # The former plant_id, replaced by the subject; dropped later (RequireSubjectOfPhotos).
   self.ignored_columns += [ "plant_id" ]

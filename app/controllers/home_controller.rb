@@ -18,7 +18,7 @@ class HomeController < ApplicationController
     @has_content = @has_plants || tasks.to_do.exists? || tasks.active.on_demand.exists?
     @today = Time.zone.today
     due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
-      .includes(task: { subject: :location }).order(:due_at, :id).to_a
+      .includes(task: { subject: [ :location, Photo::FACE_INCLUDES ] }).order(:due_at, :id).to_a
     @items = TodayItem.list(due)
     @late, @due_today = due.partition { |occurrence| occurrence.due_at.to_date < @today }
     load_done_today
@@ -49,14 +49,15 @@ class HomeController < ApplicationController
   # can be found again (UX review).
   def load_done_today
     @done_today = policy_scope(TaskOccurrence).done.joins(:task).where(tasks: { household_id: @household.id })
-      .where(completed_at: @today.all_day).includes(:completed_by, task: :subject)
+      .where(completed_at: @today.all_day).includes(:completed_by, task: { subject: Photo::FACE_INCLUDES })
       .order(completed_at: :desc, id: :desc).to_a
   end
 
   # "Quand il le faut": the tasks without a date (the dishwasher salt), each with its "Fait" and its last time; they
   # are nowhere else in a list (neither due nor planned).
   def load_on_demand
-    @on_demand_tasks = policy_scope(Task).where(household: @household).active.on_demand.includes(:subject)
+    @on_demand_tasks = policy_scope(Task).where(household: @household).active.on_demand
+      .includes(subject: Photo::FACE_INCLUDES)
       .sort_by { |task| HistoryHelper.searchable(task.title) }
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
   end

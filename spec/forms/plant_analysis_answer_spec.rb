@@ -14,9 +14,9 @@ RSpec.describe PlantAnalysisAnswer do
     expect(answer.attributes[:actions]).to eq([ raw["actions"].first ])
   end
 
-  it "accepts an answer at the upper bounds: 600 characters of observations, 3 actions" do
+  it "accepts an answer at the upper bounds: 600 characters of observations, 3 actions of 700 characters" do
     raw["observations"] = "a" * 600
-    raw["actions"] = Array.new(3) { raw["actions"].first.merge("details" => "a" * 250) }
+    raw["actions"] = Array.new(3) { raw["actions"].first.merge("details" => "a" * 700) }
 
     expect(described_class.new(raw)).to be_valid
   end
@@ -29,7 +29,7 @@ RSpec.describe PlantAnalysisAnswer do
     "an interval as text" => ->(raw) { raw["watering_interval_days"] = "4" },
     "observations over 600 characters" => ->(raw) { raw["observations"] = "a" * 601 },
     "more than 3 actions" => ->(raw) { raw["actions"] = Array.new(4) { raw["actions"].first } },
-    "action details over 250 characters" => ->(raw) { raw["actions"].first["details"] = "a" * 251 },
+    "action details over 700 characters" => ->(raw) { raw["actions"].first["details"] = "a" * 701 },
     "an action without title" => ->(raw) { raw["actions"].first["title"] = " " },
     "an action due in 61 days" => ->(raw) { raw["actions"].first["due_in_days"] = 61 },
     "something that is not an object" => ->(raw) { raw.clear }
