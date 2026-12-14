@@ -324,7 +324,7 @@ fr:
       task: "Une tâche de la maison"
       task_hint: "Poubelles, ménage"
       info: "Une info pratique"
-      info_hint: "Wi-Fi, codes, contacts"
+      info_hint: "Wi-Fi, codes"
       contact: "Une adresse"
       contact_hint: "Médecin, artisan, resto"
   shopping_items:
@@ -950,7 +950,7 @@ fr:
     equipment:
       fine: "Rien en retard"
     infos:
-      what: "Wi-Fi, codes, contacts"
+      what: "Wi-Fi, codes"
     addresses:
       count:
         zero: "Aucune adresse"

@@ -125,8 +125,10 @@ Contact
 - Catégories dans `config/catalogue.yml` (`contact_categories` : icône) et leurs noms dans
   `config/locales/catalogue.fr.yml`, comme les types d'infos. Une clé disparue du catalogue s'affiche « Autre ».
 - **Migration des « Contact utile »** : chaque info de type `contact` devient une adresse (titre → nom, valeur
-  déchiffrée → téléphone, détail → À savoir, catégorie Autre), puis est supprimée ; le type `contact` sort du
-  catalogue des infos. Migration de données avec sa spec.
+  déchiffrée → téléphone, détail → À savoir, catégorie Autre), puis est supprimée (une valeur trop longue pour un
+  téléphone passe en tête de « À savoir » ; une info dont le texte ne tiendrait pas dans une adresse n'est jamais coupée
+  : elle reste une info, de type « Autre ») ; le type `contact` sort du catalogue des infos. Migration de données avec
+  sa spec.
 
 ## 7. Retrouver l'adresse (Google Places)
 

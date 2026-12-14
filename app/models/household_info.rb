@@ -1,5 +1,5 @@
 # A practical information of the household (UX review v3, "Infos pratiques"): a kind of the catalogue (Wi-Fi, gate
-# code, meter, useful contact, other), a title, a value (the password, the code, the number) encrypted in the
+# code, meter, other), a title, a value (the password, the code, the number) encrypted in the
 # database, a detail in clear (the network, where the meter is) and whether it is sensitive: masked, never in a
 # notification, an e-mail or a log, opened to a guest one by one (decisions 5 and 6).
 class HouseholdInfo < ApplicationRecord
