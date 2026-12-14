@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Wall::Layout do
   let(:sizes) { Section.all.to_h { |section| [ section.key, section.size ] } }
+  let(:large_sizes) { Section.large_wall_sizes(sizes) }
 
   def cells(layout)
     layout.places.values.flat_map(&:cells)
@@ -11,7 +12,8 @@ RSpec.describe Wall::Layout do
     optional = sizes.keys - [ :today, :settings ]
     (0..optional.size).flat_map { |count| optional.combination(count).to_a }.each do |hidden|
       [ 4, 8 ].each do |columns|
-        layout = described_class.new(sizes: sizes.except(*hidden), columns:)
+        shown = sizes.except(*hidden)
+        layout = described_class.new(sizes: columns == 8 ? Section.large_wall_sizes(shown) : shown, columns:)
         all = (0...layout.rows).to_a.product((0...columns).to_a)
 
         expect(cells(layout).tally.values.uniq).to eq([ 1 ]), "overlap without #{hidden} on #{columns}"
@@ -21,7 +23,7 @@ RSpec.describe Wall::Layout do
   end
 
   it "keeps the first poster at the top left, at least as large as asked" do
-    place = described_class.new(sizes:, columns: 8).places.fetch(:today)
+    place = described_class.new(sizes: large_sizes, columns: 8).places.fetch(:today)
 
     expect(place).to have_attributes(x: 0, y: 0, width: be >= 4, height: be >= 2)
   end
@@ -45,24 +47,24 @@ RSpec.describe Wall::Layout do
   end
 
   it "lays the wall out as designed on a computer, without a hole" do
-    layout = described_class.new(sizes:, columns: 8)
+    layout = described_class.new(sizes: large_sizes, columns: 8)
 
     expect(places_of(layout)).to eq(
       today: [ 0, 0, 4, 2 ],
       agenda: [ 4, 0, 2, 3 ],
       plants: [ 6, 0, 2, 1 ],
       house: [ 6, 1, 2, 1 ],
-      equipment: [ 0, 2, 2, 1 ],
+      equipment: [ 6, 2, 2, 1 ],
+      shopping: [ 0, 2, 2, 2 ],
       infos: [ 2, 2, 2, 1 ],
-      shopping: [ 6, 2, 2, 2 ],
-      addresses: [ 0, 3, 2, 1 ],
-      settings: [ 2, 3, 4, 1 ]
+      addresses: [ 2, 3, 2, 1 ],
+      settings: [ 4, 3, 4, 1 ]
     )
     expect(cells(layout)).to match_array((0...layout.rows).to_a.product((0...8).to_a))
   end
 
   it "puts the last poster on a row of its own where it would close a hole off" do
-    layout = described_class.new(sizes: sizes.except(:plants, :house, :addresses), columns: 8)
+    layout = described_class.new(sizes: Section.large_wall_sizes(sizes.except(:equipment, :infos, :addresses)), columns: 8)
 
     expect(layout.places.fetch(:settings)).to have_attributes(x: 0, width: 8, y: layout.rows - 1)
   end
@@ -71,7 +73,10 @@ RSpec.describe Wall::Layout do
     guest_sizes = sizes.except(:infos, :addresses)
 
     [ 4, 8 ].each do |columns|
-      layout = described_class.new(sizes: guest_sizes, columns:)
+      layout = described_class.new(
+        sizes: columns == 8 ? Section.large_wall_sizes(guest_sizes) : guest_sizes,
+        columns:
+      )
 
       expect(cells(layout)).to match_array((0...layout.rows).to_a.product((0...columns).to_a))
     end
