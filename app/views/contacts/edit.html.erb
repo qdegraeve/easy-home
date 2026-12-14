@@ -1,0 +1,9 @@
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title", name: @contact.name), back: [ t("contacts.back"), contacts_path ]) %>
+
+  <%= render "form", contact: @contact, url: contact_path(@contact), method: :patch, submit: t(".submit") %>
+  <%= button_to t(".destroy"), contact_path(@contact), method: :delete,
+        form: { class: "mt-6 flex justify-center",
+                data: confirm_data(t(".destroy_confirm", name: @contact.name), button: t(".destroy"), danger: true) },
+        class: small_action_class(:danger) %>
+</div>

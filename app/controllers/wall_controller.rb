@@ -16,6 +16,7 @@ class WallController < ApplicationController
     load_tomorrow
     load_shopping
     load_house
+    load_contacts
   end
 
   private
@@ -31,6 +32,11 @@ class WallController < ApplicationController
     items = policy_scope(ShoppingItem).where(household: @household, checked_at: nil, cleared_at: nil)
     @shopping_count = items.count
     @shopping_names = items.order(created_at: :desc, id: :desc).limit(SHOPPING_LINES).pluck(:name)
+  end
+
+  # The addresses poster is only shown to who manages the household.
+  def load_contacts
+    @contacts_count = policy_scope(Contact).where(household: @household).count
   end
 
   # The next tasks of the house itself, after today.

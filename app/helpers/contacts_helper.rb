@@ -1,0 +1,46 @@
+# The links of an address (ADR 0029): call, go there, open its site or menu.
+module ContactsHelper
+  MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=".freeze
+
+  # Opens the app Maps of the phone (the universal address of Google Maps: no key, no position stored).
+  def contact_map_url(contact)
+    "#{MAPS_SEARCH_URL}#{ERB::Util.url_encode(contact.address)}"
+  end
+
+  # "Menu" for a restaurant, "Site" for the others.
+  def contact_link_label(contact)
+    t(contact.restaurant? ? "contacts.link.menu" : "contacts.link.site")
+  end
+
+  # The buttons under a row of the list, each only when its field is filled.
+  def contact_buttons(contact)
+    call = t("contacts.link.call")
+    buttons = []
+    buttons << contact_button(contact, call, :phone, contact_phone_url(contact), filled: true) if contact.phone?
+    buttons << contact_button(contact, t("contacts.link.go"), :map_pin, contact_map_url(contact)) if contact.address?
+    buttons << contact_button(contact, contact_link_label(contact), :globe, contact.url) if contact.url?
+    safe_join(buttons)
+  end
+
+  def contact_phone_url(contact)
+    "tel:#{contact.dialable_phone}"
+  end
+
+  # A pill button; a http link opens in the browser or the Maps app, never in the webview of the app.
+  def contact_button(contact, label, icon_name, url, filled: false, css: "flex-1")
+    external = url.start_with?("http")
+    render(
+      Ui::ButtonComponent.new(
+        variant: filled ? :primary : :outline,
+        href: url,
+        target: ("_blank" if external),
+        rel: ("noopener" if external),
+        aria: { label: "#{label} : #{contact.name}" },
+        data: { turbo: false },
+        class: css
+      )
+    ) do
+      safe_join([ icon(icon_name, size: 18), label ])
+    end
+  end
+end

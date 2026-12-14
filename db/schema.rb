@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,6 +69,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.index ["photo_id"], name: "index_comments_on_photo_id"
     t.index ["subject_type", "subject_id", "created_at"], name: "index_comments_on_subject_type_and_subject_id_and_created_at"
     t.index ["task_id", "created_at"], name: "index_comments_on_task_id_and_created_at"
+  end
+
+  create_table "contacts", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", limit: 100, null: false
+    t.string "category", null: false
+    t.string "phone", limit: 30
+    t.string "address", limit: 300
+    t.string "url", limit: 500
+    t.text "notes"
+    t.boolean "favorite", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_contacts_on_household_id"
   end
 
   create_table "equipment", force: :cascade do |t|
@@ -357,6 +371,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
   add_foreign_key "comments", "photos", on_delete: :nullify
   add_foreign_key "comments", "tasks", on_delete: :nullify
   add_foreign_key "comments", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "contacts", "households"
   add_foreign_key "equipment", "households"
   add_foreign_key "guest_accesses", "household_members", on_delete: :cascade
   add_foreign_key "household_infos", "households"

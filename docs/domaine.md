@@ -27,6 +27,7 @@
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |
 | Photo | `Photo` | Une photo d'un élément, datée. L'ensemble forme le suivi photo. |
 | Commentaire | `Comment` | Une remarque datée, avec son auteur et une photo facultative, sur une plante, un équipement ou une tâche de la maison ; écrit depuis la tâche d'un élément, il appartient à l'élément et la mentionne (ADR 0026). |
+| Adresse | `Contact` | Une adresse utile du foyer (médecin, dépanneur, resto, commerce) : nom, catégorie, téléphone, adresse, lien, « À savoir », favori. En clair (ADR 0029). |
 | Analyse | `PlantAnalysis` | Résultat de l'IA sur 1 à 5 photos d'une plante : espèce proposée, état, observations, actions conseillées. |
 
 ## Modèle de données (esquisse)
@@ -84,6 +85,11 @@ HouseholdInfo                    # info pratique (ADR 0023) : Wi-Fi, code d'entr
   title, detail (en clair : le réseau, où est le compteur)
   value : text chiffrée          # le mot de passe, le code, le numéro (Active Record Encryption)
   sensitive : boolean            # masquée jusqu'à « Afficher » ; plus tard, ouverte à un invité une par une
+
+Contact                          # adresse utile (ADR 0029, docs/conception/adresses.md), en clair
+  household, name (100), category (catalogue : health, repairs, restaurants, shops, services, other)
+  phone (30), address (300), url (500, http ou https seulement), notes (1 000, « À savoir »)
+  favorite : boolean             # groupe « Favoris » en tête de liste
 
 Photo
   subject (polymorphe : Plant, Equipment, Task de la maison)   # requis en base ; ancienne colonne plant_id ignorée
@@ -318,6 +324,14 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - `Comments::Add` ; modifier et supprimer sont du CRUD simple (`CommentsController`). Membres et invités actifs
   écrivent, l'invité en lecture seule lit ; chacun modifie et supprime les siens, un gestionnaire supprime tous ceux
   du foyer (`CommentPolicy`). Pas de nouveau commentaire sur une plante archivée ou une tâche arrêtée.
+
+## Adresses
+
+- Section « Adresses » (ADR 0029, `docs/conception/adresses.md`) : une liste groupée (Favoris d'abord, puis les
+  catégories du catalogue `contact_categories`, ordre alphabétique sans accents ni majuscules : `ContactGroupsQuery`).
+- Chaque ligne appelle (`tel:`), mène à l'adresse (Google Maps) et ouvre le site ou le menu (catégorie Restos) ; la
+  fiche s'ouvre dans le volet (modal). Le lien n'est jamais qu'`http` ou `https`.
+- Membres et gestionnaires seulement (`ContactPolicy`) ; jamais un invité ni un autre foyer.
 
 ## Équipements
 

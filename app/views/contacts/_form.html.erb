@@ -1,0 +1,47 @@
+<%# Locals: contact, url, method, submit. The category is chosen in pills, "Autre" by default. %>
+<%= form_with model: contact, url:, method:, class: "space-y-4" do |f| %>
+  <%= render "shared/errors", record: contact %>
+
+  <div>
+    <%= f.label :name, class: "block font-extrabold" %>
+    <%= f.text_field :name, required: true, maxlength: Contact::NAME_MAX, class: "mt-1 w-full" %>
+  </div>
+
+  <fieldset>
+    <legend class="font-extrabold"><%= Contact.human_attribute_name(:category) %></legend>
+    <div class="mt-1 flex flex-wrap gap-2">
+      <% Catalogue.contact_categories.each do |category| %>
+        <%= render Ui::ChoiceComponent.new do %>
+          <%= f.radio_button :category, category.key, class: "sr-only" %>
+          <%= category.name %>
+        <% end %>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div>
+    <%= f.label :phone, class: "block font-extrabold" %>
+    <%= f.telephone_field :phone, maxlength: Contact::PHONE_MAX, inputmode: "tel", autocomplete: "off",
+          class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :address, class: "block font-extrabold" %>
+    <%= f.text_field :address, maxlength: Contact::ADDRESS_MAX, autocomplete: "off", class: "mt-1 w-full" %>
+  </div>
+  <div>
+    <%= f.label :url, class: "block font-extrabold" %>
+    <%= f.url_field :url, maxlength: Contact::URL_MAX, autocomplete: "off", aria: { describedby: "contact-url-help" },
+          class: "mt-1 w-full" %>
+    <p id="contact-url-help" class="text-[15px] text-muted"><%= t("contacts.form.url_help") %></p>
+  </div>
+  <div>
+    <%= f.label :notes, class: "block font-extrabold" %>
+    <%= f.text_area :notes, rows: 3, maxlength: Contact::NOTES_MAX, class: "mt-1 w-full" %>
+  </div>
+  <label class="flex items-center gap-3">
+    <%= f.check_box :favorite, class: "size-6" %>
+    <span class="font-extrabold"><%= Contact.human_attribute_name(:favorite) %></span>
+  </label>
+
+  <%= f.submit submit, class: button_class(:primary, block: true) %>
+<% end %>
