@@ -61,4 +61,7 @@ Rails.application.configure do
   config.active_record.encryption.primary_key = "test-only-primary-key-not-a-secret"
   config.active_record.encryption.deterministic_key = "test-only-deterministic-key-not-a-secret"
   config.active_record.encryption.key_derivation_salt = "test-only-key-derivation-salt-not-a-secret"
+
+  # Place Details calls to Google a household may make per month, then the search is hidden (ADR 0030).
+  config.x.places.monthly_details_limit = 3
 end

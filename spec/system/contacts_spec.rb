@@ -104,4 +104,52 @@ RSpec.describe "Contacts", type: :system do
     expect(page).to have_content("Adresse « Chez Lulu » supprimée.")
     expect(page).to have_css("section[aria-labelledby=contacts-favorites]", text: "Dr Payet")
   end
+
+  # Retrouver l'adresse (ADR 0030), with the fake adapter and a key "configured".
+  it "finds a place by its name, fills the form from it, and saves only on the button" do
+    Places.client.enabled = true
+    sign_in_as_quentin
+
+    open_add_menu
+    click_on "Une adresse"
+    expect(page).to have_content("ou remplis toi-même")
+    fill_in "Retrouver l'adresse", with: "ch"
+    expect(page).to have_no_css("[role=option]")
+
+    fill_in "Retrouver l'adresse", with: "chez lulu"
+    click_on "Snack Chez Lulu"
+
+    expect(page).to have_field("Nom", with: "Snack Chez Lulu")
+    expect(page).to have_field("Téléphone", with: "0262 12 34 56")
+    expect(page).to have_field("Adresse", with: "12 Rue des Exemples, 97400 Ville-Exemple")
+    expect(page).to have_field("Lien", with: "https://example.com/lulu")
+    expect(page).to have_checked_field("Restos", visible: :all)
+    expect(Contact.count).to eq(0)
+
+    click_on "Ajouter l'adresse"
+
+    expect(page).to have_content("Adresse « Snack Chez Lulu » ajoutée.")
+    within("section[aria-labelledby=contacts-restaurants]") do
+      expect(page).to have_content("Snack Chez Lulu")
+      expect(page).to have_css("a[href='tel:0262123456']", text: "Appeler")
+    end
+    session_tokens = (Places.client.suggest_calls + Places.client.details_calls).pluck(:session_token).uniq
+    expect(session_tokens.size).to eq(1)
+  end
+
+  it "keeps the form usable by hand when the search fails" do
+    Places.client.enabled = true
+    Places.client.failing = true
+    sign_in_as_quentin
+
+    open_add_menu
+    click_on "Une adresse"
+    fill_in "Retrouver l'adresse", with: "dr payet"
+    click_on "Dr Payet"
+    expect(page).to have_content("La recherche ne répond pas.")
+
+    fill_in "Nom", with: "Dr Payet"
+    click_on "Ajouter l'adresse"
+    expect(page).to have_content("Adresse « Dr Payet » ajoutée.")
+  end
 end

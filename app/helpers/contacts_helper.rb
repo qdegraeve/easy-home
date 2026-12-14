@@ -50,4 +50,19 @@ module ContactsHelper
       safe_join([ icon(icon_name, size: 18), label ])
     end
   end
+
+  # Whether the form offers "Retrouver l'adresse" (ADR 0030): a new address, a key in the credentials, and the
+  # household has not used up its Place Details of the month.
+  def place_search_available?(contact)
+    contact.new_record? && Places.enabled? && !PlacesUsage.limit_reached?(contact.household)
+  end
+
+  # What the Stimulus controller of the search needs on the form.
+  def place_search_data
+    {
+      controller: "place-search",
+      place_search_url_value: contacts_place_suggestions_path,
+      place_search_error_value: t("contacts.form.place_search.error")
+    }
+  end
 end
