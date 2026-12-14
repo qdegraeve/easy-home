@@ -1,3 +1,7 @@
+<% content_for :head do %>
+  <%# No stale copy shown from the cache while the page loads: a search typed into it would be lost. %>
+  <%= turbo_exempts_page_from_preview %>
+<% end %>
 <% add = add_action(t(".add"), new_contact_path) if policy(Contact.new(household: @household)).create? %>
 <% page_banner(t(".title"), actions: [ add ]) %>
 
@@ -8,18 +12,31 @@
     <% end %>
   <% end %>
 <% else %>
-  <div class="grid items-start gap-8 lg:grid-cols-2">
-    <% @groups.each do |key, contacts| %>
-      <% favorites = key == ContactGroupsQuery::FAVORITES %>
-      <%= render Ui::GroupComponent.new(
-            title: favorites ? t(".favorites") : Catalogue.contact_category(key).name,
-            id: "contacts-#{key}",
-            icon: (:star if favorites)
-          ) do |list| %>
-        <% contacts.each do |contact| %>
-          <% list.with_row { render "contact", contact: } %>
-        <% end %>
+  <%# The search filters the rows in place, as one types: every address is on the page. %>
+  <div data-controller="contact-search" data-action="turbo:morph@document->contact-search#filter">
+    <label class="mb-6 flex items-center gap-2 border-2 border-line bg-paper px-3 lg:max-w-2xl">
+      <%= icon(:search, size: 20, class: "shrink-0 text-muted") %>
+      <span class="sr-only"><%= t(".search_label") %></span>
+      <input type="search" data-contact-search-target="input" data-action="input->contact-search#filter"
+             placeholder="<%= t(".search_placeholder") %>" autocomplete="off" enterkeyhint="search"
+             class="block w-full border-0 bg-transparent px-0 focus:ring-0">
+    </label>
+    <div class="grid items-start gap-8 lg:grid-cols-2">
+      <% @groups.each do |key, contacts| %>
+        <% favorites = key == ContactGroupsQuery::FAVORITES %>
+        <div data-contact-search-target="group">
+          <%= render Ui::GroupComponent.new(
+                title: favorites ? t(".favorites") : Catalogue.contact_category(key).name,
+                id: "contacts-#{key}",
+                icon: (:star if favorites)
+              ) do |list| %>
+            <% contacts.each do |contact| %>
+              <% list.with_row { render "contact", contact: } %>
+            <% end %>
+          <% end %>
+        </div>
       <% end %>
-    <% end %>
+    </div>
+    <p class="mt-4 text-muted" data-contact-search-target="empty" hidden><%= t(".no_match") %></p>
   </div>
 <% end %>

@@ -10,6 +10,9 @@ application.register("address-autocomplete", AddressAutocompleteController)
 import AnalysisPhotosController from "./analysis_photos_controller"
 application.register("analysis-photos", AnalysisPhotosController)
 
+import ContactSearchController from "./contact_search_controller"
+application.register("contact-search", ContactSearchController)
+
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 

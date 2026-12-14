@@ -1,4 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
+import { normalize } from "../lib/normalize_text"
+
+export { normalize }
 
 // The search of the history (HistoryController): filters the lines in place as one types, accents and case aside,
 // on the words each line carries (data-search-text, written by HistoryHelper#history_search_text). Without a query,
@@ -27,9 +30,4 @@ export default class extends Controller {
     const text = count <= 1 ? this.captionTarget.dataset.resultsOne : this.captionTarget.dataset.resultsOther
     return text.replace("%{count}", count)
   }
-}
-
-// "Pétunia  d’eau" → "petunia d’eau": the same as HistoryHelper.searchable on the server.
-export function normalize(text) {
-  return text.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().trim().replace(/\s+/g, " ")
 }
