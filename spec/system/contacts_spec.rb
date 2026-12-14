@@ -42,6 +42,7 @@ RSpec.describe "Contacts", type: :system do
     fill_in "Nom", with: "Dr Payet"
     choose "Santé", allow_label_click: true
     fill_in "Téléphone", with: "0262 65 43 21"
+    fill_in "À savoir", with: "Médecin généraliste"
     click_on "Ajouter l'adresse"
     expect(page).to have_content("Adresse « Dr Payet » ajoutée.")
     within("section[aria-labelledby=contacts-health]") do
@@ -54,6 +55,18 @@ RSpec.describe "Contacts", type: :system do
     open_wall
     expect(page).to have_css("[data-section=addresses]", text: "2 adresses")
     open_section("Adresses")
+
+    # The search filters the rows in place: no request, accents and case aside.
+    fill_in "Chercher une adresse", with: "MEDECIN"
+    expect(page).to have_css("section[aria-labelledby=contacts-health]", text: "Dr Payet")
+    expect(page).to have_no_css("section[aria-labelledby=contacts-favorites]")
+    expect(page).to have_no_content("Snack Lulu")
+    fill_in "Chercher une adresse", with: "tondeuse"
+    expect(page).to have_content("Aucune adresse ne correspond.")
+    expect(page).to have_no_css("section")
+    fill_in "Chercher une adresse", with: ""
+    expect(page).to have_content("Snack Lulu")
+    expect(page).to have_no_content("Aucune adresse ne correspond.")
 
     # The sheet opens over the list, which stays where it is.
     find("a[href='#{contact_path(Contact.find_by!(name: 'Snack Lulu'))}']").click
@@ -70,12 +83,20 @@ RSpec.describe "Contacts", type: :system do
     click_on "Enregistrer"
     expect(page).to have_content("Adresse « Chez Lulu » enregistrée.")
 
+    # The star of the sheet: one tap, the sheet stays open, the list is refreshed once it is closed.
+    find("a[href='#{contact_path(Contact.find_by!(name: 'Dr Payet'))}']").click
+    within("dialog#modal-dialog[open]") { click_on "Ajouter « Dr Payet » aux favoris" }
+    expect(page).to have_css("dialog#modal-dialog[open]")
+    expect(page).to have_button("Retirer « Dr Payet » des favoris")
+    within("dialog#modal-dialog[open]") { click_on "Fermer" }
+    expect(page).to have_css("section[aria-labelledby=contacts-favorites]", text: "Dr Payet")
+    expect(page).to have_no_css("section[aria-labelledby=contacts-health]")
+
     find("a[href='#{contact_path(Contact.find_by!(name: 'Chez Lulu'))}']").click
     within("dialog#modal-dialog[open]") { click_on "Modifier « Chez Lulu »" }
     click_on "Supprimer l'adresse"
     within("dialog") { click_on "Supprimer l'adresse" }
     expect(page).to have_content("Adresse « Chez Lulu » supprimée.")
-    expect(page).to have_no_css("section[aria-labelledby=contacts-favorites]")
-    expect(page).to have_content("Dr Payet")
+    expect(page).to have_css("section[aria-labelledby=contacts-favorites]", text: "Dr Payet")
   end
 end

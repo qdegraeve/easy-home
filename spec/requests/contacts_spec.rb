@@ -201,6 +201,57 @@ RSpec.describe "Contacts", type: :request do
     end
   end
 
+  describe "search" do
+    it "carries the words of each row, without accents, and hides the field when there is no address" do
+      contact("Dr Payet", "health", notes: "Médecin généraliste", address: "12 rue des Lilas")
+      sign_in
+
+      get contacts_path
+
+      page = response.parsed_body
+      expect(page.at_css("input[type=search][placeholder='Chercher : médecin, pizza, plombier…']")).to be_present
+      expect(page.at_css("[data-contact-search-target=row]")["data-search-text"])
+        .to eq("dr payet sante medecin generaliste 12 rue des lilas")
+    end
+
+    it "shows no search field without any address" do
+      sign_in
+
+      get contacts_path
+
+      expect(response.parsed_body.at_css("input[type=search]")).to be_nil
+    end
+  end
+
+  describe "favorite" do
+    it "adds an address to the favorites and shows its sheet again in the dialog" do
+      payet = contact("Dr Payet", "health")
+      sign_in
+
+      post contact_favorite_path(payet), headers: { "Turbo-Frame" => "modal" }
+
+      expect(payet.reload.favorite).to be(true)
+      expect(response).to redirect_to(contact_path(payet))
+      follow_redirect!(headers: { "Turbo-Frame" => "modal" })
+      button = response.parsed_body.at_css("form[action='#{contact_favorite_path(payet)}'][data-turbo-frame=modal]")
+      expect(button.at_css("input[name=_method]")["value"]).to eq("delete")
+      expect(button.at_css("button")["aria-label"]).to eq("Retirer « Dr Payet » des favoris")
+    end
+
+    it "takes an address back from the favorites" do
+      payet = contact("Dr Payet", "health", favorite: true)
+      sign_in
+
+      delete contact_favorite_path(payet)
+
+      expect(payet.reload.favorite).to be(false)
+      expect(response).to redirect_to(contact_path(payet))
+      follow_redirect!
+      expect(response.parsed_body.at_css("form[action='#{contact_favorite_path(payet)}'] button")["aria-label"])
+        .to eq("Ajouter « Dr Payet » aux favoris")
+    end
+  end
+
   describe "rights" do
     it "keeps another household's addresses out of reach" do
       secret = create(:contact, name: "Voisin")
@@ -214,7 +265,10 @@ RSpec.describe "Contacts", type: :request do
       expect(response).to have_http_status(:not_found)
       delete contact_path(secret)
       expect(response).to have_http_status(:not_found)
+      post contact_favorite_path(secret)
+      expect(response).to have_http_status(:not_found)
       expect(secret.reload.name).to eq("Voisin")
+      expect(secret.favorite).to be(false)
 
       get contacts_path
       expect(response.body).not_to include("Voisin")
@@ -231,6 +285,9 @@ RSpec.describe "Contacts", type: :request do
       expect(response).to have_http_status(:not_found)
       post contacts_path, params: { contact: { name: "Intrus", category: "other" } }
       expect(response).to have_http_status(:forbidden)
+      post contact_favorite_path(lulu)
+      expect(response).to have_http_status(:not_found)
+      expect(lulu.reload.favorite).to be(false)
       expect(household.contacts.pluck(:name)).to eq([ "Snack Lulu" ])
 
       get root_path
