@@ -52,13 +52,22 @@ RSpec.describe MoveUsefulContactsToContacts do
     expect(Contact.find(contact.id)).to be_valid
   end
 
-  it "truncates a name or notes too long, keeping the address valid" do
-    old_info("contact", "N" * 100, "x" * 600, detail: "d" * 900)
+  it "keeps an info too long for an address as an info of kind other, never cut" do
+    info = old_info("contact", "N" * 100, "x" * 500, detail: "d" * 900)
 
     migration.up
 
-    expect(household.contacts.sole.notes.length).to eq(1_000)
-    expect(Contact.find(household.contacts.sole.id)).to be_valid
+    expect(household.contacts).to be_empty
+    expect(HouseholdInfo.find(info.id)).to have_attributes(kind: "other", value: "x" * 500, detail: "d" * 900)
+    expect(HouseholdInfo.find(info.id)).to be_valid
+  end
+
+  it "keeps a name of the longest title allowed, the address valid" do
+    old_info("contact", "N" * 100, "0262 00 00 00")
+
+    migration.up
+
+    expect(Contact.find(household.contacts.sole.id)).to have_attributes(name: "N" * 100).and(be_valid)
   end
 
   it "leaves the other infos untouched, with their encrypted value" do
