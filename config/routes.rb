@@ -95,7 +95,9 @@ Rails.application.routes.draw do
   # Practical information of the house (UX review v3): the Wi-Fi, the gate code, the meters.
   resources :household_infos, path: "infos", except: :show
   # Useful addresses of the house (ADR 0029): a doctor, a plumber, a restaurant. show is the sheet (a modal).
-  resources :contacts, path: "adresses"
+  resources :contacts, path: "adresses" do
+    resource :favorite, only: [ :create, :destroy ], module: :contacts
+  end
   # What the household maintains (ADR 0016): "equipment" is uncountable, its list is equipment_index_path.
   resources :equipment do
     # The screen after adding one: its suggested upkeep tasks.

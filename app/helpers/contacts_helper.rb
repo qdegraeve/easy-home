@@ -22,6 +22,13 @@ module ContactsHelper
     safe_join(buttons)
   end
 
+  # What the search of the list looks into, accents and case aside (contact_search_controller.js): the name, the
+  # category, the notes and the address.
+  def contact_search_text(contact)
+    words = [ contact.name, contact.category_info.name, contact.notes, contact.address ]
+    HistoryHelper.searchable(words.compact.join(" "))
+  end
+
   def contact_phone_url(contact)
     "tel:#{contact.dialable_phone}"
   end

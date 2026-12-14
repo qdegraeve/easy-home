@@ -437,6 +437,9 @@ fr:
       title: "Adresses"
       add: "Ajouter une adresse"
       favorites: "Favoris"
+      search_label: "Chercher une adresse"
+      search_placeholder: "Chercher : médecin, pizza, plombier…"
+      no_match: "Aucune adresse ne correspond."
       empty_title: "Aucune adresse pour l'instant"
       empty_body: "Le médecin, l'électricien, ton resto préféré : le numéro, l'adresse et le menu en un geste."
     contact:
@@ -446,6 +449,8 @@ fr:
       copy: "Copier"
       copy_label: "Copier le numéro de %{name}"
       copied: "Copié"
+      favorite: "Ajouter « %{name} » aux favoris"
+      unfavorite: "Retirer « %{name} » des favoris"
     form:
       url_help: "Un site, un menu, une page Facebook."
     new:

@@ -1,6 +1,7 @@
 <%# An address in the list: its category, name (a star when a favorite) and first line of "À savoir", opening its
     sheet; then its buttons, in full words, under the row. Locals: contact. %>
-<div id="<%= dom_id(contact) %>">
+<div id="<%= dom_id(contact) %>" data-contact-search-target="row"
+     data-search-text="<%= contact_search_text(contact) %>">
   <%= render Ui::RowComponent.new(
         title: contact.name,
         detail: contact.notes_summary,

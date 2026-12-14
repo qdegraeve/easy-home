@@ -5,7 +5,18 @@
   <div class="max-w-2xl space-y-4">
     <%= render "shared/modal_head", title: @contact.name if turbo_frame_request? %>
     <div class="flex flex-wrap items-center gap-2">
-      <% if @contact.favorite %>
+      <% if policy(@contact).update? %>
+        <%# One tap: the answer comes back in the sheet, the list behind is refreshed once it is closed. %>
+        <%= render Ui::IconButtonComponent.new(
+              icon: :star,
+              selected: @contact.favorite,
+              href: contact_favorite_path(@contact),
+              method: @contact.favorite ? :delete : :post,
+              label: t(@contact.favorite ? "contacts.show.unfavorite" : "contacts.show.favorite", name: @contact.name),
+              form: { data: modal_stay_data },
+              class: "-ml-3"
+            ) %>
+      <% elsif @contact.favorite %>
         <%= icon(:star, size: 22, label: t("contacts.contact.favorite"), class: "fill-current") %>
       <% end %>
       <%= render(Ui::TagComponent.new(ink: :orange)) { @contact.category_info.name } %>
