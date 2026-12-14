@@ -3,7 +3,7 @@ fr:
     info_groups:
       internet: "Internet"
       entry: "Entrer dans la maison"
-      house: "Compteurs et contacts"
+      house: "La maison"
     contact_categories:
       health: "Santé"
       repairs: "Dépannage"
@@ -30,10 +30,6 @@ fr:
         name: "Compteur"
         value: "Numéro"
         detail: "Où"
-      contact:
-        name: "Contact utile"
-        value: "Téléphone"
-        detail: "Qui, pour quoi"
       other:
         name: "Autre"
         value: "Valeur"

@@ -31,7 +31,7 @@ RSpec.describe "Household infos", type: :request do
     page = response.parsed_body
     # The groups of infos,
     expect(page.css("main section h2").map { |heading| heading.text.squish })
-      .to eq([ "Internet", "Entrer dans la maison", "Compteurs et contacts" ])
+      .to eq([ "Internet", "Entrer dans la maison", "La maison" ])
     wifi = page.at_css("section[aria-labelledby=infos-internet] li")
     expect(wifi.text.squish).to include("Wi-Fi", "Réseau · Maison-Test", "Mot de passe ••••••", "Afficher", "Sensible")
     expect(wifi.at_css("[data-secret-target=value]")["class"]).to include("hidden")
@@ -46,7 +46,7 @@ RSpec.describe "Household infos", type: :request do
 
     get new_household_info_path
     expect(response.parsed_body.css("section[aria-labelledby=info-kinds] a").map { |kind| kind.text.squish })
-      .to eq([ "Wi-Fi", "Code d'entrée", "Alarme", "Boîte à clés", "Compteur", "Contact utile", "Autre" ])
+      .to eq([ "Wi-Fi", "Code d'entrée", "Alarme", "Boîte à clés", "Compteur", "Autre" ])
 
     get new_household_info_path(kind: "wifi")
     page = response.parsed_body
