@@ -1,10 +1,42 @@
 <%# Locals: contact, url, method, submit. The category is chosen in pills, "Autre" by default. %>
-<%= form_with model: contact, url:, method:, class: "space-y-4" do |f| %>
+<%# "Retrouver l'adresse" (ADR 0030) only for a new address, when the key is set and the monthly cap is not reached. %>
+<% place_search = place_search_available?(contact) %>
+<% form_data = place_search ? place_search_data : {} %>
+<%= form_with model: contact, url:, method:, class: "space-y-4", data: form_data do |f| %>
   <%= render "shared/errors", record: contact %>
+
+  <% if place_search %>
+    <section class="space-y-2">
+      <label for="place-search-input" class="block font-extrabold"><%= t("contacts.form.place_search.title") %></label>
+      <p id="place-search-help" class="text-[15px] text-muted"><%= t("contacts.form.place_search.help") %></p>
+      <div class="relative">
+        <input
+          type="search"
+          id="place-search-input"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="place-search-list"
+          aria-describedby="place-search-help"
+          autocomplete="off"
+          maxlength="100"
+          class="w-full"
+          data-place-search-target="input"
+          data-action="input->place-search#search keydown.enter->place-search#searchNow:prevent"
+        >
+        <div data-place-search-target="results"></div>
+      </div>
+      <p role="status" class="text-[15px] font-bold" data-place-search-target="status"></p>
+      <p class="border-t-2 border-subtle pt-3 text-center font-bold text-muted">
+        <%= t("contacts.form.place_search.or") %>
+      </p>
+    </section>
+  <% end %>
 
   <div>
     <%= f.label :name, class: "block font-extrabold" %>
-    <%= f.text_field :name, required: true, maxlength: Contact::NAME_MAX, class: "mt-1 w-full" %>
+    <%= f.text_field :name, required: true, maxlength: Contact::NAME_MAX, class: "mt-1 w-full",
+          data: { place_search_target: "name" } %>
   </div>
 
   <fieldset>
@@ -12,7 +44,7 @@
     <div class="mt-1 flex flex-wrap gap-2">
       <% Catalogue.contact_categories.each do |category| %>
         <%= render Ui::ChoiceComponent.new do %>
-          <%= f.radio_button :category, category.key, class: "sr-only" %>
+          <%= f.radio_button :category, category.key, class: "sr-only", data: { place_search_target: "category" } %>
           <%= category.name %>
         <% end %>
       <% end %>
@@ -22,16 +54,17 @@
   <div>
     <%= f.label :phone, class: "block font-extrabold" %>
     <%= f.telephone_field :phone, maxlength: Contact::PHONE_MAX, inputmode: "tel", autocomplete: "off",
-          class: "mt-1 w-full" %>
+          class: "mt-1 w-full", data: { place_search_target: "phone" } %>
   </div>
   <div>
     <%= f.label :address, class: "block font-extrabold" %>
-    <%= f.text_field :address, maxlength: Contact::ADDRESS_MAX, autocomplete: "off", class: "mt-1 w-full" %>
+    <%= f.text_field :address, maxlength: Contact::ADDRESS_MAX, autocomplete: "off", class: "mt-1 w-full",
+          data: { place_search_target: "address" } %>
   </div>
   <div>
     <%= f.label :url, class: "block font-extrabold" %>
     <%= f.url_field :url, maxlength: Contact::URL_MAX, autocomplete: "off", aria: { describedby: "contact-url-help" },
-          class: "mt-1 w-full" %>
+          class: "mt-1 w-full", data: { place_search_target: "link" } %>
     <p id="contact-url-help" class="text-[15px] text-muted"><%= t("contacts.form.url_help") %></p>
   </div>
   <div>

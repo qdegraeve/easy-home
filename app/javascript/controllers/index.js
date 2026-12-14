@@ -10,9 +10,6 @@ application.register("address-autocomplete", AddressAutocompleteController)
 import AnalysisPhotosController from "./analysis_photos_controller"
 application.register("analysis-photos", AnalysisPhotosController)
 
-import ContactSearchController from "./contact_search_controller"
-application.register("contact-search", ContactSearchController)
-
 import AutosaveController from "./autosave_controller"
 application.register("autosave", AutosaveController)
 
@@ -37,6 +34,9 @@ application.register("bridge--push", Bridge__PushController)
 import Bridge__SheetController from "./bridge/sheet_controller"
 application.register("bridge--sheet", Bridge__SheetController)
 
+import ContactSearchController from "./contact_search_controller"
+application.register("contact-search", ContactSearchController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
 
@@ -57,6 +57,9 @@ application.register("photo-picker", PhotoPickerController)
 
 import PhotoViewerController from "./photo_viewer_controller"
 application.register("photo-viewer", PhotoViewerController)
+
+import PlaceSearchController from "./place_search_controller"
+application.register("place-search", PlaceSearchController)
 
 import RequiredWithController from "./required_with_controller"
 application.register("required-with", RequiredWithController)

@@ -1,0 +1,28 @@
+<% if @suggestions.any? %>
+  <ul
+    id="place-search-list"
+    role="listbox"
+    aria-label="<%= t(".label") %>"
+    data-status="<%= t(".found", count: @suggestions.size) %>"
+    class="absolute left-0 right-0 z-10 mt-1 divide-y-2 divide-subtle border-[3px] border-line bg-sheet"
+  >
+    <% @suggestions.each do |suggestion| %>
+      <li role="presentation">
+        <button
+          type="button"
+          role="option"
+          class="w-full min-h-12 px-3 py-3 text-left hover:bg-subtle"
+          data-action="place-search#choose"
+          data-place-search-id-param="<%= suggestion.place_id %>"
+        >
+          <span class="block font-bold"><%= suggestion.name %></span>
+          <% if suggestion.secondary_text.present? %>
+            <span class="block text-[15px] text-muted"><%= suggestion.secondary_text %></span>
+          <% end %>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="mt-1 text-[15px] text-muted" data-status="<%= t(".found", count: 0) %>"><%= t(".none") %></p>
+<% end %>

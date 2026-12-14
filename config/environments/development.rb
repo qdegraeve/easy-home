@@ -100,4 +100,8 @@ Rails.application.configure do
 
   # A password easy to type, accepted outside production whatever PasswordPolicy says (ADR 0020).
   config.x.allowed_passwords = [ "passwordpassword" ]
+
+  # Google calls (Autocomplete, Place Details) a household may make per month, then the search is hidden (ADR 0030).
+  config.x.places.monthly_suggestions_limit = 3000
+  config.x.places.monthly_details_limit = 500
 end

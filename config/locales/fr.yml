@@ -453,6 +453,19 @@ fr:
       unfavorite: "Retirer « %{name} » des favoris"
     form:
       url_help: "Un site, un menu, une page Facebook."
+      place_search:
+        title: "Retrouver l'adresse"
+        help: "Tape le nom : on remplit le téléphone, l'adresse et le site."
+        or: "ou remplis toi-même"
+        error: "La recherche ne répond pas. Remplis l'adresse toi-même."
+    place_suggestions:
+      index:
+        label: "Lieux trouvés"
+        found:
+          zero: "Aucun lieu trouvé"
+          one: "1 lieu trouvé"
+          other: "%{count} lieux trouvés"
+        none: "Aucun lieu trouvé. Remplis l'adresse toi-même."
     new:
       title: "Ajouter une adresse"
       submit: "Ajouter l'adresse"
