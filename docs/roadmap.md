@@ -84,6 +84,8 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [x] Invité en lecture seule, accès à tout un type, parrainage, panel admin (ADR 0024, 0025)
 - [x] Commentaires sur les plantes, les équipements et les tâches, avec une photo : `docs/conception/commentaires.md`,
   ADR 0026
+- [ ] Adresses utiles (médecin, artisans, restos) : `docs/conception/adresses.md`, ADR 0029 et 0030, en 5 PR
+  dans la branche `adresses`
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
 
 ## L'IA sans le forfait du propriétaire
