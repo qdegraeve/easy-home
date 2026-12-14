@@ -22,9 +22,9 @@ Téléphone (4 colonnes)                 Ordinateur (8 colonnes)
 ├───────────┬───────────┤              │ (2 lignes)    │(3 lig)├───────┤
 │ Agenda    │ Plantes   │              │               │       │Maison │
 │ (3 lignes)├───────────┤              ├───────┬───────┤       ├───────┤
-│           │ Maison    │              │Infos  │Courses│       │Équip. │
-│           ├───────────┤              ├───────┤       ├───────┴───────┤
-│           │ Équip.    │              │Adress.│       │ Réglages      │
+│           │ Maison    │              │Courses│Infos  │       │Équip. │
+│           ├───────────┤              │(2 lig)├───────┼───────┴───────┤
+│           │ Équip.    │              │       │Adress.│ Réglages      │
 ├───────────┼───────────┤              └───────┴───────┴───────────────┘
 │ Infos     │ Courses   │
 ├───────────┤ (2 lignes)│
@@ -36,11 +36,15 @@ Téléphone (4 colonnes)                 Ordinateur (8 colonnes)
 
 - Aujourd'hui passe de 3 à 2 lignes. Agenda prend 3 lignes : une partie ira à la future section Cuisine.
 - Plantes, Maison et Équipements : trois petites lignes. Courses à droite sur le téléphone, près du pouce.
-- Infos et Adresses l'une sur l'autre ; l'affiche Infos dit « Wi-Fi, codes » (après la migration, § 6).
-- Le placement reste calculé par `Wall::Layout` : seul l'ordre et la taille des sections changent
-  (`Section::ALL`). L'ordre de la colonne de gauche sur ordinateur suit (Aujourd'hui, Agenda, Plantes, Maison,
-  Équipements, Infos, Courses, Adresses, Réglages). Sur ordinateur, Courses est au milieu plutôt qu'à gauche : c'est
-  le prix d'un seul ordre pour les deux écrans.
+- Infos et Adresses l'une sur l'autre sur téléphone ; l'affiche Infos dit « Wi-Fi, codes » (après la migration, § 6).
+- Le placement reste calculé par `Wall::Layout` : seul l'ordre et la taille des sections changent, plus un repli : si
+  une case reste vide, Réglages passe sur une ligne à lui sous les autres.
+- **Un ordre par écran**, car la « première place libre » ne peut pas donner les deux schémas depuis un seul ordre
+  (vérifié sur toutes les permutations). Téléphone : `Section::ALL` (Courses à droite, près du pouce), qui reste
+  l'ordre de la colonne de gauche sur ordinateur (Aujourd'hui, Agenda, Plantes, Maison, Équipements, Infos, Courses,
+  Adresses, Réglages). Ordinateur : `Section::LARGE_ORDER` (Aujourd'hui, Agenda, Plantes, Maison, Courses, Infos,
+  Équipements, Adresses, Réglages) : Courses à gauche, Infos et Adresses au milieu, les trois petites lignes
+  empilées à droite, comme dans le schéma ci-dessus.
 - Encre orange, dessin d'un carnet ; sous le titre, le nombre d'adresses (« 9 adresses », « Aucune adresse »).
 
 ## 2. La liste

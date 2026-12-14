@@ -68,6 +68,10 @@ fr:
   activerecord:
     errors:
       models:
+        contact:
+          attributes:
+            url:
+              not_a_web_address: "doit commencer par http:// ou https://"
         household_member:
           attributes:
             email:
@@ -113,6 +117,14 @@ fr:
         aisle: "Rayon"
       store:
         name: "Nom du magasin"
+      contact:
+        name: "Nom"
+        category: "Catégorie"
+        phone: "Téléphone"
+        address: "Adresse"
+        url: "Lien"
+        notes: "À savoir"
+        favorite: "Favori"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -313,6 +325,8 @@ fr:
       task_hint: "Poubelles, ménage"
       info: "Une info pratique"
       info_hint: "Wi-Fi, codes, contacts"
+      contact: "Une adresse"
+      contact_hint: "Médecin, artisan, resto"
   shopping_items:
     back: "← Courses"
     index:
@@ -412,6 +426,42 @@ fr:
       success:
         one: "%{count} article remis dans le panier."
         other: "%{count} articles remis dans le panier."
+  contacts:
+    back: "← Adresses"
+    link:
+      call: "Appeler"
+      go: "Y aller"
+      menu: "Menu"
+      site: "Site"
+    index:
+      title: "Adresses"
+      add: "Ajouter une adresse"
+      favorites: "Favoris"
+      empty_title: "Aucune adresse pour l'instant"
+      empty_body: "Le médecin, l'électricien, ton resto préféré : le numéro, l'adresse et le menu en un geste."
+    contact:
+      favorite: "Favori"
+    show:
+      edit_label: "Modifier « %{name} »"
+      copy: "Copier"
+      copy_label: "Copier le numéro de %{name}"
+      copied: "Copié"
+    form:
+      url_help: "Un site, un menu, une page Facebook."
+    new:
+      title: "Ajouter une adresse"
+      submit: "Ajouter l'adresse"
+    edit:
+      title: "Modifier « %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer l'adresse"
+      destroy_confirm: "Supprimer « %{name} » ? Personne ne pourra plus la retrouver."
+    create:
+      success: "Adresse « %{name} » ajoutée."
+    update:
+      success: "Adresse « %{name} » enregistrée."
+    destroy:
+      success: "Adresse « %{name} » supprimée."
   household_infos:
     back: "← Infos pratiques"
     index:
@@ -858,6 +908,7 @@ fr:
     equipment: "Équipements"
     house: "Maison"
     infos: "Infos"
+    addresses: "Adresses"
     settings: "Réglages"
   today_poster_component:
     water: "Arroser %{name}"
@@ -895,6 +946,11 @@ fr:
       fine: "Rien en retard"
     infos:
       what: "Wi-Fi, codes, contacts"
+    addresses:
+      count:
+        zero: "Aucune adresse"
+        one: "Une adresse"
+        other: "%{count} adresses"
   today:
     waterings:
       show:

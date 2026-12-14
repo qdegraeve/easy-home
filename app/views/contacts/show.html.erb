@@ -1,0 +1,54 @@
+<%# The sheet of an address: in the dialog over the list (a sheet risen from the bottom on a phone and in the Android
+    app, a panel on a computer), a page of its own when visited directly. One line per means, only when filled. %>
+<% page_banner(@contact.name, back: [ t("contacts.back"), contacts_path ]) unless turbo_frame_request? %>
+<%= modal_frame do %>
+  <div class="max-w-2xl space-y-4">
+    <%= render "shared/modal_head", title: @contact.name if turbo_frame_request? %>
+    <div class="flex flex-wrap items-center gap-2">
+      <% if @contact.favorite %>
+        <%= icon(:star, size: 22, label: t("contacts.contact.favorite"), class: "fill-current") %>
+      <% end %>
+      <%= render(Ui::TagComponent.new(ink: :orange)) { @contact.category_info.name } %>
+      <% if policy(@contact).edit? %>
+        <%= render Ui::IconButtonComponent.new(
+              icon: :pencil,
+              href: edit_contact_path(@contact),
+              label: t("contacts.show.edit_label", name: @contact.name),
+              class: "ml-auto"
+            ) %>
+      <% end %>
+    </div>
+
+    <% if @contact.phone? %>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t-2 border-line pt-4"
+           data-controller="secret" data-secret-copied-value="<%= t("contacts.show.copied") %>">
+        <%= contact_button(@contact, t("contacts.link.call"), :phone, contact_phone_url(@contact), filled: true,
+                           css: "shrink-0") %>
+        <span class="min-w-0 flex-1 font-mono wrap-anywhere" data-secret-target="value"><%= @contact.phone %></span>
+        <button type="button" class="<%= small_action_class %>" data-action="secret#copy" data-secret-target="copy"
+                aria-label="<%= t("contacts.show.copy_label", name: @contact.name) %>">
+          <%= t("contacts.show.copy") %>
+        </button>
+        <span class="sr-only" role="status" data-secret-target="status"></span>
+      </div>
+    <% end %>
+    <% if @contact.address? %>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t-2 border-line pt-4">
+        <%= contact_button(@contact, t("contacts.link.go"), :map_pin, contact_map_url(@contact), css: "shrink-0") %>
+        <span class="min-w-0 flex-1 wrap-anywhere"><%= @contact.address %></span>
+      </div>
+    <% end %>
+    <% if @contact.url? %>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t-2 border-line pt-4">
+        <%= contact_button(@contact, contact_link_label(@contact), :globe, @contact.url, css: "shrink-0") %>
+        <span class="min-w-0 flex-1 wrap-anywhere"><%= @contact.url %></span>
+      </div>
+    <% end %>
+    <% if @contact.notes? %>
+      <div class="border-t-2 border-line pt-4">
+        <h2 class="text-xl font-extrabold"><%= Contact.human_attribute_name(:notes) %></h2>
+        <p class="mt-1 whitespace-pre-line wrap-anywhere"><%= @contact.notes %></p>
+      </div>
+    <% end %>
+  </div>
+<% end %>

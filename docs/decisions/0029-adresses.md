@@ -20,6 +20,10 @@ qu'on copie, sans appel direct, sans adresse ni lien, et faite pour des secrets 
   `Wall::Layout` : Aujourd'hui sur 2 lignes, Agenda sur 3 (une place pour Cuisine), Plantes, Maison et Équipements en
   trois petites lignes, Infos et Adresses l'une sur l'autre, Courses à droite sur le téléphone, Réglages sur toute la
   dernière ligne. La colonne de gauche sur ordinateur suit le même ordre.
+- **Un ordre des affiches par écran** : celui du téléphone est `Section::ALL` (aussi l'ordre de la colonne de gauche) ;
+  celui de l'ordinateur est une seconde liste, `Section::LARGE_ORDER`, car la « première place libre » de
+  `Wall::Layout` ne donne pas les deux schémas depuis un seul ordre (Courses à gauche sur ordinateur, à droite sur
+  téléphone).
 - **Catégories au catalogue** (`config/catalogue.yml`), comme les types d'infos : Santé, Dépannage, Restos,
   Commerces, Services, Autre.
 - **Un lien plutôt qu'une photo du menu** : générique (site, menu en ligne, page Facebook) et toujours à jour.
@@ -35,11 +39,10 @@ qu'on copie, sans appel direct, sans adresse ni lien, et faite pour des secrets 
 - **Étendre `HouseholdInfo`** avec une adresse et un lien : un modèle pensé pour des secrets chiffrés et masqués, des
   champs qui ne servent qu'à un type.
 - **Infos et Adresses côte à côte dans une case** : « Adresses » ne tient pas dans une demi-case de téléphone.
-- **Un ordre des sections par écran** (Courses à gauche sur ordinateur aussi) : une seconde liste à tenir pour un gain
-  faible.
 
 ## Conséquences
 
 - L'ordre de la colonne de gauche sur ordinateur change (Agenda en deuxième).
+- Une seconde liste à tenir (`Section::LARGE_ORDER`) : une section ajoutée se place dans les deux.
 - Une section de plus à cacher aux invités (`visible_sections`).
 - La recherche d'une adresse chez Google, qui remplit le formulaire, a sa propre décision (ADR 0030).

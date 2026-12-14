@@ -4,6 +4,13 @@ fr:
       internet: "Internet"
       entry: "Entrer dans la maison"
       house: "Compteurs et contacts"
+    contact_categories:
+      health: "Santé"
+      repairs: "Dépannage"
+      restaurants: "Restos"
+      shops: "Commerces"
+      services: "Services"
+      other: "Autre"
     info_kinds:
       wifi:
         name: "Wi-Fi"

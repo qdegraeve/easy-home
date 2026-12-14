@@ -1,10 +1,16 @@
-# The sections of the app, in the order of the wall and of the rail on a computer: adding one is a line here, its name
-# (sections.* in the locales), its address (SectionsHelper) and its poster (app/views/wall). Réglages stays last.
+# The sections of the app, in the order of the phone wall and of the rail on a computer: adding one is a line here and
+# in LARGE_ORDER, its name (sections.* in the locales), its address (SectionsHelper) and its poster (app/views/wall).
+# Réglages stays last.
 #
 # ink: its color (Ui::Inks). drawing: its drawing. size: the place of its poster on the wall, in cells (Wall::Layout).
 Section = Data.define(:key, :ink, :drawing, :size) do
   def self.all
     self::ALL
+  end
+
+  # The sizes in the order of the 8-column wall (LARGE_ORDER), for the sections given (those visible).
+  def self.large_wall_sizes(sizes)
+    self::LARGE_ORDER.filter_map { |key| [ key, sizes.fetch(key) ] if sizes.key?(key) }.to_h
   end
 
   def self.find(key)
@@ -13,12 +19,20 @@ Section = Data.define(:key, :ink, :drawing, :size) do
 end
 
 Section::ALL = [
-  Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 3 ]),
-  Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 2 ]),
-  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 2 ]),
-  Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
-  Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
+  Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 2 ]),
+  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 3 ]),
+  Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 1 ]),
   Section.new(key: :house, ink: :lilac, drawing: :house, size: [ 2, 1 ]),
+  Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
   Section.new(key: :infos, ink: :cream, drawing: :note, size: [ 2, 1 ]),
-  Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 2, 1 ])
+  Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
+  Section.new(key: :addresses, ink: :orange, drawing: :book, size: [ 2, 1 ]),
+  Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 4, 1 ])
+].freeze
+
+# The order of the posters on the 8-column wall (a computer): first-fit cannot give the layout of the phone and that of
+# the computer from one order. Shopping on the left, Infos and Adresses in the middle, the three small lines stacked
+# on the right (docs/conception/adresses.md).
+Section::LARGE_ORDER = [
+  :today, :agenda, :plants, :house, :shopping, :infos, :equipment, :addresses, :settings
 ].freeze

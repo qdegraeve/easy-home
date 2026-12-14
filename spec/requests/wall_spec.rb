@@ -42,9 +42,10 @@ RSpec.describe "Wall", type: :request do
 
     links = wall.css("a[aria-label]").map { |link| [ link["aria-label"], link["href"] ] }
     expect(links).to eq([
-      [ "Ajouter", new_house_item_path ], [ "Aujourd'hui", today_path ], [ "Plantes", plants_path ],
-      [ "Agenda", agenda_path ], [ "Courses", shopping_items_path ], [ "Équipements", equipment_index_path ],
-      [ "Maison", house_tasks_path ], [ "Infos", household_infos_path ], [ "Réglages", settings_path ]
+      [ "Ajouter", new_house_item_path ], [ "Aujourd'hui", today_path ], [ "Agenda", agenda_path ],
+      [ "Plantes", plants_path ], [ "Maison", house_tasks_path ], [ "Équipements", equipment_index_path ],
+      [ "Infos", household_infos_path ], [ "Courses", shopping_items_path ], [ "Adresses", contacts_path ],
+      [ "Réglages", settings_path ]
     ])
     expect(response.parsed_body.css("nav, header")).to be_empty
   end
@@ -112,7 +113,10 @@ RSpec.describe "Wall", type: :request do
   it "shows a guest only what is opened to them, and a read-only one no C'est fait" do
     add_task("Changer les draps", "2026-11-18")
     guest = create(:household_member, household:, role: :guest)
-    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Household:#{household.id}" ], read_only: "1" })
+    Members::SetGuestAccess.new.call(
+      member: guest,
+      params: { subjects: [ "Household:#{household.id}" ], read_only: "1" }
+    )
     sign_in(guest.user)
 
     links = wall.css("a[aria-label]").map { |link| link["aria-label"] }

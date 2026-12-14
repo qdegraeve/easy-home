@@ -1,0 +1,25 @@
+<% add = add_action(t(".add"), new_contact_path) if policy(Contact.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
+
+<% if @groups.empty? %>
+  <%= render Ui::EmptyStateComponent.new(icon: :book_open, title: t(".empty_title"), text: t(".empty_body")) do %>
+    <%= render Ui::ButtonComponent.new(href: new_contact_path) do %>
+      <%= icon(:plus, size: 20) %><%= t(".add") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <div class="grid items-start gap-8 lg:grid-cols-2">
+    <% @groups.each do |key, contacts| %>
+      <% favorites = key == ContactGroupsQuery::FAVORITES %>
+      <%= render Ui::GroupComponent.new(
+            title: favorites ? t(".favorites") : Catalogue.contact_category(key).name,
+            id: "contacts-#{key}",
+            icon: (:star if favorites)
+          ) do |list| %>
+        <% contacts.each do |contact| %>
+          <% list.with_row { render "contact", contact: } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

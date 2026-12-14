@@ -24,6 +24,16 @@ info_kinds:
   contact: { group: house, icon: phone, detail: true }
   other: { group: house, icon: sticky_note, detail: true }
 
+# Categories of the useful addresses (ADR 0029, "Adresses"), in the order of the list and of the form: their icon.
+# "other" is the default, and where a key gone from here is shown. Their names in config/locales/catalogue.fr.yml.
+contact_categories:
+  health: { icon: activity }
+  repairs: { icon: wrench }
+  restaurants: { icon: utensils }
+  shops: { icon: shopping_cart }
+  services: { icon: users }
+  other: { icon: sticky_note }
+
 # Offered by the task form opened from Maison (a task of the house, no subject), in this order.
 household_suggestions: [bins.yellow, bins.grey, bins.yellow_back, bins.bulky]
 

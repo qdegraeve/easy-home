@@ -8,7 +8,8 @@ module SectionsHelper
     shopping: [ "shopping_items", "stores" ],
     equipment: [ "equipment", "equipments/suggestions" ],
     house: [ "house", "house_tasks", "tasks", "photos", "comments" ],
-    infos: [ "household_infos" ]
+    infos: [ "household_infos" ],
+    addresses: [ "contacts" ]
   }.freeze
 
   def section_path(section)
@@ -20,6 +21,7 @@ module SectionsHelper
       equipment: equipment_index_path,
       house: house_tasks_path,
       infos: household_infos_path,
+      addresses: contacts_path,
       settings: settings_path
     }.fetch(section.key)
   end
@@ -28,8 +30,8 @@ module SectionsHelper
     t("sections.#{section.key}")
   end
 
-  # What the user sees: not the shopping list of a guest it is not given to, nor the infos, which guests never see; nor
-  # the plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
+  # What the user sees: not the shopping list of a guest it is not given to, nor the infos and addresses, which guests
+  # never see; nor the plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
   def visible_sections
     household = current_household
     Section.all.select do |section|
@@ -37,7 +39,7 @@ module SectionsHelper
       when :plants then any_opened?(Plant, household)
       when :equipment then any_opened?(Equipment, household)
       when :shopping then policy(ShoppingItem.new(household:)).index?
-      when :infos then policy(household).manage?
+      when :infos, :addresses then policy(household).manage?
       else true
       end
     end
