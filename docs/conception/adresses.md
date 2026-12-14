@@ -138,7 +138,7 @@ enregistré sans le bouton.
 
 - **Google Places API (New)** : Autocomplete, puis Place Details du lieu choisi (nom, adresse, téléphone, site). Les
   autres sources n'ont pas les téléphones des commerces à La Réunion (OpenStreetMap, IGN).
-- Derrière un adaptateur (`Places::Google`), un faux en test ; appelé par le serveur (la clé ne va jamais dans la
+- Derrière un adaptateur (`Places::Google`, `Places.client`), un faux en test (`FakePlaces`) ; appelé par le serveur (la clé ne va jamais dans la
   page). Biais vers la position de la maison (ADR 0009), langue `fr`, région `RE`.
 - **Sans clé dans les credentials, le bloc n'apparaît pas** : le formulaire reste entier à la main.
 - **Le quota** (ADR 0030) :
@@ -146,9 +146,13 @@ enregistré sans le bouton.
      terminée par un choix ne facture que le détail ;
   2. une requête à partir de **3 caractères** et **400 ms** sans frappe, la précédente annulée ;
   3. **`rate_limit`** par utilisateur : 30 suggestions et 10 détails par minute ;
-  4. **plafond mensuel** de détails par foyer (500), compté dans le cache ; au-delà, le bloc disparaît jusqu'au mois
+  4. **plafond mensuel** de détails par foyer (500, `config.x.places.monthly_details_limit`), compté dans la table
+     `places_usages` (le cache est vide en test et perdu au redémarrage) ; au-delà, le bloc disparaît jusqu'au mois
      suivant ;
   5. côté Google Cloud, un quota sur la clé et une alerte de budget, réglés par le propriétaire (`docs/infrastructure.md`).
+- Routes : `GET /adresses/suggestions?q=&session=` (liste des choix, HTML) et `GET /adresses/suggestions/:id?session=`
+  (champs du lieu, JSON), réservées à qui peut ajouter une adresse ; 404 sans clé, 422 si l'entrée est hors format,
+  403 au plafond, 429 au `rate_limit`.
 - Ce que l'on tape part chez Google : dit dans l'ADR.
 
 ## 8. Hors de cette série
