@@ -30,8 +30,8 @@ module SectionsHelper
     t("sections.#{section.key}")
   end
 
-  # What the user sees: not the shopping list of a guest it is not given to, nor the infos and addresses, which guests never see; nor
-  # the plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
+  # What the user sees: not the shopping list of a guest it is not given to, nor the infos and addresses, which guests
+  # never see; nor the plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
   def visible_sections
     household = current_household
     Section.all.select do |section|

@@ -1,5 +1,6 @@
-# The sections of the app, in the order of the phone wall and of the rail on a computer: adding one is a line here, its name
-# (sections.* in the locales), its address (SectionsHelper) and its poster (app/views/wall). Réglages stays last.
+# The sections of the app, in the order of the phone wall and of the rail on a computer: adding one is a line here and
+# in LARGE_ORDER, its name (sections.* in the locales), its address (SectionsHelper) and its poster (app/views/wall).
+# Réglages stays last.
 #
 # ink: its color (Ui::Inks). drawing: its drawing. size: the place of its poster on the wall, in cells (Wall::Layout).
 Section = Data.define(:key, :ink, :drawing, :size) do

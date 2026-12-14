@@ -113,7 +113,10 @@ RSpec.describe "Wall", type: :request do
   it "shows a guest only what is opened to them, and a read-only one no C'est fait" do
     add_task("Changer les draps", "2026-11-18")
     guest = create(:household_member, household:, role: :guest)
-    Members::SetGuestAccess.new.call(member: guest, params: { subjects: [ "Household:#{household.id}" ], read_only: "1" })
+    Members::SetGuestAccess.new.call(
+      member: guest,
+      params: { subjects: [ "Household:#{household.id}" ], read_only: "1" }
+    )
     sign_in(guest.user)
 
     links = wall.css("a[aria-label]").map { |link| link["aria-label"] }

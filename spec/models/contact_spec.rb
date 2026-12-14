@@ -40,7 +40,9 @@ RSpec.describe Contact do
   end
 
   it "summarizes its notes by their first line" do
-    expect(build(:contact, notes: "Médecin généraliste\nLundi au vendredi").notes_summary).to eq("Médecin généraliste")
+    contact = build(:contact, notes: "Médecin généraliste\nLundi au vendredi")
+
+    expect(contact.notes_summary).to eq("Médecin généraliste")
     expect(build(:contact, notes: nil).notes_summary).to eq("")
   end
 end

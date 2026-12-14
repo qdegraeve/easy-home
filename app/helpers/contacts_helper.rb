@@ -28,7 +28,7 @@ module ContactsHelper
 
   # A pill button; a http link opens in the browser or the Maps app, never in the webview of the app.
   def contact_button(contact, label, icon_name, url, filled: false, css: "flex-1")
-    external = url.start_with?("http")
+    external = url.match?(/\Ahttps?:/i)
     render(
       Ui::ButtonComponent.new(
         variant: filled ? :primary : :outline,

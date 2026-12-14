@@ -64,7 +64,8 @@ RSpec.describe Wall::Layout do
   end
 
   it "puts the last poster on a row of its own where it would close a hole off" do
-    layout = described_class.new(sizes: Section.large_wall_sizes(sizes.except(:equipment, :infos, :addresses)), columns: 8)
+    visible_sizes = sizes.except(:equipment, :infos, :addresses)
+    layout = described_class.new(sizes: Section.large_wall_sizes(visible_sizes), columns: 8)
 
     expect(layout.places.fetch(:settings)).to have_attributes(x: 0, width: 8, y: layout.rows - 1)
   end

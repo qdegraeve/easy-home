@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-md md:mx-0">
-  <% page_banner(t(".title", name: @contact.name), back: [ t("contacts.back"), contacts_path ]) %>
+  <% page_banner(t(".title", name: @contact.name_in_database), back: [ t("contacts.back"), contacts_path ]) %>
 
   <%= render "form", contact: @contact, url: contact_path(@contact), method: :patch, submit: t(".submit") %>
   <%= button_to t(".destroy"), contact_path(@contact), method: :delete,
