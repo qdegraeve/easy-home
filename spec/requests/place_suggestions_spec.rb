@@ -37,6 +37,7 @@ RSpec.describe "Place suggestions", type: :request do
       option = response.parsed_body.at_css("[role=option]")
       expect(option.text.squish).to eq("Snack Chez Lulu Saint-Denis")
       expect(option["data-place-search-id-param"]).to eq("place-lulu")
+      expect(response.parsed_body.at_css("[data-status]")["data-status"]).to eq("1 lieu trouvé")
       expect(fake.suggest_calls.sole).to include(query: "chez lulu", session_token:)
     end
 
@@ -55,6 +56,7 @@ RSpec.describe "Place suggestions", type: :request do
       suggest(query: "zzzzz")
 
       expect(response.body).to include("Aucun lieu trouvé")
+      expect(response.parsed_body.at_css("[data-status]")["data-status"]).to eq("Aucun lieu trouvé")
     end
 
     it "does not exist without a key" do
@@ -99,6 +101,7 @@ RSpec.describe "Place suggestions", type: :request do
     end
 
     it "answers 429 past 30 suggestions a minute, per user" do
+      allow(Rails.configuration.x.places).to receive(:monthly_suggestions_limit).and_return(1_000)
       sign_in
 
       30.times { suggest }
@@ -110,6 +113,42 @@ RSpec.describe "Place suggestions", type: :request do
       other = create(:user, :with_household)
       sign_in(other)
       suggest
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "counts each call made to Google, and only those" do
+      sign_in
+
+      suggest
+      suggest(query: "zzzzz")
+      suggest(query: "ch")
+      suggest(session: "nope")
+      fake.enabled = false
+      suggest
+
+      expect(PlacesUsage.sole.suggestions_count).to eq(2)
+      expect(fake.suggest_calls.size).to eq(2)
+    end
+
+    it "does not count a visitor, a guest or a call without a key" do
+      suggest
+      guest = create(:household_member, household:, role: :guest, guest_full_access: true).user
+      sign_in(guest)
+      suggest
+
+      expect(PlacesUsage.count).to eq(0)
+    end
+
+    it "is refused once the household used up its suggestions of the month, until the next" do
+      5.times { PlacesUsage.record_suggestions_call!(household) }
+      sign_in
+
+      suggest
+      expect(response).to have_http_status(:forbidden)
+      expect(fake.suggest_calls).to be_empty
+      expect(PlacesUsage.sole.suggestions_count).to eq(5)
+
+      travel_to(1.month.from_now) { suggest }
       expect(response).to have_http_status(:ok)
     end
 
@@ -253,6 +292,15 @@ RSpec.describe "Place suggestions", type: :request do
 
       travel_to(1.month.from_now) { get new_contact_path }
       expect(response.parsed_body.at_css("[data-controller=place-search]")).to be_present
+    end
+
+    it "hides the block once the monthly suggestions are used up" do
+      5.times { PlacesUsage.record_suggestions_call!(household) }
+      sign_in
+
+      get new_contact_path
+
+      expect(response.parsed_body.at_css("[data-controller=place-search]")).to be_nil
     end
 
     it "does not offer the search to change an address" do

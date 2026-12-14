@@ -146,9 +146,10 @@ enregistré sans le bouton.
      terminée par un choix ne facture que le détail ;
   2. une requête à partir de **3 caractères** et **400 ms** sans frappe, la précédente annulée ;
   3. **`rate_limit`** par utilisateur : 30 suggestions et 10 détails par minute ;
-  4. **plafond mensuel** de détails par foyer (500, `config.x.places.monthly_details_limit`), compté dans la table
-     `places_usages` (le cache est vide en test et perdu au redémarrage) ; au-delà, le bloc disparaît jusqu'au mois
-     suivant ;
+  4. **plafonds mensuels** par foyer : 500 détails (`config.x.places.monthly_details_limit`) et 3 000 suggestions
+     (`config.x.places.monthly_suggestions_limit`, une session abandonnée facture chaque suggestion), comptés dans la
+     table `places_usages` (le cache est vide en test et perdu au redémarrage) ; l'un ou l'autre atteint, les
+     recherches sont refusées et le bloc disparaît jusqu'au mois suivant ;
   5. côté Google Cloud, un quota sur la clé et une alerte de budget, réglés par le propriétaire (`docs/infrastructure.md`).
 - Routes : `GET /adresses/suggestions?q=&session=` (liste des choix, HTML) et `GET /adresses/suggestions/:id?session=`
   (champs du lieu, JSON), réservées à qui peut ajouter une adresse ; 404 sans clé, 422 si l'entrée est hors format,

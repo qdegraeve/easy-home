@@ -35,17 +35,19 @@ rarement ces numéros. Conception : `docs/conception/adresses.md` § 7.
      format attendu, sinon rien ne part chez Google ;
   3. **`rate_limit`** par utilisateur : 30 suggestions et 10 détails par minute (réponse 429), dans un cache
      mémoire dédié (le cache de l'app est vide en test et partagé en production) ;
-  4. un **plafond mensuel de détails par foyer** (500, `config.x.places.monthly_details_limit`, par environnement),
-     compté dans la table `places_usages` (une ligne par foyer et par mois, incrémentée atomiquement), seulement
-     quand Google est réellement appelé. Une fois atteint, le serveur refuse et le formulaire cache le bloc jusqu'au
-     mois suivant ;
+  4. deux **plafonds mensuels par foyer** : 500 détails (`config.x.places.monthly_details_limit`) et 3 000 suggestions
+     (`config.x.places.monthly_suggestions_limit`, car une session abandonnée facture chaque suggestion), par
+     environnement. Comptés dans la table `places_usages` (une ligne par foyer et par mois, incrémentée
+     atomiquement), seulement quand Google est réellement appelé. L'un ou l'autre atteint, le serveur refuse et le
+     formulaire cache le bloc jusqu'au mois suivant ;
   5. **côté Google Cloud**, réglé par le propriétaire (`docs/infrastructure.md`) : clé restreinte à la seule API
-     Places (New), quota journalier bas sur Autocomplete et Place Details, alerte de budget à 1 €.
+     Places (New), quotas bas par minute et par méthode (Autocomplete, Place Details), alerte de budget à 1 € (elle
+     prévient seulement, elle n'arrête rien : la limite dure est celle de l'app, garde-fou 4).
 - **Sans clé** dans les credentials (`google_places.api_key`), `Places.enabled?` est faux : les routes répondent 404 et
   le bloc n'apparaît pas. Le formulaire reste entier à la main.
 - **Confidentialité** : ce que l'on tape (le nom d'un commerce) et la position de la maison, en biais, partent chez
-  Google, depuis le serveur. La clé ne va jamais dans la page. Les journaux ne contiennent ni le texte tapé, ni la
-  clé, ni le lieu. Rien n'est enregistré avant le bouton « Ajouter l'adresse ».
+  Google, depuis le serveur. La clé ne va jamais dans la page. Les journaux ne contiennent ni le texte tapé (paramètre `q` filtré, ainsi
+  que le jeton de session), ni la clé, ni le lieu. Rien n'est enregistré avant le bouton « Ajouter l'adresse ».
 - Toute panne (réseau, quota, réponse illisible) donne une liste vide ou un message court : le formulaire reste
   utilisable.
 
@@ -63,4 +65,4 @@ rarement ces numéros. Conception : `docs/conception/adresses.md` § 7.
   production ; le quota se règle chez Google, pas dans le code.
 - Une table de plus (`places_usages`) et un réglage par environnement.
 - Les tests n'appellent jamais Google : `FakePlaces` partout, WebMock pour l'adaptateur.
-- Les tarifs de Google changent : le plafond mensuel (500) reste sous le gratuit (1 000) et se règle en une ligne.
+- Les tarifs de Google changent : les plafonds mensuels (500 détails, 3 000 suggestions) restent sous le gratuit (1 000 et 10 000) et se règle en une ligne.

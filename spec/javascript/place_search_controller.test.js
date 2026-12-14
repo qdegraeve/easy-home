@@ -21,7 +21,7 @@ const html = `
 `
 
 const suggestion = `
-  <ul role="listbox">
+  <ul role="listbox" data-status="1 lieu trouvé">
     <li><button type="button" role="option" data-action="place-search#choose"
                 data-place-search-id-param="place-lulu">Snack Chez Lulu</button></li>
   </ul>
@@ -89,6 +89,21 @@ describe("place-search", () => {
     expect(fetch.mock.calls[0][0].toString()).toContain("q=chez+lulu")
     expect(el("results").innerHTML).toContain("Snack Chez Lulu")
     expect(el("input").getAttribute("aria-expanded")).toBe("true")
+  })
+
+  it("announces how many places were found in the status region, or none", async () => {
+    type("chez lulu")
+    await vi.advanceTimersByTimeAsync(400)
+    expect(el("status").textContent).toBe("1 lieu trouvé")
+
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      text: async () => '<p data-status="Aucun lieu trouvé">Aucun lieu trouvé. Remplis l\'adresse toi-même.</p>',
+    })
+    type("zzzzz")
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(el("status").textContent).toBe("Aucun lieu trouvé")
   })
 
   it("aborts the previous request when a new one starts", async () => {

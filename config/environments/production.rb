@@ -95,6 +95,7 @@ Rails.application.configure do
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
-  # Place Details calls to Google a household may make per month, then the search is hidden (ADR 0030).
+  # Google calls (Autocomplete, Place Details) a household may make per month, then the search is hidden (ADR 0030).
+  config.x.places.monthly_suggestions_limit = 3000
   config.x.places.monthly_details_limit = 500
 end

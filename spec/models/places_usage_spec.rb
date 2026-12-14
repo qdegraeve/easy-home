@@ -26,7 +26,24 @@ RSpec.describe PlacesUsage do
     end
   end
 
+  describe ".record_suggestions_call!" do
+    it "counts the suggestions apart from the details, in the same row" do
+      described_class.record_suggestions_call!(household)
+      described_class.record_details_call!(household)
+      described_class.record_suggestions_call!(household)
+
+      expect(described_class.sole).to have_attributes(suggestions_count: 2, details_count: 1)
+    end
+  end
+
   describe ".limit_reached?" do
+    it "is reached at the monthly limit of suggestions, until the next month" do
+      5.times { described_class.record_suggestions_call!(household) }
+
+      expect(described_class.limit_reached?(household)).to be(true)
+      travel_to(1.month.from_now) { expect(described_class.limit_reached?(household)).to be(false) }
+    end
+
     it "is reached at the monthly limit, for that household only, until the next month" do
       other = create(:household)
       3.times { described_class.record_details_call!(household) }

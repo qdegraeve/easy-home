@@ -73,8 +73,9 @@ export default class extends Controller {
       })
       if (!response.ok) return this.#showError()
 
-      this.statusTarget.textContent = ""
       this.resultsTarget.innerHTML = await response.text()
+      // Said to screen readers: how many places came, or none.
+      this.statusTarget.textContent = this.resultsTarget.firstElementChild?.dataset.status ?? ""
       this.inputTarget.setAttribute("aria-expanded", String(this.resultsTarget.querySelector("[role=option]") !== null))
     } catch (error) {
       if (error.name !== "AbortError") this.#showError()

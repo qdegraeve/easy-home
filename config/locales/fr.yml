@@ -461,6 +461,10 @@ fr:
     place_suggestions:
       index:
         label: "Lieux trouvés"
+        found:
+          zero: "Aucun lieu trouvé"
+          one: "1 lieu trouvé"
+          other: "%{count} lieux trouvés"
         none: "Aucun lieu trouvé. Remplis l'adresse toi-même."
     new:
       title: "Ajouter une adresse"

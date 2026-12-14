@@ -162,9 +162,12 @@ Sans clé, le bloc « Retrouver l'adresse » n'apparaît pas et tout le reste ma
    gratuit), puis activer **« Places API (New) »** (pas l'ancienne « Places API »).
 2. Créer une clé d'API (Identifiants), la **restreindre à l'API « Places API (New) »** seule. Pas de restriction par
    domaine ni par application : l'appel part du serveur.
-3. Fixer des **quotas bas** (IAM et administration, Quotas) : par exemple 100 requêtes par jour sur « Place Details » et
-   sur « Autocomplete » de Places API (New).
-4. Créer une **alerte de budget** à 1 € (Facturation, Budgets et alertes).
+3. Fixer des **quotas bas** (IAM et administration, Quotas) : pour Places API (New), les quotas se règlent **par
+   minute et par méthode**, pas par jour. Mettre par exemple 10 requêtes par minute sur « Autocomplete » et sur
+   « Place Details ».
+4. Créer une **alerte de budget** à 1 € (Facturation, Budgets et alertes) : elle **prévient seulement**, elle
+   n'arrête pas la facturation. Le vrai plafond est celui de l'app : 500 détails et 3 000 suggestions par mois et par
+   foyer (voir plus bas).
 5. Mettre la clé dans les credentials de production, puis déployer :
 
    ```bash
@@ -176,8 +179,10 @@ Sans clé, le bloc « Retrouver l'adresse » n'apparaît pas et tout le reste ma
      api_key: la-clé
    ```
 
-Le plafond de 500 détails par foyer et par mois (`config.x.places.monthly_details_limit` dans
-`config/environments/*.rb`) reste sous le gratuit de Google (1 000 requêtes Enterprise par mois).
+Les plafonds de l'app sont la limite dure : 500 détails (`config.x.places.monthly_details_limit`) et 3 000 suggestions
+(`config.x.places.monthly_suggestions_limit`) par foyer et par mois, dans `config/environments/*.rb`. Ils restent sous
+le gratuit de Google (1 000 requêtes Enterprise, 10 000 Autocomplete par mois). Au-delà, le bloc disparaît jusqu'au
+mois suivant.
 
 `BWS_ACCESS_TOKEN` (accès à Bitwarden) vit dans le shell du Mac. Les deux pertes irréparables : `RESTIC_PASSWORD`
 (sauvegardes illisibles) et la clé de signature Android (l'app ne se met plus à jour sans être désinstallée) ; les deux

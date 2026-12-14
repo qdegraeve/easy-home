@@ -2,7 +2,7 @@ module Contacts
   # "Retrouver l'adresse" of the address form (ADR 0030): the places Google suggests for what is typed (index, a list
   # of choices), then the fields of the chosen one (show, JSON). Called in the background by the form, under one
   # session token. Nothing is saved here. The safeguards of the quota: input checked before Google sees it, a rate
-  # limit per user, and a monthly cap of details per household.
+  # limit per user, and a monthly cap of suggestions and details per household.
   class PlaceSuggestionsController < ApplicationController
     QUERY_LENGTH = 3..100
     SESSION_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
@@ -44,6 +44,7 @@ module Contacts
         latitude: household.latitude,
         longitude: household.longitude
       )
+      PlacesUsage.record_suggestions_call!(household)
       render layout: false
     end
 
