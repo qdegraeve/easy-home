@@ -13,12 +13,13 @@ Section = Data.define(:key, :ink, :drawing, :size) do
 end
 
 Section::ALL = [
-  Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 3 ]),
-  Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 2 ]),
-  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 2 ]),
-  Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
-  Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
+  Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 2 ]),
+  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 3 ]),
+  Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 1 ]),
   Section.new(key: :house, ink: :lilac, drawing: :house, size: [ 2, 1 ]),
+  Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
   Section.new(key: :infos, ink: :cream, drawing: :note, size: [ 2, 1 ]),
-  Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 2, 1 ])
+  Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
+  Section.new(key: :addresses, ink: :orange, drawing: :book, size: [ 2, 1 ]),
+  Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 4, 1 ])
 ].freeze

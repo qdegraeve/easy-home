@@ -2,10 +2,10 @@
 <%= render Ui::PosterComponent.new(
       ink: section.ink,
       drawing: section.drawing,
-      drawing_class: "bottom-[-14%] left-[6%] h-[78%] aspect-square",
+      drawing_class: "right-[-4%] bottom-[-25%] h-[85%] aspect-square",
       **poster
     ) do %>
   <%= render "wall/title", section: %>
   <% thirsty = @due.count { |occurrence| occurrence.task.watering? } %>
-  <p class="mt-1 text-sm md:text-lg"><%= t(".thirsty", count: thirsty) %></p>
+  <p class="mt-1 max-w-[70%] truncate text-sm md:text-lg"><%= t(".thirsty", count: thirsty) %></p>
 <% end %>
