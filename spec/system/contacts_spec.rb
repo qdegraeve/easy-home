@@ -83,7 +83,9 @@ RSpec.describe "Contacts", type: :system do
     click_on "Enregistrer"
     expect(page).to have_content("Adresse « Chez Lulu » enregistrée.")
 
-    # The star of the sheet: one tap, the sheet stays open, the list is refreshed once it is closed.
+    # The star of the sheet: one tap, the sheet stays open, the list is refreshed once it is closed, the search kept.
+    fill_in "Chercher une adresse", with: "payet"
+    expect(page).to have_no_css("a[href='#{contact_path(Contact.find_by!(name: 'Chez Lulu'))}']")
     find("a[href='#{contact_path(Contact.find_by!(name: 'Dr Payet'))}']").click
     within("dialog#modal-dialog[open]") { click_on "Ajouter « Dr Payet » aux favoris" }
     expect(page).to have_css("dialog#modal-dialog[open]")
@@ -91,6 +93,9 @@ RSpec.describe "Contacts", type: :system do
     within("dialog#modal-dialog[open]") { click_on "Fermer" }
     expect(page).to have_css("section[aria-labelledby=contacts-favorites]", text: "Dr Payet")
     expect(page).to have_no_css("section[aria-labelledby=contacts-health]")
+    expect(page).to have_field("Chercher une adresse", with: "payet")
+    expect(page).to have_no_css("a[href='#{contact_path(Contact.find_by!(name: 'Chez Lulu'))}']")
+    fill_in "Chercher une adresse", with: ""
 
     find("a[href='#{contact_path(Contact.find_by!(name: 'Chez Lulu'))}']").click
     within("dialog#modal-dialog[open]") { click_on "Modifier « Chez Lulu »" }
