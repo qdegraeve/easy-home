@@ -1,4 +1,5 @@
-<%# Locals: recipe. A numbered list; a duration written in a step becomes a timer pill (Recipes::StepTimer). %>
+<%# Locals: recipe, cooking_path (the cooking mode for the chosen number of people). A numbered list; a duration
+    written in a step becomes a timer pill (Recipes::StepTimer). %>
 <% if recipe.step_lines.empty? %>
   <p class="text-muted"><%= t("recipes.show.no_steps") %></p>
 <% else %>
@@ -19,4 +20,5 @@
       </li>
     <% end %>
   </ol>
+  <%= link_to t("recipes.show.cook_step_by_step"), cooking_path, class: "#{button_class(:primary)} mt-6" %>
 <% end %>

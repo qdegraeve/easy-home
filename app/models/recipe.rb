@@ -79,6 +79,11 @@ class Recipe < ApplicationRecord
     value.to_i.clamp(SERVINGS_RANGE.min, SERVINGS_RANGE.max)
   end
 
+  # "Faite aujourd'hui" by a member: once a day for each (unique index), so a second time changes nothing.
+  def mark_cooked_by!(user)
+    cookings.create_or_find_by!(cooked_by: user, cooked_on: Time.zone.today)
+  end
+
   def step_lines
     non_blank_lines(steps)
   end

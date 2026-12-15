@@ -104,11 +104,13 @@ Rails.application.routes.draw do
   end
   # The recipes of the house (ADR 0031, "Cuisine"). show is the sheet (a modal).
   # "Ajouter aux courses" of its ingredients, and its "Annuler".
-  # Its notes (comments, ADR 0026), the opinion of each member and its "faite aujourd'hui".
+  # Its notes (comments, ADR 0026), the opinion of each member and its "faite aujourd'hui", its cooking mode.
   resources :recipes, path: "recettes" do
     resource :shopping_addition, only: [ :create, :destroy ], path: "courses", module: :recipes
     resource :rating, only: :update, path: "avis", module: :recipes
     resource :cooking, only: :create, path: "faite", module: :recipes
+    # The full-screen cooking mode, step by step; "Terminé" (create) notes it cooked today.
+    resource :cooking_mode, only: [ :show, :create ], path: "cuisiner", module: :recipes
     resources :comments, only: :create
   end
   # What the household maintains (ADR 0016): "equipment" is uncountable, its list is equipment_index_path.

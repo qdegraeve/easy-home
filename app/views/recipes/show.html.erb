@@ -2,6 +2,8 @@
     a panel on a computer), a page of its own when visited directly. Four tabs, as links: the ingredients and the
     steps as typed (user text, escaped), the notes and opinions of the household, then the facts. %>
 <% page_banner(@recipe.name, back: [ t("recipes.back"), recipes_path ]) unless turbo_frame_request? %>
+<%# The cooking mode for the number of people chosen here. %>
+<% cooking_path = recipe_cooking_mode_path(@recipe, servings: (@servings unless @servings == @recipe.servings)) %>
 <%= modal_frame do %>
   <div class="max-w-2xl space-y-4">
     <%= render "shared/modal_head", title: @recipe.name if turbo_frame_request? %>
@@ -11,6 +13,9 @@
         <p class="text-muted"><%= recipe_summary(@recipe) %></p>
         <%= render "recipes/cooked_line", recipe: @recipe %>
       </div>
+      <% if @recipe.step_lines.any? %>
+        <%= link_to t(".cook"), cooking_path, class: "#{button_class(:primary)} shrink-0" %>
+      <% end %>
       <% if policy(@recipe).edit? %>
         <%= render Ui::IconButtonComponent.new(
               icon: :pencil,
@@ -38,6 +43,7 @@
       <% end %>
     </nav>
 
-    <%= render "recipes/tab_#{@tab}", recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes %>
+    <%= render "recipes/tab_#{@tab}",
+          recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes, cooking_path: %>
   </div>
 <% end %>

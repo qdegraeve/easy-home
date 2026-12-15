@@ -585,6 +585,29 @@ fr:
     cookings:
       create:
         success: "Notée : faite aujourd'hui."
+    cooking_modes:
+      create:
+        success: "Bravo ! « %{name} » est notée : faite aujourd'hui."
+      show:
+        page_title: "Cuisiner : %{name}"
+        no_steps: "Cette recette n'a pas encore d'étapes : ajoute-les pour la cuisiner pas à pas."
+        step: "Étape %{current} sur %{total}"
+        next_up: "Ensuite : %{text}"
+        previous: "Précédente"
+        next: "Suivante"
+        done: "Terminé"
+        steps_nav: "Changer d'étape"
+        ingredients: "Ingrédients"
+        ingredients_for: "pour %{servings}"
+        close_ingredients: "Fermer"
+        leave: "Quitter le mode cuisine"
+        screen_on: "Écran allumé"
+        start_timer: "Lancer le minuteur : %{duration}"
+        timer_label: "Étape %{number} · %{duration}"
+        timers_label: "Minuteurs en cours"
+        cancel_timer: "Annuler le minuteur"
+        timer_done: "Minuteur terminé : %{label}"
+        dismiss: "OK"
     show:
       tabs_label: "Parties de la recette"
       tabs:
@@ -594,6 +617,8 @@ fr:
         infos: "Infos"
       cooked_on: "Faite le %{date}"
       never_cooked: "Jamais faite"
+      cook: "Cuisiner"
+      cook_step_by_step: "Cuisiner pas à pas"
       byline: "%{course}, de %{name}"
       edit_label: "Modifier « %{name} »"
       no_ingredients: "Aucun ingrédient pour l'instant."

@@ -82,6 +82,12 @@ passe oublié). L'adresse ne va jamais dans le dépôt.
 - `hotwire_native_app?` (fourni par `turbo-rails`) pour adapter le rendu, le moins possible : les pages sont les mêmes que dans un navigateur.
 - Pas de dépendance à `hover` ; cibles tactiles d'au moins 44 px ; pas de `target="_blank"`.
 - Les bridge components ont une partie Stimulus (`app/javascript/controllers/bridge/`), basée sur `@hotwired/hotwire-native-bridge`.
+- **`awake`** (`AwakeComponent`) : garde l'écran allumé pendant le mode cuisine d'une recette
+  (`docs/conception/cuisine.md`, § 6). Le navigateur, lui, utilise l'API Screen Wake Lock
+  (`wake_lock_controller.js`) ; le composant natif ne prend le relais que si le WebView n'a pas cette API ou la refuse
+  (événement `wake-lock:refused`). La page dit `keepOn` à l'ouverture et `release` en partant ; le composant pose
+  `FLAG_KEEP_SCREEN_ON` sur la fenêtre, et le retire quand l'écran n'est plus affiché (`onStop`). La page du mode
+  cuisine est sans tirer-pour-rafraîchir (`path-configuration.json`) : un geste ne doit pas perdre les minuteurs.
 
 ## Authentification
 

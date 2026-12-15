@@ -5,6 +5,7 @@ import app.easyhome.android.bridge.BackComponent
 import app.easyhome.android.bridge.PosterComponent
 import app.easyhome.android.bridge.PushComponent
 import app.easyhome.android.bridge.SheetComponent
+import app.easyhome.android.bridge.AwakeComponent
 import dev.hotwire.core.bridge.BridgeComponentFactory
 import dev.hotwire.core.config.Hotwire
 import dev.hotwire.core.logging.HotwireLogLevel
@@ -26,7 +27,8 @@ class EasyHomeApplication : Application() {
             BridgeComponentFactory("back", ::BackComponent),
             BridgeComponentFactory("poster", ::PosterComponent),
             BridgeComponentFactory("push", ::PushComponent),
-            BridgeComponentFactory("sheet", ::SheetComponent)
+            BridgeComponentFactory("sheet", ::SheetComponent),
+            BridgeComponentFactory("awake", ::AwakeComponent)
         )
         PushNotifications.createChannel(this)
 
