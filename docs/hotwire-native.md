@@ -88,6 +88,10 @@ passe oublié). L'adresse ne va jamais dans le dépôt.
   (événement `wake-lock:refused`). La page dit `keepOn` à l'ouverture et `release` en partant ; le composant pose
   `FLAG_KEEP_SCREEN_ON` sur la fenêtre, et le retire quand l'écran n'est plus affiché (`onStop`). La page du mode
   cuisine est sans tirer-pour-rafraîchir (`path-configuration.json`) : un geste ne doit pas perdre les minuteurs.
+- **`share`** (`ShareComponent`) : ouvre le menu de partage d'Android avec le texte d'une recette
+  (`docs/conception/cuisine.md`, § 8), car le WebView n'a pas l'API Web Share (que `share_controller.js` utilise dans
+  un navigateur). Sur le geste « Partager » seulement, la page envoie `share` avec `{ title, text }` ; le composant
+  lance `Intent.ACTION_SEND` (`text/plain`) dans un `Intent.createChooser`. Aucune réponse.
 
 ## Authentification
 

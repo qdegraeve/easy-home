@@ -34,6 +34,9 @@ application.register("bridge--poster", Bridge__PosterController)
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)
 
+import Bridge__ShareController from "./bridge/share_controller"
+application.register("bridge--share", Bridge__ShareController)
+
 import Bridge__SheetController from "./bridge/sheet_controller"
 application.register("bridge--sheet", Bridge__SheetController)
 
@@ -84,6 +87,9 @@ application.register("rhythm-preview", RhythmPreviewController)
 
 import SecretController from "./secret_controller"
 application.register("secret", SecretController)
+
+import ShareController from "./share_controller"
+application.register("share", ShareController)
 
 import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
 application.register("shopping-autocomplete", ShoppingAutocompleteController)
