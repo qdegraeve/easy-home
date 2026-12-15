@@ -74,10 +74,14 @@
               <% if scaled.quantity_text %><strong><%= scaled.quantity_text %></strong><% end %>
               <%= scaled.label %>
               <% if scaled.rounded? %>
-                <span class="ml-1 rounded-full bg-subtle px-2 text-sm"><%= t("recipes.show.rounded") %></span>
+                <span class="ml-1 inline-block whitespace-nowrap rounded-full bg-subtle px-2 text-sm">
+                  <%= t("recipes.show.rounded") %>
+                </span>
               <% end %>
               <% if listed_keys.include?(line.key) %>
-                <span class="ml-1 rounded-full bg-subtle px-2 text-sm"><%= t("recipes.show.already_listed") %></span>
+                <span class="ml-1 inline-block whitespace-nowrap rounded-full bg-subtle px-2 text-sm">
+                  <%= t("recipes.show.already_listed") %>
+                </span>
               <% end %>
             </span>
           </label>
