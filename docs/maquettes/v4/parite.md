@@ -29,7 +29,9 @@ sans être notée ici comme une concession, à valider.
 | Réglages, foyers, membres, invités, notifications, adresse | fait | 03 |
 | Connexion, invitations, page vide du premier jour | fait | 03 |
 | Mur : choisir l'ordre, la taille et les affiches montrées | nouveau, hors app | 03 |
-| Cuisine : recettes, menu de la semaine, ajout aux courses, partage | esquisse, hors app | 03 |
+| Cuisine : recettes, filtres, idée du soir, portions, manquants vers les courses | proposé, hors app | 06 |
+| Cuisine : import depuis un lien avec relecture, notes du foyer (remplacements, astuces) | proposé, hors app | 06 |
+| Cuisine : avis du foyer, « faite le », mode cuisine avec minuteurs, partage en texte | proposé, hors app | 06 |
 
 ## Concessions
 
@@ -46,4 +48,4 @@ sans être notée ici comme une concession, à valider.
   Archiver, moins parlant en icône, reste en toutes lettres dans le formulaire. À la fabrication, revoir l'ADR 0014.
 - **Android, notifications refusées** : l'écran reste à dessiner.
 - **Tablette** : décidé, pas de version, personne ne s'en sert.
-- **Cuisine** : l'esquisse sert à éprouver le système, son contenu reste à définir.
+- **Cuisine** : la 06 retire l'IA de l'app (variantes, remplacements, adaptation aux appareils, import par photo), en attendant la décision sur un serveur MCP. Menu de la semaine et invités hors périmètre. Voir `docs/conception/cuisine.md` une fois écrite.
