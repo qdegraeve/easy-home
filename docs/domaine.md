@@ -28,6 +28,7 @@
 | Photo | `Photo` | Une photo d'un élément, datée. L'ensemble forme le suivi photo. |
 | Commentaire | `Comment` | Une remarque datée, avec son auteur et une photo facultative, sur une plante, un équipement ou une tâche de la maison ; écrit depuis la tâche d'un élément, il appartient à l'élément et la mentionne (ADR 0026). |
 | Adresse | `Contact` | Une adresse utile du foyer (médecin, dépanneur, resto, commerce) : nom, catégorie, téléphone, adresse, lien, « À savoir », favori. En clair (ADR 0029). |
+| Recette | `Recipe` | Une recette du foyer : nom, type, difficulté, temps, portions, ingrédients et étapes en texte libre (une ligne chacun), source. En clair (ADR 0031). |
 | Analyse | `PlantAnalysis` | Résultat de l'IA sur 1 à 5 photos d'une plante : espèce proposée, état, observations, actions conseillées. |
 
 ## Modèle de données (esquisse)
@@ -90,6 +91,13 @@ Contact                          # adresse utile (ADR 0029, docs/conception/adre
   household, name (100), category (catalogue : health, repairs, restaurants, shops, services, other)
   phone (30), address (300), url (500, http ou https seulement), notes (1 000, « À savoir »)
   favorite : boolean             # groupe « Favoris » en tête de liste
+
+Recipe                           # recette du foyer (ADR 0031, docs/conception/cuisine.md), en clair
+  household, created_by (utilisateur, nul si le compte disparaît)
+  name (100), course (starter, main, dessert, snack, apero), difficulty (easy, medium, hard)
+  prep_minutes, cook_minutes (0 à 1 440), servings (1 à 50, 4 par défaut), vegetarian
+  ingredients (5 000), steps (10 000) : texte, une ligne par ingrédient ou par étape
+  source (300), source_url (500, http ou https seulement)
 
 Photo
   subject (polymorphe : Plant, Equipment, Task de la maison)   # requis en base ; ancienne colonne plant_id ignorée
@@ -332,6 +340,15 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 - Chaque ligne appelle (`tel:`), mène à l'adresse (Google Maps) et ouvre le site ou le menu (catégorie Restos) ; la
   fiche s'ouvre dans le volet (modal). Le lien n'est jamais qu'`http` ou `https`.
 - Membres et gestionnaires seulement (`ContactPolicy`) ; jamais un invité ni un autre foyer.
+
+## Cuisine
+
+- Section « Cuisine » (ADR 0031, `docs/conception/cuisine.md`) : la liste des recettes (cartes, par nom sans accents ni
+  majuscules) et la fiche dans le volet (modal) à trois onglets : Ingrédients (une ligne par ligne du texte),
+  Étapes (numérotées ; une durée écrite, « 20 min », donne une pastille « Minuteur : 20 min », `Recipes::StepTimer`),
+  Infos (type, difficulté, temps, portions, végétarien, source et son lien, ouvert dans un nouvel onglet).
+- Membres et gestionnaires voient, ajoutent et modifient (`RecipePolicy`) ; supprimer est réservé à celui qui a ajouté
+  la recette et aux gestionnaires ; jamais un invité ni un autre foyer.
 
 ## Équipements
 

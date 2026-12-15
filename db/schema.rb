@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -269,6 +269,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.index ["household_id", "fell_on"], name: "index_rainfalls_on_household_id_and_fell_on", unique: true
   end
 
+  create_table "recipes", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", limit: 100, null: false
+    t.string "course", default: "main", null: false
+    t.string "difficulty", default: "easy", null: false
+    t.integer "prep_minutes", default: 0, null: false
+    t.integer "cook_minutes", default: 0, null: false
+    t.integer "servings", default: 4, null: false
+    t.boolean "vegetarian", default: false, null: false
+    t.text "ingredients"
+    t.text "steps"
+    t.string "source", limit: 300
+    t.string "source_url", limit: 500
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_recipes_on_created_by_id"
+    t.index ["household_id"], name: "index_recipes_on_household_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -403,6 +423,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   add_foreign_key "plants", "locations"
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "rainfalls", "households"
+  add_foreign_key "recipes", "households"
+  add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "shopping_items", "households"
   add_foreign_key "shopping_items", "stores", on_delete: :nullify

@@ -1,0 +1,12 @@
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title", name: @recipe.name_in_database), back: [ t("recipes.back"), recipes_path ]) %>
+
+  <%= render "form", recipe: @recipe, url: recipe_path(@recipe), method: :patch, submit: t(".submit") %>
+  <% if policy(@recipe).destroy? %>
+    <%= button_to t(".destroy"), recipe_path(@recipe), method: :delete,
+          form: { class: "mt-6 flex justify-center",
+                  data: confirm_data(t(".destroy_confirm", name: @recipe.name_in_database), button: t(".destroy"),
+                                     danger: true) },
+          class: small_action_class(:danger) %>
+  <% end %>
+</div>

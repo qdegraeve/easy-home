@@ -1,0 +1,10 @@
+<%# Locals: recipe. One line per non-blank line of the text, as typed. %>
+<% if recipe.ingredient_lines.empty? %>
+  <p class="text-muted"><%= t("recipes.show.no_ingredients") %></p>
+<% else %>
+  <ul class="space-y-2">
+    <% recipe.ingredient_lines.each do |line| %>
+      <li class="border-b-2 border-subtle pb-2 wrap-anywhere"><%= line %></li>
+    <% end %>
+  </ul>
+<% end %>

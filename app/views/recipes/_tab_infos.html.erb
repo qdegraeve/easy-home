@@ -1,0 +1,26 @@
+<%# Locals: recipe. The facts, the source as text, its link opened in a new tab. %>
+<dl class="space-y-2">
+  <% recipe_facts(recipe).each do |label, value| %>
+    <div class="flex justify-between gap-4 border-b-2 border-subtle pb-2">
+      <dt class="font-extrabold"><%= label %></dt>
+      <dd class="text-right"><%= value %></dd>
+    </div>
+  <% end %>
+  <% if recipe.source? %>
+    <div class="flex justify-between gap-4 border-b-2 border-subtle pb-2">
+      <dt class="font-extrabold"><%= Recipe.human_attribute_name(:source) %></dt>
+      <dd class="text-right wrap-anywhere"><%= recipe.source %></dd>
+    </div>
+  <% end %>
+</dl>
+<% if recipe.source_url? %>
+  <%= render Ui::ButtonComponent.new(
+        variant: :outline,
+        href: recipe.source_url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        data: { turbo: false }
+      ) do %>
+    <%= icon(:globe, size: 18) %><%= t("recipes.show.source_link") %>
+  <% end %>
+<% end %>

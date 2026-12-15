@@ -43,9 +43,9 @@ RSpec.describe "Wall", type: :request do
     links = wall.css("a[aria-label]").map { |link| [ link["aria-label"], link["href"] ] }
     expect(links).to eq([
       [ "Ajouter", new_house_item_path ], [ "Aujourd'hui", today_path ], [ "Agenda", agenda_path ],
-      [ "Plantes", plants_path ], [ "Maison", house_tasks_path ], [ "Équipements", equipment_index_path ],
-      [ "Infos", household_infos_path ], [ "Courses", shopping_items_path ], [ "Adresses", contacts_path ],
-      [ "Réglages", settings_path ]
+      [ "Plantes", plants_path ], [ "Maison", house_tasks_path ], [ "Cuisine", recipes_path ],
+      [ "Équipements", equipment_index_path ], [ "Infos", household_infos_path ], [ "Courses", shopping_items_path ],
+      [ "Adresses", contacts_path ], [ "Réglages", settings_path ]
     ])
     expect(response.parsed_body.css("nav, header")).to be_empty
   end

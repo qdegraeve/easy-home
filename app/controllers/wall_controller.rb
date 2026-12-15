@@ -17,6 +17,7 @@ class WallController < ApplicationController
     load_shopping
     load_house
     load_contacts
+    load_recipes
   end
 
   private
@@ -37,6 +38,11 @@ class WallController < ApplicationController
   # The addresses poster is only shown to who manages the household.
   def load_contacts
     @contacts_count = policy_scope(Contact).where(household: @household).count
+  end
+
+  # The recipes poster is only shown to who manages the household.
+  def load_recipes
+    @recipes_count = policy_scope(Recipe).where(household: @household).count
   end
 
   # The next tasks of the house itself, after today.

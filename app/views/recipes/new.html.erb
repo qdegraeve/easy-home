@@ -1,0 +1,5 @@
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title"), back: [ t("recipes.back"), recipes_path ]) %>
+
+  <%= render "form", recipe: @recipe, url: recipes_path, method: :post, submit: t(".submit") %>
+</div>

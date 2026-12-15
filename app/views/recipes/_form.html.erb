@@ -1,0 +1,78 @@
+<%# Locals: recipe, url, method, submit. The course and the difficulty are chosen in pills. %>
+<%= form_with model: recipe, url:, method:, class: "space-y-4" do |f| %>
+  <%= render "shared/errors", record: recipe %>
+
+  <div>
+    <%= f.label :name, class: "block font-extrabold" %>
+    <%= f.text_field :name, required: true, maxlength: Recipe::NAME_MAX, class: "mt-1 w-full" %>
+  </div>
+
+  <fieldset>
+    <legend class="font-extrabold"><%= Recipe.human_attribute_name(:course) %></legend>
+    <div class="mt-1 flex flex-wrap gap-2">
+      <% Recipe::COURSES.each do |course| %>
+        <%= render Ui::ChoiceComponent.new do %>
+          <%= f.radio_button :course, course, class: "sr-only" %>
+          <%= t("recipes.courses.#{course}") %>
+        <% end %>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="font-extrabold"><%= Recipe.human_attribute_name(:difficulty) %></legend>
+    <div class="mt-1 flex flex-wrap gap-2">
+      <% Recipe::DIFFICULTIES.each do |difficulty| %>
+        <%= render Ui::ChoiceComponent.new do %>
+          <%= f.radio_button :difficulty, difficulty, class: "sr-only" %>
+          <%= t("recipes.difficulties.#{difficulty}") %>
+        <% end %>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :prep_minutes, class: "block font-extrabold" %>
+      <%= f.number_field :prep_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "mt-1 w-full" %>
+    </div>
+    <div>
+      <%= f.label :cook_minutes, class: "block font-extrabold" %>
+      <%= f.number_field :cook_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "mt-1 w-full" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :servings, class: "block font-extrabold" %>
+    <%= f.number_field :servings, min: Recipe::SERVINGS_RANGE.min, max: Recipe::SERVINGS_RANGE.max,
+          inputmode: "numeric", class: "mt-1 w-full" %>
+  </div>
+  <label class="flex items-center gap-3">
+    <%= f.check_box :vegetarian, class: "size-6" %>
+    <span class="font-extrabold"><%= Recipe.human_attribute_name(:vegetarian) %></span>
+  </label>
+
+  <div>
+    <%= f.label :ingredients, class: "block font-extrabold" %>
+    <%= f.text_area :ingredients, rows: 8, maxlength: Recipe::INGREDIENTS_MAX, class: "mt-1 w-full",
+          placeholder: t("recipes.form.ingredients_placeholder"), aria: { describedby: "recipe-ingredients-help" } %>
+    <p id="recipe-ingredients-help" class="text-[15px] text-muted"><%= t("recipes.form.ingredients_help") %></p>
+  </div>
+  <div>
+    <%= f.label :steps, class: "block font-extrabold" %>
+    <%= f.text_area :steps, rows: 8, maxlength: Recipe::STEPS_MAX, class: "mt-1 w-full",
+          aria: { describedby: "recipe-steps-help" } %>
+    <p id="recipe-steps-help" class="text-[15px] text-muted"><%= t("recipes.form.steps_help") %></p>
+  </div>
+
+  <div>
+    <%= f.label :source, class: "block font-extrabold" %>
+    <%= f.text_field :source, maxlength: Recipe::SOURCE_MAX, autocomplete: "off", class: "mt-1 w-full",
+          placeholder: t("recipes.form.source_placeholder") %>
+  </div>
+  <div>
+    <%= f.label :source_url, class: "block font-extrabold" %>
+    <%= f.url_field :source_url, maxlength: Recipe::SOURCE_URL_MAX, autocomplete: "off", class: "mt-1 w-full" %>
+  </div>
+
+  <%= f.submit submit, class: button_class(:primary, block: true) %>
+<% end %>
