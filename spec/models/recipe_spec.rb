@@ -68,6 +68,15 @@ RSpec.describe Recipe do
     end
   end
 
+  describe "times" do
+    it "take a blank or missing time for zero" do
+      expect(build(:recipe, prep_minutes: nil, cook_minutes: "")).to be_valid.and have_attributes(
+        prep_minutes: 0,
+        cook_minutes: 0
+      )
+    end
+  end
+
   describe "#total_minutes" do
     it "adds the preparation and the cooking" do
       expect(build(:recipe, prep_minutes: 15, cook_minutes: 40).total_minutes).to eq(55)

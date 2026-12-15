@@ -193,10 +193,13 @@ RSpec.describe "Recipes", type: :request do
     it "does all three for the member who added the recipe" do
       sign_in
 
-      post recipes_path, params: { recipe: { name: " Rougail ", course: "dessert", difficulty: "hard", prep_minutes: "10",
-                                             cook_minutes: "20", servings: "6", vegetarian: "1",
-                                             ingredients: "2 tomates", steps: "Cuire 5 min", source: "Mamie",
-                                             source_url: "https://example.com/r" } }
+      post recipes_path, params: {
+        recipe: {
+          name: " Rougail ", course: "dessert", difficulty: "hard", prep_minutes: "10", cook_minutes: "20",
+          servings: "6", vegetarian: "1", ingredients: "2 tomates", steps: "Cuire 5 min", source: "Mamie",
+          source_url: "https://example.com/r"
+        }
+      }
 
       added = household.recipes.sole
       expect(response).to redirect_to(recipes_path)
@@ -262,6 +265,16 @@ RSpec.describe "Recipes", type: :request do
       post recipes_path, params: { recipe: { name: "Tarte", servings: "80" } }
       expect(response).to have_http_status(:unprocessable_content)
       expect(Recipe.count).to eq(0)
+    end
+
+    it "saves a cleared time as zero" do
+      recipe = create(:recipe, household:, prep_minutes: 15, cook_minutes: 40)
+      sign_in
+
+      patch recipe_path(recipe), params: { recipe: { prep_minutes: "", cook_minutes: "" } }
+
+      expect(response).to redirect_to(recipes_path)
+      expect(recipe.reload).to have_attributes(prep_minutes: 0, cook_minutes: 0)
     end
 
     it "does not let the author be set from the form" do

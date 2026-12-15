@@ -11,7 +11,8 @@ module RecipesHelper
 
   # "55 min, facile" under the name in the list.
   def recipe_summary(recipe)
-    [ recipe_duration(recipe.total_minutes), t("recipes.difficulties.#{recipe.difficulty}").downcase ].compact.join(", ")
+    difficulty = t("recipes.difficulties.#{recipe.difficulty}").downcase
+    [ recipe_duration(recipe.total_minutes), difficulty ].compact.join(", ")
   end
 
   # "Plat, de Camille"; "Plat" when its author's account is gone.

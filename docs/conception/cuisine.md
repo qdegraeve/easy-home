@@ -57,8 +57,8 @@ Téléphone (4 colonnes)
 
 - Agenda passe de `[2, 3]` à `[2, 2]` et Cuisine prend `[2, 1]`. `Wall::Layout` pose chaque affiche à la première
   place libre : pour obtenir ce schéma, `:kitchen` vient **après Maison** dans `Section::ALL` (Aujourd'hui, Agenda,
-  Plantes, Maison, Cuisine, Équipements…). Sa place dans `Section::LARGE_ORDER` se règle sur maquette, comme pour
-  Adresses.
+  Plantes, Maison, Cuisine, Équipements…). Sa place dans `Section::LARGE_ORDER` : au-dessus de Réglages, loin d'Adresses (le corail de l'un et
+  l'orange de l'autre se ressemblent).
 - **Une encre de plus** : les neuf encres sont prises (l'orange par Adresses). Proposée : `:coral`, un rose saumon
   distinct du rose de Courses et de l'orange d'Adresses, à valider à l'œil de jour et de nuit.
 - La maquette 06 la montre en orange, déjà pris : la couleur se valide dans la PR 2.
@@ -78,14 +78,15 @@ Téléphone (4 colonnes)
   « Végétarien ». **Tri** : préférées du foyer (par défaut), pas faites depuis longtemps, les plus rapides, de A à Z.
   Filtres et tri dans la page aussi : un foyer a quelques dizaines de recettes, pas des milliers.
 - **Une carte par recette** : le dessin de son type, le nom, « 55 min, facile », le nombre de membres qui l'adorent
-  et le nombre de notes (§ 3). Toucher la carte ouvre la fiche.
+  et le nombre de notes (§ 3). Toucher la carte ouvre la fiche. Pour l'instant, toutes les cartes portent
+  le dessin de la marmite ; un dessin par type viendra plus tard.
 - Liste vide : un état vide qui invite à ajouter la première recette.
 
 ## 3. La fiche
 
 Dans le volet des détails, comme les autres fiches. En tête : le nom, « Plat, de Camille », le temps total et la
-difficulté, « Faite le 2 déc. », le bouton **Cuisiner**, le crayon. Quatre onglets sur le téléphone ; sur
-l'ordinateur, deux colonnes (Ingrédients et Notes à gauche, Étapes et Infos à droite).
+difficulté, « Faite le 2 déc. », le bouton **Cuisiner**, le crayon. Quatre onglets partout, sur
+l'ordinateur aussi : le volet des détails y est étroit.
 
 - **Ingrédients**
   - `− 4 personnes +` : les quantités suivent, arrondies proprement (§ 4). Le nombre choisi est dans l'adresse

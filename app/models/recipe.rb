@@ -17,6 +17,9 @@ class Recipe < ApplicationRecord
   normalizes :name, with: ->(value) { value.strip }
   normalizes :ingredients, :steps, :source, :source_url, with: ->(value) { value.strip.presence }
 
+  # A cleared time field is no time: numericality reads the raw value, so a normalizer would not do.
+  before_validation :clear_blank_times
+
   validates :name, presence: true, length: { maximum: NAME_MAX }
   validates :course, inclusion: { in: COURSES }
   validates :difficulty, inclusion: { in: DIFFICULTIES }
@@ -42,6 +45,11 @@ class Recipe < ApplicationRecord
   end
 
   private
+
+  def clear_blank_times
+    self.prep_minutes = 0 if prep_minutes.nil?
+    self.cook_minutes = 0 if cook_minutes.nil?
+  end
 
   def non_blank_lines(text)
     text.to_s.lines.map(&:strip).compact_blank

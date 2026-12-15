@@ -32,8 +32,8 @@ Section::ALL = [
 ].freeze
 
 # The order of the posters on the 8-column wall (a computer): first-fit cannot give the layout of the phone and that of
-# the computer from one order. Shopping and Cuisine side by side under Aujourd'hui, then Equipment, Infos and Adresses
+# the computer from one order. Shopping and Equipment under Aujourd'hui, Cuisine above Réglages, away from Adresses
 # (docs/conception/cuisine.md).
 Section::LARGE_ORDER = [
-  :today, :agenda, :plants, :house, :shopping, :kitchen, :equipment, :infos, :addresses, :settings
+  :today, :agenda, :plants, :house, :shopping, :equipment, :kitchen, :infos, :addresses, :settings
 ].freeze

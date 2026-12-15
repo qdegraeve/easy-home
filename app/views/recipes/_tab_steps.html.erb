@@ -6,7 +6,8 @@
     <% recipe.step_lines.each_with_index do |line, index| %>
       <% timer = Recipes::StepTimer.minutes(line) %>
       <li class="flex gap-3">
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-extrabold text-paper" aria-hidden="true">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-extrabold text-paper"
+              aria-hidden="true">
           <%= index + 1 %>
         </span>
         <div class="min-w-0 flex-1 space-y-2">

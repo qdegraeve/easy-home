@@ -56,8 +56,8 @@ RSpec.describe Wall::Layout do
       plants: [ 6, 0, 2, 1 ],
       house: [ 6, 1, 2, 1 ],
       shopping: [ 0, 2, 2, 2 ],
-      kitchen: [ 2, 2, 2, 1 ],
-      equipment: [ 4, 2, 2, 1 ],
+      equipment: [ 2, 2, 2, 1 ],
+      kitchen: [ 4, 2, 2, 1 ],
       infos: [ 6, 2, 2, 1 ],
       addresses: [ 2, 3, 2, 1 ],
       settings: [ 4, 3, 4, 1 ]

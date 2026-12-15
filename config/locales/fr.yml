@@ -519,7 +519,7 @@ fr:
       add: "Ajouter une recette"
       add_first: "Ajouter ma première recette"
       empty_title: "Aucune recette pour l'instant"
-      empty_body: "La tarte de mamie, le rougail du dimanche : si celui qui cuisine d'habitude est absent, les autres savent faire."
+      empty_body: "La tarte de mamie, le rougail du dimanche : si le cuisinier est absent, les autres savent faire."
     show:
       tabs_label: "Parties de la recette"
       tabs:
