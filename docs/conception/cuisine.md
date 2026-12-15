@@ -1,6 +1,6 @@
 # Cuisine
 
-> **Statut : proposée, à valider par le propriétaire.** Maquettes validées le 15 décembre 2026 :
+> **Statut : validée par le propriétaire le 15 décembre 2026**, avec les maquettes
 > `docs/maquettes/v4/affiches-06.html`. Décision : ADR 0031.
 
 Besoin : un endroit pour les recettes que la famille fait vraiment, avec ce qu'elle en sait. Les idées de départ :

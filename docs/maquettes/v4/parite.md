@@ -29,9 +29,9 @@ sans être notée ici comme une concession, à valider.
 | Réglages, foyers, membres, invités, notifications, adresse | fait | 03 |
 | Connexion, invitations, page vide du premier jour | fait | 03 |
 | Mur : choisir l'ordre, la taille et les affiches montrées | nouveau, hors app | 03 |
-| Cuisine : recettes, filtres, idée du soir, portions, manquants vers les courses | proposé, hors app | 06 |
-| Cuisine : import depuis un lien avec relecture, notes du foyer (remplacements, astuces) | proposé, hors app | 06 |
-| Cuisine : avis du foyer, « faite le », mode cuisine avec minuteurs, partage en texte | proposé, hors app | 06 |
+| Cuisine : recettes, filtres, idée du soir, portions, manquants vers les courses | validé, hors app | 06 |
+| Cuisine : import depuis un lien avec relecture, notes du foyer (remplacements, astuces) | validé, hors app | 06 |
+| Cuisine : avis du foyer, « faite le », mode cuisine avec minuteurs, partage en texte | validé, hors app | 06 |
 
 ## Concessions
 

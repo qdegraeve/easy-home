@@ -1,6 +1,6 @@
 # 0031. Cuisine : les recettes du foyer, sans IA, ingrédients en texte lu à l'affichage
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-12-15
 
 ## Contexte
