@@ -37,8 +37,9 @@ le relire.**
 
 - **Hors v1** : à l'usage (cycles, km) ; « le 2e mardi du mois ».
 - **Un oubli suit l'importance** : une collecte « à ne pas rater » oubliée est notée manquée et la date suivante
-  s'ouvre (elle ne se rattrape pas) ; une tâche souple oubliée est notée manquée une fois puis rouverte (sinon une
-  tâche annuelle oubliée 3 jours disparaîtrait pour un an).
+  s'ouvre (elle ne se refait pas, mais peut être notée faite après coup : « Faite mais pas notée à temps ») ; une
+  tâche souple oubliée est notée manquée une fois puis rouverte (sinon une tâche annuelle oubliée 3 jours
+  disparaîtrait pour un an).
 - Un seul champ **« Prochaine fois le »** dans le formulaire des tâches (remplace « dernière fois : aujourd'hui / je ne
   sais pas »).
 
@@ -353,7 +354,7 @@ fr:
 |---|---|---|
 | `Once` | `:close` (terminée, comme faite) | jamais manquée |
 | `Sliding` | `:reopen` (même échéance, « prévu il y a 2 j ») | `:reopen` |
-| `Fixed` | **`:advance`** : manquée au journal, puis la date suivante de la règle ≥ aujourd'hui (la collecte ne se rattrape pas) | **`:reopen`** : manquée au journal une fois, rouverte avec la même échéance, jamais manquée à nouveau ; une fois faite, la suivante revient sur la règle (strictement après la dernière échéance) |
+| `Fixed` | **`:advance`** : manquée au journal, puis la date suivante de la règle ≥ aujourd'hui (la collecte ne se refait pas ; notée faite après coup, voir « Faite mais pas notée à temps ») | **`:reopen`** : manquée au journal une fois, rouverte avec la même échéance, jamais manquée à nouveau ; une fois faite, la suivante revient sur la règle (strictement après la dernière échéance) |
 | `OnDemand` | jamais manquée | jamais manquée |
 
 `Recurrence#closed_by_miss?` disparaît.
