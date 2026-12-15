@@ -30,6 +30,8 @@ class RecipesController < ApplicationController
 
     @recipe = household.recipes.build
     authorize @recipe
+    # Two ways to start (a link, or by hand); the form itself is the one by hand.
+    render :choose unless params[:write]
   end
 
   def create

@@ -19,6 +19,7 @@ RSpec.describe "Recipes", type: :system do
 
     open_add_menu
     click_on "Une recette"
+    click_on "L'écrire ou la coller"
     fill_in "Nom", with: "Rougail saucisses"
     choose "Plat", allow_label_click: true
     choose "Moyen", allow_label_click: true

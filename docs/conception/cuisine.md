@@ -235,7 +235,49 @@ après confirmation (§ 9).
   long est coupé et signalé dans la relecture.
 - **Limite** : 20 imports par heure et **par utilisateur** (`rate_limit ... by: -> { Current.user.id }`, et non par
   IP, qui serait celle du proxy).
-- Gem dédiée ou code maison : choisi et justifié dans la PR 6.
+- Gem dédiée ou code maison : voir « Choix de la PR 6 » ci-dessous.
+
+**Choix de la PR 6.**
+
+- **Code maison, aucune gem de plus.** Nokogiri est déjà là (Rails) et suffit pour trouver les
+  `<script type="application/ld+json">` ; le reste est du `JSON.parse` et quelques règles. Les gems d'import de
+  recettes lisent aussi le microdata et les heuristiques, ce que l'ADR écarte, et un client HTTP « sûr » de plus
+  serait une dépendance à vérifier pour ce qui tient en un adaptateur de 150 lignes avec `Net::HTTP`, testé contre un
+  vrai serveur TLS local.
+- **Où** : `RecipeImport::Fetcher` (adaptateur, `app/adapters`) lit la page, avec `RecipeImport.fetcher` et un
+  `FakeRecipeFetcher` dans toutes les specs. Le domaine pur (`app/domain/recipe_import`) : `PublicAddress` (la liste
+  des adresses refusées), `IsoDuration`, `PlainText`, `JsonLd` (trouve la recette), `DraftBuilder` (la ramène aux
+  attributs de `Recipe` et aux limites du modèle). Le service `Recipes::ImportFromLink` les enchaîne (`Failure[:code]`).
+- **Connexion à l'IP vérifiée, TLS sur le nom** : `Net::HTTP#ipaddr=` fait ouvrir la socket vers l'IP vérifiée alors que
+  l'adresse de l'objet reste le nom d'origine : c'est ce nom que le client envoie en SNI, dans `Host`, et contre lequel
+  `post_connection_check` vérifie le certificat (`VERIFY_PEER`). Aucun proxy d'environnement (`Net::HTTP.new(…, nil)`).
+  Plusieurs IP : chacune est vérifiée, une seule refusée refuse l'adresse ; on essaie ensuite chacune dans l'ordre si la
+  connexion échoue (un AAAA mort ne bloque pas un site).
+- **Taille et compression** : `Accept-Encoding: gzip, identity` posé à la main, donc `Net::HTTP` ne décompresse pas ; la
+  lecture est faite morceau par morceau et le gzip est décompressé ici (`Zlib::Inflate` avec un bloc), en comptant les
+  octets reçus et ceux décompressés (une « bombe » de 3 Ko qui donne 40 Mo est refusée). Tout autre codage est refusé.
+  10 secondes pour l'ensemble (résolution, connexion, redirections, lecture), mesurées à l'horloge monotone.
+- **IP refusées** : en plus de la liste ci-dessus, les plages de documentation, de test et d'IETF (`192.0.0.0/24`,
+  `192.0.2.0/24`, `198.18.0.0/15`, `198.51.100.0/24`, `203.0.113.0/24`, `192.88.99.0/24`), et en IPv6 tout ce qui n'est pas
+  dans `2000::/3` (donc `::ffff:0:0:0/96` et `64:ff9b:1::/48` aussi), `2001::/23` (Teredo compris), `2001:db8::/32`,
+  `3fff::/20` et `::/96`. L'IPv4 mappée, NAT64 `64:ff9b::/96` et 6to4 est vérifiée comme IPv4. Le nom écrit comme une IP
+  (`2130706433`, `0x7f.1`) est résolu par le système puis vérifié : on ne l'interprète pas nous-mêmes.
+- **Lecture du JSON-LD** : 20 scripts, 500 000 caractères chacun, imbrication de 20, 2 000 nœuds, 4 niveaux de
+  `@graph`. La page est lue en HTML5 (Nokogiri, profondeur bornée). `@type` en chaîne ou en tableau, `Recipe`, une adresse
+  schema.org ou un préfixe. Une recette sans ingrédients ni étapes n'en est pas une (« Ce site ne décrit pas sa recette »).
+- **Correspondances** : `recipeYield` : le premier nombre (« 6-8 parts » donne 6, « Makes 12 cookies » donne 12), sinon 4 ;
+  `recipeCategory` : le premier élément qui dit un type (dessert, apéro, goûter, entrée ; sinon Plat) ; `totalTime`
+  sert de cuisson seulement si le site ne donne ni préparation ni cuisson ; une durée en années ou en mois n'est pas
+  lue (0) ; la source est le nom d'hôte sans `www.`, le lien l'adresse finalement lue (après redirections, sans
+  ancre). Les étapes : une par ligne, la numérotation du site (« 1. », « Étape 2 : ») retirée ; les noms de section
+  (« La pâte ») ne sont pas gardés. Ingrédients et étapes sont coupés **à la ligne** (jamais au milieu d'un ingrédient)
+  quand ils dépassent la limite ; une valeur ramenée aux limites est annoncée au-dessus du formulaire.
+- **Parcours** : « Une recette » (`/recettes/new`) offre les deux départs ; le formulaire à la main est
+  `/recettes/new?write=1`. « Depuis un lien » est `GET /recettes/import/new`, puis `POST /recettes/import`, qui rend le
+  formulaire de création pré-rempli avec le statut 422 (Turbo l'exige pour une page rendue sans redirection) ; les
+  échecs rendent l'adresse avec le message. Les deux écrans sont des pages `/new`, donc des modales dans l'app Android
+  (`android_v1.json`), sans changement.
+- **Limite** : un `MemoryStore` propre au contrôleur (le cache de test est nul), donc par processus : un seul Puma ici.
 
 ## 8. Partager
 

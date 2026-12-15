@@ -1,0 +1,25 @@
+<%# How a new recipe starts: from the address of one on another site, or written (or pasted) by hand. %>
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title"), back: [ t("recipes.back"), recipes_path ]) %>
+
+  <%= render Ui::GroupComponent.new(title: t(".choose"), id: "recipe-starts") do |group| %>
+    <% group.with_row do %>
+      <%= render Ui::RowComponent.new(
+            title: t(".from_link"),
+            detail: t(".from_link_detail"),
+            href: new_recipe_import_path
+          ) do |row| %>
+        <% row.with_tile { domain_tile(:globe, :infos) } %>
+      <% end %>
+    <% end %>
+    <% group.with_row do %>
+      <%= render Ui::RowComponent.new(
+            title: t(".write"),
+            detail: t(".write_detail"),
+            href: new_recipe_path(write: 1)
+          ) do |row| %>
+        <% row.with_tile { domain_tile(:pencil, :action) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

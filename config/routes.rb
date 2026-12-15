@@ -102,6 +102,8 @@ Rails.application.routes.draw do
   resources :contacts, path: "adresses" do
     resource :favorite, only: [ :create, :destroy ], module: :contacts
   end
+  # "Depuis un lien" of a new recipe, before the recipes: "recettes/import" is not the sheet of one.
+  resource :recipe_import, path: "recettes/import", controller: "recipes/imports", only: [ :new, :create ]
   # The recipes of the house (ADR 0031, "Cuisine"). show is the sheet (a modal).
   # "Ajouter aux courses" of its ingredients, and its "Annuler".
   # Its notes (comments, ADR 0026), the opinion of each member and its "faite aujourd'hui", its cooking mode.

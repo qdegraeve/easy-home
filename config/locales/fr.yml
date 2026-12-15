@@ -650,6 +650,33 @@ fr:
     new:
       title: "Ajouter une recette"
       submit: "Ajouter la recette"
+    choose:
+      title: "Nouvelle recette"
+      choose: "Comment veux-tu l'ajouter ?"
+      from_link: "Depuis un lien"
+      from_link_detail: "L'adresse d'un site de recettes : l'app la lit toute seule"
+      write: "L'écrire ou la coller"
+      write_detail: "Un message, une note, ta mémoire"
+    imports:
+      back: "← Nouvelle recette"
+      new:
+        title: "Depuis un lien"
+        url: "Adresse de la recette"
+        url_placeholder: "https://…"
+        help: "Colle l'adresse de la page. Rien n'est enregistré avant que tu aies relu la recette."
+        submit: "Lire la recette"
+        reading: "Lecture en cours…"
+      create:
+        review: "Voilà ce que la page décrit. Relis, corrige, puis enregistre : rien n'est ajouté avant."
+        clamped: "Trop long pour une recette de l'app, raccourci : %{fields}. Vérifie-les."
+      errors:
+        invalid_url: "Cette adresse ne peut pas être lue : colle une adresse qui commence par http:// ou https://."
+        refused_address: "Cette adresse n'est pas celle d'un site public : l'app ne peut pas la lire."
+        unreachable: "Impossible de lire ce site pour l'instant. Réessaie plus tard, ou copie la recette à la main."
+        too_large: "Cette page est trop lourde pour être lue. Copie la recette à la main."
+        not_html: "Cette adresse n'est pas une page web. Copie la recette à la main."
+        no_recipe: "Ce site ne décrit pas sa recette. Copie-la à la main."
+        rate_limited: "Trop de recettes lues pour l'instant. Réessaie dans une heure, ou copie-la à la main."
     edit:
       title: "Modifier « %{name} »"
       submit: "Enregistrer"
