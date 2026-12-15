@@ -164,6 +164,18 @@ RSpec.describe "Recipe notes, opinions and cookings", type: :request do
       expect(response.body).to include("Note supprimée.")
     end
 
+    it "keeps a note as it is when its edit is blank, and says so in the panel" do
+      note = create(:comment, subject: recipe, author: user, body: "Sans piment")
+      sign_in
+
+      patch comment_path(note), params: { comment: { body: "   " } }, headers: stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("recipe-notes", "role=\"alert\"", "Sans piment")
+      expect(note.reload.body).to eq("Sans piment")
+    end
+
     it "asks the confirmation of a note, and stays in the dialog to delete it" do
       create(:comment, subject: recipe, author: user)
       sign_in

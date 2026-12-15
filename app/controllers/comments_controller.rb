@@ -41,6 +41,8 @@ class CommentsController < ApplicationController
       return answer_in_recipe_sheet(@comment.subject) if @comment.subject.is_a?(Recipe)
 
       redirect_to @return_to, status: :see_other
+    elsif @comment.subject.is_a?(Recipe)
+      answer_refused_note(@comment.subject, @comment)
     else
       render :edit, status: :unprocessable_content
     end

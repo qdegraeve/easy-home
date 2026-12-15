@@ -6,7 +6,11 @@ describe("list of the recipes", () => {
   let application
 
   const card = (id, attributes) => {
-    const data = Object.entries(attributes).map(([key, value]) => `data-${key}="${value}"`).join(" ")
+    // An empty value is an attribute the server leaves out (Rails omits a nil data attribute).
+    const data = Object.entries(attributes)
+      .filter(([, value]) => value !== "")
+      .map(([key, value]) => `data-${key}="${value}"`)
+      .join(" ")
     return `<li id="${id}" data-recipe-list-target="card" ${data}></li>`
   }
 
@@ -80,6 +84,14 @@ describe("list of the recipes", () => {
   const count = () => document.querySelector("[data-recipe-list-target=count]").textContent
 
   it("sorts by the favorites of the household first: best average, none last, then by name", () => {
+    expect(order()).toEqual(["tarte", "curry", "rougail", "salade"])
+  })
+
+  it("puts a recipe without any opinion after the rated ones, whatever its name", () => {
+    document.getElementById("salade").setAttribute("data-name", "aaa")
+
+    document.dispatchEvent(new Event("turbo:morph"))
+
     expect(order()).toEqual(["tarte", "curry", "rougail", "salade"])
   })
 

@@ -73,7 +73,8 @@ export default class extends Controller {
       minutes: Number(data.minutes),
       easy: data.easy === "true",
       vegetarian: data.vegetarian === "true",
-      average: data.average === "" ? -1 : Number(data.average),
+      // No opinion yet: the server leaves the attribute out, and the recipe goes last.
+      average: data.average ? Number(data.average) : -1,
       lastCooked: data.lastCooked || "",
       position: Number(data.position),
     }
