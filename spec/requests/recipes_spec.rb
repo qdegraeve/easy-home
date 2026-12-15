@@ -83,7 +83,7 @@ RSpec.describe "Recipes", type: :request do
       expect(page.at_css("li b")).to be_nil
       expect(page.at_css("a[href='#{edit_recipe_path(recipe)}']")["aria-label"]).to eq("Modifier « Rougail saucisses »")
       tabs = page.css("nav a")
-      expect(tabs.map { |tab| tab.text.squish }).to eq([ "Ingrédients", "Étapes", "Infos" ])
+      expect(tabs.map { |tab| tab.text.squish }).to eq([ "Ingrédients", "Étapes", "Notes", "Infos" ])
       expect(tabs.map { |tab| tab["data-turbo-frame"] }.uniq).to eq([ "modal" ])
       expect(tabs.first["aria-current"]).to eq("page")
     end
@@ -132,7 +132,7 @@ RSpec.describe "Recipes", type: :request do
     it "falls back on the ingredients for an unknown tab" do
       sign_in
 
-      get recipe_path(recipe, tab: "notes")
+      get recipe_path(recipe, tab: "bogus")
 
       expect(response.parsed_body.at_css("nav a[aria-current=page]").text.squish).to eq("Ingrédients")
     end
@@ -185,7 +185,7 @@ RSpec.describe "Recipes", type: :request do
 
       sign_in(user)
       get edit_recipe_path(recipe)
-      expect(response.body).to include("Supprimer la recette", "Ses notes et les avis du foyer disparaissent aussi.")
+      expect(response.body).to include("Supprimer la recette", "Les avis du foyer disparaissent aussi.")
     end
   end
 

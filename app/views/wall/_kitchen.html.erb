@@ -6,5 +6,6 @@
       **poster
     ) do %>
   <%= render "wall/title", section: %>
-  <p class="mt-1 max-w-[70%] truncate text-sm md:text-lg"><%= t(".count", count: @recipes_count) %></p>
+  <% caption = @recipe_idea ? t(".idea", name: @recipe_idea.name) : t(".count", count: @recipes_count) %>
+  <p class="mt-1 max-w-[70%] truncate text-sm md:text-lg"><%= caption %></p>
 <% end %>

@@ -42,7 +42,9 @@ class WallController < ApplicationController
 
   # The recipes poster is only shown to who manages the household.
   def load_recipes
-    @recipes_count = policy_scope(Recipe).where(household: @household).count
+    recipes = policy_scope(Recipe).where(household: @household)
+    @recipes_count = recipes.count
+    @recipe_idea = RecipeIdeasQuery.new(recipes).idea(0)
   end
 
   # The next tasks of the house itself, after today.

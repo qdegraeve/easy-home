@@ -1,19 +1,26 @@
 # Comments (ADR 0026): added from the page of a plant or an equipment, or from the sheet of a task (comments of a task
 # of an element belong to the element), then edited in place (a Turbo Frame) or deleted. Where it is written comes
 # from the URL only, through policy_scope; each answer goes back to the page it came from (?return_to=), refreshed in
-# place by morphing.
+# place by morphing. The notes of a recipe (ADR 0031) are answered in the dialog of its sheet instead: the panel of
+# its Notes tab is replaced (RecipeNotesResponse), and they have no photo (a recipe has none).
 class CommentsController < ApplicationController
-  TARGETS = { plant_id: Plant, equipment_id: Equipment, task_id: Task }.freeze
+  include RecipeNotesResponse
+
+  TARGETS = { plant_id: Plant, equipment_id: Equipment, task_id: Task, recipe_id: Recipe }.freeze
 
   def create
     @target = find_target
     authorize comment_on(@target)
-    result = Comments::Add.new.call(author: Current.user, on: @target, params: comment_params)
+    result = Comments::Add.new.call(author: Current.user, on: @target, params: comment_params(@target))
 
     if result.success?
+      return answer_in_recipe_sheet(@target, message: t(".note_success")) if @target.is_a?(Recipe)
+
       redirect_to back_path(@target), notice: t(".success"), status: :see_other
     else
       code, @form = result.failure
+      return answer_refused_note(@target, @form) if @target.is_a?(Recipe)
+
       return redirect_to(back_path(@target), alert: t(".#{code}"), status: :see_other) unless code == :invalid
 
       @return_to = back_path(@target)
@@ -31,6 +38,8 @@ class CommentsController < ApplicationController
     @return_to = back_path(@comment.task || @comment.subject)
 
     if @comment.update(params.expect(comment: [ :body ]))
+      return answer_in_recipe_sheet(@comment.subject) if @comment.subject.is_a?(Recipe)
+
       redirect_to @return_to, status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -40,6 +49,8 @@ class CommentsController < ApplicationController
   def destroy
     comment = find_comment(:destroy?)
     comment.destroy!
+    return answer_in_recipe_sheet(comment.subject, message: t(".note_success")) if comment.subject.is_a?(Recipe)
+
     redirect_to back_path(comment.task || comment.subject), notice: t(".success"), status: :see_other
   end
 
@@ -65,7 +76,13 @@ class CommentsController < ApplicationController
     helpers.safe_return_path(params[:return_to]) || helpers.comments_home_path(record)
   end
 
-  def comment_params
+  def comment_params(target)
+    return params.expect(comment: [ :body ]) if target.is_a?(Recipe)
+
     params.expect(comment: [ :body, :photo ])
+  end
+
+  def answer_refused_note(recipe, form)
+    answer_in_recipe_sheet(recipe, message: form.errors.full_messages.to_sentence, tone: :alert)
   end
 end

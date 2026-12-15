@@ -68,7 +68,7 @@ RSpec.describe "Recipes", type: :system do
     within("dialog#modal-dialog[open]") { click_on "Modifier « Rougail saucisses de mamie »" }
     click_on "Supprimer la recette"
     within("dialog") do
-      expect(page).to have_content("Ses notes et les avis du foyer disparaissent aussi.")
+      expect(page).to have_content("Les avis du foyer disparaissent aussi.")
       click_on "Supprimer la recette"
     end
 
@@ -148,5 +148,87 @@ RSpec.describe "Recipes", type: :system do
     expect(page).to have_content("Sel, poivre")
     expect(page).to have_field("Quantité de « Riz »", with: "1 kg")
     expect(page).to have_no_content("Citron")
+  end
+
+  # Critical journey (docs/conception/cuisine.md, §§ 2, 3 and 9): a note, an opinion and "faite aujourd'hui" given in
+  # place in the sheet, the idea of the evening they make appear on the list, then the search and the filters.
+  it "notes, rates and marks a recipe cooked, then finds the idea of the evening, searches and filters" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword", name: "Camille")
+    household = user.households.sole
+    create(:recipe, household:, name: "Rougail saucisses", prep_minutes: 15, cook_minutes: 40,
+                    ingredients: "6 saucisses\n2 tomates")
+    create(:recipe, household:, name: "Tarte aux pommes", course: "dessert", vegetarian: true, ingredients: "4 pommes")
+    create(:recipe, household:, name: "Salade verte", course: "starter", ingredients: "1 salade")
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    open_section("Cuisine")
+    expect(page).to have_no_css("#recipe-idea")
+    today = I18n.l(Time.zone.today, format: :day_month)
+
+    click_on "Rougail saucisses"
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_content("Jamais faite")
+      click_on "Notes"
+      expect(page).to have_content("Pas encore de note")
+      expect(page).to have_css("li", text: "Camille\nPas encore goûtée")
+
+      fill_in "Nouvelle note", with: "Sans piment, ça marche aussi"
+      click_on "Ajouter"
+      expect(page).to have_css("[role=status]", text: "Note ajoutée.")
+      expect(page).to have_css("article", text: "Sans piment, ça marche aussi")
+      expect(page).to have_field("Nouvelle note", with: "")
+
+      click_on "On adore"
+      expect(page).to have_css("button[aria-pressed=true]", text: "On adore")
+      expect(page).to have_css("li", text: "Camille\nOn adore")
+
+      click_on "On l'a faite aujourd'hui"
+      expect(page).to have_content("1 fois, la dernière le #{I18n.l(Time.zone.today, format: :long_day_month)}")
+      expect(page).to have_css("#recipe-cooked-line", text: "Faite le #{today}")
+      expect(page).to have_css("article", text: "Sans piment, ça marche aussi")
+
+      fill_in "Nouvelle note", with: "À supprimer"
+      click_on "Ajouter"
+      expect(page).to have_css("article", text: "À supprimer")
+      within("article", text: "À supprimer") { click_on "Supprimer" }
+    end
+    within("dialog[open]", text: "Supprimer cette note ?") { click_on "Supprimer" }
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_css("[role=status]", text: "Note supprimée.")
+      expect(page).to have_no_css("article", text: "À supprimer")
+      expect(page).to have_css("article", text: "Sans piment, ça marche aussi")
+      click_on "Fermer"
+    end
+
+    expect(page).to have_css("#recipe-idea")
+    expect(page).to have_link("Voir la recette")
+    expect(page).to have_link("Une autre idée")
+    expect(page).to have_content("1 membre l'adore, pas faite depuis moins d'une semaine.")
+    expect(page).to have_link("Rougail saucisses", text: "1 adore, 1 note")
+    expect(page).to have_css("h2", text: "Recettes 3")
+
+    fill_in "Chercher une recette", with: "POMMES"
+    expect(page).to have_css("h2", text: "Recettes 1 sur 3")
+    expect(page).to have_link("Tarte aux pommes")
+    expect(page).to have_no_link("Salade verte")
+
+    fill_in "Chercher une recette", with: ""
+    click_on "Dessert"
+    expect(page).to have_css("h2", text: "Recettes 1 sur 3")
+    click_on "Tout"
+    click_on "Végétarien"
+    expect(page).to have_css("h2", text: "Recettes 1 sur 3")
+    click_on "Facile"
+    expect(page).to have_css("h2", text: "Recettes 1 sur 3")
+    expect(page).to have_no_link("Rougail saucisses")
+    expect(page).to have_no_link("Salade verte")
+
+    fill_in "Chercher une recette", with: "tomates"
+    expect(page).to have_content("Aucune recette ne correspond.")
+    click_on "Tout afficher"
+    expect(page).to have_css("h2", text: "Recettes 3")
+    expect(page).to have_link("Rougail saucisses")
   end
 end

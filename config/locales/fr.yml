@@ -2,6 +2,8 @@ fr:
   date:
     formats:
       day: "%a %-d %b"
+      day_month: "%-d %b"
+      long_day_month: "%-d %B"
       month_year: "%B %Y"
   time:
     formats:
@@ -520,12 +522,78 @@ fr:
       add_first: "Ajouter ma première recette"
       empty_title: "Aucune recette pour l'instant"
       empty_body: "La tarte de mamie, le rougail du dimanche : si le cuisinier est absent, les autres savent faire."
+      idea_title: "Qu'est-ce qu'on mange ce soir ?"
+      idea_see: "Voir la recette"
+      idea_other: "Une autre idée"
+      search_label: "Chercher une recette"
+      search_placeholder: "Chercher une recette, un ingrédient"
+      filters_label: "Filtres"
+      all: "Tout"
+      flags:
+        quick: "30 min ou moins"
+        easy: "Facile"
+        vegetarian: "Végétarien"
+      sort_label: "Trier par"
+      sorts:
+        favorites: "Préférées du foyer"
+        oldest: "Pas faites depuis longtemps"
+        quickest: "Les plus rapides"
+        alphabetical: "De A à Z"
+      recipes: "Recettes"
+      count_filtered: "%{shown} sur %{total}"
+      no_match: "Aucune recette ne correspond."
+      show_all: "Tout afficher"
+    card:
+      loved:
+        one: "1 adore"
+        other: "%{count} adorent"
+      notes:
+        one: "1 note"
+        other: "%{count} notes"
+    idea:
+      loved:
+        one: "1 membre l'adore"
+        other: "%{count} membres l'adorent"
+      liked: "Le foyer l'aime bien"
+      under_a_week: "moins d'une semaine"
+      weeks:
+        one: "1 semaine"
+        other: "%{count} semaines"
+      reason: "%{opinion}, pas faite depuis %{since}."
+    notes:
+      new_note: "Nouvelle note"
+      placeholder: "Ex. Sans piment, ça marche aussi"
+      add: "Ajouter"
+      empty: "Pas encore de note. Une astuce, un remplacement, ce que les enfants en pensent : note-le ici."
+      household_opinion: "L'avis du foyer"
+      your_opinion: "Ton avis"
+      not_tasted: "Pas encore goûtée"
+      opinions:
+        bof: "Bof"
+        like: "On aime"
+        love: "On adore"
+      already_cooked: "Déjà faite"
+      never_cooked_yet: "Jamais encore"
+      cooked_times:
+        one: "1 fois, la dernière le %{date}"
+        other: "%{count} fois, la dernière le %{date}"
+      cooked_today: "On l'a faite aujourd'hui"
+    ratings:
+      update:
+        success: "Ton avis est enregistré."
+        invalid: "Cet avis n'existe pas."
+    cookings:
+      create:
+        success: "Notée : faite aujourd'hui."
     show:
       tabs_label: "Parties de la recette"
       tabs:
         ingredients: "Ingrédients"
         steps: "Étapes"
+        notes: "Notes"
         infos: "Infos"
+      cooked_on: "Faite le %{date}"
+      never_cooked: "Jamais faite"
       byline: "%{course}, de %{name}"
       edit_label: "Modifier « %{name} »"
       no_ingredients: "Aucun ingrédient pour l'instant."
@@ -559,7 +627,10 @@ fr:
       title: "Modifier « %{name} »"
       submit: "Enregistrer"
       destroy: "Supprimer la recette"
-      destroy_confirm: "Supprimer « %{name} » ? Ses notes et les avis du foyer disparaissent aussi."
+      destroy_confirm:
+        zero: "Supprimer « %{name} » ? Les avis du foyer disparaissent aussi."
+        one: "Supprimer « %{name} » ? Sa note et les avis du foyer disparaissent aussi."
+        other: "Supprimer « %{name} » ? Ses %{count} notes et les avis du foyer disparaissent aussi."
     create:
       success: "Recette « %{name} » ajoutée."
     update:
@@ -744,9 +815,11 @@ fr:
   comments:
     create:
       success: "Commentaire ajouté."
+      note_success: "Note ajoutée."
       subject_archived: "Plus de nouveau commentaire : restaure d'abord la plante."
     destroy:
       success: "Commentaire supprimé."
+      note_success: "Note supprimée."
     new:
       title: "Ton commentaire"
       back: "← Retour"
@@ -777,6 +850,7 @@ fr:
     edit: "Modifier"
     destroy: "Supprimer"
     destroy_confirm: "Supprimer ce commentaire ? La photo jointe reste dans les photos."
+    note_destroy_confirm: "Supprimer cette note ?"
   journal_entry_component:
     watered: "Arrosé"
     watered_by_rain: "Arrosé par la pluie"
@@ -1070,6 +1144,7 @@ fr:
         one: "Une adresse"
         other: "%{count} adresses"
     kitchen:
+      idea: "Idée : %{name}"
       count:
         zero: "Aucune recette"
         one: "1 recette"
