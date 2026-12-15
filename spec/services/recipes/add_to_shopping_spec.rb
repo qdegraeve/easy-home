@@ -85,13 +85,66 @@ RSpec.describe Recipes::AddToShopping do
     expect(outcome.already).to eq([ "riz" ])
   end
 
-  it "adds an article once when two lines are the same article" do
-    twice = create(:recipe, household:, servings: 2, ingredients: "2 oignons\n1 oignon")
+  it "adds an article once, with the first quantity, when two lines are the same article, saying nothing more" do
+    twice = create(:recipe, household:, servings: 2, ingredients: "50 g de beurre\n10 g de beurre")
 
     outcome = add([ 0, 1 ], servings: 2, for_recipe: twice).value!
 
-    expect(outcome.added.map { |item| [ item.name, item.quantity ] }).to eq([ [ "Oignons", "2" ] ])
-    expect(outcome.already).to eq([ "oignon" ])
+    expect(outcome.added.map { |item| [ item.name, item.quantity ] }).to eq([ [ "Beurre", "50 g" ] ])
+    expect([ outcome.already, outcome.refused ]).to eq([ [], [] ])
+    expect(household.shopping_items.count).to eq(1)
+  end
+
+  describe "when another member adds the same article at the same moment" do
+    # The first look finds nothing; the other member's line is saved right after it.
+    def concurrent_insert_before_saving(name: "Riz", quantity: "5 kg", validate: true)
+      inserted = false
+      allow(ShoppingItem).to receive(:lock).and_wrap_original do |original|
+        original.call.tap do |relation|
+          allow(relation).to receive(:find_or_initialize_by).and_wrap_original do |find, **attributes|
+            find.call(**attributes).tap do |item|
+              next unless item.new_record? && !inserted
+
+              inserted = true
+              create(:shopping_item, household:, name:, quantity:, added_by: other)
+              allow(item).to receive(:save).and_wrap_original { |save| save.call(validate:) } unless validate
+            end
+          end
+        end
+      end
+    end
+
+    it "does not touch their line when the validation sees it, and reports it as already there" do
+      concurrent_insert_before_saving
+
+      outcome = add([ 0, 1 ]).value!
+
+      theirs = household.shopping_items.find_by!(name: "Riz")
+      expect(theirs).to have_attributes(quantity: "5 kg", added_by: other, checked_at: nil)
+      expect(outcome.added.map(&:name)).to eq([ "Tomates" ])
+      expect(outcome.already).to eq([ "riz" ])
+    end
+
+    it "survives the unique index failing, keeps the other ingredients and leaves their line as it is" do
+      concurrent_insert_before_saving(validate: false)
+
+      outcome = nil
+      expect { outcome = add([ 0, 1 ]).value! }.not_to raise_error
+
+      expect(household.shopping_items.find_by!(name: "Riz")).to have_attributes(quantity: "5 kg", added_by: other)
+      expect(outcome.added.map(&:name)).to eq([ "Tomates" ])
+      expect(outcome.already).to eq([ "riz" ])
+    end
+
+    it "does not count their line as added, so that undoing never removes it" do
+      concurrent_insert_before_saving
+
+      outcome = add([ 0 ]).value!
+
+      expect(outcome.added).to be_empty
+      expect(Recipes::RemoveFromShopping.new.call(household:, ids: outcome.added.map(&:id)).value!).to eq(0)
+      expect(household.shopping_items.find_by(name: "Riz")).to be_present
+    end
   end
 
   it "ignores unknown positions and repeats, and fails when nothing is left" do

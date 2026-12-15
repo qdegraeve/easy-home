@@ -66,7 +66,40 @@ RSpec.describe Recipes::IngredientLine do
       "une pincée de sel" => [ 1, "pinch", "sel" ],
       "Un verre de lait" => [ 1, "glass", "lait" ],
       "2 gousses d'ail hachées" => [ 2, "clove", "ail hachées" ],
-      "2 de pommes" => [ 2, nil, "de pommes" ]
+      "2 de pommes" => [ 2, nil, "pommes" ],
+      "¼ de chou" => [ Rational(1, 4), nil, "chou" ],
+      "1/4 de litre de lait" => [ Rational(1, 4), "l", "lait" ],
+      "1/2 litre de lait" => [ Rational(1, 2), "l", "lait" ],
+      "1 000 g de farine" => [ 1000, "g", "farine" ],
+      "1 250 g de farine" => [ 1250, "g", "farine" ],
+      "1 000,5 g de farine" => [ Rational(2001, 2), "g", "farine" ],
+      "1 000g de farine" => [ 1000, "g", "farine" ],
+      "2 000 000 g de sel" => [ 2_000_000, "g", "sel" ],
+      "3 kilos de pommes" => [ 3, "kg", "pommes" ],
+      "1 c.à.s. de sucre" => [ 1, "soup_spoon", "sucre" ],
+      "1 c.à.s de sucre" => [ 1, "soup_spoon", "sucre" ],
+      "1 càs de sucre" => [ 1, "soup_spoon", "sucre" ],
+      "1 cuil. à soupe d'huile" => [ 1, "soup_spoon", "huile" ],
+      "1 cuill. à soupe d'huile" => [ 1, "soup_spoon", "huile" ],
+      "1 c.à.c. de sel" => [ 1, "coffee_spoon", "sel" ],
+      "1 c.à.c de sel" => [ 1, "coffee_spoon", "sel" ],
+      "1 càc de sel" => [ 1, "coffee_spoon", "sel" ],
+      "1 cuil. à café de sel" => [ 1, "coffee_spoon", "sel" ],
+      "1 cuill. à café de sel" => [ 1, "coffee_spoon", "sel" ],
+      "3 c. à soupe rases de sucre" => [ 3, "soup_spoon", "sucre" ],
+      "1 c. à café rase de sel" => [ 1, "coffee_spoon", "sel" ],
+      "2 c. à soupe bombées de miel" => [ 2, "soup_spoon", "miel" ],
+      "1 bouquet garni" => [ 1, nil, "bouquet garni" ],
+      "2 feuilles de gélatine" => [ 2, "leaf", "gélatine" ],
+      "2 feuilles gélatine" => [ 2, nil, "feuilles gélatine" ],
+      "1 brin de thym" => [ 1, "stalk", "thym" ],
+      "1 branche de céleri" => [ 1, "sprig", "céleri" ],
+      "2 verres d'eau" => [ 2, "glass", "eau" ],
+      "1 tasse de lait" => [ 1, "cup", "lait" ],
+      "1 boîte de maïs" => [ 1, "tin", "maïs" ],
+      "1 tranche de pain" => [ 1, "slice", "pain" ],
+      "1 sachet de levure" => [ 1, "sachet", "levure" ],
+      "1 sachet levure" => [ 1, nil, "sachet levure" ]
     }.each do |text, expected|
       it "reads #{text.inspect}" do
         expect(read(text)).to eq(expected)
@@ -78,6 +111,12 @@ RSpec.describe Recipes::IngredientLine do
     end
 
     {
+      "1 kg 500 de pommes de terre" => "a digit left after the unit",
+      "1 kg 500 g de pommes de terre" => "a digit left after the unit, again",
+      "2 4 pommes" => "a digit left after the quantity",
+      "3 c. à soupe 2 de sucre" => "a digit left after the spoon",
+      "une tasse sucre" => "une before a unit that needs its connector",
+      "c.à.s." => "a unit alone",
       "sel, poivre" => "no quantity",
       "du gingembre" => "no quantity",
       "un peu de crème" => "un before something that is not a unit",
@@ -249,6 +288,19 @@ RSpec.describe Recipes::IngredientLine do
       expect(scaled("1 cuillère à café de sel").quantity_text).to eq("1 c. à café")
       expect(scaled("3 kilos de pommes").quantity_text).to eq("3 kg")
       expect(scaled("2 litres d'eau").quantity_text).to eq("2 l")
+    end
+
+    it "keeps the qualifier of a spoon with the quantity, in agreement with it" do
+      expect(scaled("3 c. à soupe rases de sucre").to_s).to eq("3 c. à soupe rases de sucre")
+      expect(scaled("3 c. à soupe rases de sucre", Rational(1, 3)).to_s).to eq("1 c. à soupe rase de sucre")
+      expect(scaled("1 c. à café bombée de sel", 2).to_s).to eq("2 c. à café bombées de sel")
+    end
+
+    it "scales a quantity with a space between thousands and a fraction of a liter" do
+      expect(scaled("1 000 g de farine", Rational(1, 2)).to_s).to eq("500 g de farine")
+      expect(scaled("1 000 g de farine", Rational(3, 2)).to_s).to eq("1,5 kg de farine")
+      expect(scaled("1/4 de litre de lait", 2).to_s).to eq("500 ml de lait")
+      expect(scaled("¼ de chou", 2).to_s).to eq("0,5 de chou")
     end
 
     it "does not change a line without a readable quantity" do

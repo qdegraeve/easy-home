@@ -99,6 +99,33 @@ RSpec.describe Shopping::AddItem do
     end
   end
 
+  describe "overwrite: false" do
+    def add_without_overwriting(name, quantity, **options)
+      described_class.new.call(
+        household:, user:, entry: Shopping::Entry.new(name, quantity), overwrite: false, **options
+      )
+    end
+
+    it "fails on an article to buy or in the basket and leaves it exactly as it is" do
+      to_buy = create(:shopping_item, household:, name: "Riz", quantity: "1 kg", added_by: other)
+      basket = create(:shopping_item, :checked, household:, name: "Lait", quantity: "2", checked_by: other)
+      before = [ to_buy, basket ].map { |item| item.reload.attributes }
+
+      results = [ add_without_overwriting("riz", "400 g"), add_without_overwriting("LAIT", nil) ]
+
+      expect(results.map { |result| result.failure.first }).to eq([ :exists, :exists ])
+      expect([ to_buy, basket ].map { |item| item.reload.attributes }).to eq(before)
+    end
+
+    it "adds a new article and brings a cleared one back" do
+      cleared = create(:shopping_item, :cleared, household:, name: "Café", quantity: "3")
+
+      expect(add_without_overwriting("Pain", "1").value!).to have_attributes(name: "Pain", quantity: "1")
+      expect(add_without_overwriting("café", "2").value!).to eq(cleared)
+      expect(cleared.reload).to have_attributes(cleared_at: nil, quantity: "2", added_by: user)
+    end
+  end
+
   describe "refresh: false" do
     it "saves the article without refreshing the list, for a caller that refreshes once at the end" do
       item = nil

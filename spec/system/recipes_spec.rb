@@ -99,6 +99,7 @@ RSpec.describe "Recipes", type: :system do
     within("dialog#modal-dialog[open]") do
       expect(page).to have_css("strong", text: "4 personnes")
       expect(page).to have_css("li", text: "400 g de riz déjà dans les courses")
+      expect(page).to have_button("Ajouter aux courses", disabled: true)
 
       click_on "Une personne de plus"
       click_on "Une personne de plus"
@@ -109,34 +110,43 @@ RSpec.describe "Recipes", type: :system do
       expect(page).to have_css("li", text: "0,5 citron arrondi")
       expect(page).to have_css("li", text: "sel, poivre")
 
+      # The number of people is kept from one tab to another.
+      click_on "Étapes"
+      click_on "Ingrédients"
+      expect(page).to have_css("strong", text: "6 personnes")
+
       check "6 gousses d'ail"
+      expect(page).to have_button("Ajouter 1 manquant aux courses")
       check "3 c. à soupe d'huile"
       check "600 g de riz"
       check "sel, poivre"
-      click_on "Ajouter aux courses"
+      click_on "Ajouter 4 manquants aux courses"
+
+      # The panel stays open, with the message and its "Annuler", the boxes cleared, the badges up to date.
+      expect(page).to have_css("[role=status]", text: "3 ingrédients dans les courses. Déjà dans les courses : riz.")
+      expect(page).to have_css("strong", text: "6 personnes")
+      expect(page).to have_css("li", text: "6 gousses d'ail déjà dans les courses")
+      expect(page).to have_no_css("input[type=checkbox]:checked")
+      expect(page).to have_button("Ajouter aux courses", disabled: true)
+
+      click_on "Tout ajouter"
+      expect(page).to have_css(
+        "[role=status]",
+        text: "1 ingrédient dans les courses. Déjà dans les courses : riz, huile, ail, sel, poivre."
+      )
+      expect(page).to have_css("li", text: "0,5 citron arrondi déjà dans les courses")
+      click_on "Annuler"
+      expect(page).to have_css("[role=status]", text: "1 ingrédient retiré des courses.")
+      expect(page).to have_no_css("li", text: "citron arrondi déjà dans les courses")
+      expect(page).to have_css("strong", text: "6 personnes")
+      click_on "Fermer"
     end
 
-    expect(page).to have_content("3 ingrédients dans les courses. Déjà dans les courses : riz.")
     open_section("Courses")
-    expect(page).to have_content("Ail")
     expect(page).to have_field("Quantité de « Ail »", with: "6 gousses")
     expect(page).to have_field("Quantité de « Huile »", with: "3 c. à soupe")
     expect(page).to have_content("Sel, poivre")
     expect(page).to have_field("Quantité de « Riz »", with: "1 kg")
-    expect(page).to have_no_content("Citron")
-
-    open_section("Cuisine")
-    click_on "Riz cantonais"
-    within("dialog#modal-dialog[open]") do
-      expect(page).to have_css("strong", text: "4 personnes")
-      click_on "Tout ajouter"
-    end
-
-    expect(page).to have_content("1 ingrédient dans les courses. Déjà dans les courses : riz, huile, ail, sel, poivre.")
-    click_on "Annuler"
-    expect(page).to have_content("1 ingrédient retiré des courses.")
-    open_section("Courses")
-    expect(page).to have_field("Quantité de « Ail »", with: "6 gousses")
     expect(page).to have_no_content("Citron")
   end
 end

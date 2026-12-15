@@ -1,10 +1,12 @@
 module Recipes
   # "Ajouter aux courses" from the sheet of a recipe (docs/conception/cuisine.md, § 5): the ingredients chosen, for
   # the number of people wanted, go to the shopping list of the household. Unlike Shopping::AddItem alone, an article
-  # already in the list (to buy or in the basket) is left untouched: not unchecked, not changed, not added up. The
-  # others are added with their name and their recomputed quantity as they are (a built Shopping::Entry); a cleared
-  # one comes back as new. One refused (name too long) is reported and the others are added. The list is refreshed
-  # once, at the end.
+  # already in the list (to buy or in the basket) is never modified: not unchecked, not changed, not added up, even
+  # when another member adds it at the very same moment (it is then reported as already there). The others are added
+  # with their name and their recomputed quantity as they are (a built Shopping::Entry); a cleared one comes back as
+  # new. One refused (name too long) is reported and the others are added. The list is refreshed once, at the end.
+  # Two lines of the recipe for the same article ("50 g de beurre", "10 g de beurre"): the first one counts, the
+  # second is left aside without a word.
   class AddToShopping
     include Dry::Monads[:result, :do]
 
@@ -27,21 +29,23 @@ module Recipes
 
     private
 
-    # The articles of the list that match are locked while the others are added: a member adding the same one at the
-    # same moment waits for the end, then finds it in the list.
     def add_all(household, user, lines, ratio)
-      listed_keys = household.shopping_items.listed.where(key: lines.map(&:key)).lock.pluck(:key)
+      handled_keys = Set.new
       added = []
       already = []
       refused = []
 
       lines.each do |line|
-        if listed_keys.include?(line.key)
-          already << line.name
-        else
-          item = add(household, user, line, ratio)
-          item ? added << item : refused << line.name
-          listed_keys << line.key
+        next unless handled_keys.add?(line.key)
+
+        # A savepoint per ingredient: a failure of the database for one never aborts the others.
+        ShoppingItem.transaction(requires_new: true) do
+          result = add(household, user, line, ratio)
+          case result.failure&.first
+          when nil then added << result.value!
+          when :exists then already << line.name
+          else refused << line.name
+          end
         end
       end
 
@@ -49,10 +53,8 @@ module Recipes
     end
 
     def add(household, user, line, ratio)
-      scaled = line.scaled(ratio)
-      entry = Shopping::Entry.new(line.name, scaled.quantity_text)
-      result = Shopping::AddItem.new.call(household:, user:, entry:, refresh: false)
-      result.success? ? result.value! : nil
+      entry = Shopping::Entry.new(line.name, line.scaled(ratio).quantity_text)
+      Shopping::AddItem.new.call(household:, user:, entry:, refresh: false, overwrite: false)
     end
   end
 end

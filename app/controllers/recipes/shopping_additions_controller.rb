@@ -1,6 +1,9 @@
 module Recipes
-  # "Ajouter aux courses" on the sheet of a recipe (docs/conception/cuisine.md, § 5), and the "Annuler" of its toast.
-  # The toast shows on the list of recipes: the form leaves the dialog, as any action that does not stay in it.
+  # "Ajouter aux courses" on the sheet of a recipe (docs/conception/cuisine.md, § 5), and the "Annuler" of its message.
+  # The dialog of the sheet stays open: the form is answered by a Turbo Stream that replaces the ingredients block
+  # (same number of people, boxes cleared, badges up to date) with the message and its "Annuler" at the top. A toast
+  # of the page could not be seen nor tapped: the dialog is above it. Without JavaScript, a redirect to the list of
+  # recipes, where the toast shows.
   class ShoppingAdditionsController < ApplicationController
     def create
       recipe = find_recipe
@@ -16,13 +19,9 @@ module Recipes
 
       if result.success?
         outcome = result.value!
-        flash[:notice] = message(outcome)
-        if outcome.added.any?
-          flash[:undo_recipe_addition] = { recipe_id: recipe.id, item_ids: outcome.added.map(&:id) }
-        end
-        redirect_to recipes_path, status: :see_other
+        answer(recipe, servings, message(outcome), undo_ids: outcome.added.map(&:id))
       else
-        redirect_to recipe_path(recipe, servings:), alert: t(".nothing_selected"), status: :see_other
+        answer(recipe, servings, t(".nothing_selected"), tone: :alert)
       end
     end
 
@@ -34,13 +33,41 @@ module Recipes
         ids: params.permit(item_ids: [])[:item_ids]
       )
 
-      redirect_to recipes_path, notice: t(".success", count: result.value!), status: :see_other
+      answer(recipe, recipe.servings_from(params[:servings]), t(".success", count: result.value!))
     end
 
     private
 
     def find_recipe
       policy_scope(Recipe).find(params[:recipe_id]).tap { |recipe| authorize recipe, :show? }
+    end
+
+    def answer(recipe, servings, message, undo_ids: [], tone: :notice)
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "recipe-ingredients",
+            partial: "recipes/ingredients_panel",
+            locals: {
+              recipe:,
+              servings:,
+              listed_keys: recipe.household.shopping_items.listed.pluck(:key),
+              message:,
+              message_tone: tone,
+              undo_ids:
+            }
+          )
+        end
+        format.html { redirect_after(recipe, servings, message, undo_ids, tone) }
+      end
+    end
+
+    def redirect_after(recipe, servings, message, undo_ids, tone)
+      return redirect_to(recipe_path(recipe, servings:), alert: message, status: :see_other) if tone == :alert
+
+      flash[:notice] = message
+      flash[:undo_recipe_addition] = { recipe_id: recipe.id, item_ids: undo_ids } if undo_ids.any?
+      redirect_to recipes_path, status: :see_other
     end
 
     # "Tout ajouter" (the button named all) sends every line; otherwise the boxes ticked.

@@ -102,6 +102,34 @@ RSpec.describe "Recipe ingredients and shopping", type: :request do
       expect(form.at_css("button[name=all]")["value"]).to eq("1")
     end
 
+    it "carries the number of people in the tabs, unless it is the recipe's own" do
+      sign_in
+
+      get recipe_path(recipe, servings: 6)
+      expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }).to eq(
+        [ recipe_path(recipe, servings: 6), recipe_path(recipe, tab: "steps", servings: 6),
+          recipe_path(recipe, tab: "infos", servings: 6) ]
+      )
+      get recipe_path(recipe, tab: "steps", servings: 6)
+      expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }.uniq.size).to eq(3)
+      get recipe_path(recipe)
+      expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }).to eq(
+        [ recipe_path(recipe), recipe_path(recipe, tab: "steps"), recipe_path(recipe, tab: "infos") ]
+      )
+    end
+
+    it "gives the button the labels it shows by the number of boxes ticked" do
+      sign_in
+
+      get recipe_path(recipe)
+
+      form = response.parsed_body.at_css("form[data-controller=recipe-missing]")
+      expect(form["data-recipe-missing-none-value"]).to eq("Ajouter aux courses")
+      expect(form["data-recipe-missing-one-value"]).to eq("Ajouter 1 manquant aux courses")
+      expect(form["data-recipe-missing-many-value"]).to eq("Ajouter {count} manquants aux courses")
+      expect(form.css("input[type=checkbox]").map { |box| box["data-recipe-missing-target"] }.uniq).to eq([ "box" ])
+    end
+
     it "offers nothing to add for a recipe without ingredients" do
       sign_in
 
@@ -203,6 +231,74 @@ RSpec.describe "Recipe ingredients and shopping", type: :request do
       post recipe_shopping_addition_path(recipe), params: { all: "1" }
       expect(response).to have_http_status(:not_found)
       expect(ShoppingItem.count).to eq(0)
+    end
+  end
+
+  describe "answered by Turbo Streams, the dialog staying open" do
+    let(:stream) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+    def block
+      Nokogiri::HTML5.fragment(response.body).at_css("turbo-stream[action=replace][target=recipe-ingredients] template")
+    end
+
+    it "replaces the ingredients block: same number of people, boxes cleared, badges and message up to date" do
+      create(:shopping_item, household:, name: "Riz")
+      sign_in
+
+      post recipe_shopping_addition_path(recipe), params: { servings: "6", ingredient_indexes: [ "0", "1" ] },
+                                                  headers: stream
+
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response).to have_http_status(:ok)
+      panel = block.at_css("#recipe-ingredients")
+      expect(panel.at_css("[role=status]").text.squish).to eq("1 ingrédient dans les courses. Déjà dans les courses : riz. Annuler")
+      expect(panel.at_css("[role=group] strong").text).to eq("6 personnes")
+      expect(panel.css("input[type=checkbox][checked]")).to be_empty
+      expect(panel.css("li").map { |row| row.text.squish }.first(2))
+        .to eq([ "600 g de riz déjà dans les courses", "3 tomates déjà dans les courses" ])
+      added = household.shopping_items.find_by!(name: "Tomates")
+      undo = panel.at_css("[role=status] form")
+      expect(undo["action"]).to eq(recipe_shopping_addition_path(recipe))
+      expect(undo["data-turbo-frame"]).to be_nil
+      expect(undo.css("input[name='item_ids[]']").map { |field| field["value"].to_i }).to eq([ added.id ])
+      expect(undo.at_css("input[name=servings]")["value"]).to eq("6")
+      expect(flash[:notice]).to be_nil
+    end
+
+    it "keeps the dialog's frame for the forms of the block when it is asked in it" do
+      sign_in
+
+      post recipe_shopping_addition_path(recipe), params: { all: "1" }, headers: stream.merge("Turbo-Frame" => "modal")
+
+      panel = block.at_css("#recipe-ingredients")
+      expect(panel.css("[role=group] a").map { |link| link["data-turbo-frame"] }).to eq([ "modal", "modal" ])
+      expect(panel.at_css("form[data-controller=recipe-missing]")["data-turbo-frame"]).to eq("modal")
+      expect(panel.at_css("[role=status] form")["data-turbo-frame"]).to eq("modal")
+    end
+
+    it "says to tick something in the block, without leaving the sheet" do
+      sign_in
+
+      post recipe_shopping_addition_path(recipe), params: { servings: "6" }, headers: stream
+
+      expect(response).to have_http_status(:ok)
+      expect(block.at_css("[role=alert]").text.squish).to eq("Coche au moins un ingrédient.")
+      expect(block.at_css("[role=group] strong").text).to eq("6 personnes")
+      expect(household.shopping_items).to be_empty
+    end
+
+    it "answers an undo with the block again, the articles gone, the message and no more undo" do
+      sign_in
+      post recipe_shopping_addition_path(recipe), params: { ingredient_indexes: [ "0" ] }
+      ids = household.shopping_items.pluck(:id)
+
+      delete recipe_shopping_addition_path(recipe), params: { item_ids: ids, servings: "6" }, headers: stream
+
+      expect(household.shopping_items).to be_empty
+      expect(block.at_css("[role=status]").text.squish).to eq("1 ingrédient retiré des courses.")
+      expect(block.at_css("[role=status] form")).to be_nil
+      expect(block.at_css("[role=group] strong").text).to eq("6 personnes")
+      expect(block.css("li").first.text.squish).to eq("600 g de riz")
     end
   end
 

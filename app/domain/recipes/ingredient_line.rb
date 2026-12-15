@@ -9,6 +9,11 @@ module Recipes
   #   "une courgette" are read as text, shown as typed;
   # - a range ("2 à 3", "2-3", "2 ou 3") is not scalable either: which end to multiply is a choice, so it is shown as
   #   typed. The same goes for a number glued to something that is not a unit ("7-up", "3avocats");
+  # - a space between thousands is read ("1 000 g de farine"); a digit left after the quantity and the unit means the
+  #   line is not what we read ("1 kg 500 de pommes de terre"): shown as typed;
+  # - "de" or "d'" after the quantity or its unit is not part of the name ("¼ de chou", "1/4 de litre de lait");
+  # - "rase", "bombée", "comble" after a spoon stays with the quantity ("3 c. à soupe rases de sucre");
+  # - bunches, slices, glasses… are units only before "de" or "d'" ("1 bouquet garni" has no unit);
   # - the unit must be followed by a space or the end of the line, so that it never eats the start of a word
   #   ("2 litchis" is not 2 liters, "4 gousses d'ail" is 4 cloves of "ail").
   class IngredientLine
@@ -27,7 +32,8 @@ module Recipes
         "c. à café",
         "c. à café",
         [
-          "c. à café", "c. à c.", "c. à c", "c à café", "c à c", "cc", "c.c.", "cuillère à café", "cuillères à café",
+          "c. à café", "c. à c.", "c. à c", "c à café", "c à c", "cc", "c.c.", "c.à.c.", "c.à.c", "càc", "càc.",
+          "cuil. à café", "cuill. à café", "cuil à café", "cuillère à café", "cuillères à café",
           "cuillere à café", "cuilleres à café", "cuillère à cafe", "cuillères à cafe"
         ]
       ),
@@ -36,11 +42,12 @@ module Recipes
         "c. à soupe",
         "c. à soupe",
         [
-          "c. à soupe", "c. à s.", "c. à s", "c à soupe", "c à s", "cs", "c.s.", "cuillère à soupe",
-          "cuillères à soupe", "cuillere à soupe", "cuilleres à soupe"
+          "c. à soupe", "c. à s.", "c. à s", "c à soupe", "c à s", "cs", "c.s.", "c.à.s.", "c.à.s", "càs", "càs.",
+          "cuil. à soupe", "cuill. à soupe", "cuil à soupe", "cuillère à soupe", "cuillères à soupe",
+          "cuillere à soupe", "cuilleres à soupe"
         ]
       ),
-      Unit.new("spoon", "cuillère", "cuillères", [ "cuillère", "cuillères", "cuillere", "cuilleres" ]),
+      Unit.new("spoon", "cuillère", "cuillères", [ "cuillère", "cuillères", "cuillere", "cuilleres", "cuil.", "cuill." ]),
       Unit.new("pinch", "pincée", "pincées", [ "pincée", "pincées", "pincee", "pincees" ]),
       Unit.new("clove", "gousse", "gousses", [ "gousse", "gousses" ]),
       Unit.new("sachet", "sachet", "sachets", [ "sachet", "sachets" ]),
@@ -61,6 +68,16 @@ module Recipes
       .sort_by { |spelling, _unit| -spelling.length }
       .freeze
 
+    # What can only be a unit when the name follows with "de" or "d'" ("4 gousses d'ail", "1 bouquet de persil"), else
+    # it is a word of the name: "1 bouquet garni" is a "bouquet garni", not a bunch of "garni". Measures and the two
+    # spoons are units whatever follows.
+    UNITS_NEEDING_CONNECTOR = [
+      "spoon", "pinch", "clove", "sachet", "sprig", "bunch", "slice", "tin", "glass", "cup", "stalk", "leaf"
+    ].freeze
+    SPOONS = [ "coffee_spoon", "soup_spoon", "spoon" ].freeze
+    QUALIFIERS = { "rase" => "rase", "rases" => "rase", "bombée" => "bombée", "bombées" => "bombée",
+                   "bombee" => "bombée", "bombees" => "bombée", "comble" => "comble", "combles" => "comble" }.freeze
+
     # Measures: a kilo is read as 1 000 g, a liter as 1 000 ml, then shown in the biggest unit that fits.
     BASE_OF = { "kg" => [ "g", 1_000 ], "l" => [ "ml", 1_000 ] }.freeze
     BIGGER_THAN = { "g" => [ "kg", 1_000 ], "ml" => [ "l", 1_000 ], "cl" => [ "l", 100 ] }.freeze
@@ -74,6 +91,8 @@ module Recipes
     WHOLE_AND_FRACTION = %r{\A(\d+)\s+(\d+)/(\d+)}
     FRACTION = %r{\A(\d+)/(\d+)}
     UNICODE_FRACTION = /\A([½¼¾⅓⅔])/
+    # "1 000 g" (a space between thousands): read as 1000.
+    THOUSANDS = /\A(\d{1,3}(?: \d{3})+(?:[.,]\d+)?)(?!\d)/
     DECIMAL = /\A(\d+(?:[.,]\d+)?)/
     ONE = /\A(?:un|une)\s+/i
     RANGE = /\A\s*(?:à|-|–|—|ou)\s*\d/i
@@ -112,21 +131,51 @@ module Recipes
       return if RANGE.match?(rest)
 
       glued = !rest.empty? && !rest.start_with?(" ")
-      unit, rest = read_unit(rest)
-      return if unit.nil? && glued
-      return if RANGE.match?(rest)
+      phrase = read_phrase(rest.lstrip)
+      return if phrase[:unit].nil? && glued
+      return if phrase[:name].empty? || phrase[:name].match?(/\A\d/) || RANGE.match?(phrase[:name])
 
-      connector, name = read_connector(rest.lstrip, unit)
-      return if name.empty?
+      { quantity: }.merge(phrase)
+    end
 
-      { quantity:, unit:, connector:, name: }
+    # What follows the quantity: { unit:, qualifier:, connector:, name: }, the unit nil when there is none.
+    def self.read_phrase(rest)
+      phrase = read_unit_phrase(rest)
+      return phrase if phrase
+
+      # "1/4 de litre de lait": the first "de" belongs to the quantity.
+      leading = CONNECTOR.match(rest)
+      phrase = read_unit_phrase(leading.post_match) if leading
+      return phrase if phrase
+
+      connector, name = split_connector(rest)
+      { unit: nil, qualifier: nil, connector:, name: }
+    end
+
+    def self.read_unit_phrase(text)
+      unit, after = read_unit(text)
+      return unless unit
+
+      qualifier, after = read_qualifier(unit, after)
+      connector, name = split_connector(after)
+      return if UNITS_NEEDING_CONNECTOR.include?(unit.key) && connector.empty?
+
+      { unit:, qualifier:, connector:, name: }
+    end
+
+    def self.read_qualifier(unit, text)
+      return [ nil, text ] unless SPOONS.include?(unit.key)
+
+      word, after = text.split(" ", 2)
+      qualifier = QUALIFIERS[word.to_s.downcase]
+      qualifier ? [ qualifier, after.to_s ] : [ nil, text ]
     end
 
     # [quantity, what follows it], or nil.
     def self.read_quantity(text)
       one = ONE.match(text)
       if one
-        return unless read_unit(one.post_match).first
+        return unless read_unit_phrase(one.post_match)
 
         return [ Rational(1), " #{one.post_match}" ]
       end
@@ -141,6 +190,8 @@ module Recipes
         return if match[2].to_i.zero?
 
         [ Rational(match[1].to_i, match[2].to_i), match.post_match ]
+      elsif (match = THOUSANDS.match(text))
+        [ Rational(match[1].delete(" ").tr(",", ".")), match.post_match ]
       elsif (match = UNICODE_FRACTION.match(text))
         [ UNICODE_FRACTIONS.fetch(match[1]), match.post_match ]
       elsif (match = DECIMAL.match(text))
@@ -161,21 +212,22 @@ module Recipes
       [ nil, text ]
     end
 
-    def self.read_connector(rest, unit)
-      return [ "", rest ] unless unit
-
-      match = CONNECTOR.match(rest)
-      return [ "", rest ] unless match
+    # ["de ", "riz"], ["d'", "ail"], or ["", the text].
+    def self.split_connector(text)
+      match = CONNECTOR.match(text.lstrip)
+      return [ "", text.lstrip ] unless match
 
       [ match[1] ? "de " : "d'", match.post_match ]
     end
 
-    private_class_method :read, :read_quantity, :read_unit, :read_connector
+    private_class_method :read, :read_phrase, :read_unit_phrase, :read_qualifier, :read_quantity, :read_unit,
+                         :split_connector
 
-    def initialize(text:, quantity: nil, unit: nil, connector: "", name: nil)
+    def initialize(text:, quantity: nil, unit: nil, qualifier: nil, connector: "", name: nil)
       @text = text
       @quantity = quantity
       @unit = unit
+      @qualifier = qualifier
       @connector = connector
       @name = name || text
     end
@@ -234,7 +286,14 @@ module Recipes
       return number unless unit_key
 
       shown_unit = UNIT_BY_KEY.fetch(unit_key)
-      "#{number} #{value > 1 ? shown_unit.plural : shown_unit.singular}"
+      plural = value > 1
+      [ number, plural ? shown_unit.plural : shown_unit.singular, qualifier_text(plural) ].compact.join(" ")
+    end
+
+    def qualifier_text(plural)
+      return unless @qualifier
+
+      plural ? "#{@qualifier}s" : @qualifier
     end
 
     # French decimal comma, one decimal at most, none when round: 3, 1,5, 1,3.
