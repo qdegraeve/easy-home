@@ -529,6 +529,15 @@ fr:
       byline: "%{course}, de %{name}"
       edit_label: "Modifier « %{name} »"
       no_ingredients: "Aucun ingrédient pour l'instant."
+      servings_label: "Pour combien de personnes"
+      fewer_servings: "Une personne de moins"
+      more_servings: "Une personne de plus"
+      rounded: "arrondi"
+      already_listed: "déjà dans les courses"
+      add_ticked_none: "Ajouter aux courses"
+      add_ticked_one: "Ajouter 1 manquant aux courses"
+      add_ticked_many: "Ajouter %{count} manquants aux courses"
+      add_all: "Tout ajouter"
       no_steps: "Aucune étape pour l'instant."
       timer: "Minuteur : %{minutes} min"
       none: "Aucune"
@@ -557,6 +566,19 @@ fr:
       success: "Recette « %{name} » enregistrée."
     destroy:
       success: "Recette « %{name} » supprimée."
+    shopping_additions:
+      create:
+        added:
+          one: "1 ingrédient dans les courses."
+          other: "%{count} ingrédients dans les courses."
+        already: "Déjà dans les courses : %{names}."
+        refused: "Nom trop long, non ajouté : %{names}."
+        nothing_selected: "Coche au moins un ingrédient."
+      destroy:
+        success:
+          zero: "Rien à retirer : ils ont déjà été achetés ou retirés."
+          one: "1 ingrédient retiré des courses."
+          other: "%{count} ingrédients retirés des courses."
   household_infos:
     back: "← Infos pratiques"
     index:

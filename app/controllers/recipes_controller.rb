@@ -15,6 +15,8 @@ class RecipesController < ApplicationController
   def show
     @recipe = find_recipe
     @tab = TABS.find { |tab| tab == params[:tab] } || TABS.first
+    @servings = @recipe.servings_from(params[:servings])
+    @listed_keys = listed_shopping_keys(@recipe) if @tab == "ingredients"
   end
 
   def new
@@ -61,6 +63,11 @@ class RecipesController < ApplicationController
   end
 
   private
+
+  # The articles already in the shopping list of the household (to buy or in the basket), by key.
+  def listed_shopping_keys(recipe)
+    policy_scope(ShoppingItem).where(household: recipe.household).listed.pluck(:key)
+  end
 
   def find_recipe
     policy_scope(Recipe).find(params[:id]).tap { |recipe| authorize recipe }

@@ -92,6 +92,27 @@ RSpec.describe Recipe do
     end
   end
 
+  describe "#parsed_ingredient_lines" do
+    it "reads each non-blank line, in the same order as #ingredient_lines" do
+      recipe = build(:recipe, ingredients: "400 g de riz\n\nsel, poivre")
+
+      lines = recipe.parsed_ingredient_lines
+
+      expect(lines.map(&:text)).to eq(recipe.ingredient_lines)
+      expect(lines.map(&:scalable?)).to eq([ true, false ])
+    end
+  end
+
+  describe "#servings_from" do
+    it "keeps a whole number between 1 and 50, and falls back on the servings of the recipe" do
+      recipe = build(:recipe, servings: 4)
+
+      expect([ "6", 6, "0", "1", "50", "51", "99999999999999999999" ].map { |value| recipe.servings_from(value) })
+        .to eq([ 6, 6, 1, 1, 50, 50, 50 ])
+      expect([ nil, "", "abc", "-2", "2.5", "3 " ].map { |value| recipe.servings_from(value) }).to eq([ 4 ] * 6)
+    end
+  end
+
   describe "deletion" do
     it "goes with its household and leaves its author when the account goes" do
       recipe = create(:recipe, created_by: create(:user))

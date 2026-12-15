@@ -92,7 +92,12 @@ l'ordinateur aussi : le volet des détails y est étroit.
   - `− 4 personnes +` : les quantités suivent, arrondies proprement (§ 4). Le nombre choisi est dans l'adresse
     (`?servings=6`), recalculé par le serveur.
   - Une case par ingrédient pour cocher ce qui manque, puis **« Ajouter 2 manquants aux courses »**, et
-    **« Tout ajouter »**. Un ingrédient déjà sur la liste porte « déjà dans les courses ».
+    **« Tout ajouter »**. Un ingrédient déjà sur la liste porte « déjà dans les courses ». Le bouton compte les
+    cases cochées et reste grisé tant qu'aucune ne l'est (un petit contrôleur Stimulus). Le nombre de personnes
+    choisi suit d'un onglet à l'autre. Après l'ajout, le volet reste ouvert : le bloc des ingrédients est remplacé sur
+    place (Turbo Stream), avec le message et « Annuler » en haut, les cases décochées et les pastilles à jour. Le
+    toast de la page n'aurait été ni visible ni utilisable : la boîte de dialogue est au-dessus de tout, toasts
+    compris. Sans JavaScript, retour à la liste des recettes, où le toast s'affiche.
 - **Étapes** : numérotées ; une durée écrite dans le texte (« laisse mijoter 20 min ») devient une pastille
   « Minuteur : 20 min ». Puis **« Cuisiner pas à pas »**.
 - **Notes**
@@ -118,7 +123,14 @@ Un ingrédient se tape sur une ligne, comme on l'écrit : « 4 gousses d'ail »,
   accolée à l'unité (« 400g ») ;
 - **unité** connue : g, kg, ml, cl, l, c. à café, c. à soupe, cuillère(s), pincée(s), gousse(s), sachet(s),
   branche(s), bouquet(s), tranche(s), boîte(s), verre(s), tasse(s) ;
-- **nom** : le reste, sans le « de » ou « d' » qui suit l'unité ;
+- **nom** : le reste, sans le « de » ou « d' » qui suit la quantité ou l'unité (« ¼ de chou », « 1/4 de litre de
+  lait ») ;
+- un espace entre milliers est lu (« 1 000 g ») ; un chiffre qui reste après la quantité et l'unité (« 1 kg 500 de
+  pommes de terre ») laisse la ligne telle quelle ; « rase », « bombée », « comble » après une cuillère restent avec la
+  quantité (« 3 c. à soupe rases ») ;
+- les unités qui ne sont pas des mesures (pincée, gousse, bouquet, tranche, verre, tasse, brin, feuille, boîte,
+  sachet, cuillère) ne sont des unités que devant « de » ou « d' » : « 1 bouquet garni » est un « bouquet garni », sans
+  unité ;
 - **sans quantité lisible** (« sel, poivre », « du gingembre ») : la ligne s'affiche telle quelle et ne change pas avec
   les portions.
 
@@ -127,6 +139,8 @@ pincées, gousses et autres unités sans mesure à la demi-unité jusqu'à 3 («
 quart de citron s'affiche « 0,5 »), à l'unité au-dessus (3,5 donne 4) ; les poids et volumes à l'unité, à 5 près
 à partir de 50 ; à partir de 1 000 g, en kilos à une décimale (« 1,3 kg »), de même pour les litres. Un arrondi
 visible porte « arrondi ». On n'écrit jamais 2,25 œufs. Chaque cas limite a sa spec.
+
+**Limite connue** : le nom reste tel qu'il est tapé, sans accord : « 1 citron » pour 8 personnes donne « 4 citron ».
 
 **Pourquoi du texte plutôt qu'une table d'ingrédients** : le formulaire reste un simple champ, ce qu'on a tapé revient
 à l'identique, il n'y a pas de lignes à synchroniser, et une recette importée ou collée passe sans transformation. La
@@ -144,13 +158,16 @@ décoche, remplace sa quantité et son nom. Ce n'est pas ce qu'on veut depuis un
   aujourd'hui qu'un texte et rafraîchit la liste à chaque article : la PR 3 lui ajoute un `entry:` (à la place de
   `text:`) et une option pour ne pas rafraîchir, que `Recipes::AddToShopping` fait une seule fois à la fin. Un
   article vidé revient comme un neuf, rangé là où le foyer le range d'habitude (magasin, rayon).
-- Le tri « déjà là / à ajouter » et les ajouts se font dans une transaction, l'article verrouillé : un membre qui
-  ajoute le même article au même moment ne le voit pas modifié.
+- Les ajouts se font dans une transaction, un point de sauvegarde par ingrédient, avec `Shopping::AddItem` en
+  `overwrite: false` : un article qui existe (non vidé) au moment de l'insertion n'est **jamais** modifié, même si un
+  autre membre l'ajoute au même instant ; il est alors compté « déjà dans les courses », jamais « ajouté » (l'annulation
+  ne le retire donc pas). Deux lignes de la recette pour le même article (« 50 g de beurre », « 10 g de beurre ») :
+  l'article est ajouté une fois, avec la première quantité, sans rien dire de plus.
 - Une seule mise à jour de la liste à la fin, pas une par ingrédient. Un ingrédient refusé (nom trop long) est cité
   dans le message, les autres sont ajoutés.
 - Le message : « 3 ingrédients dans les courses. Déjà dans les courses : riz, tomates. » Si tout y était : « Déjà
   dans les courses : riz, tomates. »
-- **Annuler** (à construire, `Shopping` ne sait aujourd'hui annuler qu'un retrait) retire les articles que cet ajout
+- **Annuler** (un bouton du message, en haut du bloc des ingrédients ; `DELETE /recettes/:id/courses`) retire les articles que cet ajout
   a créés ou fait revenir, s'ils sont encore à acheter.
 - Un ingrédient sans quantité lisible part sans quantité. Les cas « déjà coché », « déjà vidé », « nom refusé » ont
   leur spec.

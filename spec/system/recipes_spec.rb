@@ -75,4 +75,78 @@ RSpec.describe "Recipes", type: :system do
     expect(page).to have_content("Recette « Rougail saucisses de mamie » supprimée.")
     expect(page).to have_content("Aucune recette pour l'instant")
   end
+
+  # Critical journey (docs/conception/cuisine.md, §§ 4 and 5): the portions of a recipe, the quantities recomputed, the
+  # ingredients that miss sent to the shopping list (one already there stays as it is), then taken back.
+  it "changes the portions, sends the missing ingredients to the shopping list and takes them back" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    household = user.households.sole
+    create(
+      :recipe,
+      household:,
+      name: "Riz cantonais",
+      servings: 4,
+      ingredients: "400 g de riz\n2 c. à soupe d'huile\n4 gousses d'ail\n1/4 citron\nsel, poivre"
+    )
+    create(:shopping_item, household:, name: "Riz", quantity: "1 kg")
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    open_section("Cuisine")
+
+    click_on "Riz cantonais"
+    within("dialog#modal-dialog[open]") do
+      expect(page).to have_css("strong", text: "4 personnes")
+      expect(page).to have_css("li", text: "400 g de riz déjà dans les courses")
+      expect(page).to have_button("Ajouter aux courses", disabled: true)
+
+      click_on "Une personne de plus"
+      click_on "Une personne de plus"
+      expect(page).to have_css("strong", text: "6 personnes")
+      expect(page).to have_css("li", text: "600 g de riz")
+      expect(page).to have_css("li", text: "3 c. à soupe d'huile")
+      expect(page).to have_css("li", text: "6 gousses d'ail")
+      expect(page).to have_css("li", text: "0,5 citron arrondi")
+      expect(page).to have_css("li", text: "sel, poivre")
+
+      # The number of people is kept from one tab to another.
+      click_on "Étapes"
+      click_on "Ingrédients"
+      expect(page).to have_css("strong", text: "6 personnes")
+
+      check "6 gousses d'ail"
+      expect(page).to have_button("Ajouter 1 manquant aux courses")
+      check "3 c. à soupe d'huile"
+      check "600 g de riz"
+      check "sel, poivre"
+      click_on "Ajouter 4 manquants aux courses"
+
+      # The panel stays open, with the message and its "Annuler", the boxes cleared, the badges up to date.
+      expect(page).to have_css("[role=status]", text: "3 ingrédients dans les courses. Déjà dans les courses : riz.")
+      expect(page).to have_css("strong", text: "6 personnes")
+      expect(page).to have_css("li", text: "6 gousses d'ail déjà dans les courses")
+      expect(page).to have_no_css("input[type=checkbox]:checked")
+      expect(page).to have_button("Ajouter aux courses", disabled: true)
+
+      click_on "Tout ajouter"
+      expect(page).to have_css(
+        "[role=status]",
+        text: "1 ingrédient dans les courses. Déjà dans les courses : riz, huile, ail, sel, poivre."
+      )
+      expect(page).to have_css("li", text: "0,5 citron arrondi déjà dans les courses")
+      click_on "Annuler"
+      expect(page).to have_css("[role=status]", text: "1 ingrédient retiré des courses.")
+      expect(page).to have_no_css("li", text: "citron arrondi déjà dans les courses")
+      expect(page).to have_css("strong", text: "6 personnes")
+      click_on "Fermer"
+    end
+
+    open_section("Courses")
+    expect(page).to have_field("Quantité de « Ail »", with: "6 gousses")
+    expect(page).to have_field("Quantité de « Huile »", with: "3 c. à soupe")
+    expect(page).to have_content("Sel, poivre")
+    expect(page).to have_field("Quantité de « Riz »", with: "1 kg")
+    expect(page).to have_no_content("Citron")
+  end
 end
