@@ -35,9 +35,10 @@ RSpec.describe Wall::Layout do
   it "lays the wall out as designed on a phone, Adresses above Réglages" do
     expect(places_of(described_class.new(sizes:, columns: 4))).to eq(
       today: [ 0, 0, 4, 2 ],
-      agenda: [ 0, 2, 2, 3 ],
+      agenda: [ 0, 2, 2, 2 ],
       plants: [ 2, 2, 2, 1 ],
       house: [ 2, 3, 2, 1 ],
+      kitchen: [ 0, 4, 2, 1 ],
       equipment: [ 2, 4, 2, 1 ],
       infos: [ 0, 5, 2, 1 ],
       shopping: [ 2, 5, 2, 2 ],
@@ -51,12 +52,13 @@ RSpec.describe Wall::Layout do
 
     expect(places_of(layout)).to eq(
       today: [ 0, 0, 4, 2 ],
-      agenda: [ 4, 0, 2, 3 ],
+      agenda: [ 4, 0, 2, 2 ],
       plants: [ 6, 0, 2, 1 ],
       house: [ 6, 1, 2, 1 ],
-      equipment: [ 6, 2, 2, 1 ],
       shopping: [ 0, 2, 2, 2 ],
-      infos: [ 2, 2, 2, 1 ],
+      kitchen: [ 2, 2, 2, 1 ],
+      equipment: [ 4, 2, 2, 1 ],
+      infos: [ 6, 2, 2, 1 ],
       addresses: [ 2, 3, 2, 1 ],
       settings: [ 4, 3, 4, 1 ]
     )
@@ -64,14 +66,14 @@ RSpec.describe Wall::Layout do
   end
 
   it "puts the last poster on a row of its own where it would close a hole off" do
-    visible_sizes = sizes.except(:equipment, :infos, :addresses)
+    visible_sizes = sizes.except(:shopping)
     layout = described_class.new(sizes: Section.large_wall_sizes(visible_sizes), columns: 8)
 
     expect(layout.places.fetch(:settings)).to have_attributes(x: 0, width: 8, y: layout.rows - 1)
   end
 
-  it "fills the wall of a guest, who sees neither the infos nor the addresses" do
-    guest_sizes = sizes.except(:infos, :addresses)
+  it "fills the wall of a guest, who sees neither the infos, the addresses nor the recipes" do
+    guest_sizes = sizes.except(:infos, :addresses, :kitchen)
 
     [ 4, 8 ].each do |columns|
       layout = described_class.new(

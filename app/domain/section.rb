@@ -20,9 +20,10 @@ end
 
 Section::ALL = [
   Section.new(key: :today, ink: :yellow, drawing: :sun, size: [ 4, 2 ]),
-  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 3 ]),
+  Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 2 ]),
   Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 1 ]),
   Section.new(key: :house, ink: :lilac, drawing: :house, size: [ 2, 1 ]),
+  Section.new(key: :kitchen, ink: :coral, drawing: :pot, size: [ 2, 1 ]),
   Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
   Section.new(key: :infos, ink: :cream, drawing: :note, size: [ 2, 1 ]),
   Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
@@ -31,8 +32,8 @@ Section::ALL = [
 ].freeze
 
 # The order of the posters on the 8-column wall (a computer): first-fit cannot give the layout of the phone and that of
-# the computer from one order. Shopping on the left, Infos and Adresses in the middle, the three small lines stacked
-# on the right (docs/conception/adresses.md).
+# the computer from one order. Shopping and Cuisine side by side under Aujourd'hui, then Equipment, Infos and Adresses
+# (docs/conception/cuisine.md).
 Section::LARGE_ORDER = [
-  :today, :agenda, :plants, :house, :shopping, :infos, :equipment, :addresses, :settings
+  :today, :agenda, :plants, :house, :shopping, :kitchen, :equipment, :infos, :addresses, :settings
 ].freeze

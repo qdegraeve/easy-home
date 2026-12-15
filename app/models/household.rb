@@ -1,6 +1,7 @@
 class Household < ApplicationRecord
   has_many :infos, class_name: "HouseholdInfo", dependent: :destroy
   has_many :contacts, dependent: :destroy
+  has_many :recipes, dependent: :destroy
   has_many :shopping_items, dependent: :delete_all
   has_many :shopping_products, dependent: :delete_all
   has_many :stores, dependent: :delete_all

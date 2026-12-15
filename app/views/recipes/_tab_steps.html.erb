@@ -1,0 +1,21 @@
+<%# Locals: recipe. A numbered list; a duration written in a step becomes a timer pill (Recipes::StepTimer). %>
+<% if recipe.step_lines.empty? %>
+  <p class="text-muted"><%= t("recipes.show.no_steps") %></p>
+<% else %>
+  <ol class="space-y-4">
+    <% recipe.step_lines.each_with_index do |line, index| %>
+      <% timer = Recipes::StepTimer.minutes(line) %>
+      <li class="flex gap-3">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-extrabold text-paper" aria-hidden="true">
+          <%= index + 1 %>
+        </span>
+        <div class="min-w-0 flex-1 space-y-2">
+          <p class="wrap-anywhere"><%= line %></p>
+          <% if timer %>
+            <%= render(Ui::TagComponent.new(ink: :coral)) { t("recipes.show.timer", minutes: timer) } %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

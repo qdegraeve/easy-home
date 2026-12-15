@@ -1,0 +1,58 @@
+# A recipe of the household (ADR 0031, "Cuisine"). Everything is in clear: the ingredients and the steps are the text
+# as typed, one per line. The source link is only ever http or https, as it ends up in a href.
+class Recipe < ApplicationRecord
+  belongs_to :household
+  belongs_to :created_by, class_name: "User", optional: true
+
+  COURSES = [ "starter", "main", "dessert", "snack", "apero" ].freeze
+  DIFFICULTIES = [ "easy", "medium", "hard" ].freeze
+  NAME_MAX = 100
+  MINUTES_MAX = 1_440
+  SERVINGS_RANGE = (1..50)
+  INGREDIENTS_MAX = 5_000
+  STEPS_MAX = 10_000
+  SOURCE_MAX = 300
+  SOURCE_URL_MAX = 500
+
+  normalizes :name, with: ->(value) { value.strip }
+  normalizes :ingredients, :steps, :source, :source_url, with: ->(value) { value.strip.presence }
+
+  validates :name, presence: true, length: { maximum: NAME_MAX }
+  validates :course, inclusion: { in: COURSES }
+  validates :difficulty, inclusion: { in: DIFFICULTIES }
+  validates :prep_minutes, :cook_minutes, numericality: { only_integer: true, in: 0..MINUTES_MAX }
+  validates :servings, numericality: { only_integer: true, in: SERVINGS_RANGE }
+  validates :ingredients, length: { maximum: INGREDIENTS_MAX }
+  validates :steps, length: { maximum: STEPS_MAX }
+  validates :source, length: { maximum: SOURCE_MAX }
+  validates :source_url, length: { maximum: SOURCE_URL_MAX }
+  validate :source_url_is_web_address
+
+  def total_minutes
+    prep_minutes + cook_minutes
+  end
+
+  # One entry per non-blank line of the typed text.
+  def ingredient_lines
+    non_blank_lines(ingredients)
+  end
+
+  def step_lines
+    non_blank_lines(steps)
+  end
+
+  private
+
+  def non_blank_lines(text)
+    text.to_s.lines.map(&:strip).compact_blank
+  end
+
+  def source_url_is_web_address
+    return if source_url.blank?
+
+    uri = URI.parse(source_url)
+    errors.add(:source_url, :not_a_web_address) unless uri.is_a?(URI::HTTP) && uri.host.present?
+  rescue URI::InvalidURIError
+    errors.add(:source_url, :not_a_web_address)
+  end
+end

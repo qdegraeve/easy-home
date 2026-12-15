@@ -1,0 +1,9 @@
+<%# A recipe in the list: its drawing, name and "55 min, facile", opening its sheet in the modal. Locals: recipe. %>
+<%= link_to recipe_path(recipe), id: dom_id(recipe), data: modal_link_data,
+      class: "flex items-center gap-4 border-2 border-line bg-sheet p-4 hover:bg-subtle" do %>
+  <%= render Ui::TileComponent.new(ink: :coral, name: :pot) %>
+  <span class="min-w-0">
+    <span class="block text-xl leading-tight font-extrabold wrap-anywhere"><%= recipe.name %></span>
+    <span class="block text-muted"><%= recipe_summary(recipe) %></span>
+  </span>
+<% end %>

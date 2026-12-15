@@ -1,0 +1,20 @@
+<% content_for :head do %>
+  <%# Closing a sheet refreshes the list by a morph. %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<% add = add_action(t(".add"), new_recipe_path) if policy(Recipe.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
+
+<% if @recipes.empty? %>
+  <%= render Ui::EmptyStateComponent.new(icon: :utensils, title: t(".empty_title"), text: t(".empty_body")) do %>
+    <%= render Ui::ButtonComponent.new(href: new_recipe_path) do %>
+      <%= icon(:plus, size: 20) %><%= t(".add_first") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <% @recipes.each do |recipe| %>
+      <li><%= render "recipe", recipe: %></li>
+    <% end %>
+  </ul>
+<% end %>

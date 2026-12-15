@@ -72,6 +72,10 @@ fr:
           attributes:
             url:
               not_a_web_address: "doit commencer par http:// ou https://"
+        recipe:
+          attributes:
+            source_url:
+              not_a_web_address: "doit commencer par http:// ou https://"
         household_member:
           attributes:
             email:
@@ -125,6 +129,18 @@ fr:
         url: "Lien"
         notes: "À savoir"
         favorite: "Favori"
+      recipe:
+        name: "Nom"
+        course: "Type"
+        difficulty: "Difficulté"
+        prep_minutes: "Préparation (minutes)"
+        cook_minutes: "Cuisson (minutes)"
+        servings: "Pour combien de personnes"
+        vegetarian: "Végétarien"
+        ingredients: "Ingrédients"
+        steps: "Étapes"
+        source: "Source"
+        source_url: "Lien de la source"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -327,6 +343,8 @@ fr:
       info_hint: "Wi-Fi, codes"
       contact: "Une adresse"
       contact_hint: "Médecin, artisan, resto"
+      recipe: "Une recette"
+      recipe_hint: "Plat, dessert, la tarte de mamie"
   shopping_items:
     back: "← Courses"
     index:
@@ -480,6 +498,65 @@ fr:
       success: "Adresse « %{name} » enregistrée."
     destroy:
       success: "Adresse « %{name} » supprimée."
+  recipes:
+    back: "← Cuisine"
+    courses:
+      starter: "Entrée"
+      main: "Plat"
+      dessert: "Dessert"
+      snack: "Goûter"
+      apero: "Apéro"
+    difficulties:
+      easy: "Facile"
+      medium: "Moyen"
+      hard: "Difficile"
+    duration:
+      minutes: "%{count} min"
+      hours: "%{hours} h"
+      hours_minutes: "%{hours} h %{minutes}"
+    index:
+      title: "Cuisine"
+      add: "Ajouter une recette"
+      add_first: "Ajouter ma première recette"
+      empty_title: "Aucune recette pour l'instant"
+      empty_body: "La tarte de mamie, le rougail du dimanche : si celui qui cuisine d'habitude est absent, les autres savent faire."
+    show:
+      tabs_label: "Parties de la recette"
+      tabs:
+        ingredients: "Ingrédients"
+        steps: "Étapes"
+        infos: "Infos"
+      byline: "%{course}, de %{name}"
+      edit_label: "Modifier « %{name} »"
+      no_ingredients: "Aucun ingrédient pour l'instant."
+      no_steps: "Aucune étape pour l'instant."
+      timer: "Minuteur : %{minutes} min"
+      none: "Aucune"
+      servings:
+        one: "1 personne"
+        other: "%{count} personnes"
+      "yes": "Oui"
+      "no": "Non"
+      source_link: "Ouvrir la source"
+    form:
+      ingredients_placeholder: "400 g de riz\n2 oignons\nsel, poivre"
+      ingredients_help: "Un par ligne, avec sa quantité (« 400 g de riz »)."
+      steps_help: "Une par ligne. Une durée (« 20 min ») devient un minuteur."
+      source_placeholder: "La recette de mamie"
+    new:
+      title: "Ajouter une recette"
+      submit: "Ajouter la recette"
+    edit:
+      title: "Modifier « %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer la recette"
+      destroy_confirm: "Supprimer « %{name} » ? Ses notes et les avis du foyer disparaissent aussi."
+    create:
+      success: "Recette « %{name} » ajoutée."
+    update:
+      success: "Recette « %{name} » enregistrée."
+    destroy:
+      success: "Recette « %{name} » supprimée."
   household_infos:
     back: "← Infos pratiques"
     index:
@@ -927,6 +1004,7 @@ fr:
     house: "Maison"
     infos: "Infos"
     addresses: "Adresses"
+    kitchen: "Cuisine"
     settings: "Réglages"
   today_poster_component:
     water: "Arroser %{name}"
@@ -969,6 +1047,11 @@ fr:
         zero: "Aucune adresse"
         one: "Une adresse"
         other: "%{count} adresses"
+    kitchen:
+      count:
+        zero: "Aucune recette"
+        one: "1 recette"
+        other: "%{count} recettes"
   today:
     waterings:
       show:
