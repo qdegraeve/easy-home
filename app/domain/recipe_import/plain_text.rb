@@ -12,9 +12,9 @@ module RecipeImport
     def self.text(value)
       return "" unless value.is_a?(String)
 
-      fragment = Nokogiri::HTML5.fragment(value.first(INPUT_LIMIT).gsub(LINE_BREAKS) { |tag| "#{tag}\n" })
-      fragment.css("script, style, template").remove
-      lines(fragment.text)
+      # A field that was escaped twice ("&lt;p&gt;Mix&lt;/p&gt;") shows its tags once decoded: stripped a second time.
+      first = strip_markup(value.first(INPUT_LIMIT))
+      lines(first.include?("<") ? strip_markup(first) : first)
     end
 
     # One line: the line breaks become spaces.
@@ -22,11 +22,20 @@ module RecipeImport
       text(value).tr("\n", " ").squeeze(" ").strip
     end
 
+    # Nokogiri refuses a tree nested too deep: such a field is no text, it reads as empty.
+    def self.strip_markup(html)
+      fragment = Nokogiri::HTML5.fragment(html.gsub(LINE_BREAKS) { |tag| "#{tag}\n" })
+      fragment.css("script, style, template").remove
+      fragment.text
+    rescue ArgumentError
+      ""
+    end
+
     def self.lines(text)
       cleaned = text.gsub(INVISIBLE, "").gsub(/[[:space:]&&[^\n]]+/, " ").gsub(/[[:cntrl:]&&[^\n]]/, "")
       cleaned.lines.map(&:strip).compact_blank.join("\n")
     end
 
-    private_class_method :lines
+    private_class_method :strip_markup, :lines
   end
 end

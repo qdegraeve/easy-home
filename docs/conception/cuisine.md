@@ -256,14 +256,18 @@ après confirmation (§ 9).
 - **Taille et compression** : `Accept-Encoding: gzip, identity` posé à la main, donc `Net::HTTP` ne décompresse pas ; la
   lecture est faite morceau par morceau et le gzip est décompressé ici (`Zlib::Inflate` avec un bloc), en comptant les
   octets reçus et ceux décompressés (une « bombe » de 3 Ko qui donne 40 Mo est refusée). Tout autre codage est refusé.
-  10 secondes pour l'ensemble (résolution, connexion, redirections, lecture), mesurées à l'horloge monotone.
+  10 secondes pour l'ensemble (résolution, connexion, redirections, lecture), mesurées à l'horloge monotone : le
+  `read_timeout` de `Net::HTTP` ne vaut que par lecture, un serveur qui goutte ses en-têtes ou ses morceaux le
+  remettrait à zéro, donc chaque échange est aussi enveloppé dans `Timeout.timeout` avec ce qu'il reste du délai
+  (spec contre un serveur local qui goutte). Un charset annoncé inconnu ou factice (UTF-7) est lu comme de l'UTF-8.
 - **IP refusées** : en plus de la liste ci-dessus, les plages de documentation, de test et d'IETF (`192.0.0.0/24`,
   `192.0.2.0/24`, `198.18.0.0/15`, `198.51.100.0/24`, `203.0.113.0/24`, `192.88.99.0/24`), et en IPv6 tout ce qui n'est pas
   dans `2000::/3` (donc `::ffff:0:0:0/96` et `64:ff9b:1::/48` aussi), `2001::/23` (Teredo compris), `2001:db8::/32`,
   `3fff::/20` et `::/96`. L'IPv4 mappée, NAT64 `64:ff9b::/96` et 6to4 est vérifiée comme IPv4. Le nom écrit comme une IP
   (`2130706433`, `0x7f.1`) est résolu par le système puis vérifié : on ne l'interprète pas nous-mêmes.
 - **Lecture du JSON-LD** : 20 scripts, 500 000 caractères chacun, imbrication de 20, 2 000 nœuds, 4 niveaux de
-  `@graph`. La page est lue en HTML5 (Nokogiri, profondeur bornée). `@type` en chaîne ou en tableau, `Recipe`, une adresse
+  `@graph` ou de `mainEntity`, un JSON tolérant (retours à la ligne bruts, virgule finale, enveloppe `<!-- -->` ou
+  CDATA). Un champ imbriqué trop profond pour être lu vaut vide ; un champ échappé deux fois est nettoyé deux fois. La page est lue en HTML5 (Nokogiri, profondeur bornée). `@type` en chaîne ou en tableau, `Recipe`, une adresse
   schema.org ou un préfixe. Une recette sans ingrédients ni étapes n'en est pas une (« Ce site ne décrit pas sa recette »).
 - **Correspondances** : `recipeYield` : le premier nombre (« 6-8 parts » donne 6, « Makes 12 cookies » donne 12), sinon 4 ;
   `recipeCategory` : le premier élément qui dit un type (dessert, apéro, goûter, entrée ; sinon Plat) ; `totalTime`

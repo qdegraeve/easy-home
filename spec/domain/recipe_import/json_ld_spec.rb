@@ -51,6 +51,29 @@ RSpec.describe RecipeImport::JsonLd do
     expect(described_class.recipe_from(nil)).to be_nil
   end
 
+  it "reads the JSON that real sites write: raw line breaks in a string, a trailing comma" do
+    json = %({ "@type": "Recipe", "name": "Rougail\nsaucisses", "recipeIngredient": ["1 oeuf",], })
+
+    expect(described_class.recipe_from(page(json))["name"]).to eq("Rougail\nsaucisses")
+  end
+
+  it "reads the JSON wrapped in a comment or in a CDATA section" do
+    recipe = '{ "@type": "Recipe", "name": "Enveloppée" }'
+
+    expect(described_class.recipe_from(page("<!-- #{recipe} -->"))["name"]).to eq("Enveloppée")
+    expect(described_class.recipe_from(page("\n<!--\n#{recipe}\n-->\n"))["name"]).to eq("Enveloppée")
+    expect(described_class.recipe_from(page("<![CDATA[ #{recipe} ]]>"))["name"]).to eq("Enveloppée")
+    expect(described_class.recipe_from(page("//<![CDATA[\n#{recipe}\n//]]>"))["name"]).to eq("Enveloppée")
+  end
+
+  it "finds the Recipe that is the main entity of a page, in a graph or not" do
+    page_json = '{ "@type": "WebPage", "mainEntity": { "@type": "Recipe", "name": "Principale" } }'
+    graph_json = '{ "@graph": [ { "@type": "WebPage", "mainEntity": [ { "@type": "Recipe", "name": "Du graphe" } ] } ] }'
+
+    expect(described_class.recipe_from(page(page_json))["name"]).to eq("Principale")
+    expect(described_class.recipe_from(page(graph_json))["name"]).to eq("Du graphe")
+  end
+
   it "ignores a script that is not JSON-LD" do
     html = '<script type="text/javascript">{ "@type": "Recipe", "name": "Non" }</script>'
 

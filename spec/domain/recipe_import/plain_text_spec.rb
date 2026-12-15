@@ -12,8 +12,14 @@ RSpec.describe RecipeImport::PlainText do
     expect(described_class.line(html)).to eq("Avant après")
   end
 
-  it "keeps what looks like markup once decoded as plain text, never as a tag" do
-    expect(described_class.line("&lt;script&gt;alert(1)&lt;/script&gt;")).to eq("<script>alert(1)</script>")
+  it "strips the tags of a field escaped twice, so that none is left to see" do
+    expect(described_class.text("&lt;p&gt;Mix&lt;/p&gt;&lt;p&gt;Bake &amp;amp; serve&lt;/p&gt;")).to eq("Mix\nBake & serve")
+    expect(described_class.line("&lt;script&gt;alert(1)&lt;/script&gt;ok")).to eq("ok")
+    expect(described_class.line("&lt;b&gt;2&lt;/b&gt; &lt;3 eggs")).to eq("2 <3 eggs")
+  end
+
+  it "reads as empty a field nested too deep to be parsed" do
+    expect(described_class.text("<div>" * 1_000 + "texte")).to eq("")
   end
 
   it "turns the breaks of the markup into lines" do

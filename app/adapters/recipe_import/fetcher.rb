@@ -29,7 +29,9 @@ module RecipeImport
 
     # resolver: host => the addresses it gives. guard, ports and cert_store are there for the specs, which read a local
     # server to prove the connection goes to the verified address under the name of the address.
-    def initialize(resolver: RESOLVER, guard: PublicAddress, ports: PORTS, cert_store: nil)
+    def initialize(resolver: RESOLVER, guard: PublicAddress, ports: PORTS, cert_store: nil,
+                   total_timeout: TOTAL_TIMEOUT_SECONDS)
+      @total_timeout = total_timeout
       @resolver = resolver
       @guard = guard
       @ports = ports
@@ -37,7 +39,7 @@ module RecipeImport
     end
 
     def fetch(url)
-      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TOTAL_TIMEOUT_SECONDS
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @total_timeout
       uri = parse(url)
 
       (MAX_REDIRECTIONS + 1).times do
@@ -92,8 +94,12 @@ module RecipeImport
 
     def request(uri, address, deadline)
       http = build_connection(uri, address, deadline)
-      http.start do |connection|
-        connection.request(build_request(uri)) { |response| return interpret(response, uri, deadline) }
+      # read_timeout is per read: a server dripping its headers or its chunks would never hit it. The whole exchange
+      # is bounded by what is left of the deadline.
+      Timeout.timeout(time_left(deadline)) do
+        http.start do |connection|
+          connection.request(build_request(uri)) { |response| return interpret(response, uri, deadline) }
+        end
       end
     # A failure to connect lets the next address be tried; once connected, any other failure ends the reading.
     rescue Net::OpenTimeout, SystemCallError, SocketError
@@ -173,13 +179,18 @@ module RecipeImport
 
     # UTF-8 text, from the charset the site announces (UTF-8 when it says nothing or something unknown).
     def encode(body, charset)
-      encoding = begin
-        Encoding.find(charset.to_s)
-      rescue ArgumentError
-        Encoding::UTF_8
-      end
+      text = body.dup.force_encoding(announced_encoding(charset))
+      text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+    rescue EncodingError
+      body.dup.force_encoding(Encoding::UTF_8).scrub
+    end
 
-      body.dup.force_encoding(encoding).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+    # A dummy encoding (UTF-7) cannot be converted: it is read as UTF-8, as an unknown one.
+    def announced_encoding(charset)
+      encoding = Encoding.find(charset.to_s)
+      encoding.dummy? ? Encoding::UTF_8 : encoding
+    rescue ArgumentError
+      Encoding::UTF_8
     end
 
     # The seconds left for the whole reading; none left is a failure, not a timeout of zero (which would be none).

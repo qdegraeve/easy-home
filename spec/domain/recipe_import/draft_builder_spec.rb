@@ -104,6 +104,26 @@ RSpec.describe RecipeImport::DraftBuilder do
       expect(build(recipe).attributes[:steps]).to eq("Profonde")
     end
 
+    it "reads an ItemList of ListItem, whose item is a step or a text" do
+      recipe = {
+        "recipeInstructions" => {
+          "@type" => "ItemList",
+          "itemListElement" => [
+            { "@type" => "ListItem", "position" => 1, "item" => { "@type" => "HowToStep", "text" => "A" } },
+            { "@type" => "ListItem", "position" => 2, "item" => "B" }
+          ]
+        }
+      }
+
+      expect(build(recipe).attributes[:steps]).to eq("A\nB")
+    end
+
+    it "strips the tags of a step escaped twice" do
+      recipe = { "recipeInstructions" => "&lt;p&gt;Mix&lt;/p&gt;&lt;p&gt;Bake&lt;/p&gt;" }
+
+      expect(build(recipe).attributes[:steps]).to eq("Mix\nBake")
+    end
+
     it "reads an ItemList of steps" do
       recipe = { "recipeInstructions" => { "@type" => "ItemList", "itemListElement" => [ { "text" => "A" } ] } }
 

@@ -55,6 +55,8 @@ module RecipeImport
         node.first(MAX_LINES).flat_map { |child| step_lines(child, depth) }
       when Hash
         return step_lines(node["itemListElement"], depth + 1) if node.key?("itemListElement")
+        # An ItemList of ListItem: the step is the item.
+        return step_lines(node["item"], depth + 1) if node.key?("item")
 
         [ clean_step(PlainText.line(node["text"].presence || node["name"])) ].compact
       else

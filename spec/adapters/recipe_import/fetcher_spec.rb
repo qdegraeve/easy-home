@@ -76,6 +76,16 @@ RSpec.describe RecipeImport::Fetcher do
       expect(fetcher.fetch(url).body).to eq("Crème")
     end
 
+    it "reads a dummy charset (UTF-7) as UTF-8 instead of failing" do
+      stub_request(:get, url).to_return(
+        status: 200,
+        body: "Crème",
+        headers: { "Content-Type" => "text/html; charset=utf-7" }
+      )
+
+      expect(fetcher.fetch(url).body).to eq("Crème")
+    end
+
     it "replaces what is not valid in the charset, and an unknown charset is read as UTF-8" do
       stub_request(:get, url).to_return(
         status: 200,

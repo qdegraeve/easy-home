@@ -29,9 +29,20 @@ module RecipeImport
 
     def self.recipes_in(script)
       budget = [ MAX_NODES ]
-      find_recipes(JSON.parse(script, max_nesting: MAX_DEPTH), 0, budget)
+      json = JSON.parse(
+        unwrap(script),
+        max_nesting: MAX_DEPTH,
+        allow_control_characters: true,
+        allow_trailing_comma: true
+      )
+      find_recipes(json, 0, budget)
     rescue JSON::ParserError, JSON::NestingError
       []
+    end
+
+    # Sites wrap their JSON in a comment or a CDATA section.
+    def self.unwrap(script)
+      script.strip.sub(/\A<!--/, "").sub(/-->\z/, "").strip.sub(/\A(?:\/\/)?\s*<!\[CDATA\[/, "").sub(/(?:\/\/)?\s*\]\]>\z/, "")
     end
 
     def self.find_recipes(node, depth, budget)
@@ -42,7 +53,10 @@ module RecipeImport
       when Array
         node.flat_map { |child| find_recipes(child, depth + 1, budget) }
       when Hash
-        recipe?(node) ? [ node ] : find_recipes(node["@graph"], depth + 1, budget)
+        return [ node ] if recipe?(node)
+
+        # The Recipe can be the main entity of a page, or in a graph.
+        find_recipes(node["@graph"], depth + 1, budget) + find_recipes(node["mainEntity"], depth + 1, budget)
       else
         []
       end
@@ -57,6 +71,6 @@ module RecipeImport
       recipe["recipeIngredient"].present? || recipe["recipeInstructions"].present?
     end
 
-    private_class_method :scripts, :recipes_in, :find_recipes, :recipe?, :content?
+    private_class_method :scripts, :recipes_in, :unwrap, :find_recipes, :recipe?, :content?
   end
 end

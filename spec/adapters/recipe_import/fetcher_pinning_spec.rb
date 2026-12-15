@@ -88,6 +88,38 @@ RSpec.describe RecipeImport::Fetcher, "pinned to the verified address" do
     end
   end
 
+  # A server that sends its headers one byte at a time, never stopping on its own: read_timeout alone (per read) would
+  # wait for it as long as it drips.
+  it "gives up on a server that drips its headers, once the whole time is spent" do
+    tcp = TCPServer.new("127.0.0.1", 0)
+    dripped = 0
+    thread = Thread.new do
+      client = tcp.accept
+      client.readpartial(4096)
+      "HTTP/1.1 200 OK\r\nX-Slow: #{'a' * 1_000}".each_char do |character|
+        client.write(character)
+        dripped += 1
+        IO.select(nil, nil, nil, 0.02)
+      end
+    rescue IOError, SystemCallError
+      # The client gave up and closed.
+    end
+    port = tcp.addr[1]
+    dripping = described_class.new(
+      resolver: ->(_name) { [ "127.0.0.1" ] },
+      guard: anything_goes,
+      ports: [ port ],
+      total_timeout: 0.3
+    )
+
+    expect { dripping.fetch("http://#{host}:#{port}/rougail") }
+      .to raise_error(RecipeImport::FetchError) { |error| expect(error.code).to eq(:unreachable) }
+    expect(dripped).to be < 100
+  ensure
+    thread&.kill
+    tcp&.close
+  end
+
   it "refuses a server whose certificate is not the one of the name, even if it is the verified address" do
     certificate, key = certificate_for("another-name.example.test")
 
