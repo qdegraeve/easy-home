@@ -18,7 +18,9 @@ module Recipes
       authorize recipe, :cook?
       recipe.mark_cooked_by!(Current.user)
 
-      redirect_to(recipes_path, notice: t(".success", name: recipe.name), status: :see_other)
+      # In the Android app the cooking page is a screen above the list: it is left, the list shows the toast.
+      flash[:notice] = t(".success", name: recipe.name)
+      recede_or_redirect_to(recipes_path, status: :see_other)
     end
   end
 end

@@ -36,6 +36,19 @@
         data-bridge--awake-target="pill"
         class="shrink-0 rounded-full bg-paper px-3 py-1 text-sm font-extrabold text-ink"
       ><%= t(".screen_on") %></span>
+      <% unless hotwire_native_app? %>
+        <%# Only where the browser offers it (fullscreen_controller.js shows it); the app is already full screen. %>
+        <button
+          type="button"
+          hidden
+          aria-pressed="false"
+          data-controller="fullscreen"
+          data-action="fullscreen#toggle"
+          data-fullscreen-enter-value="<%= t(".fullscreen") %>"
+          data-fullscreen-exit-value="<%= t(".exit_fullscreen") %>"
+          class="shrink-0 rounded-full border-2 border-current px-3 py-1 text-sm font-extrabold"
+        ><%= t(".fullscreen") %></button>
+      <% end %>
       <%= link_to leave_path,
             title: t(".leave"),
             class: "grid size-12 shrink-0 place-items-center rounded-full hover:bg-black/10",
@@ -95,7 +108,7 @@
       <% end %>
     </aside>
 
-    <main class="px-4 py-6 md:px-12 md:py-10">
+    <div class="px-4 py-6 md:px-12 md:py-10">
       <% @steps.each_with_index do |step, index| %>
         <% minutes = Recipes::StepTimer.minutes(step) %>
         <section
@@ -122,7 +135,7 @@
           <% end %>
         </section>
       <% end %>
-    </main>
+    </div>
   </div>
 
   <nav

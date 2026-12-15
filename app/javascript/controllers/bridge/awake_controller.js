@@ -25,7 +25,9 @@ export default class extends BridgeComponent {
   }
 
   keepOn() {
-    if (!this.enabled || this.keeping) return
+    // No check of `enabled`: on a cold load the app has not announced itself yet, and the bridge keeps the message
+    // until it has (the component only loads in the app).
+    if (this.keeping) return
 
     this.keeping = true
     this.send("keepOn", {}, () => {

@@ -193,7 +193,7 @@ revient à la liste avec un message, car le Turbo Stream de « On l'a faite aujo
 ici. Toutes les étapes sont dans la page, une seule est visible. Le bouton « Cuisiner » est dans l'en-tête de la fiche
 et sous les étapes. Les minuteurs se règlent à l'horloge (pas au nombre de tops), donc un onglet resté caché sonne
 dès qu'on le revoit ; le son est un bip Web Audio, sans fichier. Dans l'app, le tirer-pour-rafraîchir est coupé sur
-cette page. L'écran allumé vient du navigateur ; le composant `awake` n'agit que sans l'API ou si elle est refusée.
+cette page, et « Terminé » y quitte l'écran de cuisine (le bouton Retour de l'app), la liste montrant le message. Un bouton « Plein écran » (API Fullscreen, sur un geste, jamais à l'ouverture) n'apparaît que si le navigateur le permet (pas sur Safari iPhone) et jamais dans l'app. L'écran allumé vient du navigateur ; le composant `awake` n'agit que sans l'API ou si elle est refusée.
 
 ## 7. Ajouter une recette
 

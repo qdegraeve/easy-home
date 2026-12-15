@@ -77,6 +77,16 @@ RSpec.describe "Recipe cooking mode", type: :request do
       expect(flash[:alert]).to include("pas encore d'étapes")
     end
 
+    it "offers Plein écran in a browser, not in the Android app" do
+      sign_in
+
+      get recipe_cooking_mode_path(recipe)
+      expect(response.parsed_body.at_css("button[data-controller=fullscreen]").text).to eq("Plein écran")
+
+      get recipe_cooking_mode_path(recipe), headers: { "User-Agent" => "Hotwire Native Android" }
+      expect(response.parsed_body.at_css("button[data-controller=fullscreen]")).to be_nil
+    end
+
     it "is linked from the sheet with the chosen number of people" do
       sign_in
 
@@ -98,6 +108,16 @@ RSpec.describe "Recipe cooking mode", type: :request do
         expect(flash[:notice]).to eq("Bravo ! « Rougail saucisses » est notée : faite aujourd'hui.")
         expect(recipe.cookings.pluck(:cooked_by_id, :cooked_on)).to eq([ [ user.id, Date.new(2026, 12, 15) ] ])
       end
+    end
+
+    it "leaves the cooking screen in the Android app, the list keeping the message" do
+      sign_in
+
+      post recipe_cooking_mode_path(recipe), headers: { "User-Agent" => "Hotwire Native Android" }
+
+      expect(response).to redirect_to("/recede_historical_location")
+      expect(flash[:notice]).to include("Rougail saucisses")
+      expect(recipe.cookings.count).to eq(1)
     end
 
     it "notes it once a day for a member, but once each for two members" do

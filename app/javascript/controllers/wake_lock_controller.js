@@ -16,14 +16,17 @@ export default class extends Controller {
 
   sentinel = null
   asking = false
+  connected = false
 
   connect() {
+    this.connected = true
     this.visibility = () => { if (document.visibilityState === "visible") this.acquire() }
     document.addEventListener("visibilitychange", this.visibility)
     this.acquire()
   }
 
   disconnect() {
+    this.connected = false
     document.removeEventListener("visibilitychange", this.visibility)
     Promise.resolve(this.sentinel?.release()).catch(() => {})
     this.sentinel = null
@@ -34,7 +37,12 @@ export default class extends Controller {
 
     this.asking = true
     try {
-      this.sentinel = await navigator.wakeLock.request("screen")
+      const sentinel = await navigator.wakeLock.request("screen")
+
+      // The page was left while the browser was answering: nobody is left to need the lock.
+      if (!this.connected) return Promise.resolve(sentinel.release()).catch(() => {})
+
+      this.sentinel = sentinel
       this.sentinel.addEventListener("release", () => this.lost())
       this.show(true)
     } catch {

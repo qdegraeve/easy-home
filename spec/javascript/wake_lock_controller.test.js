@@ -80,6 +80,21 @@ describe("wake lock, in a browser", () => {
     expect(sentinels[0].release).toHaveBeenCalled()
   })
 
+  it("lets go of a lock granted after the page was left", async () => {
+    let grant
+    navigator.wakeLock.request.mockImplementation(() => new Promise((resolve) => { grant = resolve }))
+    await start()
+
+    document.body.innerHTML = ""
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const sentinel = new EventTarget()
+    sentinel.release = vi.fn(async () => {})
+    grant(sentinel)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(sentinel.release).toHaveBeenCalled()
+  })
+
   it("keeps the pill hidden when the browser has no such API", async () => {
     delete navigator.wakeLock
     await start()

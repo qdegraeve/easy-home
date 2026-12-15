@@ -602,6 +602,8 @@ fr:
         close_ingredients: "Fermer"
         leave: "Quitter le mode cuisine"
         screen_on: "Écran allumé"
+        fullscreen: "Plein écran"
+        exit_fullscreen: "Quitter le plein écran"
         start_timer: "Lancer le minuteur : %{duration}"
         timer_label: "Étape %{number} · %{duration}"
         timers_label: "Minuteurs en cours"
