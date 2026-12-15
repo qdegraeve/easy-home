@@ -294,6 +294,19 @@ Depuis l'onglet Infos, **Partager** montre le texte de la recette (nom et portio
 
 Le texte se lit partout, même sans Easy Home. Rien ne sort de l'app sans ce geste.
 
+**Choix de la PR 7.** Le texte est construit côté serveur par `Recipes::ShareText` (domaine pur, testé à part) à
+l'affichage de l'onglet Infos : nom et nombre de personnes (celui de l'adresse, `?servings=`), ingrédients un par
+ligne avec les quantités recalculées comme dans l'onglet Ingrédients, étapes numérotées telles quelles, notes avec le
+prénom de leur auteur (« Un ancien membre » sans compte), source et lien. Il est affiché échappé dans un `<pre>`, et
+lu depuis la page (`textContent`) par les contrôleurs : rien n'est renvoyé au serveur. Mêmes droits que la fiche
+(un autre foyer ou un invité : 404). Le contrôleur Stimulus `share` montre **Partager** si `navigator.share` existe
+(`{ title, text }`, la fermeture du menu, `AbortError`, reste silencieuse) et gère **Copier le texte** (API
+Clipboard, sinon sélection et `execCommand("copy")`, sinon un message qui invite à copier à la main ; confirmation
+« Texte copié » pendant 4 s). Dans l'app, le contrôleur `bridge--share` montre **Partager** (il ne se charge que dans
+l'app) quand le WebView n'a pas Web Share et envoie `share` au composant natif, qui ouvre le menu d'Android. Comme
+pour `awake`, aucun test de `enabled` : au démarrage à froid, le pont garde le message. Sur ordinateur sans Web
+Share, seul « Copier le texte » apparaît.
+
 ## 9. Droits
 
 Comme les Adresses : les membres et les gestionnaires voient, ajoutent et modifient les recettes de leur foyer

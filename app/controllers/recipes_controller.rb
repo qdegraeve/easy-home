@@ -22,6 +22,7 @@ class RecipesController < ApplicationController
     @servings = @recipe.servings_from(params[:servings])
     @listed_keys = listed_shopping_keys(@recipe) if @tab == "ingredients"
     @notes = recipe_notes_locals(@recipe) if @tab == "notes"
+    @share_text = share_text(@recipe, @servings) if @tab == "infos"
   end
 
   def new
@@ -75,6 +76,23 @@ class RecipesController < ApplicationController
   # starts with; recipe_list_controller.js sorts it again on a choice).
   def favorites_order(recipe)
     [ -(recipe.average_rating || -1), I18n.transliterate(recipe.name).downcase, recipe.id ]
+  end
+
+  # What "Partager" shows: the recipe for the chosen number of people, with the notes of the household.
+  def share_text(recipe, servings)
+    notes = comments_of(recipe).map { |comment| [ comment.author&.display_name&.split&.first, comment.body ] }
+    notes.each { |note| note[0] ||= t("recipes.share_text.former_member") }
+
+    Recipes::ShareText.new(
+      name: recipe.name,
+      servings:,
+      base_servings: recipe.servings,
+      ingredient_lines: recipe.parsed_ingredient_lines,
+      step_lines: recipe.step_lines,
+      notes:,
+      source: recipe.source,
+      source_url: recipe.source_url
+    ).call
   end
 
   # The articles already in the shopping list of the household (to buy or in the basket), by key.

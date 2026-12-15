@@ -44,6 +44,6 @@
     </nav>
 
     <%= render "recipes/tab_#{@tab}",
-          recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes, cooking_path: %>
+          recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes, cooking_path:, share_text: @share_text %>
   </div>
 <% end %>

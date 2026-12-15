@@ -642,6 +642,18 @@ fr:
       "yes": "Oui"
       "no": "Non"
       source_link: "Ouvrir la source"
+      share:
+        title: "Partager"
+        share: "Partager"
+        copy: "Copier le texte"
+        copied: "Texte copié"
+        copy_failed: "Copie impossible : sélectionne le texte et copie-le à la main."
+    share_text:
+      ingredients: "Ingrédients"
+      steps: "Préparation"
+      notes: "Notes"
+      source: "Source : %{source}"
+      former_member: "Un ancien membre"
     form:
       ingredients_placeholder: "400 g de riz\n2 oignons\nsel, poivre"
       ingredients_help: "Un par ligne, avec sa quantité (« 400 g de riz »)."
