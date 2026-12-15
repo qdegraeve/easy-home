@@ -33,6 +33,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0028](0028-photos-d-une-tache-sur-son-element.md) | Les photos d'une tâche appartiennent à son élément | Acceptée |
 | [0029](0029-adresses.md) | Adresses : une section à part, un modèle en clair, le mur réarrangé | Acceptée |
 | [0030](0030-recherche-google-places.md) | Retrouver l'adresse : Google Places (New), appelé par le serveur, sous garde-fous | Acceptée |
+| [0031](0031-cuisine.md) | Cuisine : les recettes du foyer, sans IA, ingrédients en texte lu à l'affichage | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 
