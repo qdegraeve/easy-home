@@ -103,8 +103,13 @@ module SectionsHelper
     controller_path == "wall"
   end
 
+  # A page that takes the whole screen, without rail nor banner (the cooking mode): it says so with content_for.
+  def full_screen?
+    content_for?(:full_screen)
+  end
+
   def show_rail?
-    !wall? && authenticated? && current_household.present?
+    !wall? && !full_screen? && authenticated? && current_household.present?
   end
 
   # What the movement from a page to the next reads (lib/page_transitions.js; in the Android app,

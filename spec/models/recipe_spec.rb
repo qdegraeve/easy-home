@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Recipe do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "defaults" do
     it "is an easy main course for four" do
       expect(described_class.new).to have_attributes(
@@ -159,6 +161,19 @@ RSpec.describe Recipe do
       create(:recipe_cooking, recipe:, cooked_on: Date.new(2026, 11, 20))
 
       expect(recipe.last_cooked_on).to eq(Date.new(2026, 12, 2))
+    end
+  end
+
+  describe "#mark_cooked_by!" do
+    it "notes today once for a member, however many times" do
+      recipe = create(:recipe)
+      user = create(:user)
+
+      travel_to(Time.zone.local(2026, 12, 15, 12)) do
+        2.times { recipe.mark_cooked_by!(user) }
+      end
+
+      expect(recipe.cookings.pluck(:cooked_by_id, :cooked_on)).to eq([ [ user.id, Date.new(2026, 12, 15) ] ])
     end
   end
 end

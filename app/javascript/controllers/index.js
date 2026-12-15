@@ -22,6 +22,9 @@ application.register("background-submit", BackgroundSubmitController)
 import BasketController from "./basket_controller"
 application.register("basket", BasketController)
 
+import Bridge__AwakeController from "./bridge/awake_controller"
+application.register("bridge--awake", Bridge__AwakeController)
+
 import Bridge__BackController from "./bridge/back_controller"
 application.register("bridge--back", Bridge__BackController)
 
@@ -37,8 +40,14 @@ application.register("bridge--sheet", Bridge__SheetController)
 import ContactSearchController from "./contact_search_controller"
 application.register("contact-search", ContactSearchController)
 
+import CookingController from "./cooking_controller"
+application.register("cooking", CookingController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
+
+import FullscreenController from "./fullscreen_controller"
+application.register("fullscreen", FullscreenController)
 
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
@@ -90,3 +99,6 @@ application.register("theme", ThemeController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
+
+import WakeLockController from "./wake_lock_controller"
+application.register("wake-lock", WakeLockController)

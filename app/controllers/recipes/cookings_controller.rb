@@ -8,7 +8,7 @@ module Recipes
     def create
       recipe = policy_scope(Recipe).find(params[:recipe_id])
       authorize recipe, :cook?
-      recipe.cookings.create_or_find_by!(cooked_by: Current.user, cooked_on: Time.zone.today)
+      recipe.mark_cooked_by!(Current.user)
 
       answer_in_recipe_sheet(recipe, message: t(".success"))
     end
