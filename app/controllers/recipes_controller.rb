@@ -1,15 +1,19 @@
 # The recipes of the household (ADR 0031, "Cuisine"): the list, the sheet (a modal over the list, a page when visited
 # directly), the form. Members add and change them; deleting is for who added one and the managers (RecipePolicy).
 class RecipesController < ApplicationController
-  TABS = [ "ingredients", "steps", "infos" ].freeze
+  include RecipeNotesResponse
+
+  TABS = [ "ingredients", "steps", "notes", "infos" ].freeze
 
   def index
     @household = current_household
     return redirect_to(new_household_path) unless @household
 
     authorize @household, :manage?
-    recipes = policy_scope(Recipe).where(household: @household).includes(:created_by)
-    @recipes = recipes.sort_by { |recipe| [ I18n.transliterate(recipe.name).downcase, recipe.id ] }
+    recipes = policy_scope(Recipe).where(household: @household)
+    @recipes = RecipeStatsQuery.new(recipes).call.includes(:created_by).sort_by { |recipe| favorites_order(recipe) }
+    @idea_position = Integer(params[:idea].to_s, 10, exception: false).to_i.abs
+    @idea = RecipeIdeasQuery.new(recipes).idea(@idea_position)
   end
 
   def show
@@ -17,6 +21,7 @@ class RecipesController < ApplicationController
     @tab = TABS.find { |tab| tab == params[:tab] } || TABS.first
     @servings = @recipe.servings_from(params[:servings])
     @listed_keys = listed_shopping_keys(@recipe) if @tab == "ingredients"
+    @notes = recipe_notes_locals(@recipe) if @tab == "notes"
   end
 
   def new
@@ -63,6 +68,12 @@ class RecipesController < ApplicationController
   end
 
   private
+
+  # "Préférées du foyer": the best average opinion first, those without any last, then by name (the order the page
+  # starts with; recipe_list_controller.js sorts it again on a choice).
+  def favorites_order(recipe)
+    [ -(recipe.average_rating || -1), I18n.transliterate(recipe.name).downcase, recipe.id ]
+  end
 
   # The articles already in the shopping list of the household (to buy or in the basket), by key.
   def listed_shopping_keys(recipe)

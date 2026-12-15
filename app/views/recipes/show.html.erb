@@ -1,6 +1,6 @@
 <%# The sheet of a recipe: in the dialog over the list (a sheet risen from the bottom on a phone and in the Android app,
-    a panel on a computer), a page of its own when visited directly. Three tabs, as links: the ingredients and the
-    steps as typed (user text, escaped), then the facts. %>
+    a panel on a computer), a page of its own when visited directly. Four tabs, as links: the ingredients and the
+    steps as typed (user text, escaped), the notes and opinions of the household, then the facts. %>
 <% page_banner(@recipe.name, back: [ t("recipes.back"), recipes_path ]) unless turbo_frame_request? %>
 <%= modal_frame do %>
   <div class="max-w-2xl space-y-4">
@@ -9,6 +9,7 @@
       <div class="min-w-0 flex-1">
         <p class="font-extrabold"><%= recipe_byline(@recipe) %></p>
         <p class="text-muted"><%= recipe_summary(@recipe) %></p>
+        <%= render "recipes/cooked_line", recipe: @recipe %>
       </div>
       <% if policy(@recipe).edit? %>
         <%= render Ui::IconButtonComponent.new(
@@ -37,6 +38,6 @@
       <% end %>
     </nav>
 
-    <%= render "recipes/tab_#{@tab}", recipe: @recipe, servings: @servings, listed_keys: @listed_keys %>
+    <%= render "recipes/tab_#{@tab}", recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes %>
   </div>
 <% end %>

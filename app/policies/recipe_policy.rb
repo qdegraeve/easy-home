@@ -5,6 +5,15 @@ class RecipePolicy < HouseholdRecordPolicy
     manage?
   end
 
+  # Each member gives their opinion and notes "faite" (ADR 0031); not a guest.
+  def rate?
+    manage?
+  end
+
+  def cook?
+    manage?
+  end
+
   def destroy?
     return false unless manage?
 

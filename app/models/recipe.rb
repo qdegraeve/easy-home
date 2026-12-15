@@ -3,6 +3,10 @@
 class Recipe < ApplicationRecord
   belongs_to :household
   belongs_to :created_by, class_name: "User", optional: true
+  # The notes of the household (ADR 0026), the opinions and the "faite le" go with the recipe.
+  has_many :comments, -> { newest_first }, as: :subject, dependent: :destroy, inverse_of: :subject
+  has_many :ratings, class_name: "RecipeRating", dependent: :destroy
+  has_many :cookings, class_name: "RecipeCooking", dependent: :destroy
 
   COURSES = [ "starter", "main", "dessert", "snack", "apero" ].freeze
   DIFFICULTIES = [ "easy", "medium", "hard" ].freeze
@@ -30,6 +34,29 @@ class Recipe < ApplicationRecord
   validates :source, length: { maximum: SOURCE_MAX }
   validates :source_url, length: { maximum: SOURCE_URL_MAX }
   validate :source_url_is_web_address
+
+  # The day it was last cooked: read from RecipeStatsQuery when the recipe comes from it, else from its cookings.
+  def last_cooked_on
+    has_attribute?(:last_cooked_on) ? self[:last_cooked_on] : cookings.maximum(:cooked_on)
+  end
+
+  # The figures RecipeStatsQuery adds to the recipes of the list.
+  def average_rating
+    self[:average_rating]
+  end
+
+  def loved_count
+    self[:loved_count].to_i
+  end
+
+  def notes_count
+    self[:notes_count].to_i
+  end
+
+  # A recipe is never archived: its notes are always open.
+  def archived?
+    false
+  end
 
   def total_minutes
     prep_minutes + cook_minutes

@@ -5,7 +5,7 @@ RSpec.describe RecipePolicy do
 
   let(:household) { create(:household) }
   let(:recipe) { create(:recipe, household:) }
-  let(:shared_actions) { [ :show, :new, :create, :edit, :update ] }
+  let(:shared_actions) { [ :show, :new, :create, :edit, :update, :rate, :cook ] }
 
   context "for a manager of the household" do
     let(:user) { create(:household_member, household:, role: :manager).user }

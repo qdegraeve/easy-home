@@ -4,7 +4,7 @@
   <% page_banner(t(".title")) %>
   <%= turbo_frame_tag @comment do %>
     <%= form_with model: @comment, namespace: dom_id(@comment), class: "space-y-2 px-3 py-3",
-                  data: { turbo_frame: dom_id(@comment) } do |f| %>
+                  data: { turbo_frame: (@comment.subject.is_a?(Recipe) ? "modal" : dom_id(@comment)) } do |f| %>
       <%= render "shared/errors", record: @comment %>
       <%= hidden_field_tag :return_to, @return_to, id: nil %>
       <%= f.label :body, t(".body"), class: "sr-only" %>

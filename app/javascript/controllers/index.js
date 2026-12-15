@@ -61,6 +61,9 @@ application.register("photo-viewer", PhotoViewerController)
 import PlaceSearchController from "./place_search_controller"
 application.register("place-search", PlaceSearchController)
 
+import RecipeListController from "./recipe_list_controller"
+application.register("recipe-list", RecipeListController)
+
 import RecipeMissingController from "./recipe_missing_controller"
 application.register("recipe-missing", RecipeMissingController)
 

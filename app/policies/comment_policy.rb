@@ -1,4 +1,5 @@
-# Comments (ADR 0026): seen by whoever sees their subject (a plant, an equipment, a task of the house); written by
+# Comments (ADR 0026): seen by whoever sees their subject (a plant, an equipment, a task of the house, a recipe: its
+# notes, which RecipePolicy keeps from guests); written by
 # whoever sees it and may do the tasks of its household (managers, members and guests during their period, not a
 # read-only guest, ADR 0024), never on an archived plant or a stopped task. Each one edits and deletes their own while
 # they may still write (a guest turned read-only keeps them as they are); a manager deletes any of the household.

@@ -26,7 +26,7 @@
 | Plante | `Plant` | Un élément du foyer : nom, espèce, emplacement. Archivable (`archived_at`). |
 | Emplacement | `Location` | Zone de la maison (« terrasse », « jardin devant ») avec son exposition au soleil. |
 | Photo | `Photo` | Une photo d'un élément, datée. L'ensemble forme le suivi photo. |
-| Commentaire | `Comment` | Une remarque datée, avec son auteur et une photo facultative, sur une plante, un équipement ou une tâche de la maison ; écrit depuis la tâche d'un élément, il appartient à l'élément et la mentionne (ADR 0026). |
+| Commentaire | `Comment` | Une remarque datée, avec son auteur et une photo facultative, sur une plante, un équipement, une tâche de la maison ou une recette (ses notes, sans photo) ; écrit depuis la tâche d'un élément, il appartient à l'élément et la mentionne (ADR 0026). |
 | Adresse | `Contact` | Une adresse utile du foyer (médecin, dépanneur, resto, commerce) : nom, catégorie, téléphone, adresse, lien, « À savoir », favori. En clair (ADR 0029). |
 | Recette | `Recipe` | Une recette du foyer : nom, type, difficulté, temps, portions, ingrédients et étapes en texte libre (une ligne chacun), source. En clair (ADR 0031). |
 | Analyse | `PlantAnalysis` | Résultat de l'IA sur 1 à 5 photos d'une plante : espèce proposée, état, observations, actions conseillées. |
@@ -98,6 +98,13 @@ Recipe                           # recette du foyer (ADR 0031, docs/conception/c
   prep_minutes, cook_minutes (0 à 1 440), servings (1 à 50, 4 par défaut), vegetarian
   ingredients (5 000), steps (10 000) : texte, une ligne par ingrédient ou par étape
   source (300), source_url (500, http ou https seulement)
+  comments (ses notes, ADR 0026), ratings, cookings               # supprimés avec la recette
+
+RecipeRating                     # l'avis d'un membre : value 0 Bof, 1 On aime, 2 On adore
+  recipe, user                   # un avis par compte et par recette (index unique) ; supprimé avec le compte (cascade)
+
+RecipeCooking                    # un « faite le » : la recette, le jour (fuseau du foyer) et qui l'a cuisinée
+  recipe, cooked_by (nul si le compte disparaît), cooked_on   # unique par recette, membre et jour
 
 Photo
   subject (polymorphe : Plant, Equipment, Task de la maison)   # requis en base ; ancienne colonne plant_id ignorée
@@ -109,7 +116,7 @@ Photo
 
 Comment                          # ADR 0026, docs/conception/commentaires.md
   household (lecture seule), author (User ; nul après la suppression du compte : « Un ancien membre »)
-  subject (polymorphe : Plant, Equipment, Task de la maison)   # supprimé avec son sujet
+  subject (polymorphe : Plant, Equipment, Task de la maison, Recipe)   # supprimé avec son sujet
   task (optionnelle)             # la tâche d'où il a été écrit (= subject pour une tâche de la maison) ;
                                  # supprimée -> null, le commentaire reste sur l'élément
   photo (optionnelle)            # une Photo du même sujet (suivi photo) ; supprimée -> null
@@ -344,9 +351,16 @@ suggestion. Exemple complet et règles : `docs/conception/equipements-et-taches.
 ## Cuisine
 
 - Section « Cuisine » (ADR 0031, `docs/conception/cuisine.md`) : la liste des recettes (cartes, par nom sans accents ni
-  majuscules) et la fiche dans le volet (modal) à trois onglets : Ingrédients (une ligne par ligne du texte),
+  majuscules) et la fiche dans le volet (modal) à quatre onglets : Ingrédients (une ligne par ligne du texte),
   Étapes (numérotées ; une durée écrite, « 20 min », donne une pastille « Minuteur : 20 min », `Recipes::StepTimer`),
-  Infos (type, difficulté, temps, portions, végétarien, source et son lien, ouvert dans un nouvel onglet).
+  Notes (les notes du foyer, commentaires sans photo, les plus récentes en haut ; « L'avis du foyer », une ligne par
+  membre qui n'est pas invité, et « Ton avis » en trois pastilles ; « Déjà faite » et « On l'a faite aujourd'hui »,
+  une fois par jour et par membre), Infos (type, difficulté, temps, portions, végétarien, source et son lien, ouvert
+  dans un nouvel onglet). Chaque geste des Notes remplace le bloc en place (Turbo Stream) et la ligne « Faite le ».
+- La liste : « Qu'est-ce qu'on mange ce soir ? » (`RecipeIdeasQuery` : entrées et plats faits au moins une fois, avis
+  moyen d'au moins « On aime », le moins récemment fait d'abord, `?idea=N` en boucle ; sous-titre du poster du mur),
+  recherche (nom et ingrédients), filtres et tri dans la page (`recipe_list_controller.js`), cartes « 2 adorent,
+  3 notes » (`RecipeStatsQuery`).
 - Membres et gestionnaires voient, ajoutent et modifient (`RecipePolicy`) ; supprimer est réservé à celui qui a ajouté
   la recette et aux gestionnaires ; jamais un invité ni un autre foyer.
 

@@ -34,4 +34,49 @@ module RecipesHelper
       [ Recipe.human_attribute_name(:vegetarian), t(recipe.vegetarian ? "recipes.show.yes" : "recipes.show.no") ]
     ]
   end
+
+  # "Faite le 2 déc." / "Jamais faite", under the name on the sheet.
+  def recipe_cooked_text(recipe)
+    day = recipe.last_cooked_on
+    day ? t("recipes.show.cooked_on", date: l(day, format: :day_month)) : t("recipes.show.never_cooked")
+  end
+
+  # "3 fois, la dernière le 2 décembre" / "Jamais encore", in the Notes tab.
+  def recipe_cooked_history(cookings_count, last_cooked_on)
+    return t("recipes.notes.never_cooked_yet") unless last_cooked_on
+
+    t("recipes.notes.cooked_times", count: cookings_count, date: l(last_cooked_on, format: :long_day_month))
+  end
+
+  # The opinion of someone as the household line says it: "On adore", "On aime", "Bof", or "Pas encore goûtée".
+  def recipe_opinion_text(value)
+    return t("recipes.notes.not_tasted") if value.nil?
+
+    t("recipes.notes.opinions.#{RecipeRating::VALUES.fetch(value)}")
+  end
+
+  # What the search of the list looks into, accents and case aside (recipe_list_controller.js): the name and the
+  # ingredients.
+  def recipe_search_text(recipe)
+    HistoryHelper.searchable([ recipe.name, recipe.ingredients ].compact.join(" "))
+  end
+
+  # "2 adorent", "1 adore", and "3 notes" under the name in the list; nil when there is neither.
+  def recipe_card_stats(recipe)
+    loved = t("recipes.card.loved", count: recipe.loved_count) if recipe.loved_count.positive?
+    notes = t("recipes.card.notes", count: recipe.notes_count) if recipe.notes_count.positive?
+    [ loved, notes ].compact.join(", ").presence
+  end
+
+  # "2 membres l'adorent, pas faite depuis 3 semaines." under the idea of the evening.
+  def recipe_idea_reason(recipe)
+    opinion = if recipe.loved_count.positive?
+      t("recipes.idea.loved", count: recipe.loved_count)
+    else
+      t("recipes.idea.liked")
+    end
+    weeks = (Time.zone.today - recipe.last_cooked_on).to_i / 7
+    since = weeks.zero? ? t("recipes.idea.under_a_week") : t("recipes.idea.weeks", count: weeks)
+    t("recipes.idea.reason", opinion:, since:)
+  end
 end

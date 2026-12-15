@@ -107,14 +107,23 @@ RSpec.describe "Recipe ingredients and shopping", type: :request do
 
       get recipe_path(recipe, servings: 6)
       expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }).to eq(
-        [ recipe_path(recipe, servings: 6), recipe_path(recipe, tab: "steps", servings: 6),
-          recipe_path(recipe, tab: "infos", servings: 6) ]
+        [
+          recipe_path(recipe, servings: 6),
+          recipe_path(recipe, tab: "steps", servings: 6),
+          recipe_path(recipe, tab: "notes", servings: 6),
+          recipe_path(recipe, tab: "infos", servings: 6)
+        ]
       )
       get recipe_path(recipe, tab: "steps", servings: 6)
-      expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }.uniq.size).to eq(3)
+      expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }.uniq.size).to eq(4)
       get recipe_path(recipe)
       expect(response.parsed_body.css("nav[aria-label='Parties de la recette'] a").map { |tab| tab["href"] }).to eq(
-        [ recipe_path(recipe), recipe_path(recipe, tab: "steps"), recipe_path(recipe, tab: "infos") ]
+        [
+          recipe_path(recipe),
+          recipe_path(recipe, tab: "steps"),
+          recipe_path(recipe, tab: "notes"),
+          recipe_path(recipe, tab: "infos")
+        ]
       )
     end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -269,6 +269,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.index ["household_id", "fell_on"], name: "index_rainfalls_on_household_id_and_fell_on", unique: true
   end
 
+  create_table "recipe_cookings", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "cooked_by_id"
+    t.date "cooked_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooked_by_id"], name: "index_recipe_cookings_on_cooked_by_id"
+    t.index ["recipe_id", "cooked_by_id", "cooked_on"], name: "idx_on_recipe_id_cooked_by_id_cooked_on_dfc9dc749f", unique: true
+    t.index ["recipe_id"], name: "index_recipe_cookings_on_recipe_id"
+  end
+
+  create_table "recipe_ratings", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipe_id", "user_id"], name: "index_recipe_ratings_on_recipe_id_and_user_id", unique: true
+    t.index ["recipe_id"], name: "index_recipe_ratings_on_recipe_id"
+    t.index ["user_id"], name: "index_recipe_ratings_on_user_id"
+  end
+
   create_table "recipes", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.bigint "created_by_id"
@@ -423,6 +445,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   add_foreign_key "plants", "locations"
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "rainfalls", "households"
+  add_foreign_key "recipe_cookings", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_cookings", "users", column: "cooked_by_id", on_delete: :nullify
+  add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_ratings", "users", on_delete: :cascade
   add_foreign_key "recipes", "households"
   add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "sessions", "users"

@@ -123,4 +123,42 @@ RSpec.describe Recipe do
       expect { recipe.household.destroy! }.to change(described_class, :count).by(-1)
     end
   end
+
+  describe "notes, opinions and cookings" do
+    it "takes its notes, opinions and cookings with it" do
+      recipe = create(:recipe)
+      create(:comment, subject: recipe, plant: nil)
+      create(:recipe_rating, recipe:)
+      create(:recipe_cooking, recipe:)
+
+      expect { recipe.destroy! }
+        .to change(Comment, :count).by(-1)
+        .and change(RecipeRating, :count).by(-1)
+        .and change(RecipeCooking, :count).by(-1)
+    end
+
+    it "is never archived, so its notes are always open" do
+      expect(build(:recipe).archived?).to be(false)
+    end
+
+    it "gives its notes newest first" do
+      recipe = create(:recipe)
+      older = create(:comment, subject: recipe, plant: nil, created_at: 2.days.ago)
+      newer = create(:comment, subject: recipe, plant: nil, created_at: 1.day.ago)
+
+      expect(recipe.comments).to eq([ newer, older ])
+    end
+  end
+
+  describe "#last_cooked_on" do
+    it "is the latest day it was cooked, nil if never" do
+      recipe = create(:recipe)
+      expect(recipe.last_cooked_on).to be_nil
+
+      create(:recipe_cooking, recipe:, cooked_on: Date.new(2026, 12, 2))
+      create(:recipe_cooking, recipe:, cooked_on: Date.new(2026, 11, 20))
+
+      expect(recipe.last_cooked_on).to eq(Date.new(2026, 12, 2))
+    end
+  end
 end

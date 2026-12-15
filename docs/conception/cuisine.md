@@ -257,6 +257,14 @@ disparaissent aussi »). Les autres membres la modifient.
 de `CommentsController` (et ses routes). Le `Scope` de `CommentPolicy` n'a pas besoin de clause pour `Recipe` : un
 invité ne voit pas la section, et les membres passent par les foyers qu'ils gèrent.
 
+**Choix de la PR 4.** Une note de recette n'a pas de photo (le champ est absent et le serveur l'ignore) : une recette
+n'a pas de photos, la photo du plat est hors périmètre, et `Photo` n'accepte pas `Recipe` comme sujet. Un avis
+(`RecipeRating`) disparaît avec le compte (`on_delete: :cascade`) : plus personne n'est là pour le porter ; un « faite
+le » (`RecipeCooking`) garde son jour (`nullify`), comme une tâche faite par un ancien membre (ADR 0019). La moyenne
+compte tous les avis restants, y compris ceux d'un membre sorti du foyer sans supprimer son compte. Les gestes de
+l'onglet Notes (note, avis, « faite aujourd'hui ») répondent par un Turbo Stream qui remplace le bloc et la ligne
+« Faite le » de l'en-tête ; sans JavaScript, retour à la fiche.
+
 **Avis des enfants** : un avis par compte. Les enfants sans compte passent par une note (« Léo adore ») ; noter
 « pour » quelqu'un reste possible plus tard.
 
