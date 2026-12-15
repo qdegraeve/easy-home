@@ -38,6 +38,12 @@ class TaskOccurrence < ApplicationRecord
     due_at.to_date <= date
   end
 
+  # "Fait" can be offered on this open occurrence: any day, except for a task done on its day (Task#done_on_its_day?),
+  # from the day before its date only (the bins, taken out the evening before).
+  def completable?(today = Time.zone.today)
+    pending? && (due_by?(today.next_day) || !task.done_on_its_day?)
+  end
+
   def self.done_on?(date)
     done.where(completed_at: date.in_time_zone.all_day).exists?
   end

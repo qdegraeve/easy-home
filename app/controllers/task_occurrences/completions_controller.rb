@@ -4,7 +4,12 @@ module TaskOccurrences
 
     def create
       occurrence = find_occurrence
-      result = Tasks::Complete.new.call(occurrence:, user: Current.user)
+      done_on = parse_done_on if params[:done_on].present?
+      if params[:done_on].present? && done_on.nil?
+        return redirect_after_occurrence_change(occurrence.task, t(".invalid_day"))
+      end
+
+      result = Tasks::Complete.new.call(occurrence:, user: Current.user, done_on:)
 
       notice = if result.success?
         flash[:undo_ids] = [ result.value!.id ] # the occurrence done, maybe the reopened one (Tasks::Complete)
@@ -35,6 +40,13 @@ module TaskOccurrences
       return t(".success_without_subject", title: task.title) unless task.subject
 
       t(".success", title: task.title, subject: task.subject.name)
+    end
+
+    # The day it was done ("Fait un autre jour"), nil when unreadable.
+    def parse_done_on
+      Date.iso8601(params[:done_on].to_s)
+    rescue Date::Error
+      nil
     end
 
     def find_occurrence

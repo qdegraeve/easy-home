@@ -18,6 +18,9 @@ class TasksController < ApplicationController
     @task = find_task
     @occurrence = @task.pending_occurrence
     @last_done_at = @task.occurrences.done.maximum(:completed_at)
+    # A miss still to catch up ("Je l'ai fait"): the bins taken out but not noted (Task#catchable?).
+    last_closed = @task.last_closed_occurrence
+    @catchable_miss = last_closed if last_closed && @task.catchable?(last_closed)
     @photos = @task.photos.with_attached_image.to_a
     # Written from its sheet: on a task of an element, they belong to the element (ADR 0026).
     @comments = policy_scope(Comment).where(task: @task).newest_first

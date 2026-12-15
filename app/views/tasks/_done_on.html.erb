@@ -1,0 +1,12 @@
+<%# locals: (occurrence:, days:, value:, submit:) %>
+<%# "Fait un autre jour" (Tasks::Complete, done_on): the day it was done, among the days offered (done_on_days), then
+    back to the sheet. %>
+<%= form_with url: task_occurrence_completion_path(occurrence), class: "flex flex-wrap items-end gap-2" do %>
+  <%= hidden_field_tag :from, "sheet", id: nil %>
+  <div class="min-w-0 flex-1 basis-40">
+    <%= label_tag "done_on_#{occurrence.id}", t("tasks.done_on.label"), class: "text-sm font-extrabold" %>
+    <%= date_field_tag :done_on, value.clamp(days.begin, days.end), id: "done_on_#{occurrence.id}",
+          required: true, min: days.begin, max: days.end, class: "mt-1 min-h-12 w-full" %>
+  </div>
+  <button type="submit" class="<%= button_class(:secondary) %> shrink-0"><%= icon(:check) %><%= submit %></button>
+<% end %>

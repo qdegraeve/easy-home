@@ -629,6 +629,8 @@ fr:
     cancel_confirm_stopped: "Retirer « %{what} » (%{date}) de l'historique ?"
     cancel_confirm_button: "Retirer"
     keep: "Garder"
+    catch_up: "Je l'ai fait"
+    catch_up_label: "Je l'ai fait le %{date} : %{what}"
   accounts:
     edit:
       back: "← Réglages"
@@ -1162,6 +1164,8 @@ fr:
         already: "« %{name} » n'était pas archivée."
   tasks:
     critical_mark: "À ne pas rater"
+    done_on:
+      label: "Fait le"
     completions:
       create:
         not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
@@ -1271,6 +1275,10 @@ fr:
       edit: "Modifier"
       done: "Fait"
       done_label: "Marquer comme fait : %{title}"
+      other_day: "Fait un autre jour ?"
+      other_day_submit: "Noter"
+      missed: "Ratée le %{date}."
+      catch_up: "Je l'ai fait"
   task_occurrences:
     completions:
       create:
@@ -1280,6 +1288,14 @@ fr:
         missed: "Trop tard : cette tâche a été notée manquée."
         inactive: "Cette tâche est arrêtée."
         already_done_today: "Déjà fait aujourd'hui."
+        invalid_day: "Ce jour n'est pas une date."
+        future_day: "Ce jour n'est pas encore arrivé."
+        before_last_done: "Elle a déjà été faite ce jour-là ou après."
+        before_last_postponed: "Elle avait été reportée ce jour-là : choisis un jour après."
+        too_old: "C'est trop loin : un an au plus."
+        day_to_give: "Elle a été notée ratée : dis quel jour tu l'as faite depuis sa fiche."
+        not_yet_due: "Pas encore : elle se fait le jour prévu, ou la veille."
+        after_next: "Ce jour-là, c'était déjà la fois suivante."
       destroy:
         success: "%{title} annulé, prochaine échéance recalculée."
         success_stopped: "%{title} annulé."

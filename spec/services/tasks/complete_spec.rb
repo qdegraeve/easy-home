@@ -80,4 +80,28 @@ RSpec.describe Tasks::Complete do
 
     expect(described_class.new.call(occurrence: missed, user:).failure.first).to eq(:missed)
   end
+
+  it "notes a watering done on a past day and goes on from that day, late but not missed at once" do
+    result = described_class.new.call(occurrence:, user:, done_on: Date.new(2026, 11, 12))
+
+    expect(result.value!.completed_at).to eq(Time.zone.parse("2026-11-12 12:00"))
+    expect(plant.reload.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-15 00:00"))
+  end
+
+  it "refuses a day more than a year ago" do
+    result = described_class.new.call(occurrence:, user:, done_on: Date.new(2025, 11, 15))
+
+    expect(result.failure.first).to eq(:too_old)
+  end
+
+  it "refuses a day in the future, or on or before the last completion" do
+    described_class.new.call(occurrence:, user:, done_on: Date.new(2026, 11, 14))
+    next_occurrence = plant.reload.watering_task.pending_occurrence
+
+    expect(described_class.new.call(occurrence: next_occurrence, user:, done_on: Date.new(2026, 11, 17))
+      .failure.first).to eq(:future_day)
+    expect(described_class.new.call(occurrence: next_occurrence, user:, done_on: Date.new(2026, 11, 14))
+      .failure.first).to eq(:before_last_done)
+    expect(next_occurrence.reload).to be_pending
+  end
 end

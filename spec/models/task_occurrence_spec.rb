@@ -18,4 +18,20 @@ RSpec.describe TaskOccurrence, type: :model do
       expect(task.occurrences.done_on?(Date.new(2026, 11, 16))).to be(false)
     end
   end
+
+  describe "#completable?" do
+    it "offers a task done on its day from the evening before only, any other task any day" do
+      bins = build_stubbed(:task, importance: :critical, recurrence_type: :fixed,
+                                  recurrence_config: { "anchor_on" => "2026-12-13", "interval" => 1, "unit" => "weeks" })
+      watering = build_stubbed(:task)
+      today = Date.new(2026, 12, 10)
+
+      expect(build_stubbed(:task_occurrence, task: bins, due_at: Time.zone.parse("2026-12-11")).completable?(today))
+        .to be(true)
+      expect(build_stubbed(:task_occurrence, task: bins, due_at: Time.zone.parse("2026-12-13")).completable?(today))
+        .to be(false)
+      expect(build_stubbed(:task_occurrence, task: watering, due_at: Time.zone.parse("2026-12-13"))
+        .completable?(today)).to be(true)
+    end
+  end
 end

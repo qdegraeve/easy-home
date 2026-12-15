@@ -77,4 +77,22 @@ module TasksHelper
   def day_of_month(day)
     day == 1 ? t("tasks.rhythm.first_day") : day.to_s
   end
+
+  # The days "Fait un autre jour" offers for an occurrence (Tasks::Complete checks them again): up to today, within a
+  # year, after the last completion and the last postponement; from the evening before its date for a task done on
+  # its day; before the next date for a caught up miss.
+  def done_on_days(occurrence, last_done_at)
+    task = occurrence.task
+    today = Time.zone.today
+    last_postponed_at = task.occurrences.postponed.maximum(:completed_at)&.in_time_zone
+    first = [
+      today - Tasks::Complete::MAX_DAYS_AGO,
+      last_done_at&.in_time_zone&.to_date&.next_day,
+      last_postponed_at&.to_date&.next_day,
+      (occurrence.due_at.to_date.prev_day if task.done_on_its_day?)
+    ].compact.max
+    next_due_at = task.pending_occurrence&.due_at if occurrence.missed?
+    last = next_due_at ? [ today, next_due_at.to_date.prev_day ].min : today
+    first..last
+  end
 end

@@ -367,11 +367,24 @@ Exemples (poubelle jaune un mardi sur deux, ancre mar. 1er déc.) :
 Saison cyclonique (souple, annuelle, 1er nov.) : oubliée → manquée le 5 nov. (3 jours de tolérance), rouverte « prévu
 il y a 4 j » ; faite le 10 → suivante le 1er nov. de l'année suivante.
 
+**Faite mais pas notée à temps** (ajout de décembre 2026, après une poubelle grise ratée en prod) :
+
+- « Fait » prend un jour (`done_on`, aujourd'hui par défaut) : jamais dans le futur, jamais le jour ou avant la
+  dernière réalisation, ni avant un report ; la récurrence repart de ce jour. Sur la fiche : « Fait un autre jour ? ».
+- Une tâche `:advance` (`Task#done_on_its_day?`) ne se fait qu'à partir de la veille de sa date (sortie la veille au
+  soir) : sans ça, un « Fait » le jeudi sur la collecte du dimanche, ouverte après l'oubli du mercredi, validait
+  dimanche et ouvrait le mercredi suivant. Le bouton « Fait » n'est pas proposé avant (`TaskOccurrence#completable?`).
+- Son oubli se **rattrape** tant qu'il est son dernier passage (`Task#catchable?`) : la manquée devient faite, un jour
+  entre la veille de sa date et la veille de la suivante, qui ne bouge pas. « Ratée le … » sur la fiche, « Je l'ai fait »
+  sur sa ligne « non fait » de l'agenda.
+- Une échéance rouverte (`:reopen`) faite avant le jour où l'oubli a été noté n'était pas oubliée : la manquée devient
+  la réalisation, l'échéance rouverte disparaît.
+
 #### 3.4 Services du moteur
 
 | Service | Comportement |
 |---|---|
-| `Tasks::Complete` | `next_due_at(last_completed_at: now, last_due_on: occurrence.due_at.to_date, not_before: today - grace)`. Une tâche `on_demand` n'a jamais d'échéance ouverte : elle passe par `RecordDone`. |
+| `Tasks::Complete` | `next_due_at(last_completed_at: done_on, last_due_on: occurrence.due_at.to_date, not_before: today - grace)` (`done_on` : voir « Faite mais pas notée à temps »). Une tâche `on_demand` n'a jamais d'échéance ouverte : elle passe par `RecordDone`. |
 | `Tasks::MarkMissed` | `case Tolerance.after_miss` : `:reopen` → même échéance, `reopened_after_miss: true` ; `:advance` → `next_due_at(last_due_on: missed.due_at, not_before: today)` ; `:close` → rien. |
 | `Tasks::Reschedule` | rejoue la règle depuis la dernière échéance close (`done` ou `missed`) : si c'est une `missed` et que `after_miss` vaut `:reopen` → rouverte à sa date (`reopened_after_miss: true`) ; si `:close` → aucune ; sinon `next_due_at`. Puis la règle existante « jamais avant le lendemain d'un report postérieur ». `Tolerance.earliest` n'est appliquée qu'aux règles **non fixes** (pour `Fixed`, `not_before` saute aux dates de la règle). |
 | `Tasks::Postpone`, `CancelPostponement`, `CancelCompletion` | inchangés (`CancelCompletion` appelle `Reschedule`). |
