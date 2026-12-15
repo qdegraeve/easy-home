@@ -71,4 +71,41 @@ RSpec.describe Shopping::AddItem do
     expect(add("dentifrice").value!.reload.store).to eq(leclerc)
     expect(add("Piles").value!.store).to be_nil
   end
+
+  describe "with an entry built by the caller" do
+    def add_entry(name, quantity, **options)
+      described_class.new.call(household:, user:, entry: Shopping::Entry.new(name, quantity), **options)
+    end
+
+    it "takes the name and the quantity as they are, without reading them as a typed text" do
+      item = add_entry("7up", "2 l").value!
+      other_item = add_entry("3 avocats", nil).value!
+
+      expect(item).to have_attributes(name: "7up", quantity: "2 l", added_by: user)
+      expect(other_item).to have_attributes(name: "3 avocats", quantity: nil)
+    end
+
+    it "brings a cleared article back as new, with the quantity given" do
+      item = create(:shopping_item, :cleared, household:, name: "Riz", quantity: "1 kg")
+
+      expect(add_entry("Riz", "400 g").value!).to eq(item)
+      expect(item.reload).to have_attributes(cleared_at: nil, quantity: "400 g")
+    end
+
+    it "refuses a name that is too long" do
+      result = add_entry("a" * 101, nil)
+
+      expect(result.failure).to match([ :invalid, an_instance_of(ShoppingItem) ])
+    end
+  end
+
+  describe "refresh: false" do
+    it "saves the article without refreshing the list, for a caller that refreshes once at the end" do
+      item = nil
+      expect { item = described_class.new.call(household:, user:, text: "Lait", refresh: false).value! }
+        .not_to refresh_the_list_of(household)
+
+      expect(item).to be_persisted
+    end
+  end
 end

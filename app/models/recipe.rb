@@ -40,6 +40,18 @@ class Recipe < ApplicationRecord
     non_blank_lines(ingredients)
   end
 
+  # The same lines, read (Recipes::IngredientLine): same order, so that an index means the same line in both.
+  def parsed_ingredient_lines
+    ingredient_lines.map { |line| Recipes::IngredientLine.parse(line) }
+  end
+
+  # The number of people asked in an address: whole and within the limits, else the recipe's own.
+  def servings_from(value)
+    return servings unless value.to_s.match?(/\A\d+\z/)
+
+    value.to_i.clamp(SERVINGS_RANGE.min, SERVINGS_RANGE.max)
+  end
+
   def step_lines
     non_blank_lines(steps)
   end

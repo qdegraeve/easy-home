@@ -8,12 +8,15 @@ module Shopping
     include Dry::Monads[:result, :do]
 
     # quantity: given apart from the text (the "Annuler" of an article taken out of the list), it wins.
-    def call(household:, user:, text:, store: nil, quantity: nil)
-      entry = Shopping::Entry.parse(text)
+    # entry: a name and a quantity built by the caller (the ingredients of a recipe), taken as they are instead of
+    # being read from a text ("7up" stays "7up"). refresh: false when the caller adds several articles and refreshes
+    # the list once at the end (Recipes::AddToShopping).
+    def call(household:, user:, text: nil, entry: nil, store: nil, quantity: nil, refresh: true)
+      entry ||= Shopping::Entry.parse(text)
       entry = Shopping::Entry.new(entry.name, quantity) if quantity.present?
       item = yield save(household, entry, user, store)
       yield Shopping::RememberProduct.new.call(item:, added: true)
-      yield Shopping::RefreshList.new.call(household:)
+      yield Shopping::RefreshList.new.call(household:) if refresh
 
       Success(item)
     end
