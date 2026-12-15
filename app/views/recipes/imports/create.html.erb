@@ -1,0 +1,17 @@
+<%# The form of a new recipe, filled with what the page described: nothing is saved until "Ajouter la recette". What
+    was cut to the limits of a recipe is said, to be checked. %>
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t("recipes.new.title"), back: [ t("recipes.imports.back"), new_recipe_import_path ]) %>
+
+  <div class="mb-4 space-y-2 border-2 border-line bg-sheet px-4 py-3" role="status">
+    <p class="font-extrabold"><%= t(".review") %></p>
+    <% if @draft.clamped.any? %>
+      <p>
+        <% fields = @draft.clamped.map { |field| Recipe.human_attribute_name(field).downcase }.to_sentence %>
+        <%= t(".clamped", fields:) %>
+      </p>
+    <% end %>
+  </div>
+
+  <%= render "recipes/form", recipe: @recipe, url: recipes_path, method: :post, submit: t("recipes.new.submit") %>
+</div>

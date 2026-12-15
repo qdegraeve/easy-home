@@ -151,7 +151,7 @@ RSpec.describe "Recipes", type: :request do
     it "offers the course and the difficulty in pills, Plat and Facile checked" do
       sign_in
 
-      get new_recipe_path
+      get new_recipe_path(write: 1)
 
       page = response.parsed_body
       expect(page.css("form label").map { |label| label.text.squish }).to include(
@@ -164,6 +164,18 @@ RSpec.describe "Recipes", type: :request do
       expect(page.at_css("input[name='recipe[servings]']")["value"]).to eq("4")
       expect(page.at_css("input[name='recipe[source_url]']")["type"]).to eq("url")
       expect(page.text).to include("Un par ligne, avec sa quantité", "Une durée (« 20 min ») devient un minuteur.")
+    end
+
+    it "offers two ways to start a recipe, from a link or written, before the form" do
+      sign_in
+
+      get new_recipe_path
+
+      page = response.parsed_body
+      expect(page.at_css("h1").text).to include("Nouvelle recette")
+      expect(page.at_css("a[href='#{new_recipe_import_path}']").text.squish).to include("Depuis un lien")
+      expect(page.at_css("a[href='#{new_recipe_path(write: 1)}']").text.squish).to include("L'écrire ou la coller")
+      expect(page.at_css("form[action='#{recipes_path}']")).to be_nil
     end
 
     it "offers to add a recipe from the +" do

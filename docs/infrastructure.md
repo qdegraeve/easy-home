@@ -85,6 +85,7 @@ deux sont sauvegardés (voir plus bas).
 | API IGN (Géoplateforme) | Adresse de la maison, autocomplétion (ADR 0009) | Saisie de l'adresse impossible | Gratuit |
 | Open-Meteo | Altitude (ADR 0009), pluie du jour (ADR 0015) | La pluie ne compte pas comme arrosage ce jour-là | Gratuit |
 | Google Places API (New) | « Retrouver l'adresse » du formulaire d'une adresse (ADR 0030) | Le bloc ne répond plus ; le formulaire reste à la main | Gratuit sous 1 000 détails par mois (plafond de 500 par foyer) |
+| Sites de recettes (adresse choisie par un membre) | « Depuis un lien » d'une nouvelle recette (ADR 0031) : lecture d'une page, jamais du réseau interne | Message précis, le formulaire reste à la main | Gratuit |
 | Claude (CLI `claude -p`) | Analyse des photos de plantes (ADR 0008) | L'analyse échoue avec un message ; le reste marche | Forfait Claude |
 | Cloudflare R2 | Sauvegardes chiffrées | Plus de sauvegarde ; l'app marche | Gratuit (10 Go) |
 | healthchecks.io | Alerte si la sauvegarde de la nuit n'a pas eu lieu | Plus d'alerte | Gratuit |
