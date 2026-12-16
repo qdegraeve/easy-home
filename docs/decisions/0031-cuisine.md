@@ -25,6 +25,13 @@ première version. Conception : `docs/conception/cuisine.md` ; maquettes : `docs
   ni décoché ni changé, et le message le dit. Un service à part, `Recipes::AddToShopping`, car `Shopping::AddItem`
   modifie un article déjà présent ; `AddItem` accepte en plus un `Shopping::Entry` déjà construit et peut différer le
   rafraîchissement de la liste.
+- **Nouvelle recette en deux volets** (maquette 07) : à gauche le texte d'origine (collé, ou une adresse), à droite
+  la recette ; « Transcrire » remplit la droite sans rien enregistrer, et la personne relit et corrige en gardant
+  l'original sous les yeux. Un texte collé est découpé **par des règles, sans IA** (titres de partie, tableau
+  Markdown, blocs, quantités), avec des avertissements (nom absent, deux ingrédients sur une ligne, valeurs
+  raccourcies) ; les informations qui ne sont ni ingrédient ni étape vont dans un champ **« À savoir »** (colonne
+  `good_to_know`), affiché dans Infos et ajouté au texte partagé. Une adresse seule passe par l'import ci-dessous.
+  Une limite de 30 transcriptions par heure et par membre couvre les deux.
 - **Import depuis un lien** par les données schema.org `Recipe` (JSON-LD) de la page, lues par le serveur derrière un
   adaptateur, avec une lecture sûre : `http(s)` sur les ports 80 et 443, connexion à l'adresse IP vérifiée, TLS
   vérifié sur le nom d'origine, seule une adresse unicast publique acceptée (à chaque redirection), temps et taille
@@ -49,7 +56,10 @@ première version. Conception : `docs/conception/cuisine.md` ; maquettes : `docs
   saisie technique ou une IA.
 - **Additionner les quantités** dans les courses : la quantité y est du texte libre, l'addition ne serait pas fiable.
 - **Lire n'importe quelle page par heuristique** (titres, listes) : imprévisible ; la plupart des sites de recettes
-  publient déjà le JSON-LD.
+  publient déjà le JSON-LD. L'heuristique est en revanche acceptable pour **un texte collé que la personne voit à
+  côté de la recette** : elle relit tout avant d'enregistrer, une erreur de découpage se voit et se corrige, et rien
+  n'est lu sur le réseau. C'est ce que fait « Transcrire » ; une page web, elle, n'est lue que par ses données
+  structurées.
 
 ## Conséquences
 

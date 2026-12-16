@@ -40,7 +40,7 @@
       aria-labelledby="recipe-tab-text"
       data-recipe-composer-target="panel"
       data-panel="text"
-      class="space-y-3 border-2 border-line bg-sheet p-4 md:p-6"
+      class="space-y-3 border-2 border-line bg-sheet p-4 md:sticky md:top-6 md:p-6"
     >
       <h2 class="text-xl font-extrabold max-md:sr-only"><%= t(".source_title") %></h2>
       <%= form_with url: recipe_transcription_path, id: "recipe-transcription", class: "space-y-3",

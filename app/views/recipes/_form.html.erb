@@ -87,29 +87,29 @@
 
   <fieldset>
     <legend class="font-extrabold"><%= t("recipes.form.times_and_servings") %></legend>
-    <div class="mt-1 flex flex-wrap gap-x-6 gap-y-3">
+    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-3">
       <div>
         <%= f.label :prep_minutes, t("recipes.form.prep"), class: "block text-[15px] font-extrabold" %>
-        <div class="flex items-center gap-2">
-          <%= f.number_field :prep_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-24" %>
+        <div class="flex items-center gap-1.5">
+          <%= f.number_field :prep_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-[4.5rem]" %>
           <span><%= t("recipes.form.minutes_unit") %></span>
         </div>
       </div>
       <div>
         <%= f.label :cook_minutes, t("recipes.form.cook"), class: "block text-[15px] font-extrabold" %>
-        <div class="flex items-center gap-2">
-          <%= f.number_field :cook_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-24" %>
+        <div class="flex items-center gap-1.5">
+          <%= f.number_field :cook_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-[4.5rem]" %>
           <span><%= t("recipes.form.minutes_unit") %></span>
         </div>
       </div>
       <div>
         <%= f.label :servings, t("recipes.form.servings"), class: "block text-[15px] font-extrabold" %>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <%= f.number_field :servings,
                 min: Recipe::SERVINGS_RANGE.min,
                 max: Recipe::SERVINGS_RANGE.max,
                 inputmode: "numeric",
-                class: "w-24" %>
+                class: "w-[4.5rem]" %>
           <span><%= t("recipes.form.people_unit") %></span>
         </div>
       </div>

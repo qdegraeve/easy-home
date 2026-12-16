@@ -106,8 +106,8 @@ l'ordinateur aussi : le volet des détails y est étroit.
   - **L'avis du foyer** : une ligne par membre (On adore, On aime, Bof, Pas encore goûtée), puis « Ton avis » en
     trois puces.
   - **Déjà faite** : « 3 fois, la dernière le 2 décembre », et « On l'a faite aujourd'hui ».
-- **Infos** : type, difficulté, préparation, cuisson, pour combien, végétarien, source (un lien si c'en est un), et
-  **Partager**.
+- **Infos** : type, difficulté, préparation, cuisson, pour combien, végétarien, source (un lien si c'en est un),
+  **À savoir** (le texte du champ du même nom, retours à la ligne gardés ; rien s'il est vide), et **Partager**.
 
 **Différence avec la maquette :** les quantités ne sont pas recalculées *dans le texte des étapes*. La maquette
 reliait chaque étape à ses ingrédients, ce qui demanderait une saisie technique (« {oignons} ») ou une IA. Les étapes
@@ -197,22 +197,61 @@ cette page, et « Terminé » y quitte l'écran de cuisine (le bouton Retour de 
 
 ## 7. Ajouter une recette
 
-Le « + » du bandeau et le menu « Ajouter » du mur ouvrent **Nouvelle recette** :
+Le « + » du bandeau et le menu « Ajouter » du mur ouvrent **Nouvelle recette**, une page **en deux volets**
+(maquette 07, remplace l'écran de choix et la page « Depuis un lien » de la maquette 06) :
 
-- **Depuis un lien** : on colle l'adresse d'un site de recettes. Le serveur lit la page et cherche la recette décrite
-  au format schema.org `Recipe` (JSON-LD) : nom, ingrédients, étapes, temps, portions, catégorie. Le formulaire
-  s'ouvre pré-rempli, avec la source ; on relit, on corrige, on enregistre. Rien n'est enregistré sans le bouton.
+- **À gauche, « Texte d'origine »** : une grande zone où l'on colle une recette (un message, une note, du Markdown, un
+  tableau) **ou une adresse**, un bouton **Transcrire**, et la mention que rien n'est enregistré avant « Ajouter la
+  recette ». Le texte n'est jamais envoyé qu'à « Transcrire » et jamais gardé : il reste en place pour relire.
+- **À droite, « Recette »** : le formulaire de création, vide, rempli à la main ou par la transcription. Au-dessus,
+  ce qui a été fait et ce qu'il faut vérifier (ci-dessous).
+- **Sur téléphone** (moins de `md`) : deux onglets, « Texte d'origine » et « Recette ». Après « Transcrire »,
+  l'onglet Recette s'ouvre tout seul ; « écris-la directement », sous le texte, ouvre l'onglet Recette vide. Si la
+  lecture échoue, on reste sur le texte, avec la raison dessous.
+- **Retranscrire** alors que le formulaire contient déjà quelque chose (nom, ingrédients, étapes ou À savoir) demande
+  confirmation (« Remplacer la recette ? Ce que tu as rempli sera remplacé par la nouvelle transcription. »), avec la
+  boîte de confirmation de l'app.
+- La **modification** d'une recette reste une page simple à un volet, avec le même formulaire.
+
+**Transcrire** (`POST /recettes/transcription`, `Recipes::TranscriptionsController#create`, mêmes droits que la
+création) répond par un Turbo Stream qui remplace le volet droit (ou, en cas d'échec, affiche la raison sous la
+zone de texte : statut 422, ou 429 pour la limite). Deux cas :
+
+- **Le texte est seulement une adresse `http(s)`** : le serveur lit la page et cherche la recette décrite au format
+  schema.org `Recipe` (JSON-LD) : nom, ingrédients, étapes, temps, portions, catégorie (`Recipes::ImportFromLink`,
+  précautions ci-dessous). Le volet droit dit « Lue sur le site : … ».
   Page sans recette lisible : « Ce site ne décrit pas sa recette. Copie-la à la main. »
-- **L'écrire ou la coller** : le formulaire vide. Un texte reçu par message se colle dans Ingrédients et Étapes, une
-  ligne par ingrédient, une par étape.
+- **Tout autre texte** : une transcription **par règles, sans IA** (`RecipeImport::TextTranscription`, domaine pur),
+  relue par la personne **à côté** de l'original :
+  - un tableau Markdown devient une ligne par rangée, la cellule de quantité ramenée devant (« | Farine | 200 g | »
+    donne « 200 g farine »), l'en-tête et la rangée de tirets étant ignorés ; le Markdown, les puces et les numéros
+    (« 1. », « 2) », « Étape 3 : ») sont retirés ;
+  - les blocs sont séparés par les lignes vides. Une ligne-titre (courte, sans ponctuation finale, sans quantité) ouvre
+    une partie : « Ingrédients », « Étapes », « Préparation », « Instructions », « La recette » (et « Ingredients »,
+    « Method », « Directions »). La parenthèse du titre Ingrédients (« moule de 24 cm »), les autres parties titrées
+    (« Rappel pour mon robot ») et les lignes « Label : texte » (« Conservation : 3 jours », « Astuce : … ») vont dans
+    **À savoir** ; un sous-titre « Pour la pâte » au milieu des ingrédients ne change rien ;
+  - la **première ligne-titre est le nom**, sans son « pour N » (N est le nombre de personnes) ; « pour N personnes »
+    ou « serves N » ailleurs dans le texte donne aussi les portions ;
+  - **sans aucun titre**, chaque bloc est deviné : des lignes courtes qui ressemblent à des ingrédients (une quantité,
+    ou sans phrase) sont les ingrédients tant qu'il n'y en a pas, les phrases sont les étapes, un texte d'introduction
+    va dans À savoir. Une phrase longue au milieu des ingrédients fait passer aux étapes ;
+  - le tout est **ramené aux limites du modèle** comme pour une page (lignes entières, annoncé si raccourci).
+- **Ce qui est dit au-dessus du formulaire** : « Transcrite : 8 ingrédients, 10 étapes, 4 infos dans À savoir.
+  Vérifie, puis ajoute la recette. » ; le champ Nom signalé quand le texte n'en donne pas (« Le texte ne donne pas de
+  nom : écris-le. ») ; les lignes qui semblent contenir deux ingrédients (« 2 lignes semblent contenir deux
+  ingrédients : « … ». Coupe-les pour bien les envoyer aux courses. », sans signaler « et un peu pour le moule ») ; ce
+  qui a été raccourci. Le texte est du texte brut, affiché échappé.
+- **Limite** : 30 transcriptions par heure et par membre, texte ou adresse (voir plus bas).
 
 L'encadré de la maquette 06 qui renvoie une photo vers « ton assistant IA relié à Easy Home » n'est pas construit : il
 supposait un serveur MCP, écarté. La photo reviendra avec l'assistant dans l'app.
 
-**Le formulaire** : nom (obligatoire), type en puces (Plat par défaut), difficulté en puces (Facile par défaut),
-préparation et cuisson en minutes, pour combien (4 par défaut), végétarien, ingrédients (une ligne chacun), étapes (une
-ligne chacune), source (texte, « La recette de mamie ») et lien de la source. La suppression est dans le formulaire,
-après confirmation (§ 9).
+**Le formulaire**, dans cet ordre : nom (obligatoire), ingrédients (une ligne chacun), étapes (une ligne chacune),
+**à savoir** (facultatif : le matériel, la conservation, les astuces ; affiché dans Infos), type en puces (Plat par
+défaut), difficulté en puces (Facile par défaut), temps et portions sur une ligne (préparation et cuisson en minutes,
+pour combien : 4 par défaut), végétarien, source (texte, « La recette de mamie ») et lien de la source. La suppression
+est dans le formulaire de modification, après confirmation (§ 9).
 
 **Lire une page d'un autre site** demande des précautions (ADR 0031), derrière un adaptateur
 (`RecipeImport::Fetcher`), avec un faux en test : aucun appel réseau dans la suite.
@@ -233,8 +272,10 @@ après confirmation (§ 9).
   valeurs sont ramenées aux limites du modèle (§ 10) : durées ISO 8601 (`PT1H30M`) en minutes, `recipeYield` lu
   comme un nombre de portions (sinon 4), `recipeInstructions` en texte, en `HowToStep` ou en sections. Un texte trop
   long est coupé et signalé dans la relecture.
-- **Limite** : 20 imports par heure et **par utilisateur** (`rate_limit ... by: -> { Current.user.id }`, et non par
-  IP, qui serait celle du proxy).
+- **Limite** : 30 transcriptions par heure et **par utilisateur**, qu'il s'agisse d'un texte ou d'une adresse
+  (`rate_limit ... by: -> { Current.user.id }`, et non par IP, qui serait celle du proxy). Elle couvre tout, parce que
+  le texte est aussi du travail pour le serveur ; c'est la lecture des pages (20 par heure avant la PR 9) qui
+  comptait d'abord.
 - Gem dédiée ou code maison : voir « Choix de la PR 6 » ci-dessous.
 
 **Choix de la PR 6.**
@@ -276,16 +317,35 @@ après confirmation (§ 9).
   ancre). Les étapes : une par ligne, la numérotation du site (« 1. », « Étape 2 : ») retirée ; les noms de section
   (« La pâte ») ne sont pas gardés. Ingrédients et étapes sont coupés **à la ligne** (jamais au milieu d'un ingrédient)
   quand ils dépassent la limite ; une valeur ramenée aux limites est annoncée au-dessus du formulaire.
-- **Parcours** : « Une recette » (`/recettes/new`) offre les deux départs ; le formulaire à la main est
-  `/recettes/new?write=1`. « Depuis un lien » est `GET /recettes/import/new`, puis `POST /recettes/import`, qui rend le
-  formulaire de création pré-rempli avec le statut 422 (Turbo l'exige pour une page rendue sans redirection) ; les
-  échecs rendent l'adresse avec le message. Les deux écrans sont des pages `/new`, donc des modales dans l'app Android
-  (`android_v1.json`), sans changement.
+- **Parcours** (PR 6, remplacé par la PR 9) : « Une recette » offrait deux départs, « Depuis un lien »
+  (`/recettes/import/new`) et « L'écrire ou la coller » (`/recettes/new?write=1`). Ces deux écrans et leurs routes
+  n'existent plus : tout passe par la page en deux volets (voir plus haut).
 - **Limite** : un `MemoryStore` propre au contrôleur (le cache de test est nul), donc par processus : un seul Puma ici.
+
+**Choix de la PR 9 (transcription).**
+
+- **Page** : `GET /recettes/new` est la page en deux volets, `POST /recettes/transcription` répond en Turbo Stream
+  (`recipes/transcriptions/create.turbo_stream.erb`) : le volet droit (`#recipe-draft`) est remplacé et la raison d'un
+  échec est affichée dans `#recipe-transcription-error`, sous le texte. Un flux Turbo est rendu quel que soit le
+  statut : 200 pour une recette lue, 422 et 429 pour un échec. Le texte de gauche n'est pas touché, donc il reste.
+  Rien n'est enregistré : « Ajouter la recette » est le formulaire de création habituel (`POST /recettes`) ; si
+  celui-ci échoue (validation), la page est rendue de nouveau, **sans le texte de gauche**, qui n'a jamais été envoyé.
+- **Stimulus** : `recipe-composer` gère les onglets du téléphone (la classe `max-md:hidden` du volet non choisi),
+  ouvre l'onglet Recette quand le volet droit remplacé est marqué `data-transcribed`, et pose
+  `data-turbo-confirm` sur le formulaire de transcription au moment de l'envoi, seulement si un champ est rempli
+  (la confirmation est celle de l'app, `confirm_dialog.js`). Testé avec Vitest.
+- **Domaine** : `RecipeImport::TextTranscription` (règles, domaine pur), `RecipeImport::Transcription` (ce qui remplit
+  le formulaire : attributs, valeurs raccourcies, nombre d'infos dans À savoir, origine ; il sait compter les lignes et
+  repérer les lignes à deux ingrédients) et `RecipeImport::Limits` (lignes entières, bornes), partagé avec
+  `DraftBuilder`. Écarts avec la maquette : l'en-tête d'un tableau est ignoré avec sa rangée de tirets, les portions
+  ne sont lues qu'avec leur unité (« pour 2 oignons » n'est pas « 2 personnes »), un sous-titre « Pour la pâte » reste
+  dans les ingrédients, une ligne « Label : texte » courte n'est pas prise pour un titre, un bloc qui commence par une
+  quantité est pris pour des ingrédients, une parenthèse « (pour 4 personnes) » n'est pas gardée dans À savoir.
 
 ## 8. Partager
 
-Depuis l'onglet Infos, **Partager** montre le texte de la recette (nom et portions, ingrédients, étapes, notes), avec :
+Depuis l'onglet Infos, **Partager** montre le texte de la recette (nom et portions, ingrédients, étapes, À savoir,
+notes), avec :
 
 - **Partager** : le menu de partage du téléphone (WhatsApp, e-mail, SMS). Dans le navigateur, l'API Web Share ; dans
   l'app Android, dont le WebView ne la fournit pas, un composant natif qui ouvre le partage d'Android ;
@@ -296,7 +356,7 @@ Le texte se lit partout, même sans Easy Home. Rien ne sort de l'app sans ce ges
 
 **Choix de la PR 7.** Le texte est construit côté serveur par `Recipes::ShareText` (domaine pur, testé à part) à
 l'affichage de l'onglet Infos : nom et nombre de personnes (celui de l'adresse, `?servings=`), ingrédients un par
-ligne avec les quantités recalculées comme dans l'onglet Ingrédients, étapes numérotées telles quelles, notes avec le
+ligne avec les quantités recalculées comme dans l'onglet Ingrédients, étapes numérotées telles quelles, À savoir tel qu'il est écrit (sous son titre, après les étapes), notes avec le
 prénom de leur auteur (« Un ancien membre » sans compte), source et lien. Il est affiché échappé dans un `<pre>`, et
 lu depuis la page (`textContent`) par les contrôleurs : rien n'est renvoyé au serveur. Mêmes droits que la fiche
 (un autre foyer ou un invité : 404). Le contrôleur Stimulus `share` montre **Partager** si `navigator.share` existe
@@ -351,6 +411,7 @@ Recipe
   vegetarian      (booléen)
   ingredients     (texte, une ligne par ingrédient, 5 000)
   steps           (texte, une ligne par étape, 10 000)
+  good_to_know    (texte, facultatif, 5 000 : matériel, conservation, astuces ; affiché dans Infos)
   source          (texte, 300 : « La recette de mamie », « recettes.example.com »)
   source_url      (500, http ou https seulement, validé par le modèle : jamais de « javascript: »)
 
@@ -378,6 +439,7 @@ des ADR en dépendent.
 5. Mode cuisine : étapes, minuteurs, écran allumé (et composant natif si besoin).
 6. Import depuis un lien (schema.org, lecture sûre de la page, relecture).
 7. Partage en texte (Web Share, composant natif Android, copier).
+9. Nouvelle recette en deux volets, transcription d'un texte collé par des règles, champ « À savoir » (maquette 07).
 
 Parcours critiques à ajouter dans `docs/tests.md` : créer une recette et la retrouver ; changer les portions puis
-envoyer les manquants aux courses ; importer depuis un lien ; cuisiner pas à pas jusqu'à « Terminé ».
+envoyer les manquants aux courses ; coller un texte ou un lien et le transcrire ; cuisiner pas à pas jusqu'à « Terminé ».
