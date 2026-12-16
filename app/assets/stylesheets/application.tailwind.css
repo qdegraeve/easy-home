@@ -102,9 +102,11 @@
     border-width: 3px;
   }
 
+  /* Lighter than what is typed, and slanted, so an empty field never looks already filled in. */
   ::placeholder {
     color: var(--color-muted);
-    opacity: 1;
+    font-style: italic;
+    opacity: 0.6;
   }
 }
 
