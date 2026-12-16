@@ -35,14 +35,17 @@ RSpec.describe "Recipe cooking mode", type: :request do
       page = response.parsed_body
       steps = page.css("[data-cooking-target=step]")
       expect(response).to have_http_status(:ok)
-      expect(steps.map { |step| step.at_css("h2").text.squish }).to eq(
+      expect(steps.map { |step| step.at_css("p").text.squish }).to eq(
         [ "Faire dorer les saucisses.", "Laisse mijoter 20 min.", "Servir bien chaud." ]
       )
       expect(steps.map { |step| step.key?("hidden") }).to eq([ false, true, true ])
       expect(steps.first.text).to include("Ensuite : Laisse mijoter 20 min.")
       expect(steps[1].at_css("button[data-minutes='20']").text.squish).to eq("Lancer le minuteur : 20 min")
       expect(steps[2].text).not_to include("Ensuite")
-      expect(page.at_css("[data-cooking-target=counter]").text).to eq("Étape 1 sur 3")
+      expect(steps.map { |step| step.at_css("h2").text }).to eq(
+        [ "Étape 1 sur 3", "Étape 2 sur 3", "Étape 3 sur 3" ]
+      )
+      expect(page.at_css("header").text).not_to include("Étape")
       expect(page.at_css("[data-cooking-target=finish]")["hidden"]).to be_present
       expect(page.at_css("nav[data-rail]")).to be_nil
     end

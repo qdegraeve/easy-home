@@ -15,7 +15,6 @@
 <div
   class="flex min-h-dvh flex-col"
   data-controller="cooking"
-  data-cooking-step-label-value="<%= t(".step", current: "{current}", total: "{total}") %>"
   data-cooking-timer-done-value="<%= t(".timer_done", label: "{label}") %>"
 >
   <div class="sticky top-0 z-20">
@@ -26,9 +25,9 @@
       class="flex min-h-17 items-center gap-3 border-b-2 border-(--ink-edge) bg-(--ink-background) px-3 py-2
              text-(--ink-text) md:px-8"
     >
-      <p class="min-w-0 flex-1 text-lg font-extrabold md:text-2xl">
-        <span class="hidden md:inline"><span class="wrap-anywhere"><%= @recipe.name %></span> · </span>
-        <span data-cooking-target="counter"><%= t(".step", current: 1, total:) %></span>
+      <%# On a phone the pills leave no room for the name: the step titles are enough there. %>
+      <p class="min-w-0 flex-1 text-2xl font-extrabold wrap-anywhere">
+        <span class="max-md:sr-only"><%= @recipe.name %></span>
       </p>
       <span
         hidden
@@ -116,9 +115,12 @@
           <%= "hidden" unless index.zero? %>
           class="max-w-4xl space-y-6"
         >
-          <h2 class="text-3xl leading-snug font-extrabold wrap-anywhere md:text-5xl md:leading-tight">
-            <%= step %>
-          </h2>
+          <h2
+            data-ink="coral"
+            class="inline-block rounded-full bg-(--ink-background) px-4 py-1 text-xl font-extrabold text-(--ink-text)
+                   md:text-3xl"
+          ><%= t(".step", current: index + 1, total:) %></h2>
+          <p class="text-3xl leading-snug font-extrabold wrap-anywhere md:text-5xl md:leading-tight"><%= step %></p>
           <% if minutes %>
             <button
               type="button"
@@ -146,30 +148,30 @@
       type="button"
       data-cooking-target="previous"
       data-action="cooking#previous"
-      class="<%= button_class(:secondary) %> flex-1 disabled:opacity-40 md:flex-none"
+      class="<%= button_class(:secondary) %> min-w-0 flex-1 disabled:opacity-40 max-md:px-3 md:flex-none"
     ><%= t(".previous") %></button>
     <button
       type="button"
       data-cooking-target="ingredientsButton"
       data-action="cooking#toggleIngredients"
       aria-expanded="false"
-      class="<%= button_class(:secondary) %> flex-1 md:hidden"
+      class="<%= button_class(:secondary) %> min-w-0 flex-1 max-md:px-3 md:hidden"
     ><%= t(".ingredients") %></button>
     <button
       type="button"
       data-cooking-target="next"
       data-action="cooking#next"
       <%= "hidden" if total == 1 %>
-      class="<%= button_class(:primary) %> flex-1 md:ml-auto md:flex-none"
+      class="<%= button_class(:primary) %> min-w-0 flex-1 max-md:px-3 md:ml-auto md:flex-none"
     ><%= t(".next") %></button>
     <% if policy(@recipe).cook? %>
       <%= button_to t(".done"), recipe_cooking_mode_path(@recipe), method: :post,
             form: {
               data: { cooking_target: "finish" },
               hidden: total > 1,
-              class: "flex-1 md:ml-auto md:flex-none"
+              class: "min-w-0 flex-1 md:ml-auto md:flex-none"
             },
-            class: "#{button_class(:primary)} w-full" %>
+            class: "#{button_class(:primary)} w-full max-md:px-3" %>
     <% end %>
   </nav>
 
