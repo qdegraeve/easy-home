@@ -27,8 +27,8 @@ RSpec.describe "Recipe cooking mode", type: :system do
       click_on "Cuisiner"
     end
 
-    expect(page).to have_css("[data-cooking-target=counter]", text: "Étape 1 sur 3")
-    expect(page).to have_css("h2", text: "Faire dorer les saucisses.")
+    expect(page).to have_css("[data-cooking-target=step] h2", text: "Étape 1 sur 3")
+    expect(page).to have_css("[data-cooking-target=step] p", text: "Faire dorer les saucisses.")
     expect(page).to have_content("Ensuite : Laisse mijoter 20 min.")
     expect(page).to have_no_css("nav[data-rail]")
     expect(page).to have_button("Précédente", disabled: true)
@@ -45,19 +45,19 @@ RSpec.describe "Recipe cooking mode", type: :system do
     expect(page).to have_no_css("aside", visible: :visible)
 
     click_on "Suivante"
-    expect(page).to have_css("[data-cooking-target=counter]", text: "Étape 2 sur 3")
-    expect(page).to have_css("h2", text: "Laisse mijoter 20 min.")
-    expect(page).to have_no_css("h2", text: "Faire dorer les saucisses.")
+    expect(page).to have_css("[data-cooking-target=step] h2", text: "Étape 2 sur 3")
+    expect(page).to have_css("[data-cooking-target=step] p", text: "Laisse mijoter 20 min.")
+    expect(page).to have_no_css("[data-cooking-target=step] p", text: "Faire dorer les saucisses.")
     click_on "Lancer le minuteur : 20 min"
     expect(page).to have_css("[role=timer]", text: /Étape 2 · 20 min\s*·\s*19:\d\d/)
     click_on "Annuler le minuteur"
     expect(page).to have_no_css("[role=timer]")
 
     click_on "Précédente"
-    expect(page).to have_css("h2", text: "Faire dorer les saucisses.")
+    expect(page).to have_css("[data-cooking-target=step] p", text: "Faire dorer les saucisses.")
     click_on "Suivante"
     click_on "Suivante"
-    expect(page).to have_css("[data-cooking-target=counter]", text: "Étape 3 sur 3")
+    expect(page).to have_css("[data-cooking-target=step] h2", text: "Étape 3 sur 3")
     expect(page).to have_no_button("Suivante")
     expect(page).to have_no_content("Ensuite")
 

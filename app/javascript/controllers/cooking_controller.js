@@ -7,16 +7,16 @@ const BEEP_HERTZ = 880
 
 // The cooking mode of a recipe (docs/conception/cuisine.md, § 6): one step at a time, the ingredients drawer of a
 // phone and the timers. Everything lives in the page: nothing is saved, a timer does not survive leaving it. The
-// texts come from the server (I18n); "{current}", "{total}" and "{label}" stand for what the page fills in.
+// texts come from the server (I18n); "{label}" stands for what the page fills in.
 //
 // Timers end by the clock, not by counting ticks, so a page that was hidden for a while rings as soon as it is seen
 // again. A sound (Web Audio, no file) and a message that stays until dismissed say it.
 export default class extends Controller {
   static targets = [
-    "step", "counter", "previous", "next", "finish", "ingredients", "ingredientsButton", "timers", "alerts",
+    "step", "previous", "next", "finish", "ingredients", "ingredientsButton", "timers", "alerts",
     "timerTemplate", "alertTemplate"
   ]
-  static values = { index: { type: Number, default: 0 }, stepLabel: String, timerDone: String }
+  static values = { index: { type: Number, default: 0 }, timerDone: String }
 
   timers = []
   nextTimerId = 0
@@ -47,9 +47,6 @@ export default class extends Controller {
     const last = this.indexValue === this.stepTargets.length - 1
 
     this.stepTargets.forEach((step, index) => { step.hidden = index !== this.indexValue })
-    this.counterTarget.textContent = this.stepLabelValue
-      .replace("{current}", this.indexValue + 1)
-      .replace("{total}", this.stepTargets.length)
     this.previousTarget.disabled = this.indexValue === 0
     this.nextTarget.hidden = last
     this.finishTargets.forEach((finish) => { finish.hidden = !last })

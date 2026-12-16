@@ -22,9 +22,8 @@ describe("cooking controller", () => {
       }
     }
     document.body.innerHTML = `
-      <div data-controller="cooking" data-cooking-step-label-value="Étape {current} sur {total}"
+      <div data-controller="cooking"
            data-cooking-timer-done-value="Minuteur terminé : {label}">
-        <p data-cooking-target="counter"></p>
         <div data-cooking-target="timers"></div>
         <div data-cooking-target="alerts"></div>
         <aside data-cooking-target="ingredients" class="hidden"></aside>
@@ -60,13 +59,11 @@ describe("cooking controller", () => {
   const steps = () => [...document.querySelectorAll("[data-cooking-target=step]")]
   const shown = () => steps().findIndex((step) => !step.hidden)
   const press = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === text).click()
-  const counter = () => document.querySelector("[data-cooking-target=counter]").textContent
   const finish = () => document.querySelector("[data-cooking-target=finish]")
 
   describe("steps", () => {
     it("starts on the first step, with Précédente disabled and no Terminé", () => {
       expect(shown()).toBe(0)
-      expect(counter()).toBe("Étape 1 sur 3")
       expect(document.querySelector("[data-cooking-target=previous]").disabled).toBe(true)
       expect(finish().hidden).toBe(true)
     })
@@ -74,7 +71,6 @@ describe("cooking controller", () => {
     it("moves forward and back, and offers Terminé instead of Suivante on the last step", () => {
       press("Suivante")
       expect(shown()).toBe(1)
-      expect(counter()).toBe("Étape 2 sur 3")
       expect(document.querySelector("[data-cooking-target=previous]").disabled).toBe(false)
 
       press("Suivante")
