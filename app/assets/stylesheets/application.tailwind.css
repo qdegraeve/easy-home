@@ -102,9 +102,12 @@
     border-width: 3px;
   }
 
+  /* Lighter than what is typed, and slanted, so an empty field never looks already filled in; still 4.5:1 on a field
+     (about 5:1 by day, 6:1 by night). */
   ::placeholder {
     color: var(--color-muted);
-    opacity: 1;
+    font-style: italic;
+    opacity: 0.8;
   }
 }
 
@@ -383,6 +386,8 @@ body:has(dialog[open]) {
   --color-sheet: var(--ink-background);
   --color-subtle: color-mix(in srgb, var(--ink-text) 12%, var(--ink-background));
 }
+/* On the colours of a poster, a lighter placeholder would fall below 4.5:1: the slant alone tells it apart. */
+.poster-work ::placeholder { opacity: 1; }
 .poster-ghost { --ink-a: var(--ink-b); opacity: 0.45; }
 .poster-number { color: #ff48b0; text-shadow: -0.03em 0.03em 0 color-mix(in srgb, #ffe100 50%, transparent); }
 

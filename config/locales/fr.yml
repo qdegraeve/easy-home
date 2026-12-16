@@ -398,7 +398,7 @@ fr:
     edit:
       title: "Modifier « %{name} »"
       other_aisle: "Ou un autre rayon"
-      quantity_placeholder: "2, 500 g, un gros…"
+      quantity_placeholder: "Ex. 2, 500 g, un gros…"
       submit: "Enregistrer"
       destroy: "Retirer de la liste"
     closed:
@@ -423,7 +423,7 @@ fr:
       edit_label: "Modifier « %{name} »"
       add: "Ajouter un magasin"
     form:
-      placeholder: "Supermarché, pharmacie…"
+      placeholder: "Ex. Supermarché, pharmacie"
     new:
       title: "Nouveau magasin"
       submit: "Ajouter le magasin"
@@ -658,7 +658,7 @@ fr:
       source: "Source : %{source}"
       former_member: "Un ancien membre"
     form:
-      ingredients_placeholder: "400 g de riz\n2 oignons\nsel, poivre"
+      ingredients_placeholder: "Ex. 400 g de riz\n2 oignons\nsel, poivre"
       ingredients_help: "Un par ligne, avec sa quantité (« 400 g de riz »). C'est ce qui permet d'adapter au nombre de personnes."
       steps_help: "Une par ligne. Une durée (« 20 min ») devient un minuteur."
       good_to_know_placeholder: "Ex. Encore meilleur le lendemain"
@@ -669,7 +669,7 @@ fr:
       servings: "Pour"
       minutes_unit: "min"
       people_unit: "pers."
-      source_placeholder: "La recette de mamie"
+      source_placeholder: "Ex. La recette de mamie"
       name_placeholder: "Ex. Gratin de chouchou"
     new:
       title: "Nouvelle recette"
@@ -785,7 +785,7 @@ fr:
       name_placeholder: "Ex. Clim de la chambre"
       name_help: "Facultatif : le nom du type si vide."
       more: "Ajouter ce qui est bon à savoir"
-      notes_placeholder: "Ex. référence du filtre, fin de garantie"
+      notes_placeholder: "Ex. Référence du filtre, fin de garantie"
     index:
       back: "← Maison"
       title: "Équipements"
@@ -1328,9 +1328,9 @@ fr:
     action_task_origin: "Proposée par l’analyse du %{date}."
     form:
       name_placeholder: "Ex. Hibiscus de l'entrée"
-      species_placeholder: "Facultatif, ex. Hibiscus rosa-sinensis"
+      species_placeholder: "Ex. Hibiscus rosa-sinensis (facultatif)"
       no_location: "Aucun emplacement"
-      new_location_placeholder: "Facultatif, ex. Terrasse, Salon"
+      new_location_placeholder: "Ex. Terrasse, Salon (facultatif)"
       every: "Tous les"
       days: "jours"
       photo_help: "Facultative : l'analyse en déduit l'espèce et l'arrosage."
@@ -1418,7 +1418,7 @@ fr:
         remove_new_photo: "Retirer cette photo"
         full: "%{max} photos au maximum"
         photo_label: "Analyser la photo du %{date}"
-        note_placeholder: "Ex. les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
+        note_placeholder: "Ex. Les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
         submit: "Lancer l'analyse"
       create:
         success: "Analyse lancée : le résultat s'affichera ici dans une minute ou deux."
@@ -1485,7 +1485,7 @@ fr:
         title: "Poser une question"
       form:
         body: "Une question sur cette analyse ?"
-        placeholder: "Ex. faut-il couper les feuilles jaunes ? Quel paillis utiliser ?"
+        placeholder: "Ex. Faut-il couper les feuilles jaunes ? Quel paillis utiliser ?"
         photo: "Joindre une photo (facultatif)"
         submit: "Envoyer la question"
       thread:
@@ -1727,7 +1727,7 @@ fr:
         other: "Changer l'exposition ou l'abri signalera les analyses de ses %{count} plantes à revoir."
       submit: "Enregistrer"
     fields:
-      placeholder: "Ex. bord de piscine"
+      placeholder: "Ex. Bord de piscine"
       rain_hint: "À cocher pour un emplacement à ciel ouvert : une forte pluie y compte comme un arrosage."
     exposures:
       full_sun: "Plein soleil"
