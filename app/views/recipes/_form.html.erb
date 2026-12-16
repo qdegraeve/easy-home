@@ -34,7 +34,11 @@
           class: "mt-1 w-full" %>
     <% if double_lines.any? %>
       <p class="mt-1 font-extrabold text-alert">
-        <%= t("recipes.transcriptions.create.double_ingredients", count: double_lines.size, line: double_lines.first) %>
+        <%= t(
+              "recipes.transcriptions.create.double_ingredients",
+              count: double_lines.size,
+              lines: double_lines.map { |line| "« #{line} »" }.join(", ")
+            ) %>
       </p>
     <% end %>
     <p id="recipe-ingredients-help" class="text-[15px] text-muted"><%= t("recipes.form.ingredients_help") %></p>

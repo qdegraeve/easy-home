@@ -94,6 +94,17 @@ RSpec.describe "Recipe transcriptions", type: :request do
       expect(draft.text).not_to include("Le texte ne donne pas de nom")
     end
 
+    it "quotes every line with two ingredients" do
+      sign_in
+
+      transcribe("3 chouchous\n1 sachet de levure et 1 c. à café de cannelle\n1 pincée de sel et 1 pincée de muscade")
+
+      expect(draft.text.squish).to include(
+        "2 lignes semblent contenir deux ingrédients : « 1 sachet de levure et 1 c. à café de cannelle », " \
+        "« 1 pincée de sel et 1 pincée de muscade ». Coupe-les pour bien les envoyer aux courses."
+      )
+    end
+
     it "says when the text gives no name, and flags the field" do
       sign_in
 

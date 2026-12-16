@@ -706,8 +706,8 @@ fr:
         clamped: "Trop long pour une recette de l'app, raccourci : %{fields}. Vérifie-les."
         name_missing: "Le texte ne donne pas de nom : écris-le."
         double_ingredients:
-          one: "Une ligne semble contenir deux ingrédients : « %{line} ». Coupe-la pour bien les envoyer aux courses."
-          other: "%{count} lignes semblent contenir deux ingrédients : « %{line} ». Coupe-les pour bien les envoyer aux courses."
+          one: "Une ligne semble contenir deux ingrédients : %{lines}. Coupe-la pour bien les envoyer aux courses."
+          other: "%{count} lignes semblent contenir deux ingrédients : %{lines}. Coupe-les pour bien les envoyer aux courses."
       errors:
         blank: "Colle d'abord un texte ou un lien."
         invalid_url: "Cette adresse ne peut pas être lue : colle une adresse qui commence par http:// ou https://."
