@@ -15,11 +15,12 @@ class Recipe < ApplicationRecord
   SERVINGS_RANGE = (1..50)
   INGREDIENTS_MAX = 5_000
   STEPS_MAX = 10_000
+  GOOD_TO_KNOW_MAX = 5_000
   SOURCE_MAX = 300
   SOURCE_URL_MAX = 500
 
   normalizes :name, with: ->(value) { value.strip }
-  normalizes :ingredients, :steps, :source, :source_url, with: ->(value) { value.strip.presence }
+  normalizes :ingredients, :steps, :good_to_know, :source, :source_url, with: ->(value) { value.strip.presence }
 
   # A cleared time field is no time: numericality reads the raw value, so a normalizer would not do.
   before_validation :clear_blank_times
@@ -31,6 +32,7 @@ class Recipe < ApplicationRecord
   validates :servings, numericality: { only_integer: true, in: SERVINGS_RANGE }
   validates :ingredients, length: { maximum: INGREDIENTS_MAX }
   validates :steps, length: { maximum: STEPS_MAX }
+  validates :good_to_know, length: { maximum: GOOD_TO_KNOW_MAX }
   validates :source, length: { maximum: SOURCE_MAX }
   validates :source_url, length: { maximum: SOURCE_URL_MAX }
   validate :source_url_is_web_address

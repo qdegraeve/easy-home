@@ -141,6 +141,7 @@ fr:
         vegetarian: "Végétarien"
         ingredients: "Ingrédients"
         steps: "Étapes"
+        good_to_know: "À savoir"
         source: "Source"
         source_url: "Lien de la source"
       household_info:
