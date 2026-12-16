@@ -115,6 +115,23 @@ RSpec.describe "Recipes", type: :request do
       expect([ link["target"], link["rel"] ]).to eq([ "_blank", "noopener noreferrer" ])
     end
 
+    it "shows what is good to know in the Infos, as text with its line breaks, and nothing when there is none" do
+      recipe.update!(good_to_know: "Conservation : 3 jours\n<b>Astuce</b> : plus mûres")
+      sign_in
+
+      get recipe_path(recipe, tab: "infos")
+
+      section = response.parsed_body.at_css("section[aria-labelledby=recipe-good-to-know-title]")
+      expect(section.at_css("h2").text).to eq("À savoir")
+      expect(section.at_css("p").text).to eq("Conservation : 3 jours\n<b>Astuce</b> : plus mûres")
+      expect(section.at_css("p")["class"]).to include("whitespace-pre-line")
+      expect(section.at_css("b")).to be_nil
+
+      recipe.update!(good_to_know: nil)
+      get recipe_path(recipe, tab: "infos")
+      expect(response.parsed_body.at_css("#recipe-good-to-know-title")).to be_nil
+    end
+
     it "says none for a time of zero, names no author without account, and offers no link without source" do
       lonely = create(:recipe, household:, name: "Salade", created_by: nil)
       sign_in
@@ -151,14 +168,15 @@ RSpec.describe "Recipes", type: :request do
     it "offers the course and the difficulty in pills, Plat and Facile checked" do
       sign_in
 
-      get new_recipe_path(write: 1)
+      get new_recipe_path
 
       page = response.parsed_body
       expect(page.css("form label").map { |label| label.text.squish }).to include(
-        "Nom", "Entrée", "Plat", "Dessert", "Goûter", "Apéro", "Facile", "Moyen", "Difficile",
-        "Préparation (minutes)", "Cuisson (minutes)", "Pour combien de personnes", "Végétarien", "Ingrédients",
-        "Étapes", "Source", "Lien de la source"
+        "Nom", "Ingrédients", "Étapes", "À savoir", "Entrée", "Plat", "Dessert", "Goûter", "Apéro", "Facile", "Moyen",
+        "Difficile", "Préparation", "Cuisson", "Pour", "Végétarien", "Source", "Lien de la source"
       )
+      expect(page.at_css("form[action='#{recipes_path}']").css("label").map { |label| label.text.squish }.first(4))
+        .to eq([ "Nom", "Ingrédients", "Étapes", "À savoir" ])
       expect(page.at_css("input[type=radio][value=main]")["checked"]).to be_present
       expect(page.at_css("input[type=radio][value=easy]")["checked"]).to be_present
       expect(page.at_css("input[name='recipe[servings]']")["value"]).to eq("4")
@@ -166,16 +184,30 @@ RSpec.describe "Recipes", type: :request do
       expect(page.text).to include("Un par ligne, avec sa quantité", "Une durée (« 20 min ») devient un minuteur.")
     end
 
-    it "offers two ways to start a recipe, from a link or written, before the form" do
+    it "offers the text to transcribe on the left and the form of the recipe on the right" do
       sign_in
 
       get new_recipe_path
 
       page = response.parsed_body
       expect(page.at_css("h1").text).to include("Nouvelle recette")
-      expect(page.at_css("a[href='#{new_recipe_import_path}']").text.squish).to include("Depuis un lien")
-      expect(page.at_css("a[href='#{new_recipe_path(write: 1)}']").text.squish).to include("L'écrire ou la coller")
-      expect(page.at_css("form[action='#{recipes_path}']")).to be_nil
+      transcription = page.at_css("form[action='#{recipe_transcription_path}'][method=post]")
+      expect(transcription.at_css("textarea[name=text]")).to be_present
+      expect(transcription.at_css("input[type=submit]")["value"]).to eq("Transcrire")
+      expect(page.css("[role=tab]").map { |tab| tab.text.squish }).to eq([ "Texte d'origine", "Recette" ])
+      expect(page.at_css("form[action='#{recipes_path}'] input[name='recipe[name]']")).to be_present
+      expect(page.text).to include("Rien n'est enregistré")
+      expect(page.at_css("[data-recipe-composer-target=draft]")["data-transcribed"]).to eq("false")
+    end
+
+    it "no longer has a page to choose how to start, nor one for a link" do
+      sign_in
+
+      get new_recipe_path(write: 1)
+
+      expect(response.parsed_body.at_css("form[action='#{recipe_transcription_path}']")).to be_present
+      expect { Rails.application.routes.recognize_path("/recettes/import/new") }
+        .to raise_error(ActionController::RoutingError)
     end
 
     it "offers to add a recipe from the +" do
@@ -208,7 +240,8 @@ RSpec.describe "Recipes", type: :request do
       post recipes_path, params: {
         recipe: {
           name: " Rougail ", course: "dessert", difficulty: "hard", prep_minutes: "10", cook_minutes: "20",
-          servings: "6", vegetarian: "1", ingredients: "2 tomates", steps: "Cuire 5 min", source: "Mamie",
+          servings: "6", vegetarian: "1", ingredients: "2 tomates", steps: "Cuire 5 min", good_to_know: " Se garde 3 jours ",
+          source: "Mamie",
           source_url: "https://example.com/r"
         }
       }
@@ -218,7 +251,7 @@ RSpec.describe "Recipes", type: :request do
       expect(flash[:notice]).to eq("Recette « Rougail » ajoutée.")
       expect(added).to have_attributes(
         name: "Rougail", course: "dessert", difficulty: "hard", prep_minutes: 10, cook_minutes: 20, servings: 6,
-        vegetarian: true, created_by: user
+        vegetarian: true, created_by: user, good_to_know: "Se garde 3 jours"
       )
 
       patch recipe_path(added), params: { recipe: { name: "Rougail saucisses", servings: "8" } }
@@ -257,7 +290,7 @@ RSpec.describe "Recipes", type: :request do
       post recipes_path, params: { recipe: { name: "Piège", source_url: "javascript:alert(1)" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body.at_css("[role=alert]").text).to include("doit commencer par http:// ou https://")
+      expect(response.parsed_body.at_css("ul[role=alert]").text).to include("doit commencer par http:// ou https://")
       expect(response.parsed_body.at_css("input[name='recipe[name]']")["value"]).to eq("Piège")
       expect(Recipe.count).to eq(0)
 

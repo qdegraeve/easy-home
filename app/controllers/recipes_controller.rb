@@ -31,8 +31,6 @@ class RecipesController < ApplicationController
 
     @recipe = household.recipes.build
     authorize @recipe
-    # Two ways to start (a link, or by hand); the form itself is the one by hand.
-    render :choose unless params[:write]
   end
 
   def create
@@ -89,6 +87,7 @@ class RecipesController < ApplicationController
       base_servings: recipe.servings,
       ingredient_lines: recipe.parsed_ingredient_lines,
       step_lines: recipe.step_lines,
+      good_to_know: recipe.good_to_know,
       notes:,
       source: recipe.source,
       source_url: recipe.source_url
@@ -108,7 +107,7 @@ class RecipesController < ApplicationController
     params.expect(
       recipe: [
         :name, :course, :difficulty, :prep_minutes, :cook_minutes, :servings, :vegetarian, :ingredients, :steps,
-        :source, :source_url
+        :good_to_know, :source, :source_url
       ]
     )
   end

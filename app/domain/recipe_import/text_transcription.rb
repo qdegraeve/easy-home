@@ -46,7 +46,12 @@ module RecipeImport
       servings = servings_in(text.to_s.first(INPUT_LIMIT), parts[:name_servings])
       attributes[:servings] = Limits.clamp(servings, Recipe::SERVINGS_RANGE, :servings, clamped) if servings
 
-      Transcription.new(attributes:, clamped: clamped.uniq, good_to_know_count: parts[:good_to_know].size)
+      Transcription.new(
+        attributes:,
+        clamped: clamped.uniq,
+        good_to_know_count: parts[:good_to_know].size,
+        origin: :text
+      )
     end
 
     # The lines of the text, one Markdown table row becoming one line ("200 g farine"), the table header and its

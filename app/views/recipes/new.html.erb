@@ -1,5 +1,86 @@
-<div class="mx-auto max-w-md md:mx-0">
-  <% page_banner(t(".title"), back: [ t("recipes.back"), recipes_path ]) %>
+<%# A new recipe in two parts (docs/conception/cuisine.md, § 7): on the left the original text, pasted or a link, on the
+    right the recipe, filled by "Transcrire" or by hand. Nothing is saved until "Ajouter la recette". On a phone, one
+    part at a time, in two tabs (recipe-composer); the second one opens by itself after a transcription. %>
+<% page_banner(t(".title"), back: [ t("recipes.back"), recipes_path ]) %>
 
-  <%= render "form", recipe: @recipe, url: recipes_path, method: :post, submit: t(".submit") %>
+<p class="mb-4 hidden md:block"><%= t(".intro") %></p>
+
+<div
+  data-controller="recipe-composer"
+  data-recipe-composer-tab-value="text"
+  data-recipe-composer-confirm-message-value="<%= t(".replace_title") %> <%= t(".replace_body") %>"
+  data-recipe-composer-confirm-button-value="<%= t(".replace_button") %>"
+>
+  <div
+    role="tablist"
+    aria-label="<%= t(".tabs_label") %>"
+    class="mb-4 flex rounded-full border-[2.5px] border-ink md:hidden"
+  >
+    <% [ [ "text", t(".source_title") ], [ "recipe", t(".draft_title") ] ].each do |tab, label| %>
+      <button
+        type="button"
+        role="tab"
+        id="recipe-tab-<%= tab %>"
+        aria-controls="recipe-panel-<%= tab %>"
+        aria-selected="<%= tab == "text" %>"
+        data-recipe-composer-target="tab"
+        data-tab="<%= tab %>"
+        data-action="recipe-composer#show"
+        data-recipe-composer-tab-param="<%= tab %>"
+        class="flex min-h-11 flex-1 items-center justify-center rounded-full px-5 font-extrabold aria-selected:bg-ink aria-selected:text-paper"
+      ><%= label %></button>
+    <% end %>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2 md:items-start">
+    <section
+      id="recipe-panel-text"
+      role="tabpanel"
+      aria-labelledby="recipe-tab-text"
+      data-recipe-composer-target="panel"
+      data-panel="text"
+      class="space-y-3 border-2 border-line bg-sheet p-4 md:p-6"
+    >
+      <h2 class="text-xl font-extrabold max-md:sr-only"><%= t(".source_title") %></h2>
+      <%= form_with url: recipe_transcription_path, id: "recipe-transcription", class: "space-y-3",
+            data: { action: "submit->recipe-composer#confirmReplacement" } do |f| %>
+        <%= f.label :text, t(".source_title"), class: "sr-only" %>
+        <%= f.text_area :text,
+              rows: 14,
+              maxlength: RecipeImport::TextTranscription::INPUT_LIMIT,
+              placeholder: t(".source_placeholder"),
+              autocomplete: "off",
+              aria: { describedby: "recipe-transcription-help recipe-transcription-error" },
+              class: "w-full min-h-72 md:min-h-[28rem]" %>
+        <div id="recipe-transcription-error" role="alert"></div>
+        <%= f.submit t(".transcribe"),
+              class: button_class(:primary),
+              data: { turbo_submits_with: t(".transcribing") } %>
+        <p id="recipe-transcription-help" class="text-[15px] text-muted">
+          <%= t(".help") %>
+          <span class="md:hidden">
+            <%= t(".write_directly_before") %>
+            <button
+              type="button"
+              data-action="recipe-composer#show"
+              data-recipe-composer-tab-param="recipe"
+              class="font-extrabold underline"
+            ><%= t(".write_directly") %></button>.
+          </span>
+        </p>
+      <% end %>
+    </section>
+
+    <section
+      id="recipe-panel-recipe"
+      role="tabpanel"
+      aria-labelledby="recipe-tab-recipe"
+      data-recipe-composer-target="panel"
+      data-panel="recipe"
+      class="max-md:hidden md:p-6 md:pt-0"
+    >
+      <h2 class="mb-3 text-xl font-extrabold max-md:sr-only"><%= t(".draft_title") %></h2>
+      <%= render "recipes/draft", recipe: @recipe %>
+    </section>
+  </div>
 </div>

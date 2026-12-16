@@ -1,13 +1,14 @@
 module RecipeImport
   # What the form of a new recipe is filled with, and what to tell about it: the attributes of a Recipe (name, servings,
   # ingredients, steps, good_to_know, and for a page course, times, source and link), the ones that had to be cut to
-  # the limits of the model (keys of those attributes), and how many pieces of information went to "À savoir".
-  class Transcription < Data.define(:attributes, :clamped, :good_to_know_count)
+  # the limits of the model (keys of those attributes), how many pieces of information went to "À savoir", and where it
+  # comes from (:text pasted, :link a page read).
+  class Transcription < Data.define(:attributes, :clamped, :good_to_know_count, :origin)
     # Two ingredients in a line: "1 sachet de sucre vanillé et 1 c. à café de cannelle" is not one article to buy.
     TWO_INGREDIENTS = /\set\s+(?:si tu veux\s+)?(?:\d+|une?)\s+(?:c\.|cuill|g\b|kg|ml|cl|l\b|pincée|sachet|gousse|branche)/i
 
     def self.from_draft(draft)
-      new(attributes: draft.attributes, clamped: draft.clamped, good_to_know_count: 0)
+      new(attributes: draft.attributes, clamped: draft.clamped, good_to_know_count: 0, origin: :link)
     end
 
     def ingredient_lines
