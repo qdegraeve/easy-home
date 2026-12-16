@@ -1,6 +1,6 @@
-<%# Locals: recipe, transcription (what it was filled with; nil for the empty form). The right part of a new recipe: what
-    was transcribed or cut to the limits of a recipe is said above the form, to be checked. Replaced as a whole by a new
-    transcription (a Turbo Stream), which then shows this part on a phone (recipe-composer). %>
+<%# Locals: recipe, transcription (what it was filled with; nil for the empty form). The right part of a new recipe:
+    what was transcribed or cut to the limits of a recipe is said above the form, to be checked. Replaced as a whole by
+    a new transcription (a Turbo Stream), which then shows this part on a phone (recipe-composer). %>
 <% transcription = local_assigns[:transcription] %>
 <div id="recipe-draft" data-recipe-composer-target="draft" data-transcribed="<%= transcription.present? %>">
   <% if transcription %>

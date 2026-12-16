@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# "Transcrire" of a new recipe (docs/conception/cuisine.md, § 7): the text on the left, pasted or the address of a recipe
-# on another site, gives the right part of the page, filled, as a Turbo Stream; nothing is saved. Members only, 30 an
-# hour for each, every failure with its own message. A page is the one of a fake fetcher: no network.
+# "Transcrire" of a new recipe (docs/conception/cuisine.md, § 7): the text on the left, pasted or the address of a
+# recipe on another site, gives the right part of the page, filled, as a Turbo Stream; nothing is saved. Members only,
+# 30 an hour for each, every failure with its own message. A page is the one of a fake fetcher: no network.
 RSpec.describe "Recipe transcriptions", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 

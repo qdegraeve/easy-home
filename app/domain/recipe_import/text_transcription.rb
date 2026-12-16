@@ -134,16 +134,19 @@ module RecipeImport
         return
       end
 
-      state[:section] = :steps if state[:section] == :ingredients && lines.any? && lines.none? { |l| ingredient_like?(l) }
+      if state[:section] == :ingredients && lines.any? && lines.none? { |line| ingredient_like?(line) }
+        state[:section] = :steps
+      end
       guess = guess_section(lines, parts)
       lines.each { |line| place_line(line, guess, parts, state) }
     end
 
-    # Without a title: ingredients if the block starts with a quantity or most lines look like ingredients, and there are
-    # none yet; steps once there are; else something to know (an introduction).
+    # Without a title: ingredients if the block starts with a quantity or most lines look like ingredients, and there
+    # are none yet; steps once there are; else something to know (an introduction).
     def self.guess_section(lines, parts)
-      ingredients_first = lines.first.to_s.match?(QUANTITY) && parts[:ingredients].empty?
-      if ingredients_first || (lines.count { |line| ingredient_like?(line) } >= lines.size * 0.6 && parts[:ingredients].empty?)
+      mostly_ingredients = lines.count { |line| ingredient_like?(line) } >= lines.size * 0.6
+      starts_with_quantity = lines.first.to_s.match?(QUANTITY)
+      if parts[:ingredients].empty? && (mostly_ingredients || starts_with_quantity)
         :ingredients
       elsif parts[:ingredients].any?
         :steps

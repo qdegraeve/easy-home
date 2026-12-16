@@ -19,13 +19,13 @@ RSpec.describe "Recipes", type: :system do
 
     open_add_menu
     click_on "Une recette"
-    click_on "L'écrire ou la coller"
+    click_on "écris-la directement"
     fill_in "Nom", with: "Rougail saucisses"
     choose "Plat", allow_label_click: true
     choose "Moyen", allow_label_click: true
-    fill_in "Préparation (minutes)", with: "15"
-    fill_in "Cuisson (minutes)", with: "40"
-    fill_in "Pour combien de personnes", with: "6"
+    fill_in "Préparation", with: "15"
+    fill_in "Cuisson", with: "40"
+    fill_in "Pour", with: "6"
     fill_in "Ingrédients", with: "6 saucisses\n2 tomates\nsel, poivre"
     fill_in "Étapes", with: "Faire dorer les saucisses.\nLaisse mijoter 20 min.\nServir bien chaud."
     fill_in "Source", with: "La recette de mamie"

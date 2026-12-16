@@ -5,7 +5,9 @@ module RecipeImport
   # comes from (:text pasted, :link a page read).
   class Transcription < Data.define(:attributes, :clamped, :good_to_know_count, :origin)
     # Two ingredients in a line: "1 sachet de sucre vanillé et 1 c. à café de cannelle" is not one article to buy.
-    TWO_INGREDIENTS = /\set\s+(?:si tu veux\s+)?(?:\d+|une?)\s+(?:c\.|cuill|g\b|kg|ml|cl|l\b|pincée|sachet|gousse|branche)/i
+    TWO_INGREDIENTS = /
+      \set\s+(?:si\ tu\ veux\s+)?(?:\d+|une?)\s+(?:c\.|cuill|g\b|kg|ml|cl|l\b|pincée|sachet|gousse|branche)
+    /ix
 
     def self.from_draft(draft)
       new(attributes: draft.attributes, clamped: draft.clamped, good_to_know_count: 0, origin: :link)

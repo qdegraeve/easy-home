@@ -1,3 +1,5 @@
 <%# The right part of the new recipe, filled; the reason of an earlier failure, under the text, goes away. %>
 <%= turbo_stream.update "recipe-transcription-error", "" %>
-<%= turbo_stream.replace "recipe-draft", partial: "recipes/draft", locals: { recipe: @recipe, transcription: @transcription } %>
+<%= turbo_stream.replace "recipe-draft",
+      partial: "recipes/draft",
+      locals: { recipe: @recipe, transcription: @transcription } %>

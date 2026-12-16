@@ -240,8 +240,8 @@ RSpec.describe "Recipes", type: :request do
       post recipes_path, params: {
         recipe: {
           name: " Rougail ", course: "dessert", difficulty: "hard", prep_minutes: "10", cook_minutes: "20",
-          servings: "6", vegetarian: "1", ingredients: "2 tomates", steps: "Cuire 5 min", good_to_know: " Se garde 3 jours ",
-          source: "Mamie",
+          servings: "6", vegetarian: "1", ingredients: "2 tomates", steps: "Cuire 5 min",
+          good_to_know: " Se garde 3 jours ", source: "Mamie",
           source_url: "https://example.com/r"
         }
       }
