@@ -1,10 +1,68 @@
-<%# Locals: recipe, url, method, submit. The course and the difficulty are chosen in pills. %>
+<%# Locals: recipe, url, method, submit, transcription (what the fields were filled with, to warn about; nil for none).
+    The fields as in the sheet: what is cooked, how, what is good to know, then the facts. The four texts are the ones
+    a new transcription replaces (recipe-composer). %>
+<% transcription = local_assigns[:transcription] %>
+<% name_missing = transcription&.name_missing? %>
+<% double_lines = transcription ? transcription.double_ingredient_lines : [] %>
 <%= form_with model: recipe, url:, method:, class: "space-y-4" do |f| %>
   <%= render "shared/errors", record: recipe %>
 
   <div>
     <%= f.label :name, class: "block font-extrabold" %>
-    <%= f.text_field :name, required: true, maxlength: Recipe::NAME_MAX, class: "mt-1 w-full" %>
+    <%= f.text_field :name,
+          required: true,
+          maxlength: Recipe::NAME_MAX,
+          placeholder: t("recipes.form.name_placeholder"),
+          data: { recipe_composer_target: "field" },
+          aria: { invalid: ("true" if name_missing), describedby: ("recipe-name-warning" if name_missing) },
+          class: "mt-1 w-full" %>
+    <% if name_missing %>
+      <p id="recipe-name-warning" class="mt-1 font-extrabold text-alert">
+        <%= t("recipes.transcriptions.create.name_missing") %>
+      </p>
+    <% end %>
+  </div>
+
+  <div>
+    <%= f.label :ingredients, class: "block font-extrabold" %>
+    <%= f.text_area :ingredients,
+          rows: 8,
+          maxlength: Recipe::INGREDIENTS_MAX,
+          placeholder: t("recipes.form.ingredients_placeholder"),
+          data: { recipe_composer_target: "field" },
+          aria: { describedby: "recipe-ingredients-help" },
+          class: "mt-1 w-full" %>
+    <% if double_lines.any? %>
+      <p class="mt-1 font-extrabold text-alert">
+        <%= t(
+              "recipes.transcriptions.create.double_ingredients",
+              count: double_lines.size,
+              lines: double_lines.map { |line| "« #{line} »" }.join(", ")
+            ) %>
+      </p>
+    <% end %>
+    <p id="recipe-ingredients-help" class="text-[15px] text-muted"><%= t("recipes.form.ingredients_help") %></p>
+  </div>
+  <div>
+    <%= f.label :steps, class: "block font-extrabold" %>
+    <%= f.text_area :steps,
+          rows: 8,
+          maxlength: Recipe::STEPS_MAX,
+          data: { recipe_composer_target: "field" },
+          aria: { describedby: "recipe-steps-help" },
+          class: "mt-1 w-full" %>
+    <p id="recipe-steps-help" class="text-[15px] text-muted"><%= t("recipes.form.steps_help") %></p>
+  </div>
+  <div>
+    <%= f.label :good_to_know, class: "block font-extrabold" %>
+    <%= f.text_area :good_to_know,
+          rows: 4,
+          maxlength: Recipe::GOOD_TO_KNOW_MAX,
+          placeholder: t("recipes.form.good_to_know_placeholder"),
+          data: { recipe_composer_target: "field" },
+          aria: { describedby: "recipe-good-to-know-help" },
+          class: "mt-1 w-full" %>
+    <p id="recipe-good-to-know-help" class="text-[15px] text-muted"><%= t("recipes.form.good_to_know_help") %></p>
   </div>
 
   <fieldset>
@@ -31,43 +89,48 @@
     </div>
   </fieldset>
 
-  <div class="grid grid-cols-2 gap-4">
-    <div>
-      <%= f.label :prep_minutes, class: "block font-extrabold" %>
-      <%= f.number_field :prep_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "mt-1 w-full" %>
+  <fieldset>
+    <legend class="font-extrabold"><%= t("recipes.form.times_and_servings") %></legend>
+    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-3">
+      <div>
+        <%= f.label :prep_minutes, t("recipes.form.prep"), class: "block text-[15px] font-extrabold" %>
+        <div class="flex items-center gap-1.5">
+          <%= f.number_field :prep_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-[4.5rem]" %>
+          <span><%= t("recipes.form.minutes_unit") %></span>
+        </div>
+      </div>
+      <div>
+        <%= f.label :cook_minutes, t("recipes.form.cook"), class: "block text-[15px] font-extrabold" %>
+        <div class="flex items-center gap-1.5">
+          <%= f.number_field :cook_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "w-[4.5rem]" %>
+          <span><%= t("recipes.form.minutes_unit") %></span>
+        </div>
+      </div>
+      <div>
+        <%= f.label :servings, t("recipes.form.servings"), class: "block text-[15px] font-extrabold" %>
+        <div class="flex items-center gap-1.5">
+          <%= f.number_field :servings,
+                min: Recipe::SERVINGS_RANGE.min,
+                max: Recipe::SERVINGS_RANGE.max,
+                inputmode: "numeric",
+                class: "w-[4.5rem]" %>
+          <span><%= t("recipes.form.people_unit") %></span>
+        </div>
+      </div>
     </div>
-    <div>
-      <%= f.label :cook_minutes, class: "block font-extrabold" %>
-      <%= f.number_field :cook_minutes, min: 0, max: Recipe::MINUTES_MAX, inputmode: "numeric", class: "mt-1 w-full" %>
-    </div>
-  </div>
-  <div>
-    <%= f.label :servings, class: "block font-extrabold" %>
-    <%= f.number_field :servings, min: Recipe::SERVINGS_RANGE.min, max: Recipe::SERVINGS_RANGE.max,
-          inputmode: "numeric", class: "mt-1 w-full" %>
-  </div>
+  </fieldset>
   <label class="flex items-center gap-3">
     <%= f.check_box :vegetarian, class: "size-6" %>
     <span class="font-extrabold"><%= Recipe.human_attribute_name(:vegetarian) %></span>
   </label>
 
   <div>
-    <%= f.label :ingredients, class: "block font-extrabold" %>
-    <%= f.text_area :ingredients, rows: 8, maxlength: Recipe::INGREDIENTS_MAX, class: "mt-1 w-full",
-          placeholder: t("recipes.form.ingredients_placeholder"), aria: { describedby: "recipe-ingredients-help" } %>
-    <p id="recipe-ingredients-help" class="text-[15px] text-muted"><%= t("recipes.form.ingredients_help") %></p>
-  </div>
-  <div>
-    <%= f.label :steps, class: "block font-extrabold" %>
-    <%= f.text_area :steps, rows: 8, maxlength: Recipe::STEPS_MAX, class: "mt-1 w-full",
-          aria: { describedby: "recipe-steps-help" } %>
-    <p id="recipe-steps-help" class="text-[15px] text-muted"><%= t("recipes.form.steps_help") %></p>
-  </div>
-
-  <div>
     <%= f.label :source, class: "block font-extrabold" %>
-    <%= f.text_field :source, maxlength: Recipe::SOURCE_MAX, autocomplete: "off", class: "mt-1 w-full",
-          placeholder: t("recipes.form.source_placeholder") %>
+    <%= f.text_field :source,
+          maxlength: Recipe::SOURCE_MAX,
+          autocomplete: "off",
+          placeholder: t("recipes.form.source_placeholder"),
+          class: "mt-1 w-full" %>
   </div>
   <div>
     <%= f.label :source_url, class: "block font-extrabold" %>

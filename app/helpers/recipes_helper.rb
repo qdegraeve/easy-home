@@ -23,6 +23,25 @@ module RecipesHelper
     t("recipes.show.byline", course:, name: recipe.created_by.display_name)
   end
 
+  # "Transcrite : 8 ingrédients, 10 étapes, 4 infos dans À savoir. Vérifie, puis ajoute la recette." above the form of a
+  # new recipe that was just filled.
+  def recipe_transcription_summary(transcription)
+    origin_key = transcription.origin == :link ? "read_from_site" : "transcribed"
+    counts = [
+      t("recipes.transcriptions.create.ingredients", count: transcription.ingredient_lines.size),
+      t("recipes.transcriptions.create.steps", count: transcription.step_lines.size)
+    ]
+    if transcription.good_to_know_count.positive?
+      counts << t("recipes.transcriptions.create.good_to_know", count: transcription.good_to_know_count)
+    end
+
+    t(
+      "recipes.transcriptions.create.summary",
+      origin: t("recipes.transcriptions.create.#{origin_key}"),
+      counts: counts.join(", ")
+    )
+  end
+
   # The "Infos" of the sheet: [ label, value ] for each line.
   def recipe_facts(recipe)
     [

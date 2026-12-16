@@ -1,4 +1,5 @@
-<%# Locals: recipe, share_text. The facts, the source as text, its link opened in a new tab, then "Partager": the plain
+<%# Locals: recipe, share_text. The facts, the source as text, its link opened in a new tab, what is good to know (its
+    line breaks kept), then "Partager": the plain
     text of the recipe (for the chosen number of people) in a box, to share or copy. The text is escaped (<pre>). %>
 <dl class="space-y-2">
   <% recipe_facts(recipe).each do |label, value| %>
@@ -24,6 +25,13 @@
       ) do %>
     <%= icon(:globe, size: 18) %><%= t("recipes.show.source_link") %>
   <% end %>
+<% end %>
+
+<% if recipe.good_to_know? %>
+  <section class="mt-6 space-y-2" aria-labelledby="recipe-good-to-know-title">
+    <h2 id="recipe-good-to-know-title" class="text-lg font-extrabold"><%= t("recipes.show.good_to_know") %></h2>
+    <p class="whitespace-pre-line wrap-anywhere"><%= recipe.good_to_know %></p>
+  </section>
 <% end %>
 
 <section

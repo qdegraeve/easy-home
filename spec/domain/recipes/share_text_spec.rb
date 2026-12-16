@@ -8,6 +8,7 @@ RSpec.describe Recipes::ShareText do
       base_servings: 4,
       ingredient_lines: [ "400 g de riz", "2 tomates", "sel, poivre" ].map { |line| Recipes::IngredientLine.parse(line) },
       step_lines: [ "Faire dorer.", "Laisse mijoter 20 min." ],
+      good_to_know: nil,
       notes: [],
       source: nil,
       source_url: nil,
@@ -38,6 +39,15 @@ RSpec.describe Recipes::ShareText do
 
       expect(text).to include("Rougail saucisses (6 personnes)", "- 600 g de riz", "- 3 tomates", "- sel, poivre")
       expect(text).to include("2. Laisse mijoter 20 min.")
+    end
+
+    it "adds what is good to know after the steps, as it was written" do
+      text = build(good_to_know: "Astuce :\nPlus les bananes sont noires, meilleur il est.\n\nSe garde 3 jours.\n").call
+
+      expect(text).to include(
+        "2. Laisse mijoter 20 min.\n\nÀ savoir\nAstuce :\nPlus les bananes sont noires, meilleur il est.\n\n" \
+        "Se garde 3 jours."
+      )
     end
 
     it "adds the notes with their author, on one line each, and the source with its link" do

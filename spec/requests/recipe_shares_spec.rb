@@ -26,6 +26,15 @@ RSpec.describe "Recipe share text", type: :request do
     response.parsed_body.at_css("pre[data-share-target=text]")
   end
 
+  it "adds what is good to know after the steps" do
+    recipe.update!(good_to_know: "Se garde 3 jours.")
+    sign_in
+
+    get recipe_path(recipe, tab: "infos")
+
+    expect(share_box.text).to include("2. Servir chaud.\n\nÀ savoir\nSe garde 3 jours.")
+  end
+
   it "shows the text of the recipe, escaped, with the first name of the authors of the notes" do
     create(:comment, subject: recipe, author: user, body: "Moins de piment")
     create(:comment, subject: recipe, author: nil, body: "Très bon")

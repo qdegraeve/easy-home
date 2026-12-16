@@ -26,14 +26,14 @@ module RecipeImport
 
       clamped = []
       attributes = {
-        name: fit_line(PlainText.line(recipe["name"]), Recipe::NAME_MAX, :name, clamped),
+        name: Limits.fit_line(PlainText.line(recipe["name"]), Recipe::NAME_MAX, :name, clamped),
         course: course(recipe["recipeCategory"]),
         prep_minutes: minutes(recipe["prepTime"], :prep_minutes, clamped),
         cook_minutes: minutes(cooking_duration(recipe), :cook_minutes, clamped),
         servings: servings(recipe["recipeYield"], clamped),
-        ingredients: fit_lines(ingredients, Recipe::INGREDIENTS_MAX, :ingredients, clamped),
-        steps: fit_lines(steps, Recipe::STEPS_MAX, :steps, clamped),
-        source: fit_line(host(url), Recipe::SOURCE_MAX, :source, clamped),
+        ingredients: Limits.fit_lines(ingredients, Recipe::INGREDIENTS_MAX, :ingredients, clamped),
+        steps: Limits.fit_lines(steps, Recipe::STEPS_MAX, :steps, clamped),
+        source: Limits.fit_line(host(url), Recipe::SOURCE_MAX, :source, clamped),
         source_url: source_url(url, clamped)
       }
       Draft.new(attributes:, clamped: clamped.uniq)
@@ -90,7 +90,7 @@ module RecipeImport
       total = IsoDuration.minutes(value)
       return 0 unless total
 
-      clamp(total, 0..Recipe::MINUTES_MAX, key, clamped)
+      Limits.clamp(total, 0..Recipe::MINUTES_MAX, key, clamped)
     end
 
     # "4", 4, "4 personnes", "6-8 portions", ["8", "8 slices"], "Makes 12 cookies": the first number in it.
@@ -99,39 +99,7 @@ module RecipeImport
       number = text[/\d+/].to_i
       return DEFAULT_SERVINGS if number.zero?
 
-      clamp(number, Recipe::SERVINGS_RANGE, :servings, clamped)
-    end
-
-    def self.clamp(number, range, key, clamped)
-      return number if range.cover?(number)
-
-      clamped << key
-      number.clamp(range.min, range.max)
-    end
-
-    def self.fit_line(text, limit, key, clamped)
-      return text if text.length <= limit
-
-      clamped << key
-      text.first(limit).strip
-    end
-
-    # Whole lines, as many as the limit takes (the text is the lines joined by a line break).
-    def self.fit_lines(lines, limit, key, clamped)
-      kept = []
-      size = 0
-      lines.each do |line|
-        size += line.length + (kept.empty? ? 0 : 1)
-        break if size > limit
-
-        kept << line
-      end
-      if kept.size < lines.size
-        clamped << key
-        kept = [ lines.first.first(limit) ] if kept.empty?
-      end
-
-      kept.join("\n")
+      Limits.clamp(number, Recipe::SERVINGS_RANGE, :servings, clamped)
     end
 
     def self.host(url)
@@ -155,9 +123,6 @@ module RecipeImport
       :cooking_duration,
       :minutes,
       :servings,
-      :clamp,
-      :fit_line,
-      :fit_lines,
       :host,
       :source_url
     )

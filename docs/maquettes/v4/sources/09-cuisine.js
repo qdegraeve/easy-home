@@ -83,7 +83,7 @@ function kitchenPage() {
       <label class="ksort"><span>Trier par</span> ${sel("ks", SORTS, KF.sort).replace("<select", "<select class=\"sin\" data-ks")}</label></div>
     <section class="grp"><h3>Recettes <small>${l.length}${filtered ? ` sur ${REC.length}` : ""}</small></h3>${l.length ? `<div class="recs">${l.map(card).join("")}</div>` : `<p style="margin-top:8px">Aucune recette ne correspond.</p><div class="sv0"><button class="btn o" data-kall>Tout afficher</button></div>`}</section></div>`);
 }
-rubrique({ k: "kitchen", n: "Cuisine", c: "orange", size: "L", ajout: ["Une recette", "Depuis un lien, ou écrite", 'data-v="recnew"'],
+rubrique({ k: "kitchen", n: "Cuisine", c: "orange", size: "L", ajout: ["Une recette", "Collée, depuis un lien, ou écrite", 'data-v="recnew"'],
   mini: () => ["ki", `<h2>Cuisine</h2><p class="s">Idée du soir : ${esc(idea()?.n || "à trouver")}</p>${art("kitchen")}`], page: kitchenPage });
 
 /* Fiche recette : Ingrédients, Étapes, Notes (ce que le foyer en sait, et son avis), Infos */
@@ -100,7 +100,7 @@ function recSheet(o) {
     <h4>L'avis du foyer</h4><ul class="votes">${members.map((n) => `<li><b>${n}</b><span class="${r.votes[n] === 2 ? "v2" : r.votes[n] === 0 ? "v0" : ""}">${r.votes[n] === undefined ? "Pas encore goûtée" : VOTE[r.votes[n]]}</span></li>`).join("")}</ul>
     <p class="lb2">Ton avis</p><div class="kchips">${[2, 1, 0].map((v) => chip(`data-vote="${v}"`, VOTE[v], me === v)).join("")}</div>
     <h4>Déjà faite</h4><p>${r.made.length ? `${plural(r.made.length, "fois", "fois")}, la dernière le ${fmt(lastMade(r), { day: "numeric", month: "long" })}.` : "Jamais encore."}</p><div class="sv0"><button class="btn o edit" data-made>On l'a faite aujourd'hui</button></div>`;
-  const infT = `${ls([["Type", typeName(r.type)], ["Difficulté", DIFF[r.diff]], ["Préparation", `${r.prep} min`], ["Cuisson", r.cook ? `${r.cook} min` : "Aucune"], ["Pour", plural(r.p, "personne")], ["Source", esc(r.src)]])}
+  const infT = `${ls([["Type", typeName(r.type)], ["Difficulté", DIFF[r.diff]], ["Préparation", `${r.prep} min`], ["Cuisson", r.cook ? `${r.cook} min` : "Aucune"], ["Pour", plural(r.p, "personne")], ["Source", esc(r.src)]])}${r.know ? `<h4>À savoir</h4><p class="kn">${esc(r.know)}</p>` : ""}
     <div class="sv0"><button class="btn o" data-v="share" data-arg="${o.i}">Partager</button></div>`;
   return sheetPg(r.n, `${typeName(r.type)}, ${r.ext ? "partagée par" : "de"} ${r.by}`, r.c, raw(pic(r.n)),
     `<div><b>${total(r)} min, ${DIFF[r.diff].toLowerCase()}</b><span>${r.made.length ? `Faite le ${dshort(lastMade(r))}` : "Jamais faite"}</span></div><button class="btn" data-cookgo>Cuisiner</button>`,
@@ -123,24 +123,85 @@ VOLETS.cook = { html: (o) => {
     <div class="ckb"><button class="btn o" data-cook="-1" ${k ? "" : "disabled"}>Précédente</button>${phone ? `<button class="btn o" data-cking aria-pressed="${!!o.showIng}">Ingrédients</button>` : ""}${last ? '<button class="btn" data-cookend>Terminé</button>' : '<button class="btn" data-cook="1">Suivante</button>'}</div></div>`;
 } };
 
-/* Nouvelle recette : depuis un lien (lu sans IA) ou écrite à la main. Une photo passe par l'assistant IA de chacun. */
-VOLETS.recnew = { side: true, html: () => side("Nouvelle recette", `${line('data-imp="link"', "Depuis un lien", "Un site de recettes : l'app la lit toute seule", "", tileOf("yellow", "infos"))}${line('data-v="recipe"', "L'écrire ou la coller", "Un message, une note, ta mémoire", "", tileOf("lilac", "infos"))}
-  <p class="note" style="margin-top:16px"><b>Une photo, la fiche de mamie ?</b> Envoie-la à ton assistant IA relié à Easy Home (Claude, ChatGPT, Le Chat…) en lui demandant de l'ajouter : il la lit et la range ici.</p>
-  <p class="hp">Depuis un lien, tu relis la recette avant qu'elle soit enregistrée.</p>`) };
-VOLETS.recimp = { form: true, side: true, html: () => formPg("recimp", "Depuis un lien", fr("Lien", inp("u", "https://recettes.example.com/cari-poulet", "https://…", 'type="url"'), "La plupart des sites décrivent leurs recettes dans un format que l'app lit directement."), "Lire la recette") };
-VOLETS.recbusy = { side: true, html: () => side("Lecture de la recette", `<p role="status" class="busy"><b>Lecture en cours…</b> Quelques secondes, puis tu relis ce qui a été lu.</p>`) };
-const IMPORT = { n: "Cari poulet", type: "main", diff: 0, prep: 20, cook: 45, p: 4, ing: "1 poulet en morceaux\n4 tomates\n2 oignons\n4 gousses d'ail\n? gingembre\n1 c. à café de curcuma\n2 branches de thym", st: "Fais dorer le poulet dans l'huile.\nAjoute les oignons, l'ail, le gingembre pilés et le curcuma.\nAjoute les tomates et le thym, laisse mijoter 40 min.\nSers avec du riz et un rougail tomate." };
+/* Nouvelle recette : à gauche le texte d'origine (collé, ou un lien), à droite la recette. « Transcrire » remplit la
+   droite sans rien enregistrer ; on corrige en gardant l'original sous les yeux. On peut aussi tout écrire à la main.
+   Sur téléphone, deux onglets. Le découpage se fait sans IA : titres de partie, sinon blocs et quantités. */
+const IMPORT = { n: "Cari poulet", type: "main", diff: 0, prep: 20, cook: 45, p: 4, src: "recettes.example.com", know: "", ing: "1 poulet en morceaux\n4 tomates\n2 oignons\n4 gousses d'ail\n1 morceau de gingembre\n1 c. à café de curcuma\n2 branches de thym", st: "Fais dorer le poulet dans l'huile.\nAjoute les oignons, l'ail, le gingembre pilés et le curcuma.\nAjoute les tomates et le thym, laisse mijoter 40 min.\nSers avec du riz et un rougail tomate." };
+const EXAMPLES = [
+  "Prévois environ 1 h 45 en tout. La plus grosse partie est de l'attente : cuisson vapeur, puis four. J'ai enlevé le rhum de la recette traditionnelle pour les enfants.\n\nIngrédients (moule rond de 24 à 26 cm)\n\n1 kg de patates douces épluchées (achètes-en environ 1,2 kg)\n150 g de cassonade (200 g si tu le veux plus sucré)\n100 g de beurre, et un peu pour le moule\n3 œufs\n200 ml de lait (ou de lait de coco)\n100 g de farine, et un peu pour le moule\n1 sachet de sucre vanillé et 1 c. à café de cannelle\n1 pincée de sel, et si tu veux une pincée de muscade et le zeste d'un citron vert\n\nRappel pour ton TM31 sans les inscriptions\n\nRègle toujours la durée en premier (boutons + et – sous l'écran), puis la température, puis la vitesse. Sans durée réglée, il ne chauffe pas.\nLes boutons de température vont de 37 °C à gauche jusqu'à 100 °C. Varoma est le bouton tout à droite. Vérifie que son voyant s'allume.\nLe sélecteur de vitesse tourne vers la droite, un cran par vitesse. Mets un petit bout de scotch sur les crans 1, 3, 4 et 5, tu seras tranquille pour les fois suivantes.\n\nÉtapes\n\nAllume le four à 180 °C (170 °C en chaleur tournante). Beurre le moule, saupoudre un peu de farine et tapote pour enlever le surplus.\nÉpluche les patates et coupe-les en cubes d'environ 3 cm.\nVerse 500 g d'eau dans le bol, ferme le couvercle et retire le gobelet. Mets les cubes dans le Varoma, pose-le sur le couvercle et ferme-le. Lance 30 min / Varoma / vitesse 1.\nPlante un couteau dans un cube : il doit entrer tout seul. Sinon, relance 5 min.\nVide l'eau, attention c'est brûlant. Mets les patates et le beurre en morceaux dans le bol, remets le gobelet et lance 20 s / vitesse 5. Racle les parois avec la spatule.\nLaisse tiédir 10 min, sinon les œufs vont cuire dans la purée chaude.\nAjoute le sucre, le sucre vanillé, les épices, le sel, les œufs et le lait, puis lance 20 s / vitesse 4.\nAjoute la farine et lance 15 s / vitesse 3. La pâte doit ressembler à une purée lisse.\nVerse la pâte dans le moule, lisse le dessus et enfourne 50 à 60 min. C'est cuit quand le dessus est bien doré et qu'un couteau planté au centre ressort presque sec. Le cœur reste fondant, c'est normal.\nLaisse refroidir au moins 1 h dans le moule avant de démouler. Il se tient mieux froid et il est encore meilleur le lendemain.\n\nConservation : 3 à 4 jours au frigo, ou 2 mois au congélateur en parts emballées une par une.",
+  "Rougail saucisse pour 6\n6 saucisses fumées\n4 tomates\n2 oignons\n3 gousses d'ail\n1 piment\nsel, poivre\n\nCoupe les saucisses en rondelles et fais-les blanchir 10 min dans l'eau bouillante.\nFais-les revenir dans une cocotte sans matière grasse.\nAjoute les oignons émincés, puis l'ail et le piment pilés.\nAjoute les tomates en dés, couvre et laisse mijoter 30 min.",
+  "https://recettes.example.com/cari-poulet"
+];
+const QTY = /^(\d|½|¼|¾|une?\s|quelques\s|du\s|de la\s|des\s|sel\b|poivre\b)/i, H_ING = /^ingr[ée]dients?\b/i, H_ST = /^(étapes|préparation|instructions|la recette|recette)\s*:?$/i;
+const LABEL = /^[A-ZÉÀ][\wéèêàç' ]{2,24}\s?:\s+\S/;
+const cleanLine = (l) => l.replace(/\*\*|__/g, "").replace(/^#+\s*/, "").replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, "").trim();
+const headingLike = (l) => l.length < 60 && !/[.!?:]$/.test(l) && !QTY.test(l);
+const ingLike = (l) => QTY.test(l) || (l.length < 45 && !/[.!?]$/.test(l));
+function transcribe(text) {
+  const out = { n: "", ing: [], st: [], know: [], p: null }; let sec = null, title = "", first = true;
+  const rows = text.replace(/\r/g, "").split("\n").map((l) => /^\s*\|/.test(l) ? (/^\s*\|?[\s:|-]+$/.test(l) ? "" : ((c) => c.length === 2 && QTY.test(c[1]) ? [c[1], c[0].toLowerCase()] : c)(l.split("|").map((c) => c.trim()).filter(Boolean)).join(" ")) : l);
+  const blocks = rows.join("\n").split(/\n\s*\n/).map((b) => b.split("\n").map(cleanLine).filter(Boolean)).filter((b) => b.length);
+  blocks.forEach((b) => {
+    let lines = b;
+    const h = lines[0], heads = headingLike(h) || H_ING.test(h) || H_ST.test(h);
+    if (heads && H_ING.test(h)) { sec = "ing"; const m = /\(([^)]+)\)/.exec(h); if (m) out.know.push(upf(m[1])); lines = lines.slice(1); }
+    else if (heads && H_ST.test(h)) { sec = "st"; lines = lines.slice(1); }
+    else if (heads && first && !sec) { out.n = h.replace(/\s+pour\s+\d+.*$/i, ""); lines = lines.slice(1); }
+    else if (heads && lines.length === 1) { sec = "know"; title = h; lines = []; }
+    first = false;
+    if (sec === "know" && title && lines.length) { out.know.push(`${title} :\n${lines.join("\n")}`); title = ""; return; }
+    if (sec === "ing" && lines.length && !lines.some(ingLike)) sec = "st";
+    const guess = lines.filter(ingLike).length >= lines.length * .6 && !out.ing.length ? "ing" : out.ing.length ? "st" : "know";
+    lines.forEach((l) => {
+      if (LABEL.test(l) && sec !== "ing") { title = ""; out.know.push(l); return; }
+      let to = sec === "know" ? "know" : sec || guess;
+      if (to === "ing" && l.length > 70 && /[.!]$/.test(l)) { sec = "st"; to = "st"; }
+      if (to === "know") out.know.push(l); else out[to].push(l);
+    });
+  });
+  const m = /pour\s+(\d+)\s*(?:personnes?|parts?|pers\.?)?\b/i.exec(text); if (m && +m[1] < 51) out.p = +m[1];
+  out.know = out.know.filter(Boolean); return out;
+}
+const tpi = (label, name, v, unit, min) => `<label class="tpi"><span>${label}</span><span class="ev">${inp(name, v, "", `type="number" min="${min}"`)}<span class="unit">${unit}</span></span></label>`;
+const recFields = (x, o = {}) => fr("Nom", inp("n", x?.n, "Ex. Gratin de chouchou"))
+  + fr("Ingrédients", `<textarea name="ing" rows="${o.big ? 9 : 7}" placeholder="Un par ligne, ex. 3 oignons">${esc(x?.ingTxt || "")}</textarea>`, "Un par ligne, avec sa quantité : c'est ce qui permet d'adapter au nombre de personnes.")
+  + fr("Étapes", `<textarea name="st" rows="${o.big ? 10 : 6}" placeholder="Une par ligne">${esc(x?.stTxt || "")}</textarea>`, "Une par ligne. Une durée (« 20 min ») devient un minuteur.")
+  + fr("À savoir", `<textarea name="know" rows="4" placeholder="Ex. Encore meilleur le lendemain">${esc(x?.know || "")}</textarea>`, "Le matériel, la conservation, les astuces. Affiché dans Infos.")
+  + frBox("Type", pills("type", RTYPES, x?.type || "main")) + frBox("Difficulté", pills("diff", DIFF.map((d, i) => [String(i), d]), String(x?.diff ?? 0)))
+  + frBox("Temps et portions", `<div class="tps">${tpi("Préparation", "prep", x?.prep ?? 15, "min", 0)}${tpi("Cuisson", "cook", x?.cook ?? 30, "min", 0)}${tpi("Pour", "p", x?.p || 4, "pers.", 1)}</div>`)
+  + fr("Source", inp("src", x?.src || "", "Ex. La recette de mamie"));
+VOLETS.recnew = { form: true, html: (o) => `<div class="pg rnw" data-t="0">${pgHead("Nouvelle recette", dev === "phone" ? "" : "Colle une recette à gauche et transcris-la, ou remplis la recette à la main.")}
+  <div class="ptabs" role="tablist"><button role="tab" class="yellow" data-rtab="0" aria-selected="true">Texte d'origine</button><button role="tab" class="lilac" data-rtab="1" aria-selected="false">Recette</button></div>
+  <div class="rnc"><section class="rsrc" aria-label="Texte d'origine"><h3>Texte d'origine</h3>
+    <textarea class="sin" data-src aria-label="Texte d'origine" placeholder="Colle ici une recette : un message, une note, une page… ou son lien."></textarea>
+    <p class="err" data-srcerr hidden role="alert">Colle d'abord un texte ou un lien.</p>
+    <div class="sv0"><button class="btn" data-transcribe>Transcrire</button></div>
+    <p class="hp">Rien n'est enregistré : tu relis et corriges à côté.${dev === "phone" ? ' Ou <button class="lnk" data-rtab="1">écris-la directement</button>.' : ""}</p>
+    <div class="mqx"><span>Pour la maquette</span>${["Gâteau patate douce (avec titres)", "Rougail (sans titres)", "Un lien"].map((t, i) => `<button class="sug" data-ex="${i}">${t}</button>`).join("")}</div></section>
+    <section class="rdst fm" aria-label="Recette"><form data-sub="recipe" novalidate autocomplete="off"><h3>Recette</h3><div data-trs></div>${recFields(null, { big: true })}
+      <div class="sv"><button type="button" class="btn o" data-close>Annuler</button><button class="btn">Ajouter la recette</button></div></form></section></div></div>` };
 VOLETS.recipe = { form: true, html: (o) => {
-  const r = REC[o.arg], x = o.imp ? IMPORT : r, ingTxt = r ? r.ing.map((it) => `${num(it.q)} ${it.u ? it.u + " " + ofName(it.n) : it.n}`).join("\n") : x?.ing || "", stTxt = r ? r.st.map((s) => s[0].replace(/\{(\d)\}/g, (m, j) => r.ing[j].n) + (s[1] && !/\d+\s*min/.test(s[0]) ? ` (${s[1]} min)` : "")).join("\n") : x?.st || "";
-  return formPg("recipe", r ? "Modifier la recette" : o.imp ? "Relis la recette" : "Nouvelle recette", (o.imp ? '<p class="note"><b>Lue sur le site.</b> Vérifie surtout ce qui est signalé, puis enregistre.</p>' : "")
-    + fr("Nom", inp("n", x?.n, "Ex. Gratin de chouchou")) + frBox("Type", pills("type", RTYPES, x?.type || "main")) + frBox("Difficulté", pills("diff", DIFF.map((d, i) => [String(i), d]), String(x?.diff ?? 0)))
-    + fr("Préparation", `<span class="ev">${inp("prep", x?.prep || 15, "", 'type="number" min="0"')}<span class="unit">minutes</span></span>`) + fr("Cuisson", `<span class="ev">${inp("cook", x?.cook ?? 30, "", 'type="number" min="0"')}<span class="unit">minutes</span></span>`)
-    + fr("Pour combien", `<span class="ev">${inp("p", x?.p || 4, "", 'type="number" min="1"')}<span class="unit">personnes</span></span>`)
-    + fr("Ingrédients", `<textarea name="ing" rows="7" placeholder="Un par ligne, ex. 3 oignons">${esc(ingTxt)}</textarea>`, o.imp ? '<span class="warn">À vérifier : le site ne donne pas la quantité de gingembre.</span>' : "Un par ligne, avec sa quantité : c'est ce qui permet d'adapter au nombre de personnes. Tu peux coller un texte reçu, puis le découper.")
-    + fr("Étapes", `<textarea name="st" rows="6" placeholder="Une par ligne">${esc(stTxt)}</textarea>`, "Une par ligne. Une durée (« 20 min ») devient un minuteur.")
-    + fr("Source", inp("src", r?.src || (o.imp ? "recettes.example.com" : ""), "Ex. La recette de mamie")), r ? "Enregistrer" : "Ajouter la recette");
+  const r = REC[o.arg], x = r && { ...r, ingTxt: r.ing.map((it) => `${num(it.q)} ${it.u ? it.u + " " + ofName(it.n) : it.n}`).join("\n"), stTxt: r.st.map((s) => s[0].replace(/\{(\d)\}/g, (m, j) => r.ing[j].n) + (s[1] && !/\d+\s*min/.test(s[0]) ? ` (${s[1]} min)` : "")).join("\n") };
+  return formPg("recipe", "Modifier la recette", recFields(x), "Enregistrer");
 } };
-
+const rtab = (t) => { const w = $(".rnw"); if (!w) return; w.dataset.t = t; $$("[data-rtab][role=tab]", w).forEach((b) => b.setAttribute("aria-selected", b.dataset.rtab === String(t))); };
+function fillRecipe(x, said) {
+  const f = $(".rdst form"); if (!f) return; const E = f.elements, set = (k, v) => { E[k].value = v; };
+  set("n", x.n || ""); set("ing", x.ing.join("\n")); set("st", x.st.join("\n")); set("know", x.know.join("\n\n")); if (x.p) set("p", x.p); if (x.src !== undefined) set("src", x.src);
+  if (x.type) f.querySelector(`[name=type][value=${x.type}]`).checked = true;
+  $$(".warn, .err", f).forEach((e) => e.remove()); $$(".bad", f).forEach((e) => e.classList.remove("bad"));
+  const two = x.ing.filter((l) => /\set\s+(?:si tu veux\s+)?(?:\d+|une?)\s+(?:c\.|cuill|g\b|kg|ml|cl|l\b|pincée|sachet|gousse|branche)/i.test(l));
+  if (two.length) E.ing.insertAdjacentHTML("afterend", `<span class="warn">${two.length > 1 ? `${two.length} lignes semblent` : "Une ligne semble"} contenir deux ingrédients : « ${esc(two[0])} ». ${two.length > 1 ? "Coupe-les" : "Coupe-la"} pour bien les envoyer aux courses.</span>`);
+  if (!x.n) { E.n.parentNode.classList.add("bad"); E.n.insertAdjacentHTML("afterend", '<span class="warn">Le texte ne donne pas de nom : écris-le.</span>'); }
+  $("[data-trs]", f).innerHTML = `<p class="note" role="status"><b>${said}</b> ${[plural(x.ing.length, "ingrédient"), plural(x.st.length, "étape"), x.know.length ? `${plural(x.know.length, "info")} dans À savoir` : ""].filter(Boolean).join(", ")}. Vérifie, puis ajoute la recette.</p>`;
+  OV.at(-1).dirty = true; rtab(1); if (dev === "desk") (x.n ? E.ing : E.n).focus({ preventScroll: true });
+}
+function runTranscribe() {
+  const v = $("[data-src]").value.trim(), err = $("[data-srcerr]"); err.hidden = !!v; if (!v) { $("[data-src]").focus(); return; }
+  if (/^https?:\/\/\S+$/.test(v)) { $("[data-trs]").innerHTML = '<p role="status" class="busy"><b>Lecture du site…</b> Quelques secondes.</p>'; rtab(1);
+    setTimeout(() => { if (!$(".rnw")) return; const x = IMPORT; fillRecipe({ ...x, ing: x.ing.split("\n"), st: x.st.split("\n"), know: [] }, "Lue sur le site :"); }, 1400); return; }
+  fillRecipe(transcribe(v), "Transcrite :");
+}
 /* Partager : le texte de la recette, envoyé par le menu de partage du téléphone (WhatsApp, e-mail, SMS) */
 const shareText = (r) => `${r.n} (pour ${plural(r.p, "personne")})\n\nIngrédients\n${r.ing.map((it) => "- " + inline(it, 1)).join("\n")}\n\nÉtapes\n${r.st.map((s, k) => `${k + 1}. ${stepText(s, r.ing, 1)}`).join("\n")}${r.notes.length ? `\n\nNotes\n${r.notes.map(([, t]) => "- " + t).join("\n")}` : ""}`;
 VOLETS.share = { html: (o) => overSheet(side("Partager la recette", `<pre class="shtx">${esc(shareText(REC[o.arg]))}</pre><div class="sv0">${go1('data-say="Menu de partage : WhatsApp, e-mail, SMS…"', "Partager")}${go1('data-say="Texte copié"', "Copier le texte", "o")}</div><p class="hp">Le texte part tel quel : il se lit partout, même sans Easy Home.</p>`, esc(REC[o.arg].n))) };
@@ -165,7 +226,9 @@ Object.assign(ACT, {
   cookgo: () => { const o = OV.at(-1); push("cook", { i: o.i, p: o.p, s: 0, used: new Set() }); }, cook: (v) => { const o = OV.at(-1); o.s += +v; paintOv(); }, cking: () => { const o = OV.at(-1); o.showIng = !o.showIng; paintOv(); },
   cookend: () => { const r = REC[OV.at(-1).i]; OV.pop(); r.made.unshift(TODAY); refresh(); paintOv(); toast("Bon appétit ! Notée comme faite aujourd'hui", () => r.made.shift()); },
   timer: (v) => { const o = OV.at(-1); TMR.push({ id: ++tmid, label: `Étape ${o.s + 1}`, end: Date.now() + v * 60000 }); paintOv(); },
-  imp: () => { OV.pop(); push("recimp"); },
+  rtab: (v) => rtab(+v), ex: (v) => { const t = $("[data-src]"); t.value = EXAMPLES[+v]; $("[data-srcerr]").hidden = true; rtab(0); t.scrollTop = 0; },
+  transcribe: () => { const f = $(".rdst form"), E = f.elements, filled = ["n", "ing", "st", "know"].some((k) => E[k].value.trim());
+    if (filled) ask("Remplacer la recette\u00a0?", "Remplacer", runTranscribe, "Ce que tu as rempli sera remplacé par la nouvelle transcription."); else runTranscribe(); },
   delrec: (i) => ask(`Supprimer « ${REC[i].n} » ?`, "Supprimer", () => { REC.splice(i, 1); popSheet(); toast("Recette supprimée"); }, "Ses notes et les avis du foyer disparaissent aussi.")
 });
 document.addEventListener("input", (e) => { if (!e.target.matches("[data-kq]")) return; KF.q = e.target.value; paint(); const i = $("[data-kq]"); if (i) { i.focus(); i.setSelectionRange(KF.q.length, KF.q.length); } });
@@ -175,11 +238,10 @@ document.addEventListener("change", (e) => {
 });
 const parseIng = (x) => { const m = /^(\d+(?:[.,]\d+)?)?\s*(?:(kg|g|cl|l|c\. à café|c\. à soupe|gousses?|pincées?|sachets?|branches?|bouquets?)(?=\s|$))?\s*(?:de |d')?(.+)$/i.exec(x.replace(/^\?\s*/, "")); if (!m) return null; return I(m[3].trim(), m[1] ? +m[1].replace(",", ".") : 1, m[2] || ""); };
 Object.assign(SUB, {
-  recimp: () => { OV.pop(); push("recbusy"); setTimeout(() => { if (OV.at(-1)?.type !== "recbusy") return; OV.pop(); push("recipe", { imp: true }); }, 1600); },
   recnote: (f) => { const v = f.elements.t.value.trim(); if (!v) return; REC[sheet().i].notes.push(["Toi", v]); refresh(); $("[data-rnote]")?.focus(); },
   recipe: (f, o) => {
     if (!need(f, "n", "Donne un nom à la recette.")) return; const d = new FormData(f), ln = (k) => d.get(k).split("\n").map((x) => x.trim()).filter(Boolean), r = REC[o.arg];
-    const v = { n: d.get("n").trim(), type: d.get("type"), diff: +d.get("diff"), prep: +d.get("prep") || 0, cook: +d.get("cook") || 0, p: +d.get("p") || 4, src: d.get("src") || "Écrite par toi", ing: ln("ing").map(parseIng).filter(Boolean), st: (ln("st").length ? ln("st") : ["À compléter."]).map((s) => { const m = /(\d+)\s*min/.exec(s), t = s.replace(/\s*\(\d+ min\)$/, ""); return m ? [t, +m[1]] : [t]; }) };
+    const v = { n: d.get("n").trim(), type: d.get("type"), diff: +d.get("diff"), prep: +d.get("prep") || 0, cook: +d.get("cook") || 0, p: +d.get("p") || 4, src: d.get("src") || "Écrite par toi", know: d.get("know").trim(), ing: ln("ing").map(parseIng).filter(Boolean), st: (ln("st").length ? ln("st") : ["À compléter."]).map((s) => { const m = /(\d+)\s*min/.exec(s), t = s.replace(/\s*\(\d+ min\)$/, ""); return m ? [t, +m[1]] : [t]; }) };
     if (r) Object.assign(r, v); else REC.push({ by: "Toi", c: ["yellow", "pink", "sky", "green", "lilac"][REC.length % 5], votes: {}, made: [], notes: [], veg: false, ...v });
     pop(); if (sheet()) sheet().miss.clear(); if (OV.at(-1)?.type === "recnew") OV.pop(); refresh(); if (!r) ACT.rec(REC.length - 1); toast("Recette enregistrée");
   }
