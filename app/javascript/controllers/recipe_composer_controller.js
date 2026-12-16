@@ -21,8 +21,12 @@ export default class extends Controller {
     this.tabValue = tab
   }
 
+  // After a transcription, the recipe from its top: what was found and what to check are said there.
   draftTargetConnected(draft) {
-    if (draft.dataset.transcribed === "true") this.tabValue = "recipe"
+    if (draft.dataset.transcribed !== "true") return
+
+    this.tabValue = "recipe"
+    if (window.matchMedia?.("(max-width: 47.99rem)").matches) this.element.scrollIntoView?.({ block: "start" })
   }
 
   // On the submit of the transcription, before Turbo reads its confirmation.

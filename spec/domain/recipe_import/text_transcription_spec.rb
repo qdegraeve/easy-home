@@ -269,6 +269,104 @@ RSpec.describe RecipeImport::TextTranscription do
     end
   end
 
+  context "with short lines separated by blank lines" do
+    it "keeps steps of one line each, without a title" do
+      text = "Tarte\n\n200 g farine\n3 œufs\n\nPréchauffe le four\n\nMélange la farine\n\nEnfourne"
+
+      result = described_class.call(text)
+
+      expect(result.attributes).to include(
+        ingredients: "200 g farine\n3 œufs",
+        steps: "Préchauffe le four\nMélange la farine\nEnfourne",
+        good_to_know: ""
+      )
+    end
+
+    it "keeps them under a steps title too" do
+      result = described_class.call("Tarte\n\nÉtapes\n\nPréchauffe le four\n\nMélange\n\nEnfourne\n\nSers")
+
+      expect(result.attributes[:steps]).to eq("Préchauffe le four\nMélange\nEnfourne\nSers")
+    end
+
+    it "keeps a title that nothing follows in À savoir instead of losing it" do
+      result = described_class.call("Tarte\n\n200 g farine\n\nMélange tout.\n\nAstuces")
+
+      expect(result.attributes).to include(steps: "Mélange tout.", good_to_know: "Astuces")
+    end
+  end
+
+  context "with titles but no blank line, as in a chat" do
+    it "still starts the parts at their titles" do
+      result = described_class.call("Salade\nIngrédients :\n200 g farine\nPréparation :\nMélange")
+
+      expect(result.attributes).to include(name: "Salade", ingredients: "200 g farine", steps: "Mélange")
+    end
+  end
+
+  context "with subtitles of the ingredients before any steps" do
+    it "keeps every part in the ingredients" do
+      text = "Tarte\n\nPour la pâte\n\n200 g farine\n1 œuf\n\nPour la garniture\n\n3 pommes\n\n" \
+        "Étale la pâte.\nAjoute les pommes."
+
+      expect(described_class.call(text).attributes).to include(
+        ingredients: "200 g farine\n1 œuf\n3 pommes",
+        steps: "Étale la pâte.\nAjoute les pommes."
+      )
+    end
+  end
+
+  context "with what is pasted from a chat, a site or an assistant" do
+    it "reads a notes title glued to its lines after the steps" do
+      text = "Crêpes\nIngrédients\n250 g farine\nPréparation\nMélange.\nCuis.\nAstuce\nAjoute du rhum."
+
+      expect(described_class.call(text).attributes).to include(
+        ingredients: "250 g farine",
+        steps: "Mélange.\nCuis.",
+        good_to_know: "Astuce :\nAjoute du rhum."
+      )
+    end
+
+    it "drops the lines that only say « Étape 1 »" do
+      text = "Crêpes\n\nIngrédients\n\n250 g farine\n\nPréparation\n\nÉtape 1\n\nMélange la farine.\n\nÉtape 2\n\nCuis."
+
+      expect(described_class.call(text).attributes[:steps]).to eq("Mélange la farine.\nCuis.")
+    end
+
+    it "keeps an introduction that starts like a quantity out of the ingredients" do
+      result = described_class.call("Crêpes\n\nUn classique facile.\n\n250 g farine\n3 œufs\n\nMélange tout.")
+
+      expect(result.attributes).to include(ingredients: "250 g farine\n3 œufs", good_to_know: "Un classique facile.")
+    end
+
+    it "keeps the number of people and the subtitles out of the ingredients" do
+      text = "Crêpes\n\nIngrédients\nPour 6 personnes\nPour la pâte :\n250 g farine\n\nÉtapes\nMélange."
+
+      expect(described_class.call(text).attributes).to include(ingredients: "250 g farine", servings: 6)
+    end
+
+    it "reads titles and labels with a non-breaking space before the colon" do
+      result = described_class.call("Crêpes\n\nPréparation\u00a0:\nMélange.\n\nAstuce\u00a0: du rhum.")
+
+      expect(result.attributes).to include(steps: "Mélange.", good_to_know: "Astuce : du rhum.")
+    end
+
+    it "ignores the emoji in front of titles and lines" do
+      text = "Crêpes\n\n🥣 Ingrédients\n✅ 250 g farine\n✅ 3 œufs\n\n👩‍🍳 Préparation\n1. Mélange."
+
+      expect(described_class.call(text).attributes).to include(ingredients: "250 g farine\n3 œufs", steps: "Mélange.")
+    end
+
+    it "splits the ingredients written on the line of their title" do
+      result = described_class.call("Crêpes\n\nIngrédients : farine, œufs, lait\n\nMélange tout.")
+
+      expect(result.attributes).to include(ingredients: "farine\nœufs\nlait", steps: "Mélange tout.")
+    end
+  end
+
+  it "does not turn a table row of two words around" do
+    expect(described_class.call("| Poivre | sel |").attributes[:ingredients]).to eq("Poivre sel")
+  end
+
   context "with text too long for the model" do
     it "keeps whole lines within the limits and says which ones were cut" do
       long = "#{'a' * 150} #{'b' * 100}."

@@ -5,9 +5,11 @@
 
 <p class="mb-4 hidden md:block"><%= t(".intro") %></p>
 
+<%# Back from "Ajouter la recette" with errors: they are in the recipe, so that tab is the one shown. %>
+<% first_tab = @recipe.errors.any? ? "recipe" : "text" %>
 <div
   data-controller="recipe-composer"
-  data-recipe-composer-tab-value="text"
+  data-recipe-composer-tab-value="<%= first_tab %>"
   data-recipe-composer-confirm-message-value="<%= t(".replace_title") %> <%= t(".replace_body") %>"
   data-recipe-composer-confirm-button-value="<%= t(".replace_button") %>"
 >
@@ -22,7 +24,7 @@
         role="tab"
         id="recipe-tab-<%= tab %>"
         aria-controls="recipe-panel-<%= tab %>"
-        aria-selected="<%= tab == "text" %>"
+        aria-selected="<%= tab == first_tab %>"
         data-recipe-composer-target="tab"
         data-tab="<%= tab %>"
         data-action="recipe-composer#show"
@@ -40,7 +42,8 @@
       aria-labelledby="recipe-tab-text"
       data-recipe-composer-target="panel"
       data-panel="text"
-      class="space-y-3 border-2 border-line bg-sheet p-4 md:sticky md:top-6 md:p-6"
+      class="<%= class_names("space-y-3 border-2 border-line bg-sheet p-4 md:sticky md:top-6 md:p-6",
+                             "max-md:hidden": first_tab != "text") %>"
     >
       <h2 class="text-xl font-extrabold max-md:sr-only"><%= t(".source_title") %></h2>
       <%= form_with url: recipe_transcription_path, id: "recipe-transcription", class: "space-y-3",
@@ -78,7 +81,7 @@
       aria-labelledby="recipe-tab-recipe"
       data-recipe-composer-target="panel"
       data-panel="recipe"
-      class="max-md:hidden md:p-6 md:pt-0"
+      class="<%= class_names("md:p-6 md:pt-0", "max-md:hidden": first_tab != "recipe") %>"
     >
       <h2 class="mb-3 text-xl font-extrabold max-md:sr-only"><%= t(".draft_title") %></h2>
       <%= render "recipes/draft", recipe: @recipe %>

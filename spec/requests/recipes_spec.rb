@@ -292,6 +292,9 @@ RSpec.describe "Recipes", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body.at_css("ul[role=alert]").text).to include("doit commencer par http:// ou https://")
       expect(response.parsed_body.at_css("input[name='recipe[name]']")["value"]).to eq("Piège")
+      # On a phone, the tab with the errors is the one shown.
+      expect(response.parsed_body.at_css("#recipe-tab-recipe")["aria-selected"]).to eq("true")
+      expect(response.parsed_body.at_css("#recipe-panel-text")["class"]).to include("max-md:hidden")
       expect(Recipe.count).to eq(0)
 
       recipe = create(:recipe, household:)

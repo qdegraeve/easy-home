@@ -330,7 +330,8 @@ est dans le formulaire de modification, après confirmation (§ 9).
   échec est affichée dans `#recipe-transcription-error`, sous le texte. Un flux Turbo est rendu quel que soit le
   statut : 200 pour une recette lue, 422 et 429 pour un échec. Le texte de gauche n'est pas touché, donc il reste.
   Rien n'est enregistré : « Ajouter la recette » est le formulaire de création habituel (`POST /recettes`) ; si
-  celui-ci échoue (validation), la page est rendue de nouveau, **sans le texte de gauche**, qui n'a jamais été envoyé.
+  celui-ci échoue (validation), la page est rendue de nouveau, **sans le texte de gauche**, qui n'a jamais été envoyé,
+  et sur l'onglet Recette, où sont les erreurs. Après une transcription, le téléphone remonte en haut de la recette.
 - **Stimulus** : `recipe-composer` gère les onglets du téléphone (la classe `max-md:hidden` du volet non choisi),
   ouvre l'onglet Recette quand le volet droit remplacé est marqué `data-transcribed`, et pose
   `data-turbo-confirm` sur le formulaire de transcription au moment de l'envoi, seulement si un champ est rempli
@@ -342,6 +343,15 @@ est dans le formulaire de modification, après confirmation (§ 9).
   ne sont lues qu'avec leur unité (« pour 2 oignons » n'est pas « 2 personnes »), un sous-titre « Pour la pâte » reste
   dans les ingrédients, une ligne « Label : texte » courte n'est pas prise pour un titre, un bloc qui commence par une
   quantité est pris pour des ingrédients, une parenthèse « (pour 4 personnes) » n'est pas gardée dans À savoir.
+- **Règles ajoutées après relecture**, pour les textes de messageries, de sites et d'assistants :
+  - un titre connu (Ingrédients, Préparation, Astuce…) ouvre sa partie même sans ligne vide avant lui ;
+  - une ligne courte seule n'est un titre d'À savoir que si plusieurs lignes la suivent, ou une phrase après les
+    ingrédients : des étapes d'une ligne séparées par des lignes vides restent des étapes ; un titre que rien ne suit
+    finit dans À savoir, jamais perdu ;
+  - « Étape 1 » seul est retiré ; « Pour 6 personnes » et « Pour la pâte : » ne sont pas des ingrédients ;
+  - une phrase qui commence comme une quantité (« Un classique facile. ») n'est pas un ingrédient ;
+  - les emoji en tête de ligne et l'espace insécable avant « : » sont ignorés ; « Ingrédients : farine, œufs » donne
+    une ligne par ingrédient.
 
 ## 8. Partager
 
