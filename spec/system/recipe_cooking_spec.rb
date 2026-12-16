@@ -36,8 +36,8 @@ RSpec.describe "Recipe cooking mode", type: :system do
     # The three buttons of a phone fit in its width (the browser of the suite is 390 px wide).
     overflowing = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("nav button")]
-        .filter((button) => button.scrollWidth > button.clientWidth || button.getBoundingClientRect().right > innerWidth)
-        .map((button) => button.textContent.trim())
+        .filter((b) => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > innerWidth)
+        .map((b) => b.textContent.trim())
     JS
     expect(overflowing).to eq([])
 

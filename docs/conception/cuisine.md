@@ -175,8 +175,9 @@ décoche, remplace sa quantité et son nom. Ce n'est pas ce qu'on veut depuis un
 ## 6. Le mode cuisine
 
 Une page plein écran, sans volet : `Étape 2 sur 4` en titre de l'étape, l'étape en très grand, « Ensuite : … »,
-Précédente et Suivante, **Terminé** à la dernière (qui note « faite aujourd'hui »). Les ingrédients à cocher au fur et à mesure : à gauche sur
-l'ordinateur, derrière un bouton sur le téléphone, pour le nombre de personnes choisi sur la fiche.
+Précédente et Suivante, **Terminé** à la dernière (qui note « faite aujourd'hui »). Les ingrédients à cocher au fur
+et à mesure : à gauche sur l'ordinateur, derrière un bouton sur le téléphone, pour le nombre de personnes choisi sur
+la fiche.
 
 - **Écran allumé** : l'API Screen Wake Lock du navigateur (Chrome, Safari 16.4+, Firefox 126+), demandée à
   l'ouverture et redemandée au retour sur l'onglet. Dans l'app Android, si le WebView ne la fournit pas, un petit
