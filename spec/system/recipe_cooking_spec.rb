@@ -33,6 +33,13 @@ RSpec.describe "Recipe cooking mode", type: :system do
     expect(page).to have_no_css("nav[data-rail]")
     expect(page).to have_button("Précédente", disabled: true)
     expect(page).to have_no_button("Terminé")
+    # The three buttons of a phone fit in its width (the browser of the suite is 390 px wide).
+    overflowing = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("nav button")]
+        .filter((button) => button.scrollWidth > button.clientWidth || button.getBoundingClientRect().right > innerWidth)
+        .map((button) => button.textContent.trim())
+    JS
+    expect(overflowing).to eq([])
 
     click_on "Ingrédients"
     within("aside") do
