@@ -56,6 +56,9 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(rows(page, "day-done").map { |row| row[/\A\S+/] }).to contain_exactly("Basilic", "Ficus")
       expect(rows(page, "day-not-done")).to eq([ "Sortir la poubelle grise Non fait, prévu le jeu 3 déc." ])
       expect(page.css("section[aria-labelledby=day-done] button[aria-label^='Annuler']").size).to eq(2)
+      expect(page.css("section[aria-labelledby=day-done] li a").map { |link| link["href"] })
+        .to contain_exactly(*plants.map { |plant| plant_path(plant) })
+      expect(page.at_css("section[aria-labelledby=day-not-done] li a")["href"]).to eq(task_path(bins))
       expect(page.text).not_to include("Voir tout l'historique") # a day is its own history
     end
 
@@ -206,6 +209,8 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(page.at_css("button[aria-label=Fermer]")).to be_present
       expect(page.at_css("a[href='#{agenda_path}']")).to be_nil
       expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_month_path(month: "2026-12"))
+      # Its "Fait" menus apart from those of the same rows on the page behind (home: late).
+      expect(page.css("[popover]").map { |menu| menu["id"] }).to eq([ "modal_late_waterings_done_menu" ])
     end
 
     it "is a page of its own without the frame, the way back instead of the close button" do

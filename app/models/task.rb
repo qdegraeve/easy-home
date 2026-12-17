@@ -125,6 +125,24 @@ class Task < ApplicationRecord
     Tolerance.after_miss(importance:, recurrence:)
   end
 
+  # Done on its day or the evening before, never earlier (the bins that must not be missed: a collection is not done
+  # in advance); a miss moves it to the next date of its rule (Tolerance.after_miss), and can still be caught up
+  # (#catchable?).
+  def done_on_its_day?
+    after_miss == :advance
+  end
+
+  # The last done, missed or postponed occurrence, the one the next due date comes from (Tasks::Reschedule).
+  def last_closed_occurrence
+    occurrences.where(status: %i[done missed postponed]).order(completed_at: :desc, id: :desc).first
+  end
+
+  # A miss noted done afterwards ("I did it, but forgot to say so"): a task done on its day whose miss is still its
+  # last passage (Tasks::Complete). A reopened miss needs no catching up: its occurrence is still open.
+  def catchable?(occurrence)
+    occurrence.missed? && active? && done_on_its_day? && last_closed_occurrence == occurrence
+  end
+
   private
 
   def subject_must_belong_to_household

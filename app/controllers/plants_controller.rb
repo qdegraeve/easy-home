@@ -16,6 +16,7 @@ class PlantsController < ApplicationController
     # The locations by name, "Sans emplacement" last.
     @plants_by_location = plants_by_location.sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
     @archived_plants = plants.archived
+    TaskOccurrence.preload_last_closed_at(@plants.filter_map { |plant| plant.watering_task&.pending_occurrence })
   end
 
   TABS = [ "care", "photos", "comments", "history" ].freeze
@@ -33,6 +34,7 @@ class PlantsController < ApplicationController
       .limit(10)
     @other_tasks = @plant.tasks.active.where.not(id: @watering_task)
       .includes(:pending_occurrence).select(&:pending_occurrence).sort_by { |task| task.pending_occurrence.due_at }
+    TaskOccurrence.preload_last_closed_at(@other_tasks.map(&:pending_occurrence))
     @on_demand_tasks = @plant.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
     occurrences = TaskOccurrence.done.where(task: @plant.tasks)

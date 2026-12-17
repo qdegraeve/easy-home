@@ -35,8 +35,11 @@
           <% occurrence = plant.watering_task&.pending_occurrence %>
           <% if occurrence&.due_by? && can_do_tasks?(plant.household_id) %>
             <% row.with_action do %>
-              <%= render CompleteButtonComponent.new(url: task_occurrence_completion_path(occurrence),
-                                                     label: t("task_row_component.done_watering", name: plant.name)) %>
+              <%= render CompleteButtonComponent.new(
+                url: task_occurrence_completion_path(occurrence),
+                label: t("task_row_component.done_watering", name: plant.name),
+                menu: occurrence_done_menu(occurrence, place: :row)
+              ) %>
             <% end %>
           <% end %>
         <% end %>

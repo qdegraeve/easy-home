@@ -1,0 +1,18 @@
+<button type="button" popovertarget="<%= id %>" style="anchor-name: <%= anchor %>"
+        aria-label="<%= t(".open", what:) %>" title="<%= t(".open", what:) %>"
+        class="grid h-12 w-8 shrink-0 place-items-center rounded-full hover:bg-current/10 active:opacity-80">
+  <%= helpers.icon(:chevron_down, size: 20) %>
+</button>
+<div popover id="<%= id %>" style="position-anchor: <%= anchor %>" data-controller="done-menu"
+     class="done-menu min-w-48 border-[3px] border-line bg-paper py-1 text-base text-ink">
+  <% if yesterday? %>
+    <%= button_to url, params: yesterday_params, class: item_class,
+          aria: { label: t(".yesterday_label", what:) } do %>
+      <%= helpers.icon(:check, size: 20) %><%= t(".yesterday") %>
+    <% end %>
+  <% end %>
+  <%= link_to other_day_url, data: { **helpers.modal_link_data, action: "done-menu#hide" }, class: item_class,
+        aria: { label: t(".other_day_label", what:) } do %>
+    <%= helpers.icon(:calendar_days, size: 20) %><%= t(".other_day") %>
+  <% end %>
+</div>

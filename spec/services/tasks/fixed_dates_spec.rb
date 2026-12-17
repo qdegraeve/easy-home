@@ -117,7 +117,7 @@ RSpec.describe "Fixed dates", type: :model do
     expect(due_on(task)).to eq(Date.new(2026, 12, 17))
   end
 
-  it "refuses a stale tap after a miss moved the task to the next collection, doing nothing" do
+  it "refuses a stale tap after a miss moved the task to the next collection: the day it was done is asked" do
     task = bins
     missed = task.pending_occurrence
 
@@ -126,9 +126,9 @@ RSpec.describe "Fixed dates", type: :model do
       Tasks::Complete.new.call(occurrence: missed, user:)
     end
 
-    expect(result.failure.first).to eq(:missed)
+    expect(result.failure.first).to eq(:day_to_give)
+    expect(missed.reload).to be_missed
     expect(due_on(task)).to eq(Date.new(2026, 12, 15))
-    expect(task.occurrences.done).to be_empty
   end
 
   it "misses a postponed collection forgotten the next day, then opens the next one" do
@@ -172,6 +172,88 @@ RSpec.describe "Fixed dates", type: :model do
     mark_missed(at: "2026-12-05 10:00")
     expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 12, 1))
     expect(task.reload.pending_occurrence).to have_attributes(reopened_after_miss: true)
+  end
+
+  describe "done another day" do
+    # The grey bin on Wednesday and Sunday, from Wednesday December 9th 2026, must not be missed.
+    def grey_bin
+      add(title: "Sortir la poubelle grise", due_on: "2026-12-09", interval: "1", unit: "weeks", critical: true,
+          weekdays: %w[3 7])
+    end
+
+    def complete_on(occurrence, done_on, at:)
+      at(at) { Tasks::Complete.new.call(occurrence: occurrence.reload, user:, done_on: Date.iso8601(done_on)) }
+    end
+
+    it "never does the next collection days before it, but catches up the missed one, keeping the next date" do
+      task = grey_bin
+      missed = task.pending_occurrence
+      mark_missed(at: "2026-12-10 01:05")
+      sunday = task.reload.pending_occurrence
+
+      refused = at("2026-12-10 07:30") { Tasks::Complete.new.call(occurrence: sunday, user:) }
+      expect(refused.failure.first).to eq(:not_yet_due)
+
+      expect(complete_on(missed, "2026-12-10", at: "2026-12-10 07:30")).to be_success
+      expect(missed.reload).to have_attributes(status: "done", completed_by: user,
+                                               completed_at: Time.zone.parse("2026-12-10 07:30"))
+      expect(due_on(task)).to eq(Date.new(2026, 12, 13))
+    end
+
+    it "catches up a miss on a past day, from the evening before it to the day before the next one" do
+      task = grey_bin
+      missed = task.pending_occurrence
+      mark_missed(at: "2026-12-10 01:05")
+
+      expect(complete_on(missed, "2026-12-07", at: "2026-12-13 09:00").failure.first).to eq(:not_yet_due)
+      expect(complete_on(missed, "2026-12-13", at: "2026-12-13 09:00").failure.first).to eq(:after_next)
+      expect(complete_on(missed, "2026-12-14", at: "2026-12-13 09:00").failure.first).to eq(:future_day)
+      expect(complete_on(missed, "2026-12-09", at: "2026-12-13 09:00")).to be_success
+
+      expect(missed.reload.completed_at).to eq(Time.zone.parse("2026-12-09 12:00"))
+      expect(due_on(task)).to eq(Date.new(2026, 12, 13))
+    end
+
+    it "refuses a day on or before a postponement, but not today, done after it" do
+      task = grey_bin
+      at("2026-12-09 08:00") { Tasks::Postpone.new.call(occurrence: task.pending_occurrence, user:) }
+
+      postponed = complete_on(task.reload.pending_occurrence, "2026-12-09", at: "2026-12-10 09:00")
+      expect(postponed.failure.first).to eq(:before_last_postponed)
+
+      travel_to(Time.zone.parse("2026-12-09 19:00"))
+      expect(Tasks::Complete.new.call(occurrence: task.reload.pending_occurrence, user:)).to be_success
+    end
+
+    it "no longer catches up a miss once the next collection is closed too" do
+      task = grey_bin
+      missed = task.pending_occurrence
+      mark_missed(at: "2026-12-10 01:05")
+      mark_missed(at: "2026-12-14 01:05")
+
+      expect(complete_on(missed, "2026-12-10", at: "2026-12-14 09:00").failure.first).to eq(:missed)
+    end
+
+    it "turns the miss of a reopened flexible task done before it was noted into its completion" do
+      task = add(title: "Vérifier la trousse", due_on: "2026-11-25", interval: "1", unit: "years")
+      mark_missed(at: "2026-11-29 01:00") # 3 days of tolerance
+
+      result = complete_on(task.reload.pending_occurrence, "2026-11-27", at: "2026-12-10 09:00")
+
+      expect(result.value!).to have_attributes(status: "done", due_at: Time.zone.parse("2026-11-25 00:00"),
+                                               completed_at: Time.zone.parse("2026-11-27 12:00"))
+      expect(task.occurrences.group(:status).count).to eq("done" => 1, "pending" => 1)
+      expect(due_on(task)).to eq(Date.new(2027, 11, 25))
+    end
+
+    it "keeps the miss of a reopened task done after it was noted" do
+      task = add(title: "Vérifier la trousse", due_on: "2026-11-25", interval: "1", unit: "years")
+      mark_missed(at: "2026-11-29 01:00")
+
+      complete_on(task.reload.pending_occurrence, "2026-11-29", at: "2026-12-10 09:00")
+
+      expect(task.occurrences.group(:status).count).to eq("missed" => 1, "done" => 1, "pending" => 1)
+    end
   end
 
   describe "on some days of the week" do

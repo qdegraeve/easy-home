@@ -26,16 +26,19 @@
     <% if can_do || details %>
       <div class="relative z-10 flex flex-wrap items-center gap-x-4">
         <% if can_do %>
-          <%= render Ui::ButtonComponent.new(
-            variant: :on_ink,
-            href: done_url,
-            method: :post,
-            params: done_params,
-            aria: { label: t(".done_label", title:) },
-            form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
-          ) do %>
-            <%= t(".done") %>
-          <% end %>
+          <div class="flex items-center">
+            <%= render Ui::ButtonComponent.new(
+              variant: :on_ink,
+              href: done_url,
+              method: :post,
+              params: done_params,
+              aria: { label: t(".done_label", title:) },
+              form: { data: { action: "turbo:before-fetch-request->stamp#hold turbo:submit-end->stamp#settle" } }
+            ) do %>
+              <%= t(".done") %>
+            <% end %>
+            <%= render done_menu %>
+          </div>
         <% end %>
         <% if details %>
           <% if can_do && item.occurrences.one? %>

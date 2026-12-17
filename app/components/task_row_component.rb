@@ -1,8 +1,9 @@
 # One open task in a list (UX review, "Ligne de tâche"): domain mark, what to do, when it is due, and a round "done"
 # button of 44 px, empty until pressed (an action, not a state). Once done today, the button gives way to a calm
-# "done today" label. With postpone, a due or late task also offers a "Reporter" pill (Tasks::Postpone), rather than
-# staying late. A read-only guest gets neither (ADR 0024). tile: false in the sheet of its plant or equipment, whose
-# tile it would repeat.
+# "done today" label; a task done on its day has none before the evening before (TaskOccurrence#completable?). With
+# postpone, a due or late task also offers a "Reporter" pill (Tasks::Postpone), rather than staying late. A
+# read-only guest gets neither (ADR 0024). tile: false in the sheet of its plant or equipment, whose tile it would
+# repeat.
 #
 #   render TaskRowComponent.new(occurrence:, title: "Citronnier", href: plant_path(plant), detail: "Arrosage")
 #   => Citronnier / Arrosage · demain

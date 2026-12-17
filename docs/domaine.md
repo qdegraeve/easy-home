@@ -308,7 +308,7 @@ Après un oubli, la règle dépend du rythme et de l'importance (`Tolerance.afte
 |---|---|---|
 | Une fois | terminée | jamais manquée |
 | Après la dernière fois | rouverte (même échéance) | rouverte |
-| À jour fixe | manquée, puis la date suivante de la règle (une collecte ne se rattrape pas) | manquée une fois, rouverte ; une fois faite, la suivante revient sur la règle |
+| À jour fixe | manquée, puis la date suivante de la règle (une collecte ne se refait pas ; « Je l'ai fait » la note faite tant que la suivante n'est pas passée) | manquée une fois, rouverte ; une fois faite, la suivante revient sur la règle |
 | Quand il le faut | jamais manquée | jamais manquée |
 
 L'usage (cycles, kilomètres) est hors v1 (`docs/conception/equipements-et-taches.md`).

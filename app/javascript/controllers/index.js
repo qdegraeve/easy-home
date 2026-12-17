@@ -46,6 +46,9 @@ application.register("contact-search", ContactSearchController)
 import CookingController from "./cooking_controller"
 application.register("cooking", CookingController)
 
+import DoneMenuController from "./done_menu_controller"
+application.register("done-menu", DoneMenuController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
 

@@ -59,7 +59,60 @@ module TasksHelper
     { t("tasks.new.house_group") => house, **groups }.reject { |_, choices| choices.empty? }
   end
 
+  # What a "Fait" of another day is about: "Tailler · Citronnier", "Arrosage · Basilic", "Sortir la poubelle jaune".
+  def done_menu_what(task)
+    return t("tasks.done_menu.what_watering", name: task.subject.name) if task.watering? && task.subject
+
+    task.subject ? t("tasks.done_menu.what_task", title: task.title, name: task.subject.name) : task.title
+  end
+
+  # The menu beside the "Fait" of an open occurrence (DoneMenuComponent). place: where it is on the page ("row",
+  # "poster"), the same occurrence being shown twice on the home page. params: what "Fait hier" carries besides (from
+  # the sheet).
+  def occurrence_done_menu(occurrence, place:, params: {})
+    DoneMenuComponent.new(
+      id: done_menu_id(dom_id(occurrence, place)),
+      what: done_menu_what(occurrence.task),
+      days: occurrence.done_on_days,
+      url: task_occurrence_completion_path(occurrence),
+      other_day_url: new_task_occurrence_completion_path(occurrence, **params),
+      params:
+    )
+  end
+
+  # The menu of a task done when needed: any day of the last year it was not done yet; "Fait hier" unless done then.
+  def on_demand_done_menu(task, last_done_at:, place:, params: {})
+    today = Time.zone.today
+    DoneMenuComponent.new(
+      id: done_menu_id(dom_id(task, place)),
+      what: done_menu_what(task),
+      days: (today - Tasks::Complete::MAX_DAYS_AGO)..today,
+      url: task_completion_path(task),
+      other_day_url: new_task_completion_path(task, **params),
+      params:,
+      yesterday: last_done_at&.in_time_zone&.to_date != Time.zone.yesterday
+    )
+  end
+
+  # The menu of the waterings of a line ("Arroser tout"), back to the page of the line (return_to).
+  def waterings_done_menu(occurrences, place:, return_to:)
+    params = { occurrence_ids: occurrences.map(&:id), return_to: }
+    DoneMenuComponent.new(
+      id: done_menu_id("#{place}_waterings"),
+      what: t("tasks.done_menu.waterings", count: occurrences.size),
+      days: TaskOccurrence.done_on_days_of(occurrences),
+      url: task_occurrences_batch_completion_path,
+      other_day_url: new_task_occurrences_batch_completion_path(**params),
+      params:
+    )
+  end
+
   private
+
+  # The id of a "Fait" menu: in the dialog (a frame request), apart from the same rows on the page behind it.
+  def done_menu_id(key)
+    [ ("modal" if turbo_frame_request?), key, "done_menu" ].compact.join("_")
+  end
 
   # "lundi, mercredi et samedi", from ISO weekdays (Monday = 1; day_names starts on Sunday).
   def weekday_names(weekdays)

@@ -1,0 +1,12 @@
+<%# "Un autre jour" (the menu of "Fait"): the day it was done, in the dialog over the page; back where it was opened
+    (the sheet: from=sheet). %>
+<%= modal_frame do %>
+  <div class="mx-auto max-w-2xl space-y-4 md:mx-0">
+    <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
+    <% page_banner(t(".title")) unless turbo_frame_request? %>
+    <p class="text-lg font-extrabold"><%= done_menu_what(@occurrence.task) %></p>
+    <%= render "tasks/done_on", url: task_occurrence_completion_path(@occurrence), days: @days,
+                                value: Time.zone.yesterday, submit: t(".submit"), field_id: "done_on_other_day",
+                                hidden: { from: params[:from].presence }.compact %>
+  </div>
+<% end %>

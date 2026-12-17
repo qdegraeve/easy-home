@@ -1,10 +1,19 @@
 module TaskOccurrences
   class CompletionsController < ApplicationController
     include TaskSheetReturn
+    include DoneOnParam
+
+    # "Un autre jour" (the menu of "Fait"): the day it was done, in the dialog over the page.
+    def new
+      @occurrence = find_occurrence
+      @days = @occurrence.done_on_days
+    end
 
     def create
       occurrence = find_occurrence
-      result = Tasks::Complete.new.call(occurrence:, user: Current.user)
+      return redirect_after_occurrence_change(occurrence.task, t(".invalid_day")) if invalid_done_on?
+
+      result = Tasks::Complete.new.call(occurrence:, user: Current.user, done_on:)
 
       notice = if result.success?
         flash[:undo_ids] = [ result.value!.id ] # the occurrence done, maybe the reopened one (Tasks::Complete)

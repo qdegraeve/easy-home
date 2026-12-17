@@ -33,6 +33,18 @@ RSpec.describe Tasks::RecordDone do
     expect(described_class.new.call(task: dated, user:).failure.first).to eq(:not_on_demand)
   end
 
+  it "records it another day of the last year it was not done, at noon, never in the future" do
+    done = described_class.new.call(task: salt, user:, done_on: Date.new(2026, 11, 14)).value!
+
+    expect(done).to have_attributes(due_at: Time.zone.parse("2026-11-14 00:00"),
+                                    completed_at: Time.zone.parse("2026-11-14 12:00"))
+    { Date.new(2026, 11, 14) => :already_done_that_day, Date.new(2026, 11, 17) => :future_day,
+      Date.new(2025, 11, 15) => :too_old }.each do |done_on, failure|
+      expect(described_class.new.call(task: salt, user:, done_on:).failure.first).to eq(failure)
+    end
+    expect(described_class.new.call(task: salt, user:).value!.completed_at).to eq(Time.current)
+  end
+
   it "is undone from the journal without opening any due date" do
     done = described_class.new.call(task: salt, user:).value!
 

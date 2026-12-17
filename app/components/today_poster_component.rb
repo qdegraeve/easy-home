@@ -51,6 +51,13 @@ class TodayPosterComponent < ApplicationComponent
     { occurrence_ids: item.occurrences.map(&:id), return_to: helpers.request.fullpath }
   end
 
+  # "Fait hier", "Un autre jour…" beside "C'est fait" (DoneMenuComponent).
+  def done_menu
+    return helpers.occurrence_done_menu(item.occurrence, place: :poster) if item.occurrences.one?
+
+    helpers.waterings_done_menu(item.occurrences, place: "poster_#{item.key}", return_to: helpers.request.fullpath)
+  end
+
   def details_url
     return helpers.today_watering_path(ids: item.occurrences.map(&:id)) if item.occurrences.many?
 

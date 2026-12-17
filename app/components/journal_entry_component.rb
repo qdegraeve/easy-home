@@ -1,8 +1,9 @@
 # One line of the journal (UX review, "qui a fait quoi"): what changes from a line to the next first (the plant
 # watered, the task done), then what happened, who did it and when. A completion can be undone from here; a postponed
-# or missed occurrence is a discreet line, nothing to undo. Used by the journal and by the agenda (today, yesterday),
-# where the avatar of who did it comes before (UX review v3, "on y voit les gens"). tile: false in the sheet of an
-# equipment, whose tile it would repeat.
+# or missed occurrence is a discreet line, nothing to undo, but a miss still to catch up can be noted done (Je l'ai
+# fait). The line leads to the task sheet (the plant for a watering). Used by the journal and by the agenda (today,
+# yesterday), where the avatar of who did it comes before (UX review v3, "on y voit les gens"). tile: false in the sheet
+# of an equipment, whose tile it would repeat.
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
@@ -19,10 +20,21 @@ class JournalEntryComponent < ApplicationComponent
 
   attr_reader :entry, :task, :user, :tile
 
+  # The line leads where its open rows lead (TaskListComponent): the plant for a watering, else the task sheet. Its
+  # entries come from policy_scope: a guest only sees those of the tasks opened to them, whose sheet they may open.
+  def href
+    task.watering? && task.subject ? helpers.polymorphic_path(task.subject) : helpers.task_path(task)
+  end
+
   # The person who did it, a member still there.
   # "Annuler" a completion: not for a read-only guest (ADR 0024).
   def cancel?
     entry.done? && helpers.can_do_tasks?(task.household_id)
+  end
+
+  # "Je l'ai fait" on a miss still to catch up (Task#catchable?): done on its day, the bins taken out but not noted.
+  def catch_up?
+    entry.missed? && helpers.can_do_tasks?(task.household_id) && task.catchable?(entry)
   end
 
   def avatar_of

@@ -1,0 +1,15 @@
+<%# "Un autre jour" (the menu of "Arroser tout"): the day the plants of a line were watered, in the dialog over the
+    page, then back to it (return_to). %>
+<%= modal_frame do %>
+  <div class="mx-auto max-w-2xl space-y-4 md:mx-0">
+    <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
+    <% page_banner(t(".title")) unless turbo_frame_request? %>
+    <p class="text-lg font-extrabold">
+      <%= names_sentence(@occurrences.map { |occurrence| occurrence.task.subject&.name || occurrence.task.title }) %>
+    </p>
+    <%= render "tasks/done_on", url: task_occurrences_batch_completion_path, days: @days, value: Time.zone.yesterday,
+                                submit: t("task_occurrences.completions.new.submit"), field_id: "done_on_other_day",
+                                hidden: { occurrence_ids: @occurrences.map(&:id),
+                                          return_to: safe_return_path(params[:return_to]) }.compact %>
+  </div>
+<% end %>

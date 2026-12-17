@@ -1,12 +1,23 @@
 module TaskOccurrences
-  # Several occurrences at once: a watering line ("Arroser · 4") and the "Annuler" of a toast. Back to the page of the
-  # line (return_to: the week, a day, what is late), else the agenda.
+  # Several occurrences at once: a watering line ("Arroser · 4"), maybe another day, and the "Annuler" of a toast. Back
+  # to the page of the line (return_to: the week, a day, what is late), else the agenda.
   class BatchCompletionsController < ApplicationController
+    include DoneOnParam
+
+    # "Un autre jour" (the menu of "Arroser tout"): the day they were done, in the dialog over the page.
+    def new
+      @occurrences = find_occurrences
+      return redirect_to(back_path, notice: t(".none_selected"), status: :see_other) if @occurrences.empty?
+
+      @days = TaskOccurrence.done_on_days_of(@occurrences)
+    end
+
     def create
       occurrences = find_occurrences
       return redirect_to(today_watering_path, notice: t(".none_selected"), status: :see_other) if occurrences.empty?
+      return redirect_to(back_path, notice: t(".invalid_day"), status: :see_other) if invalid_done_on?
 
-      result = Tasks::CompleteMany.new.call(occurrences:, user: Current.user)
+      result = Tasks::CompleteMany.new.call(occurrences:, user: Current.user, done_on:)
 
       if result.success?
         done = result.value!

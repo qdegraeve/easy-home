@@ -50,6 +50,33 @@ RSpec.describe "Task importance", type: :system do
     expect(page).to have_content("Traitement : manquée")
   end
 
+  it "catches up a missed collection noted the next morning, leaving the next one to its day" do
+    user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+    bins = Tasks::Add.new.call(household: user.households.first,
+                               params: { title: "Sortir la poubelle grise", recurrence_type: "fixed",
+                                         due_on: "2026-11-18", interval: "1", unit: "weeks", weekdays: %w[3 7],
+                                         critical: "1" }).value!
+    travel_to(Time.zone.parse("2026-11-19 01:05"))
+    Tasks::MarkMissed.new.call
+    travel_to(Time.zone.parse("2026-11-19 07:30"))
+
+    visit root_path
+    fill_in "Ton adresse e-mail", with: "quentin@example.com"
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    visit task_path(bins)
+    expect(page).to have_content("Ratée le mer 18 nov.")
+    expect(page).to have_no_button("Marquer comme fait : Sortir la poubelle grise") # Sunday's, not before Saturday
+
+    fill_in "Fait le", with: Date.new(2026, 11, 18)
+    click_on "Je l'ai fait"
+
+    expect(page).to have_content("Sortir la poubelle grise noté.")
+    expect(page).to have_no_content("Ratée le")
+    expect(page).to have_content("Prochaine fois : dans 3 j") # Sunday the 22nd, unchanged
+    expect(bins.occurrences.done.sole.completed_at).to eq(Time.zone.parse("2026-11-18 12:00"))
+  end
+
   it "postpones a task of the day to tomorrow, with a discreet trace in the journal" do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     create(:plant, :watered, household: user.households.first, name: "Citronnier", interval_days: 7,

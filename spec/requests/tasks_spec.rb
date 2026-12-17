@@ -231,6 +231,82 @@ RSpec.describe "Tasks", type: :request do
       expect(how.text.squish).to include("Pas encore de « Comment faire ». Écrire comment faire")
     end
 
+    it "notes a task done another day from its sheet: the next date comes from that day" do
+      task = Tasks::Add.new.call(household:, params: { title: "Aérer", recurrence_type: "sliding", due_on: "2026-11-16",
+                                                       interval: "7", unit: "days" }).value!
+      sign_in(user)
+
+      get task_path(task)
+      other_day = response.parsed_body.at_css("section[aria-labelledby=task-when] [popover] a")
+      expect(other_day["href"]).to eq(new_task_occurrence_completion_path(task.pending_occurrence, from: "sheet"))
+
+      get other_day["href"], headers: { "Turbo-Frame" => "modal" }
+      form = response.parsed_body.at_css("turbo-frame#modal form")
+      day = form.at_css("input[name=done_on]")
+      expect([ day["max"], day["value"], form.at_css("input[name=from]")["value"] ])
+        .to eq([ "2026-11-16", "2026-11-15", "sheet" ])
+
+      post task_occurrence_completion_path(task.pending_occurrence), params: { from: "sheet", done_on: "2026-11-14" }
+
+      expect(flash[:notice]).to eq("Aérer noté.")
+      expect(task.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 11, 21))
+    end
+
+    it "says why a day is refused, writing nothing" do
+      task = Tasks::Add.new.call(household:, params: { title: "Aérer", due_on: "2026-11-16" }).value!
+      sign_in(user)
+
+      { "hier" => "Ce jour n'est pas une date.", "2026-11-17" => "Ce jour n'est pas encore arrivé." }
+        .each do |done_on, notice|
+        post task_occurrence_completion_path(task.pending_occurrence), params: { from: "sheet", done_on: }
+
+        expect(flash[:notice]).to eq(notice)
+      end
+      expect(task.occurrences.done).to be_empty
+    end
+
+    it "catches up a missed bin from its sheet, whose next collection has no Fait before the evening before" do
+      task = Tasks::Add.new.call(household:, params: { title: "Sortir la poubelle grise", recurrence_type: "fixed",
+                                                       due_on: "2026-11-18", interval: "1", unit: "weeks",
+                                                       weekdays: %w[3 7], critical: "1" }).value!
+      missed = task.pending_occurrence
+      travel_to(Time.zone.parse("2026-11-19 01:05"))
+      Tasks::MarkMissed.new.call
+      travel_to(Time.zone.parse("2026-11-19 07:30"))
+      sign_in(user)
+
+      get house_tasks_path
+      expect(response.body).not_to include("Marquer comme fait : Sortir la poubelle grise")
+      get task_path(task)
+      expect(response.parsed_body.at_css("#task-catch-up").text.squish).to include("Ratée le mer 18 nov.")
+      expect(response.parsed_body.at_css("#task-catch-up input[name=done_on]")["max"]).to eq("2026-11-19")
+      expect(response.body).not_to include("Marquer comme fait : Sortir la poubelle grise")
+
+      post task_occurrence_completion_path(missed), params: { from: "sheet", done_on: "2026-11-19" }
+
+      expect(missed.reload).to be_done
+      follow_redirect!
+      expect(response.parsed_body.at_css("#task-catch-up")).to be_nil
+      expect(task.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 11, 22))
+    end
+
+    it "catches up a missed bin from its day in the agenda" do
+      task = Tasks::Add.new.call(household:, params: { title: "Sortir la poubelle grise", recurrence_type: "fixed",
+                                                       due_on: "2026-11-18", interval: "1", unit: "weeks",
+                                                       weekdays: %w[3 7], critical: "1" }).value!
+      missed = task.pending_occurrence
+      travel_to(Time.zone.parse("2026-11-19 07:30"))
+      Tasks::MarkMissed.new.call
+      sign_in(user)
+
+      get agenda_day_path("2026-11-18")
+      labels = response.parsed_body.css("main form button").map { |button| button["aria-label"] }.compact
+      expect(labels).to eq([ "Je l'ai fait le mer 18 nov. : Sortir la poubelle grise" ])
+      post task_occurrence_completion_path(missed), params: { done_on: "2026-11-18" }
+
+      expect(missed.reload).to have_attributes(status: "done", completed_at: Time.zone.parse("2026-11-18 12:00"))
+    end
+
     it "does the task from the sheet and shows it done, in a browser" do
       task = Tasks::Add.new.call(household:, params: { title: "Aérer", recurrence_type: "sliding", due_on: "2026-11-16",
                                                        interval: "7", unit: "days" }).value!

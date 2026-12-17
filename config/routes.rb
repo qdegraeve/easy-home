@@ -131,17 +131,17 @@ Rails.application.routes.draw do
   resources :tasks, only: [ :new, :create, :show, :edit, :update, :destroy ] do
     resources :photos, only: [ :create, :show, :edit, :update, :destroy ]
     # "Fait" on a task done when needed (no open occurrence).
-    resource :completion, only: :create, module: :tasks
+    resource :completion, only: [ :new, :create ], module: :tasks
     # A comment written from the sheet: it belongs to the task's element, if any (ADR 0026).
     resources :comments, only: :create
   end
   resources :comments, only: [ :edit, :update, :destroy ]
   resources :task_occurrences, only: [] do
-    resource :completion, only: [ :create, :destroy ], module: :task_occurrences
+    resource :completion, only: [ :new, :create, :destroy ], module: :task_occurrences
     resource :postponement, only: [ :create, :destroy ], module: :task_occurrences
   end
   # Several occurrences at once: "Arroser · 4" on the home page, and the "Annuler" of a toast.
-  resource :task_occurrences_batch_completion, only: [ :create, :destroy ], path: "task_occurrences/completions",
+  resource :task_occurrences_batch_completion, only: [ :new, :create, :destroy ], path: "task_occurrences/completions",
                                                controller: "task_occurrences/batch_completions"
   namespace :today do
     # Detail of the watering line of the home page: the plants to water, to uncheck those not done.
