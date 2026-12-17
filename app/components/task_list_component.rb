@@ -16,7 +16,7 @@ class TaskListComponent < ApplicationComponent
     @waterings = waterings.size > 1 ? waterings : []
     @others = waterings + @others if waterings.size == 1
     @critical, @others = @others.partition { |occurrence| occurrence.task.critical? }
-    TaskOccurrence.preload_last_closed_at(occurrences)
+    TaskOccurrence.preload_last_closed_at(occurrences.reject(&:last_closed_at_loaded?))
   end
 
   private
