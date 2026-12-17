@@ -30,6 +30,7 @@ class PlantsController < ApplicationController
       .limit(10)
     @other_tasks = @plant.tasks.active.where.not(id: @watering_task)
       .includes(:pending_occurrence).select(&:pending_occurrence).sort_by { |task| task.pending_occurrence.due_at }
+    TaskOccurrence.preload_last_closed_at(@other_tasks.map(&:pending_occurrence))
     @on_demand_tasks = @plant.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)
     occurrences = TaskOccurrence.done.where(task: @plant.tasks)

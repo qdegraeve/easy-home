@@ -34,6 +34,9 @@ application.register("bridge--push", Bridge__PushController)
 import Bridge__SheetController from "./bridge/sheet_controller"
 application.register("bridge--sheet", Bridge__SheetController)
 
+import DoneMenuController from "./done_menu_controller"
+application.register("done-menu", DoneMenuController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
 

@@ -209,6 +209,8 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       expect(page.at_css("button[aria-label=Fermer]")).to be_present
       expect(page.at_css("a[href='#{agenda_path}']")).to be_nil
       expect(page.at_css("input[name=return_to]")["value"]).to eq(agenda_month_path(month: "2026-12"))
+      # Its "Fait" menus apart from those of the same rows on the page behind (home: late).
+      expect(page.css("[popover]").map { |menu| menu["id"] }).to eq([ "modal_late_waterings_done_menu" ])
     end
 
     it "is a page of its own without the frame, the way back instead of the close button" do

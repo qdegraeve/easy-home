@@ -71,7 +71,7 @@ module TasksHelper
   # the sheet).
   def occurrence_done_menu(occurrence, place:, params: {})
     DoneMenuComponent.new(
-      id: dom_id(occurrence, "#{place}_done_menu"),
+      id: done_menu_id(dom_id(occurrence, place)),
       what: done_menu_what(occurrence.task),
       days: occurrence.done_on_days,
       url: task_occurrence_completion_path(occurrence),
@@ -84,7 +84,7 @@ module TasksHelper
   def on_demand_done_menu(task, last_done_at:, place:, params: {})
     today = Time.zone.today
     DoneMenuComponent.new(
-      id: dom_id(task, "#{place}_done_menu"),
+      id: done_menu_id(dom_id(task, place)),
       what: done_menu_what(task),
       days: (today - Tasks::Complete::MAX_DAYS_AGO)..today,
       url: task_completion_path(task),
@@ -98,7 +98,7 @@ module TasksHelper
   def waterings_done_menu(occurrences, place:, return_to:)
     params = { occurrence_ids: occurrences.map(&:id), return_to: }
     DoneMenuComponent.new(
-      id: "#{place}_waterings_done_menu",
+      id: done_menu_id("#{place}_waterings"),
       what: t("tasks.done_menu.waterings", count: occurrences.size),
       days: TaskOccurrence.done_on_days_of(occurrences),
       url: task_occurrences_batch_completion_path,
@@ -108,6 +108,11 @@ module TasksHelper
   end
 
   private
+
+  # The id of a "Fait" menu: in the dialog (a frame request), apart from the same rows on the page behind it.
+  def done_menu_id(key)
+    [ ("modal" if turbo_frame_request?), key, "done_menu" ].compact.join("_")
+  end
 
   # "lundi, mercredi et samedi", from ISO weekdays (Monday = 1; day_names starts on Sunday).
   def weekday_names(weekdays)

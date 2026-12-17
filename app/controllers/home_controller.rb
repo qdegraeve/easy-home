@@ -19,6 +19,7 @@ class HomeController < ApplicationController
     @today = Time.zone.today
     due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
       .includes(task: { subject: [ :location, Photo::FACE_INCLUDES ] }).order(:due_at, :id).to_a
+    TaskOccurrence.preload_last_closed_at(due) # the "Fait" menus of its posters and rows (DoneMenuComponent)
     @items = TodayItem.list(due)
     @late, @due_today = due.partition { |occurrence| occurrence.due_at.to_date < @today }
     load_done_today

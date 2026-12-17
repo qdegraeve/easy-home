@@ -66,8 +66,14 @@ class TaskOccurrence < ApplicationRecord
     @last_closed_at ||= task.occurrences.where(status: [ :done, :postponed ]).group(:status).maximum(:completed_at)
   end
 
+  def last_closed_at_loaded?
+    !@last_closed_at.nil?
+  end
+
   # One query for the "Fait" menus of a list (DoneMenuComponent), rather than one per row.
   def self.preload_last_closed_at(occurrences)
+    return if occurrences.empty?
+
     maxima = where(task_id: occurrences.map(&:task_id), status: [ :done, :postponed ])
       .group(:task_id, :status).maximum(:completed_at)
     occurrences.each do |occurrence|
@@ -78,6 +84,7 @@ class TaskOccurrence < ApplicationRecord
   # The days offered for several occurrences done at once (the waterings of a line): those of any of them, each one
   # then done if its own days allow it (Tasks::CompleteMany).
   def self.done_on_days_of(occurrences, today = Time.zone.today)
+    preload_last_closed_at(occurrences.reject(&:last_closed_at_loaded?))
     occurrences.map { |occurrence| occurrence.done_on_days(today).begin }.min..today
   end
 

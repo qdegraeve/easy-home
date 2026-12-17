@@ -20,12 +20,10 @@ class JournalEntryComponent < ApplicationComponent
 
   attr_reader :entry, :task, :user, :tile
 
-  # The line leads where its open rows lead (TaskListComponent): the plant for a watering, else the task sheet, when
-  # the person may open it.
+  # The line leads where its open rows lead (TaskListComponent): the plant for a watering, else the task sheet. Its
+  # entries come from policy_scope: a guest only sees those of the tasks opened to them, whose sheet they may open.
   def href
-    return helpers.polymorphic_path(task.subject) if task.watering? && task.subject
-
-    helpers.task_path(task) if helpers.policy(task).show?
+    task.watering? && task.subject ? helpers.polymorphic_path(task.subject) : helpers.task_path(task)
   end
 
   # The person who did it, a member still there.

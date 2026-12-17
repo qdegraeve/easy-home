@@ -25,8 +25,9 @@ RSpec.describe "Done another day", type: :system do
 
     within("section[aria-labelledby=due-today]") { click_on "Autres jours : Changer les draps" }
     click_on "Fait un autre jour : Changer les draps"
+    within("dialog[open]") { expect(page).to have_css("h1", text: "Fait quel jour ?") }
+    expect(page).to have_no_css(":popover-open") # the menu closed under the dialog
     within("dialog[open]") do
-      expect(page).to have_css("h1", text: "Fait quel jour ?")
       fill_in "Fait le", with: Date.new(2026, 11, 13)
       click_on "Valider"
     end
