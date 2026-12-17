@@ -84,6 +84,8 @@ deux sont sauvegardés (voir plus bas).
 | Brevo | E-mails : mot de passe oublié (ADR 0018) | Pas d'e-mail ; le job échoue, visible dans Solid Queue | Gratuit (300 / jour) |
 | API IGN (Géoplateforme) | Adresse de la maison, autocomplétion (ADR 0009) | Saisie de l'adresse impossible | Gratuit |
 | Open-Meteo | Altitude (ADR 0009), pluie du jour (ADR 0015) | La pluie ne compte pas comme arrosage ce jour-là | Gratuit |
+| Google Places API (New) | « Retrouver l'adresse » du formulaire d'une adresse (ADR 0030) | Le bloc ne répond plus ; le formulaire reste à la main | Gratuit sous 1 000 détails par mois (plafond de 500 par foyer) |
+| Sites de recettes (adresse choisie par un membre) | « Depuis un lien » d'une nouvelle recette (ADR 0031) : lecture d'une page, jamais du réseau interne | Message précis, le formulaire reste à la main | Gratuit |
 | Claude (CLI `claude -p`) | Analyse des photos de plantes (ADR 0008) | L'analyse échoue avec un message ; le reste marche | Forfait Claude |
 | Cloudflare R2 | Sauvegardes chiffrées | Plus de sauvegarde ; l'app marche | Gratuit (10 Go) |
 | healthchecks.io | Alerte si la sauvegarde de la nuit n'a pas eu lieu | Plus d'alerte | Gratuit |
@@ -152,6 +154,36 @@ Les valeurs ne sont jamais dans le dépôt. Trois endroits :
 | Bitwarden Secrets Manager, lu par `.kamal/secrets` | `RAILS_MASTER_KEY` (clé des credentials de production), `KAMAL_REGISTRY_PASSWORD`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `TUNNEL_TOKEN`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `CLAUDE_CODE_OAUTH_TOKEN`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_HEALTHCHECK_URL` |
 | Credentials Rails chiffrées (`config/credentials/*.yml.enc`, versionnées) | `secret_key_base`, compte de service Firebase (`action_push_native.fcm`), clés de chiffrement des infos pratiques (`active_record_encryption`, ADR 0023) |
 | Fichiers locaux du Mac, jamais versionnés | `config/application.yml` (`APP_HOST`, `KAMAL_HOST`, `KAMAL_SSH_USER`, `MAIL_FROM`), `config/credentials/*.key`, `android/local.properties` (adresse de production, clé de signature de l'app), `android/app/google-services.json`, la clé de signature Android elle-même |
+
+### La clé Google Places (facultative)
+
+Sans clé, le bloc « Retrouver l'adresse » n'apparaît pas et tout le reste marche. Pour l'activer (ADR 0030) :
+
+1. Dans la console Google Cloud, créer un projet, y activer la facturation (obligatoire pour Places, même sous le
+   gratuit), puis activer **« Places API (New) »** (pas l'ancienne « Places API »).
+2. Créer une clé d'API (Identifiants), la **restreindre à l'API « Places API (New) »** seule. Pas de restriction par
+   domaine ni par application : l'appel part du serveur.
+3. Fixer des **quotas bas** (IAM et administration, Quotas) : pour Places API (New), les quotas se règlent **par
+   minute et par méthode**, pas par jour. Mettre par exemple 10 requêtes par minute sur « Autocomplete » et sur
+   « Place Details ».
+4. Créer une **alerte de budget** à 1 € (Facturation, Budgets et alertes) : elle **prévient seulement**, elle
+   n'arrête pas la facturation. Le vrai plafond est celui de l'app : 500 détails et 3 000 suggestions par mois et par
+   foyer (voir plus bas).
+5. Mettre la clé dans les credentials de production, puis déployer :
+
+   ```bash
+   bin/rails credentials:edit --environment production
+   ```
+
+   ```yaml
+   google_places:
+     api_key: la-clé
+   ```
+
+Les plafonds de l'app sont la limite dure : 500 détails (`config.x.places.monthly_details_limit`) et 3 000 suggestions
+(`config.x.places.monthly_suggestions_limit`) par foyer et par mois, dans `config/environments/*.rb`. Ils restent sous
+le gratuit de Google (1 000 requêtes Enterprise, 10 000 Autocomplete par mois). Au-delà, le bloc disparaît jusqu'au
+mois suivant.
 
 `BWS_ACCESS_TOKEN` (accès à Bitwarden) vit dans le shell du Mac. Les deux pertes irréparables : `RESTIC_PASSWORD`
 (sauvegardes illisibles) et la clé de signature Android (l'app ne se met plus à jour sans être désinstallée) ; les deux

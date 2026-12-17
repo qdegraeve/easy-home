@@ -1,0 +1,5 @@
+<div class="mx-auto max-w-md md:mx-0">
+  <% page_banner(t(".title"), back: [ t("contacts.back"), contacts_path ]) %>
+
+  <%= render "form", contact: @contact, url: contacts_path, method: :post, submit: t(".submit") %>
+</div>

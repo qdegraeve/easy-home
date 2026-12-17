@@ -102,6 +102,35 @@ RSpec.describe "Plants", type: :request do
       expect(count_queries { get plants_path }).to eq(queries)
     end
 
+    it "lets a member drag a plant to any location, empty ones and none too, but not a guest it is opened to" do
+      terrasse = create(:location, household:, name: "Terrasse")
+      create(:location, household:, name: "Salon")
+      basilic = create(:plant, :watered, household:, name: "Basilic", location: terrasse)
+      sign_in(user)
+
+      get plants_path
+
+      expect(response.parsed_body.at_css("[data-controller=plant-move]")).to have_attribute(
+        "data-native-prevent-pull-to-refresh"
+      )
+      lists = response.parsed_body.css("ul[data-plant-move-target=list]")
+      rows = lists.map { |list| [ list["data-location-id"], list.at_css("li a > span, li p").text.squish ] }
+      expect(rows).to eq([
+        [ Location.find_by!(name: "Salon").id.to_s, "Glisse une plante ici" ],
+        [ terrasse.id.to_s, "Basilic" ],
+        [ "", "Glisse une plante ici" ]
+      ])
+      expect(response.parsed_body.at_css("[data-plant-move-url='#{plant_location_path(basilic)}']")).to be_present
+
+      guest_member = HouseholdMember.find_by!(user: guest)
+      Members::SetGuestAccess.new.call(member: guest_member, params: { subjects: [ "Plant:#{basilic.id}" ] })
+      sign_in(guest)
+      get plants_path
+
+      expect(response.body).to include("Basilic")
+      expect(response.body).not_to include("plant-move", "Salon")
+    end
+
     it "shows neither plants nor the add button to a guest" do
       create(:plant, :watered, household:, name: "Basilic")
       sign_in(guest)

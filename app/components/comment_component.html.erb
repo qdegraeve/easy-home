@@ -33,10 +33,12 @@
                                                  data: { turbo_frame: helpers.dom_id(comment) }) %>
         <% end %>
         <% if deletable %>
-          <% confirm = helpers.confirm_data(t(".destroy_confirm"), button: t(".destroy"), danger: true) %>
+          <% confirm = helpers.confirm_data(
+               @stay ? t(".note_destroy_confirm") : t(".destroy_confirm"), button: t(".destroy"), danger: true
+             ) %>
           <%= render Ui::IconButtonComponent.new(icon: :trash_2, label: t(".destroy"),
                                                  href: helpers.comment_path(comment), method: :delete,
-                                                 params: { return_to: }, form: { data: confirm }) %>
+                                                 params: { return_to: }, form: { data: delete_form_data(confirm) }) %>
         <% end %>
       </div>
     <% end %>

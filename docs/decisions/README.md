@@ -29,6 +29,12 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0024](0024-lecture-seule-type-entier-et-parrainage.md) | Invité en lecture seule, accès à tout un type et parrainage | Acceptée (parrainage depuis le panel admin, ADR 0025) |
 | [0025](0025-panel-admin-administrate.md) | Panel admin avec Administrate, comptes désactivés | Acceptée |
 | [0026](0026-commentaires.md) | Commentaires sur les éléments et les tâches | Acceptée |
+| [0027](0027-affiches-en-composants.md) | Les affiches, en composants | Acceptée |
+| [0028](0028-photos-d-une-tache-sur-son-element.md) | Les photos d'une tâche appartiennent à son élément | Acceptée |
+| [0029](0029-adresses.md) | Adresses : une section à part, un modèle en clair, le mur réarrangé | Acceptée |
+| [0030](0030-recherche-google-places.md) | Retrouver l'adresse : Google Places (New), appelé par le serveur, sous garde-fous | Acceptée |
+| [0031](0031-cuisine.md) | Cuisine : les recettes du foyer, sans IA, ingrédients en texte lu à l'affichage | Acceptée |
+| [0032](0032-glisser-deposer-sortablejs.md) | Glisser-déposer avec SortableJS (plantes entre emplacements) | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 

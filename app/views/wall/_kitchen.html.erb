@@ -1,0 +1,11 @@
+<%# locals: (section:, poster:) %>
+<%= render Ui::PosterComponent.new(
+      ink: section.ink,
+      drawing: section.drawing,
+      drawing_class: "right-[-4%] bottom-[-25%] h-[85%] aspect-square",
+      **poster
+    ) do %>
+  <%= render "wall/title", section: %>
+  <% caption = @recipe_idea ? t(".idea", name: @recipe_idea.name) : t(".count", count: @recipes_count) %>
+  <p class="mt-1 max-w-[70%] truncate text-sm md:text-lg"><%= caption %></p>
+<% end %>

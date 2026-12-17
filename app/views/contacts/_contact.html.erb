@@ -1,0 +1,22 @@
+<%# An address in the list: its category, name (a star when a favorite) and first line of "À savoir", opening its
+    sheet; then its buttons, in full words, under the row. Locals: contact. %>
+<div id="<%= dom_id(contact) %>" data-contact-search-target="row"
+     data-search-text="<%= contact_search_text(contact) %>">
+  <%= render Ui::RowComponent.new(
+        title: contact.name,
+        detail: contact.notes_summary,
+        href: contact_path(contact),
+        link_data: modal_link_data
+      ) do |row| %>
+    <% row.with_tile { domain_tile(contact.category_info.icon, :infos) } %>
+    <% if contact.favorite %>
+      <% row.with_title_content do %>
+        <%= contact.name %>
+        <%= icon(:star, size: 18, label: t("contacts.contact.favorite"), class: "ml-1 fill-current") %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if contact.phone? || contact.address? || contact.url? %>
+    <div class="flex gap-2 pb-3"><%= contact_buttons(contact) %></div>
+  <% end %>
+</div>

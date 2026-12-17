@@ -1,0 +1,94 @@
+<% content_for :head do %>
+  <%# No stale copy shown from the cache while the page loads: a search typed into it would be lost. Closing a sheet
+      refreshes the list by a morph, which keeps the search (its field is permanent). %>
+  <%= turbo_exempts_page_from_preview %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<% add = add_action(t(".add"), new_recipe_path) if policy(Recipe.new(household: @household)).create? %>
+<% page_banner(t(".title"), actions: [ add ]) %>
+
+<% if @recipes.empty? %>
+  <%= render Ui::EmptyStateComponent.new(icon: :utensils, title: t(".empty_title"), text: t(".empty_body")) do %>
+    <%= render Ui::ButtonComponent.new(href: new_recipe_path) do %>
+      <%= icon(:plus, size: 20) %><%= t(".add_first") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <% if @idea %>
+    <%# The idea of the evening: a recipe the household likes and has not cooked for a while ("Une autre idée" asks the
+        next one, round and round). %>
+    <section aria-labelledby="recipe-idea" class="mb-6 space-y-3 border-2 border-line bg-sheet p-4 lg:max-w-2xl">
+      <p id="recipe-idea" class="text-[15px] font-extrabold tracking-wide uppercase"><%= t(".idea_title") %></p>
+      <div>
+        <p class="text-2xl leading-tight font-extrabold wrap-anywhere"><%= @idea.name %></p>
+        <p><%= recipe_idea_reason(@idea) %></p>
+      </div>
+      <div class="flex flex-col gap-2 md:flex-row">
+        <%= link_to t(".idea_see"), recipe_path(@idea), data: modal_link_data, class: button_class(:primary) %>
+        <%= link_to t(".idea_other"), recipes_path(idea: @idea_position + 1), class: button_class(:secondary) %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# The search, the filters and the sort work in the page, as one types: every recipe is on it. %>
+  <div
+    data-controller="recipe-list"
+    data-action="turbo:morph@document->recipe-list#apply"
+    data-recipe-list-filtered-value="<%= t(".count_filtered") %>"
+  >
+    <div class="mb-6 space-y-3">
+      <label id="recipe-search" data-turbo-permanent
+             class="flex items-center gap-2 border-2 border-line bg-paper px-3 lg:max-w-2xl">
+        <%= icon(:search, size: 20, class: "shrink-0 text-muted") %>
+        <span class="sr-only"><%= t(".search_label") %></span>
+        <input type="search" data-recipe-list-target="input" data-action="input->recipe-list#apply"
+               placeholder="<%= t(".search_placeholder") %>" autocomplete="off" enterkeyhint="search"
+               class="block w-full border-0 bg-transparent px-0 focus:ring-0">
+      </label>
+      <% chip_class = "inline-flex min-h-11 items-center rounded-full px-4 font-extrabold bg-subtle " \
+                      "aria-pressed:bg-ink aria-pressed:text-paper" %>
+      <div role="group" aria-label="<%= t(".filters_label") %>" class="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed="true" class="<%= chip_class %>" data-recipe-list-target="courseChip"
+                data-action="recipe-list#chooseCourse" data-recipe-list-course-param=""><%= t(".all") %></button>
+        <% Recipe::COURSES.each do |course| %>
+          <button type="button" aria-pressed="false" class="<%= chip_class %>" data-recipe-list-target="courseChip"
+                  data-action="recipe-list#chooseCourse" data-recipe-list-course-param="<%= course %>">
+            <%= t("recipes.courses.#{course}") %>
+          </button>
+        <% end %>
+        <span class="mx-1 h-6 border-l-2 border-line" aria-hidden="true"></span>
+        <% [ "quick", "easy", "vegetarian" ].each do |flag| %>
+          <button type="button" aria-pressed="false" class="<%= chip_class %>" data-recipe-list-target="flagChip"
+                  data-action="recipe-list#toggle" data-recipe-list-flag-param="<%= flag %>">
+            <%= t(".flags.#{flag}") %>
+          </button>
+        <% end %>
+      </div>
+      <label class="flex items-center gap-2">
+        <span class="font-extrabold"><%= t(".sort_label") %></span>
+        <%= select_tag :sort,
+              options_for_select(
+                [ "favorites", "oldest", "quickest", "alphabetical" ].map { |key| [ t(".sorts.#{key}"), key ] }
+              ),
+              data: { recipe_list_target: "sort", action: "recipe-list#apply" },
+              class: "min-h-11" %>
+      </label>
+    </div>
+
+    <h2 class="mb-3 text-xl font-extrabold">
+      <%= t(".recipes") %>
+      <span data-recipe-list-target="count" data-total="<%= @recipes.size %>"><%= @recipes.size %></span>
+    </h2>
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-recipe-list-target="grid">
+      <% @recipes.each_with_index do |recipe, position| %>
+        <%= render "recipe", recipe:, position: %>
+      <% end %>
+    </ul>
+    <div data-recipe-list-target="empty" hidden class="space-y-3">
+      <p class="text-muted"><%= t(".no_match") %></p>
+      <button type="button" data-action="recipe-list#reset" class="<%= button_class(:secondary) %>">
+        <%= t(".show_all") %>
+      </button>
+    </div>
+  </div>
+<% end %>

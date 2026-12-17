@@ -1,0 +1,68 @@
+<%# Locals: recipe, share_text. The facts, the source as text, its link opened in a new tab, what is good to know (its
+    line breaks kept), then "Partager": the plain
+    text of the recipe (for the chosen number of people) in a box, to share or copy. The text is escaped (<pre>). %>
+<dl class="space-y-2">
+  <% recipe_facts(recipe).each do |label, value| %>
+    <div class="flex justify-between gap-4 border-b-2 border-subtle pb-2">
+      <dt class="font-extrabold"><%= label %></dt>
+      <dd class="text-right"><%= value %></dd>
+    </div>
+  <% end %>
+  <% if recipe.source? %>
+    <div class="flex justify-between gap-4 border-b-2 border-subtle pb-2">
+      <dt class="font-extrabold"><%= Recipe.human_attribute_name(:source) %></dt>
+      <dd class="text-right wrap-anywhere"><%= recipe.source %></dd>
+    </div>
+  <% end %>
+</dl>
+<% if recipe.source_url? %>
+  <%= render Ui::ButtonComponent.new(
+        variant: :outline,
+        href: recipe.source_url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        data: { turbo: false }
+      ) do %>
+    <%= icon(:globe, size: 18) %><%= t("recipes.show.source_link") %>
+  <% end %>
+<% end %>
+
+<% if recipe.good_to_know? %>
+  <section class="mt-6 space-y-2" aria-labelledby="recipe-good-to-know-title">
+    <h2 id="recipe-good-to-know-title" class="text-lg font-extrabold"><%= t("recipes.show.good_to_know") %></h2>
+    <p class="whitespace-pre-line wrap-anywhere"><%= recipe.good_to_know %></p>
+  </section>
+<% end %>
+
+<section
+  class="mt-6 space-y-3"
+  aria-labelledby="recipe-share-title"
+  data-controller="share bridge--share"
+  data-share-title-value="<%= recipe.name %>"
+  data-share-copied-value="<%= t("recipes.show.share.copied") %>"
+  data-share-copy-failed-value="<%= t("recipes.show.share.copy_failed") %>"
+  data-bridge--share-title-value="<%= recipe.name %>"
+>
+  <h2 id="recipe-share-title" class="text-lg font-extrabold"><%= t("recipes.show.share.title") %></h2>
+  <pre
+    data-share-target="text"
+    data-bridge--share-target="text"
+    class="max-h-80 overflow-auto whitespace-pre-wrap break-words border-2 border-line bg-subtle p-4 font-sans"
+  ><%= share_text %></pre>
+  <div class="flex flex-col gap-2 md:flex-row">
+    <button
+      type="button"
+      hidden
+      data-share-target="shareButton"
+      data-bridge--share-target="shareButton"
+      data-action="share#share bridge--share#share"
+      class="<%= button_class(:primary) %>"
+    ><%= t("recipes.show.share.share") %></button>
+    <button
+      type="button"
+      data-action="share#copy"
+      class="<%= button_class(:secondary) %>"
+    ><%= t("recipes.show.share.copy") %></button>
+  </div>
+  <p role="status" hidden data-share-target="status" class="font-bold"></p>
+</section>

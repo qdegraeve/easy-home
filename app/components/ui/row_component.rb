@@ -19,15 +19,17 @@ module Ui
     # The link covers the row (after:inset-0): what can be tapped apart stays above it.
     ABOVE_LINK = "[&_:is(a,button,input,label)]:relative [&_:is(a,button,input,label)]:z-1".freeze
 
-    def initialize(title: nil, detail: nil, href: nil, muted: false)
+    # link_data: the data attributes of the link (a row that opens in the modal frame).
+    def initialize(title: nil, detail: nil, href: nil, muted: false, link_data: {})
       @title = title
       @detail = detail
       @href = href
       @muted = muted
+      @link_data = link_data
     end
 
     private
 
-    attr_reader :title, :detail, :href, :muted
+    attr_reader :title, :detail, :href, :muted, :link_data
   end
 end

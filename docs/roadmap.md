@@ -84,6 +84,11 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
 - [x] Invité en lecture seule, accès à tout un type, parrainage, panel admin (ADR 0024, 0025)
 - [x] Commentaires sur les plantes, les équipements et les tâches, avec une photo : `docs/conception/commentaires.md`,
   ADR 0026
+- [ ] Adresses utiles (médecin, artisans, restos) : `docs/conception/adresses.md`, ADR 0029 et 0030, en 5 PR
+  dans la branche `adresses`
+- [ ] Cuisine, les recettes du foyer sans IA : `docs/conception/cuisine.md`, ADR 0031, en 7 PR dans la branche
+  `cuisine` (partie de `adresses`). Les 7 PR sont faites (jusqu'au partage en texte), puis la nouvelle recette en deux
+  volets avec transcription d'un texte collé (PR 9) : en attente du test du propriétaire avant la fusion dans `main`
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
 
 ## L'IA sans le forfait du propriétaire

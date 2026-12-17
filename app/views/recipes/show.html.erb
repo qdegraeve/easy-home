@@ -1,0 +1,50 @@
+<%# The sheet of a recipe: in the dialog over the list (a sheet risen from the bottom on a phone and in the Android app,
+    a panel on a computer), a page of its own when visited directly. Four tabs, as links: the ingredients and the
+    steps as typed (user text, escaped), the notes and opinions of the household, then the facts. %>
+<% page_banner(@recipe.name, back: [ t("recipes.back"), recipes_path ]) unless turbo_frame_request? %>
+<%# The cooking mode for the number of people chosen here. %>
+<% cooking_path = recipe_cooking_mode_path(@recipe, servings: (@servings unless @servings == @recipe.servings)) %>
+<%= modal_frame do %>
+  <div class="max-w-2xl space-y-4">
+    <%= render "shared/modal_head", title: @recipe.name if turbo_frame_request? %>
+    <div class="flex items-center gap-2">
+      <div class="min-w-0 flex-1">
+        <p class="font-extrabold"><%= recipe_byline(@recipe) %></p>
+        <p class="text-muted"><%= recipe_summary(@recipe) %></p>
+        <%= render "recipes/cooked_line", recipe: @recipe %>
+      </div>
+      <% if @recipe.step_lines.any? %>
+        <%= link_to t(".cook"), cooking_path, class: "#{button_class(:primary)} shrink-0" %>
+      <% end %>
+      <% if policy(@recipe).edit? %>
+        <%= render Ui::IconButtonComponent.new(
+              icon: :pencil,
+              href: edit_recipe_path(@recipe),
+              label: t("recipes.show.edit_label", name: @recipe.name),
+              class: "ml-auto"
+            ) %>
+      <% end %>
+    </div>
+
+    <nav aria-label="<%= t(".tabs_label") %>" class="flex gap-2">
+      <% RecipesController::TABS.each do |tab| %>
+        <% tab_path = recipe_path(
+             @recipe,
+             tab: (tab unless tab == RecipesController::TABS.first),
+             servings: (@servings unless @servings == @recipe.servings)
+           ) %>
+        <%= link_to t(".tabs.#{tab}"), tab_path,
+              aria: { current: ("page" if tab == @tab) }, data: modal_stay_data,
+              class: class_names(
+                "inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 font-extrabold",
+                "bg-ink text-paper": tab == @tab,
+                "bg-subtle": tab != @tab
+              ) %>
+      <% end %>
+    </nav>
+
+    <%= render "recipes/tab_#{@tab}",
+          recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes, cooking_path:,
+          share_text: @share_text %>
+  </div>
+<% end %>

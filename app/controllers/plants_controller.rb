@@ -7,10 +7,14 @@ class PlantsController < ApplicationController
     authorize @household, :show?
     plants = policy_scope(Plant).where(household: @household).order(:name)
     @plants = plants.active.includes(:location, :analyses, watering_task: :pending_occurrence, **Photo::FACE_INCLUDES)
+    @can_move_plants = policy(Plant.new(household: @household)).update?
+    plants_by_location = @plants.group_by(&:location)
+    # Those who move plants see the empty locations too, "Sans emplacement" included: a plant can be dragged there.
+    if @can_move_plants
+      [ *@household.locations, nil ].each { |location| plants_by_location[location] ||= [] }
+    end
     # The locations by name, "Sans emplacement" last.
-    @plants_by_location = @plants
-      .group_by(&:location)
-      .sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
+    @plants_by_location = plants_by_location.sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
     @archived_plants = plants.archived
     TaskOccurrence.preload_last_closed_at(@plants.filter_map { |plant| plant.watering_task&.pending_occurrence })
   end

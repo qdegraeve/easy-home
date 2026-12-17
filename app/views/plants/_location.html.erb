@@ -1,33 +1,46 @@
-<%# locals: (location:, plants:) %>
+<%# locals: (location:, plants:, movable:) %>
 <%# The plants of a location (location nil: "Sans emplacement"): each with its face, its watering rhythm and its next
-    watering, done from here when it is time. %>
+    watering, done from here when it is time. movable: the plants can be dragged to another location
+    (plant_move_controller.js); an empty location then waits for one. %>
 <% title = location ? safe_join([ location.name, exposure_label(location.exposure) ], " · ")
                     : t("plants.index.no_location") %>
 <% title = safe_join([ title, tag.span(plants.size, class: "text-lg") ], " ") %>
-<%= render Ui::GroupComponent.new(title:, id: location ? "location-#{location.id}" : "location-none") do |group| %>
+<% id = location ? "location-#{location.id}" : "location-none" %>
+<% list = movable ? { data: { plant_move_target: "list", location_id: location&.id.to_s } } : {} %>
+<%= render Ui::GroupComponent.new(title:, id:, list:) do |group| %>
+  <% if plants.empty? %>
+    <% group.with_row do %>
+      <%# Hidden once a plant is dropped beside it. %>
+      <p data-plant-move-placeholder class="flex min-h-16 items-center text-muted [li:not(:only-child)>&]:hidden">
+        <%= t("plants.index.drop_here") %>
+      </p>
+    <% end %>
+  <% end %>
   <% plants.each do |plant| %>
     <% group.with_row do %>
-      <%= render Ui::RowComponent.new(title: plant.name, href: plant_path(plant)) do |row| %>
-        <% row.with_tile { plant_thumbnail(plant) } %>
-        <% if plant.watering_task %>
-          <% row.with_detail_content do %>
-            <%= rhythm_label(plant.watering_task) %>
-            <% if plant.next_watering_at %>
-              · <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+      <%= tag.div(data: { plant_move_url: (plant_location_path(plant) if movable) }) do %>
+        <%= render Ui::RowComponent.new(title: plant.name, href: plant_path(plant)) do |row| %>
+          <% row.with_tile { plant_thumbnail(plant) } %>
+          <% if plant.watering_task %>
+            <% row.with_detail_content do %>
+              <%= rhythm_label(plant.watering_task) %>
+              <% if plant.next_watering_at %>
+                · <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+              <% end %>
             <% end %>
           <% end %>
-        <% end %>
-        <% if plant.place_change_since_analysis %>
-          <% row.with_below { tag.p(t("plants.index.to_review"), class: "pb-1 font-extrabold text-warn") } %>
-        <% end %>
-        <% occurrence = plant.watering_task&.pending_occurrence %>
-        <% if occurrence&.due_by? && can_do_tasks?(plant.household_id) %>
-          <% row.with_action do %>
-            <%= render CompleteButtonComponent.new(
-              url: task_occurrence_completion_path(occurrence),
-              label: t("task_row_component.done_watering", name: plant.name),
-              menu: occurrence_done_menu(occurrence, place: :row)
-            ) %>
+          <% if plant.place_change_since_analysis %>
+            <% row.with_below { tag.p(t("plants.index.to_review"), class: "pb-1 font-extrabold text-warn") } %>
+          <% end %>
+          <% occurrence = plant.watering_task&.pending_occurrence %>
+          <% if occurrence&.due_by? && can_do_tasks?(plant.household_id) %>
+            <% row.with_action do %>
+              <%= render CompleteButtonComponent.new(
+                url: task_occurrence_completion_path(occurrence),
+                label: t("task_row_component.done_watering", name: plant.name),
+                menu: occurrence_done_menu(occurrence, place: :row)
+              ) %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>

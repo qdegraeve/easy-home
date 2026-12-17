@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,6 +69,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.index ["photo_id"], name: "index_comments_on_photo_id"
     t.index ["subject_type", "subject_id", "created_at"], name: "index_comments_on_subject_type_and_subject_id_and_created_at"
     t.index ["task_id", "created_at"], name: "index_comments_on_task_id_and_created_at"
+  end
+
+  create_table "contacts", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", limit: 100, null: false
+    t.string "category", null: false
+    t.string "phone", limit: 30
+    t.string "address", limit: 300
+    t.string "url", limit: 500
+    t.text "notes"
+    t.boolean "favorite", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_contacts_on_household_id"
   end
 
   create_table "equipment", force: :cascade do |t|
@@ -169,6 +183,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.index ["task_id", "taken_at"], name: "index_photos_on_task_id_and_taken_at"
   end
 
+  create_table "places_usages", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.date "month", null: false
+    t.integer "details_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "suggestions_count", default: 0, null: false
+    t.index ["household_id", "month"], name: "index_places_usages_on_household_id_and_month", unique: true
+  end
+
   create_table "plant_analyses", force: :cascade do |t|
     t.bigint "plant_id", null: false
     t.bigint "requested_by_id"
@@ -243,6 +267,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["household_id", "fell_on"], name: "index_rainfalls_on_household_id_and_fell_on", unique: true
+  end
+
+  create_table "recipe_cookings", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "cooked_by_id"
+    t.date "cooked_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooked_by_id"], name: "index_recipe_cookings_on_cooked_by_id"
+    t.index ["recipe_id", "cooked_by_id", "cooked_on"], name: "idx_on_recipe_id_cooked_by_id_cooked_on_dfc9dc749f", unique: true
+    t.index ["recipe_id"], name: "index_recipe_cookings_on_recipe_id"
+  end
+
+  create_table "recipe_ratings", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipe_id", "user_id"], name: "index_recipe_ratings_on_recipe_id_and_user_id", unique: true
+    t.index ["recipe_id"], name: "index_recipe_ratings_on_recipe_id"
+    t.index ["user_id"], name: "index_recipe_ratings_on_user_id"
+  end
+
+  create_table "recipes", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", limit: 100, null: false
+    t.string "course", default: "main", null: false
+    t.string "difficulty", default: "easy", null: false
+    t.integer "prep_minutes", default: 0, null: false
+    t.integer "cook_minutes", default: 0, null: false
+    t.integer "servings", default: 4, null: false
+    t.boolean "vegetarian", default: false, null: false
+    t.text "ingredients"
+    t.text "steps"
+    t.string "source", limit: 300
+    t.string "source_url", limit: 500
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "good_to_know"
+    t.index ["created_by_id"], name: "index_recipes_on_created_by_id"
+    t.index ["household_id"], name: "index_recipes_on_household_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -357,6 +424,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
   add_foreign_key "comments", "photos", on_delete: :nullify
   add_foreign_key "comments", "tasks", on_delete: :nullify
   add_foreign_key "comments", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "contacts", "households"
   add_foreign_key "equipment", "households"
   add_foreign_key "guest_accesses", "household_members", on_delete: :cascade
   add_foreign_key "household_infos", "households"
@@ -366,6 +434,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
   add_foreign_key "invitations", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "locations", "households"
   add_foreign_key "photos", "tasks", on_delete: :nullify
+  add_foreign_key "places_usages", "households"
   add_foreign_key "plant_analyses", "plants"
   add_foreign_key "plant_analyses", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "plant_analysis_photos", "photos"
@@ -377,6 +446,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
   add_foreign_key "plants", "locations"
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "rainfalls", "households"
+  add_foreign_key "recipe_cookings", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_cookings", "users", column: "cooked_by_id", on_delete: :nullify
+  add_foreign_key "recipe_ratings", "recipes", on_delete: :cascade
+  add_foreign_key "recipe_ratings", "users", on_delete: :cascade
+  add_foreign_key "recipes", "households"
+  add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "shopping_items", "households"
   add_foreign_key "shopping_items", "stores", on_delete: :nullify

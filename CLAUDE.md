@@ -93,9 +93,10 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 
 Les **plantes** sont faites (inventaire, arrosage, pluie, photos, analyse par IA, ADR 0008), avec l'app Android et la
 refonte UX, puis les **autres domaines** (tâches de la maison et poubelles, rappels, équipements, ADR 0016, 0017), les
-notifications Android, la mise en production et les **membres et invités** (ADR 0019). En cours : le **partage**
-(invité en lecture seule, accès à tout un type, parrainage), suivant `docs/conception/partage-et-parrainage.md`
-(ADR 0024). Voir `docs/roadmap.md`. **Vérifier le `Gemfile` avant de supposer qu'une gem citée ici est installée.**
+notifications Android, la mise en production, les **membres et invités** (ADR 0019) et le **partage** (ADR 0024).
+En cours : les **adresses** utiles (médecin, artisans, restos), suivant `docs/conception/adresses.md` (ADR 0029),
+puis la **cuisine** (recettes du foyer, sans IA), suivant `docs/conception/cuisine.md` (ADR 0031).
+Voir `docs/roadmap.md`. **Vérifier le `Gemfile` avant de supposer qu'une gem citée ici est installée.**
 
 ## Façon de travailler
 

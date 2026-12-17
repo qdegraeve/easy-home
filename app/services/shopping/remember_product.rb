@@ -9,7 +9,7 @@ module Shopping
       product = ShoppingProduct.find_or_initialize_by(household_id: item.household_id, key: item.key)
       product.assign_attributes(name: item.name, store_id: item.store_id, aisle: item.aisle)
       product.last_added_at = Time.current if added || product.new_record?
-      product.save!
+      ShoppingProduct.transaction(requires_new: true) { product.save! }
 
       Success(product)
     rescue ActiveRecord::RecordNotUnique
