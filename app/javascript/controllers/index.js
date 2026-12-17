@@ -73,6 +73,9 @@ application.register("photo-viewer", PhotoViewerController)
 import PlaceSearchController from "./place_search_controller"
 application.register("place-search", PlaceSearchController)
 
+import PlantMoveController from "./plant_move_controller"
+application.register("plant-move", PlantMoveController)
+
 import RecipeComposerController from "./recipe_composer_controller"
 application.register("recipe-composer", RecipeComposerController)
 

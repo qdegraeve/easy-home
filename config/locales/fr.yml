@@ -1323,6 +1323,7 @@ fr:
       archived: "Plantes archivées · %{count}"
       locations: "Gérer les emplacements"
       to_review: "Analyse à revoir : le lieu a changé"
+      drop_here: "Glisse une plante ici"
     water: "J'ai arrosé"
     watering_task_title: "Arrosage"
     action_task_origin: "Proposée par l’analyse du %{date}."
@@ -1508,6 +1509,9 @@ fr:
       destroy:
         success: "Plante « %{name} » restaurée."
         already: "« %{name} » n'était pas archivée."
+    locations:
+      update:
+        success: "« %{name} » déplacée : %{location}."
   tasks:
     critical_mark: "À ne pas rater"
     completions:

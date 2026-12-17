@@ -65,6 +65,8 @@ Rails.application.routes.draw do
   resource :settings, only: :show
   resources :plants do
     resource :archive, only: [ :create, :destroy ], module: :plants
+    # Dragged to another location from the list of plants.
+    resource :location, only: :update, module: :plants
     resources :tasks, only: [ :new, :create ]
     resources :photos, only: [ :create, :show, :edit, :update, :destroy ] do
       # This photo becomes the face of the plant.
