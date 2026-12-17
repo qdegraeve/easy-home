@@ -59,6 +59,54 @@ module TasksHelper
     { t("tasks.new.house_group") => house, **groups }.reject { |_, choices| choices.empty? }
   end
 
+  # What a "Fait" of another day is about: "Tailler · Citronnier", "Arrosage · Basilic", "Sortir la poubelle jaune".
+  def done_menu_what(task)
+    return t("tasks.done_menu.what_watering", name: task.subject.name) if task.watering? && task.subject
+
+    task.subject ? t("tasks.done_menu.what_task", title: task.title, name: task.subject.name) : task.title
+  end
+
+  # The menu beside the "Fait" of an open occurrence (DoneMenuComponent). place: where it is on the page ("row",
+  # "poster"), the same occurrence being shown twice on the home page. params: what "Fait hier" carries besides (from
+  # the sheet).
+  def occurrence_done_menu(occurrence, place:, params: {})
+    DoneMenuComponent.new(
+      id: dom_id(occurrence, "#{place}_done_menu"),
+      what: done_menu_what(occurrence.task),
+      days: occurrence.done_on_days,
+      url: task_occurrence_completion_path(occurrence),
+      other_day_url: new_task_occurrence_completion_path(occurrence, **params),
+      params:
+    )
+  end
+
+  # The menu of a task done when needed: any day of the last year it was not done yet; "Fait hier" unless done then.
+  def on_demand_done_menu(task, last_done_at:, place:, params: {})
+    today = Time.zone.today
+    DoneMenuComponent.new(
+      id: dom_id(task, "#{place}_done_menu"),
+      what: done_menu_what(task),
+      days: (today - Tasks::Complete::MAX_DAYS_AGO)..today,
+      url: task_completion_path(task),
+      other_day_url: new_task_completion_path(task, **params),
+      params:,
+      yesterday: last_done_at&.in_time_zone&.to_date != Time.zone.yesterday
+    )
+  end
+
+  # The menu of the waterings of a line ("Arroser tout"), back to the page of the line (return_to).
+  def waterings_done_menu(occurrences, place:, return_to:)
+    params = { occurrence_ids: occurrences.map(&:id), return_to: }
+    DoneMenuComponent.new(
+      id: "#{place}_waterings_done_menu",
+      what: t("tasks.done_menu.waterings", count: occurrences.size),
+      days: TaskOccurrence.done_on_days_of(occurrences),
+      url: task_occurrences_batch_completion_path,
+      other_day_url: new_task_occurrences_batch_completion_path(**params),
+      params:
+    )
+  end
+
   private
 
   # "lundi, mercredi et samedi", from ISO weekdays (Monday = 1; day_names starts on Sunday).
@@ -76,23 +124,5 @@ module TasksHelper
   # "1er", "15".
   def day_of_month(day)
     day == 1 ? t("tasks.rhythm.first_day") : day.to_s
-  end
-
-  # The days "Fait un autre jour" offers for an occurrence (Tasks::Complete checks them again): up to today, within a
-  # year, after the last completion and the last postponement; from the evening before its date for a task done on
-  # its day; before the next date for a caught up miss.
-  def done_on_days(occurrence, last_done_at)
-    task = occurrence.task
-    today = Time.zone.today
-    last_postponed_at = task.occurrences.postponed.maximum(:completed_at)&.in_time_zone
-    first = [
-      today - Tasks::Complete::MAX_DAYS_AGO,
-      last_done_at&.in_time_zone&.to_date&.next_day,
-      last_postponed_at&.to_date&.next_day,
-      (occurrence.due_at.to_date.prev_day if task.done_on_its_day?)
-    ].compact.max
-    next_due_at = task.pending_occurrence&.due_at if occurrence.missed?
-    last = next_due_at ? [ today, next_due_at.to_date.prev_day ].min : today
-    first..last
   end
 end

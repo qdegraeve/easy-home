@@ -931,6 +931,12 @@ fr:
     never: "jamais fait"
     last_done: "dernière fois : %{date}"
     done_today: "Fait aujourd'hui"
+  done_menu_component:
+    open: "Autres jours : %{what}"
+    yesterday: "Fait hier"
+    yesterday_label: "Fait hier : %{what}"
+    other_day: "Un autre jour…"
+    other_day_label: "Fait un autre jour : %{what}"
   task_row_component:
     done_watering: "J'ai arrosé : %{name}"
     done_with_subject: "Marquer comme fait : %{title} (%{subject})"
@@ -1166,11 +1172,21 @@ fr:
     critical_mark: "À ne pas rater"
     done_on:
       label: "Fait le"
+    done_menu:
+      what_task: "%{title} · %{name}"
+      what_watering: "Arrosage · %{name}"
+      waterings:
+        one: "1 arrosage"
+        other: "%{count} arrosages"
     completions:
       create:
         not_on_demand: "Cette tâche a une date : fais-la depuis sa ligne."
         inactive: "Cette tâche est arrêtée."
         already_done_today: "Déjà fait aujourd'hui."
+        already_done_that_day: "Elle a déjà été faite ce jour-là."
+        invalid_day: "Ce jour n'est pas une date."
+        future_day: "Ce jour n'est pas encore arrivé."
+        too_old: "C'est trop loin : un an au plus."
     back_house: "← Maison"
     rhythm:
       once: "Une fois"
@@ -1275,12 +1291,13 @@ fr:
       edit: "Modifier"
       done: "Fait"
       done_label: "Marquer comme fait : %{title}"
-      other_day: "Fait un autre jour ?"
-      other_day_submit: "Noter"
       missed: "Ratée le %{date}."
       catch_up: "Je l'ai fait"
   task_occurrences:
     completions:
+      new:
+        title: "Fait quel jour ?"
+        submit: "Valider"
       create:
         success: "%{title} noté pour « %{subject} »."
         success_without_subject: "%{title} noté."
@@ -1313,7 +1330,11 @@ fr:
         not_postponed: "Rien à annuler."
         too_late: "Trop tard : la tâche a déjà été faite."
     batch_completions:
+      new:
+        title: "Arrosé quel jour ?"
+        none_selected: "Aucun arrosage choisi."
       create:
+        invalid_day: "Ce jour n'est pas une date."
         waterings:
           one: "Arrosage noté."
           other: "%{count} arrosages notés."

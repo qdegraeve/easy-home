@@ -1,4 +1,4 @@
-<%= render Ui::RowComponent.new(title:, muted: !entry.done?) do |row| %>
+<%= render Ui::RowComponent.new(title:, href:, muted: !entry.done?) do |row| %>
   <% if tile %>
     <% row.with_tile do %>
       <%= helpers.task_tile(

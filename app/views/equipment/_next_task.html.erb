@@ -11,12 +11,15 @@
 </section>
 <%# Not before its day for a task done on its day (TaskOccurrence#completable?). %>
 <% if can_do_tasks?(task.household_id) && occurrence.completable? %>
-  <%= render Ui::ButtonComponent.new(
-    variant: occurrence.due_by? ? :on_ink : :outline,
-    href: task_occurrence_completion_path(occurrence),
-    method: :post,
-    aria: { label: t("today_poster_component.done_label", title: task.title) }
-  ) do %>
-    <%= icon(:check) %><%= t("today_poster_component.done") %>
-  <% end %>
+  <div class="flex items-center">
+    <%= render Ui::ButtonComponent.new(
+      variant: occurrence.due_by? ? :on_ink : :outline,
+      href: task_occurrence_completion_path(occurrence),
+      method: :post,
+      aria: { label: t("today_poster_component.done_label", title: task.title) }
+    ) do %>
+      <%= icon(:check) %><%= t("today_poster_component.done") %>
+    <% end %>
+    <%= render occurrence_done_menu(occurrence, place: :bar) %>
+  </div>
 <% end %>

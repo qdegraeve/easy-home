@@ -237,8 +237,14 @@ RSpec.describe "Tasks", type: :request do
       sign_in(user)
 
       get task_path(task)
-      day = response.parsed_body.at_css("#task-other-day input[name=done_on]")
-      expect([ day["max"], day["value"] ]).to eq([ "2026-11-16", "2026-11-15" ])
+      other_day = response.parsed_body.at_css("section[aria-labelledby=task-when] [popover] a")
+      expect(other_day["href"]).to eq(new_task_occurrence_completion_path(task.pending_occurrence, from: "sheet"))
+
+      get other_day["href"], headers: { "Turbo-Frame" => "modal" }
+      form = response.parsed_body.at_css("turbo-frame#modal form")
+      day = form.at_css("input[name=done_on]")
+      expect([ day["max"], day["value"], form.at_css("input[name=from]")["value"] ])
+        .to eq([ "2026-11-16", "2026-11-15", "sheet" ])
 
       post task_occurrence_completion_path(task.pending_occurrence), params: { from: "sheet", done_on: "2026-11-14" }
 

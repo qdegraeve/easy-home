@@ -42,14 +42,15 @@
               <%= icon(:check, size: 16) %><%= t(".done_today") %>
             </p>
           <% end %>
-          <% catch_up_days = done_on_days(@catchable_miss, @last_done_at) if @catchable_miss && can_do %>
+          <% catch_up_days = @catchable_miss.done_on_days if @catchable_miss && can_do %>
           <% if catch_up_days&.any? %>
             <div class="space-y-2" id="task-catch-up">
               <p class="font-extrabold text-alert">
                 <%= t(".missed", date: l(@catchable_miss.due_at.to_date, format: :day)) %>
               </p>
-              <%= render "tasks/done_on", occurrence: @catchable_miss, submit: t(".catch_up"), days: catch_up_days,
-                                          value: @catchable_miss.due_at.to_date %>
+              <%= render "tasks/done_on", url: task_occurrence_completion_path(@catchable_miss),
+                                          submit: t(".catch_up"), days: catch_up_days, field_id: "done_on_catch_up",
+                                          value: @catchable_miss.due_at.to_date, hidden: { from: "sheet" } %>
             </div>
           <% end %>
           <% if @occurrence && !done_today && can_do && @occurrence.completable? %>
@@ -58,12 +59,15 @@
               <%= render DueLabelComponent.new(due_at: @occurrence.due_at, critical: @task.critical?) %>
             </p>
             <div class="flex flex-wrap items-center gap-2">
-              <%= button_to task_occurrence_completion_path(@occurrence),
-                    aria: { label: t(".done_label", title: @task.title) },
-                    params: { from: "sheet" },
-                    class: button_class(@occurrence.due_by? ? :primary : :secondary) do %>
-                <%= icon(:check) %><%= t(".done") %>
-              <% end %>
+              <div class="flex items-center">
+                <%= button_to task_occurrence_completion_path(@occurrence),
+                      aria: { label: t(".done_label", title: @task.title) },
+                      params: { from: "sheet" },
+                      class: button_class(@occurrence.due_by? ? :primary : :secondary) do %>
+                  <%= icon(:check) %><%= t(".done") %>
+                <% end %>
+                <%= render occurrence_done_menu(@occurrence, place: :sheet, params: { from: "sheet" }) %>
+              </div>
               <% if @occurrence.due_by? %>
                 <%= button_to task_occurrence_postponement_path(@occurrence), params: { from: "sheet" },
                       aria: { label: t("task_row_component.postpone", title: @task.title) }, class: chip_class do %>
@@ -73,24 +77,16 @@
                 <% end %>
               <% end %>
             </div>
-            <%# Done earlier but not noted in time: the day it was done. %>
-            <% days = done_on_days(@occurrence, @last_done_at) %>
-            <% if days.begin < Time.zone.today %>
-              <details class="group" id="task-other-day">
-                <summary class="<%= small_action_class %> cursor-pointer list-none group-open:hidden
-                                [&::-webkit-details-marker]:hidden">
-                  <%= t(".other_day") %>
-                </summary>
-                <%= render "tasks/done_on", occurrence: @occurrence, days:, value: Time.zone.yesterday,
-                                            submit: t(".other_day_submit") %>
-              </details>
-            <% end %>
           <% elsif @task.on_demand? && @task.active? && !done_today && can_do %>
             <%# Done when needed: no due date, "Fait" records it. %>
-            <%= button_to task_completion_path(@task), params: { from: "sheet" },
-                  aria: { label: t(".done_label", title: @task.title) }, class: button_class(:primary) do %>
-              <%= icon(:check) %><%= t(".done") %>
-            <% end %>
+            <div class="flex items-center">
+              <%= button_to task_completion_path(@task), params: { from: "sheet" },
+                    aria: { label: t(".done_label", title: @task.title) }, class: button_class(:primary) do %>
+                <%= icon(:check) %><%= t(".done") %>
+              <% end %>
+              <%= render on_demand_done_menu(@task, last_done_at: @last_done_at, place: :sheet,
+                                                    params: { from: "sheet" }) %>
+            </div>
           <% elsif @occurrence %>
             <p class="text-sm text-muted">
               <%= t(".next") %> <%= render DueLabelComponent.new(due_at: @occurrence.due_at) %>

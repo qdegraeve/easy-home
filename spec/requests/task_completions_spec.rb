@@ -103,4 +103,23 @@ RSpec.describe "Task completions", type: :request do
 
     expect(response.body).not_to include(task_completion_path(salt))
   end
+
+  it "notes it done another day from the dialog its menu opens, never twice on the same day" do
+    sign_in(user)
+
+    get new_task_completion_path(salt), headers: { "Turbo-Frame" => "modal" }
+
+    day = response.parsed_body.at_css("turbo-frame#modal form[action='#{task_completion_path(salt)}'] input[name=done_on]")
+    expect([ day["min"], day["max"], day["value"] ]).to eq([ "2025-11-16", "2026-11-16", "2026-11-15" ])
+
+    post task_completion_path(salt), params: { done_on: "2026-11-14" }
+    expect(flash[:notice]).to eq("Remettre du sel noté pour « Lave-vaisselle ».")
+    expect(salt.occurrences.done.sole.completed_at).to eq(Time.zone.parse("2026-11-14 12:00"))
+
+    post task_completion_path(salt), params: { done_on: "2026-11-14" }
+    expect(flash[:notice]).to eq("Elle a déjà été faite ce jour-là.")
+    post task_completion_path(salt), params: { done_on: "hier" }
+    expect(flash[:notice]).to eq("Ce jour n'est pas une date.")
+    expect(salt.occurrences.done.count).to eq(1)
+  end
 end

@@ -1,8 +1,9 @@
 # One line of the journal (UX review, "qui a fait quoi"): what changes from a line to the next first (the plant
 # watered, the task done), then what happened, who did it and when. A completion can be undone from here; a postponed
 # or missed occurrence is a discreet line, nothing to undo, but a miss still to catch up can be noted done (Je l'ai
-# fait). Used by the journal and by the agenda (today, yesterday), where the avatar of who did it comes before (UX
-# review v3, "on y voit les gens"). tile: false in the sheet of an equipment, whose tile it would repeat.
+# fait). The line leads to the task sheet (the plant for a watering). Used by the journal and by the agenda (today,
+# yesterday), where the avatar of who did it comes before (UX review v3, "on y voit les gens"). tile: false in the sheet
+# of an equipment, whose tile it would repeat.
 #
 #   render JournalEntryComponent.new(entry: occurrence, user: Current.user)
 #   => Basilic / Arrosé · par Sam · 18 h 00   [Annuler]
@@ -18,6 +19,14 @@ class JournalEntryComponent < ApplicationComponent
   private
 
   attr_reader :entry, :task, :user, :tile
+
+  # The line leads where its open rows lead (TaskListComponent): the plant for a watering, else the task sheet, when
+  # the person may open it.
+  def href
+    return helpers.polymorphic_path(task.subject) if task.watering? && task.subject
+
+    helpers.task_path(task) if helpers.policy(task).show?
+  end
 
   # The person who did it, a member still there.
   # "Annuler" a completion: not for a read-only guest (ADR 0024).

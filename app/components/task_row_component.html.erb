@@ -31,7 +31,11 @@
     <% end %>
   <% elsif can_do? && occurrence.completable? %>
     <% row.with_action do %>
-      <%= render CompleteButtonComponent.new(url: task_occurrence_completion_path(occurrence), label: done_label) %>
+      <%= render CompleteButtonComponent.new(
+        url: task_occurrence_completion_path(occurrence),
+        label: done_label,
+        menu: helpers.occurrence_done_menu(occurrence, place: :row)
+      ) %>
     <% end %>
   <% end %>
 <% end %>

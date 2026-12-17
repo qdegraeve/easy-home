@@ -73,4 +73,34 @@ RSpec.describe "Batch completions", type: :request do
     delete task_occurrences_batch_completion_path, params: { occurrence_ids: [ done.id ] }
     expect(done.reload).to be_done
   end
+
+  it "waters the plants of a line another day, from the dialog of its menu, back to the page of the line" do
+    lemon, basil = due_watering("Citronnier"), due_watering("Basilic")
+    ids = [ lemon.id, basil.id ]
+
+    get new_task_occurrences_batch_completion_path(occurrence_ids: ids, return_to: "/agenda"),
+        headers: { "Turbo-Frame" => "modal" }
+
+    form = response.parsed_body.at_css("turbo-frame#modal form[action='#{task_occurrences_batch_completion_path}']")
+    expect(form.css("input[name='occurrence_ids[]']").map { |input| input["value"].to_i }).to match_array(ids)
+    expect(form.at_css("input[name=return_to]")["value"]).to eq("/agenda")
+    expect(form.at_css("input[name=done_on]")["value"]).to eq("2026-11-15")
+    expect(response.parsed_body.text).to include("Citronnier et Basilic")
+
+    post task_occurrences_batch_completion_path, params: { occurrence_ids: ids, return_to: "/agenda",
+                                                           done_on: "2026-11-15" }
+
+    expect(response).to redirect_to("/agenda")
+    expect(flash[:notice]).to eq("2 arrosages notés.")
+    expect(lemon.task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-18 00:00"))
+  end
+
+  it "refuses a day it cannot read, doing nothing" do
+    lemon = due_watering("Citronnier")
+
+    post task_occurrences_batch_completion_path, params: { occurrence_ids: [ lemon.id ], done_on: "hier" }
+
+    expect(flash[:notice]).to eq("Ce jour n'est pas une date.")
+    expect(lemon.reload).to be_pending
+  end
 end

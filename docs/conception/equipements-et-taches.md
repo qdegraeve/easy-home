@@ -371,7 +371,13 @@ il y a 4 j » ; faite le 10 → suivante le 1er nov. de l'année suivante.
 **Faite mais pas notée à temps** (ajout de décembre 2026, après une poubelle grise ratée en prod) :
 
 - « Fait » prend un jour (`done_on`, aujourd'hui par défaut) : jamais dans le futur, jamais le jour ou avant la
-  dernière réalisation, ni avant un report ; la récurrence repart de ce jour. Sur la fiche : « Fait un autre jour ? ».
+  dernière réalisation, ni avant un report ; la récurrence repart de ce jour.
+- Partout où il y a un « Fait » (lignes, affiches, fiches, « Tout arroser », tâches « quand il le faut »), une flèche
+  à côté ouvre un menu (`DoneMenuComponent`, popover natif) : « Fait hier », enregistré tout de suite, et « Un autre
+  jour… », le jour choisi dans la boîte de dialogue par-dessus la page. Pas de flèche quand seul aujourd'hui est
+  possible ; « Fait hier » seulement si hier l'est (`TaskOccurrence#done_on_days`). Pour plusieurs arrosages, chacun
+  est fait si ce jour lui convient. Une tâche « quand il le faut » se note n'importe quel jour de l'année écoulée où
+  elle n'a pas déjà été faite.
 - Une tâche `:advance` (`Task#done_on_its_day?`) ne se fait qu'à partir de la veille de sa date (sortie la veille au
   soir) : sans ça, un « Fait » le jeudi sur la collecte du dimanche, ouverte après l'oubli du mercredi, validait
   dimanche et ouvrait le mercredi suivant. Le bouton « Fait » n'est pas proposé avant (`TaskOccurrence#completable?`).

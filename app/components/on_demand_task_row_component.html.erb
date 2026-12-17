@@ -22,7 +22,11 @@
     <% end %>
   <% elsif can_do? %>
     <% row.with_action do %>
-      <%= render CompleteButtonComponent.new(url: helpers.task_completion_path(task), label: done_label) %>
+      <%= render CompleteButtonComponent.new(
+        url: helpers.task_completion_path(task),
+        label: done_label,
+        menu: helpers.on_demand_done_menu(task, last_done_at:, place: :row)
+      ) %>
     <% end %>
   <% end %>
 <% end %>

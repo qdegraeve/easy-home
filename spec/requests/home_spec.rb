@@ -264,7 +264,8 @@ RSpec.describe "Home", type: :request do
       expect(posters.map { |poster| poster["id"] })
         .to eq([ late, draps ].map { |occurrence| "today-#{occurrence.id}" })
       expect(posters.first.css("button, a").map { |action| action["aria-label"] })
-        .to eq([ "C'est fait", "Reporter", "Détails" ].map { |action| "#{action} : Mesurer le pH" })
+        .to eq([ "C'est fait", "Autres jours", "Fait hier", "Fait un autre jour", "Reporter", "Détails" ]
+          .map { |action| "#{action} : Mesurer le pH" })
     end
 
     it "says nothing more is due today, under what is late, which alone has a poster" do
@@ -351,9 +352,11 @@ RSpec.describe "Home", type: :request do
 
       section = response.parsed_body.at_css("section[aria-labelledby=on-demand]")
       expect(section.at_css("h2").text.squish).to eq("Quand il le faut")
+      menus = section.css("[popover]").map { |menu| menu.remove.text.squish }
       expect(section.css("li").map { |row| row.text.squish })
         .to eq([ "Remettre du sel Quand il le faut · dernière fois : mar 10 nov." ])
       expect(section.at_css("button[aria-label='Marquer comme fait : Remettre du sel']")).to be_present
+      expect(menus).to eq([ "Fait hier Un autre jour…" ])
     end
 
     it "shows what was done yesterday nowhere but in the agenda, and nothing late when nothing is" do

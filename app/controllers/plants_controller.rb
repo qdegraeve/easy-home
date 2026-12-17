@@ -12,6 +12,7 @@ class PlantsController < ApplicationController
       .group_by(&:location)
       .sort_by { |location, _| [ location ? 0 : 1, location&.name.to_s ] }
     @archived_plants = plants.archived
+    TaskOccurrence.preload_last_closed_at(@plants.filter_map { |plant| plant.watering_task&.pending_occurrence })
   end
 
   TABS = [ "care", "photos", "comments", "history" ].freeze
