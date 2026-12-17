@@ -2,6 +2,8 @@ fr:
   date:
     formats:
       day: "%a %-d %b"
+      day_month: "%-d %b"
+      long_day_month: "%-d %B"
       month_year: "%B %Y"
   time:
     formats:
@@ -68,6 +70,14 @@ fr:
   activerecord:
     errors:
       models:
+        contact:
+          attributes:
+            url:
+              not_a_web_address: "doit commencer par http:// ou https://"
+        recipe:
+          attributes:
+            source_url:
+              not_a_web_address: "doit commencer par http:// ou https://"
         household_member:
           attributes:
             email:
@@ -113,6 +123,27 @@ fr:
         aisle: "Rayon"
       store:
         name: "Nom du magasin"
+      contact:
+        name: "Nom"
+        category: "Catégorie"
+        phone: "Téléphone"
+        address: "Adresse"
+        url: "Lien"
+        notes: "À savoir"
+        favorite: "Favori"
+      recipe:
+        name: "Nom"
+        course: "Type"
+        difficulty: "Difficulté"
+        prep_minutes: "Préparation (minutes)"
+        cook_minutes: "Cuisson (minutes)"
+        servings: "Pour combien de personnes"
+        vegetarian: "Végétarien"
+        ingredients: "Ingrédients"
+        steps: "Étapes"
+        good_to_know: "À savoir"
+        source: "Source"
+        source_url: "Lien de la source"
       household_info:
         title: "Titre"
         value: "Valeur"
@@ -312,7 +343,11 @@ fr:
       task: "Une tâche de la maison"
       task_hint: "Poubelles, ménage"
       info: "Une info pratique"
-      info_hint: "Wi-Fi, codes, contacts"
+      info_hint: "Wi-Fi, codes"
+      contact: "Une adresse"
+      contact_hint: "Médecin, artisan, resto"
+      recipe: "Une recette"
+      recipe_hint: "Plat, dessert, la tarte de mamie"
   shopping_items:
     back: "← Courses"
     index:
@@ -363,7 +398,7 @@ fr:
     edit:
       title: "Modifier « %{name} »"
       other_aisle: "Ou un autre rayon"
-      quantity_placeholder: "2, 500 g, un gros…"
+      quantity_placeholder: "Ex. 2, 500 g, un gros…"
       submit: "Enregistrer"
       destroy: "Retirer de la liste"
     closed:
@@ -388,7 +423,7 @@ fr:
       edit_label: "Modifier « %{name} »"
       add: "Ajouter un magasin"
     form:
-      placeholder: "Supermarché, pharmacie…"
+      placeholder: "Ex. Supermarché, pharmacie"
     new:
       title: "Nouveau magasin"
       submit: "Ajouter le magasin"
@@ -412,6 +447,303 @@ fr:
       success:
         one: "%{count} article remis dans le panier."
         other: "%{count} articles remis dans le panier."
+  contacts:
+    back: "← Adresses"
+    link:
+      call: "Appeler"
+      go: "Y aller"
+      menu: "Menu"
+      site: "Site"
+    index:
+      title: "Adresses"
+      add: "Ajouter une adresse"
+      favorites: "Favoris"
+      search_label: "Chercher une adresse"
+      search_placeholder: "Chercher : médecin, pizza, plombier…"
+      no_match: "Aucune adresse ne correspond."
+      empty_title: "Aucune adresse pour l'instant"
+      empty_body: "Le médecin, l'électricien, ton resto préféré : le numéro, l'adresse et le menu en un geste."
+    contact:
+      favorite: "Favori"
+    show:
+      edit_label: "Modifier « %{name} »"
+      copy: "Copier"
+      copy_label: "Copier le numéro de %{name}"
+      copied: "Copié"
+      favorite: "Ajouter « %{name} » aux favoris"
+      unfavorite: "Retirer « %{name} » des favoris"
+    form:
+      url_help: "Un site, un menu, une page Facebook."
+      place_search:
+        title: "Retrouver l'adresse"
+        help: "Tape le nom : on remplit le téléphone, l'adresse et le site."
+        or: "ou remplis toi-même"
+        error: "La recherche ne répond pas. Remplis l'adresse toi-même."
+    place_suggestions:
+      index:
+        label: "Lieux trouvés"
+        found:
+          zero: "Aucun lieu trouvé"
+          one: "1 lieu trouvé"
+          other: "%{count} lieux trouvés"
+        none: "Aucun lieu trouvé. Remplis l'adresse toi-même."
+    new:
+      title: "Ajouter une adresse"
+      submit: "Ajouter l'adresse"
+    edit:
+      title: "Modifier « %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer l'adresse"
+      destroy_confirm: "Supprimer « %{name} » ? Personne ne pourra plus la retrouver."
+    create:
+      success: "Adresse « %{name} » ajoutée."
+    update:
+      success: "Adresse « %{name} » enregistrée."
+    destroy:
+      success: "Adresse « %{name} » supprimée."
+  recipes:
+    back: "← Cuisine"
+    courses:
+      starter: "Entrée"
+      main: "Plat"
+      dessert: "Dessert"
+      snack: "Goûter"
+      apero: "Apéro"
+    difficulties:
+      easy: "Facile"
+      medium: "Moyen"
+      hard: "Difficile"
+    duration:
+      minutes: "%{count} min"
+      hours: "%{hours} h"
+      hours_minutes: "%{hours} h %{minutes}"
+    index:
+      title: "Cuisine"
+      add: "Ajouter une recette"
+      add_first: "Ajouter ma première recette"
+      empty_title: "Aucune recette pour l'instant"
+      empty_body: "La tarte de mamie, le rougail du dimanche : si le cuisinier est absent, les autres savent faire."
+      idea_title: "Qu'est-ce qu'on mange ce soir ?"
+      idea_see: "Voir la recette"
+      idea_other: "Une autre idée"
+      search_label: "Chercher une recette"
+      search_placeholder: "Chercher une recette, un ingrédient"
+      filters_label: "Filtres"
+      all: "Tout"
+      flags:
+        quick: "30 min ou moins"
+        easy: "Facile"
+        vegetarian: "Végétarien"
+      sort_label: "Trier par"
+      sorts:
+        favorites: "Préférées du foyer"
+        oldest: "Pas faites depuis longtemps"
+        quickest: "Les plus rapides"
+        alphabetical: "De A à Z"
+      recipes: "Recettes"
+      count_filtered: "%{shown} sur %{total}"
+      no_match: "Aucune recette ne correspond."
+      show_all: "Tout afficher"
+    card:
+      loved:
+        one: "1 adore"
+        other: "%{count} adorent"
+      notes:
+        one: "1 note"
+        other: "%{count} notes"
+    idea:
+      loved:
+        one: "1 membre l'adore"
+        other: "%{count} membres l'adorent"
+      liked: "Le foyer l'aime bien"
+      under_a_week: "moins d'une semaine"
+      weeks:
+        one: "1 semaine"
+        other: "%{count} semaines"
+      reason: "%{opinion}, pas faite depuis %{since}."
+    notes:
+      new_note: "Nouvelle note"
+      placeholder: "Ex. Sans piment, ça marche aussi"
+      add: "Ajouter"
+      empty: "Pas encore de note. Une astuce, un remplacement, ce que les enfants en pensent : note-le ici."
+      household_opinion: "L'avis du foyer"
+      your_opinion: "Ton avis"
+      not_tasted: "Pas encore goûtée"
+      opinions:
+        bof: "Bof"
+        like: "On aime"
+        love: "On adore"
+      already_cooked: "Déjà faite"
+      never_cooked_yet: "Jamais encore"
+      cooked_times:
+        one: "1 fois, la dernière le %{date}"
+        other: "%{count} fois, la dernière le %{date}"
+      cooked_today: "On l'a faite aujourd'hui"
+    ratings:
+      update:
+        success: "Ton avis est enregistré."
+        invalid: "Cet avis n'existe pas."
+    cookings:
+      create:
+        success: "Notée : faite aujourd'hui."
+    cooking_modes:
+      create:
+        success: "Bravo ! « %{name} » est notée : faite aujourd'hui."
+      show:
+        page_title: "Cuisiner : %{name}"
+        no_steps: "Cette recette n'a pas encore d'étapes : ajoute-les pour la cuisiner pas à pas."
+        step: "Étape %{current} sur %{total}"
+        next_up: "Ensuite : %{text}"
+        previous: "Précédente"
+        next: "Suivante"
+        done: "Terminé"
+        steps_nav: "Changer d'étape"
+        ingredients: "Ingrédients"
+        ingredients_for: "pour %{servings}"
+        close_ingredients: "Fermer"
+        leave: "Quitter le mode cuisine"
+        screen_on: "Écran allumé"
+        fullscreen: "Plein écran"
+        exit_fullscreen: "Quitter le plein écran"
+        start_timer: "Lancer le minuteur : %{duration}"
+        timer_label: "Étape %{number} · %{duration}"
+        timers_label: "Minuteurs en cours"
+        cancel_timer: "Annuler le minuteur"
+        timer_done: "Minuteur terminé : %{label}"
+        dismiss: "OK"
+    show:
+      tabs_label: "Parties de la recette"
+      tabs:
+        ingredients: "Ingrédients"
+        steps: "Étapes"
+        notes: "Notes"
+        infos: "Infos"
+      cooked_on: "Faite le %{date}"
+      never_cooked: "Jamais faite"
+      cook: "Cuisiner"
+      cook_step_by_step: "Cuisiner pas à pas"
+      byline: "%{course}, de %{name}"
+      edit_label: "Modifier « %{name} »"
+      no_ingredients: "Aucun ingrédient pour l'instant."
+      servings_label: "Pour combien de personnes"
+      fewer_servings: "Une personne de moins"
+      more_servings: "Une personne de plus"
+      rounded: "arrondi"
+      already_listed: "déjà dans les courses"
+      add_ticked_none: "Ajouter aux courses"
+      add_ticked_one: "Ajouter 1 manquant aux courses"
+      add_ticked_many: "Ajouter %{count} manquants aux courses"
+      add_all: "Tout ajouter"
+      no_steps: "Aucune étape pour l'instant."
+      timer: "Minuteur : %{minutes} min"
+      none: "Aucune"
+      servings:
+        one: "1 personne"
+        other: "%{count} personnes"
+      "yes": "Oui"
+      "no": "Non"
+      source_link: "Ouvrir la source"
+      good_to_know: "À savoir"
+      share:
+        title: "Partager"
+        share: "Partager"
+        copy: "Copier le texte"
+        copied: "Texte copié"
+        copy_failed: "Copie impossible : sélectionne le texte et copie-le à la main."
+    share_text:
+      ingredients: "Ingrédients"
+      steps: "Préparation"
+      good_to_know: "À savoir"
+      notes: "Notes"
+      source: "Source : %{source}"
+      former_member: "Un ancien membre"
+    form:
+      ingredients_placeholder: "Ex. 400 g de riz\n2 oignons\nsel, poivre"
+      ingredients_help: "Un par ligne, avec sa quantité (« 400 g de riz »). C'est ce qui permet d'adapter au nombre de personnes."
+      steps_help: "Une par ligne. Une durée (« 20 min ») devient un minuteur."
+      good_to_know_placeholder: "Ex. Encore meilleur le lendemain"
+      good_to_know_help: "Le matériel, la conservation, les astuces. Affiché dans Infos."
+      times_and_servings: "Temps et portions"
+      prep: "Préparation"
+      cook: "Cuisson"
+      servings: "Pour"
+      minutes_unit: "min"
+      people_unit: "pers."
+      source_placeholder: "Ex. La recette de mamie"
+      name_placeholder: "Ex. Gratin de chouchou"
+    new:
+      title: "Nouvelle recette"
+      intro: "Colle une recette à gauche et transcris-la, ou remplis la recette à la main."
+      submit: "Ajouter la recette"
+      tabs_label: "Parties de la page"
+      source_title: "Texte d'origine"
+      draft_title: "Recette"
+      source_placeholder: "Colle ici une recette : un message, une note, une page… ou son lien."
+      transcribe: "Transcrire"
+      transcribing: "Transcription…"
+      help: "Rien n'est enregistré : tu relis et corriges à côté, puis tu ajoutes la recette avec le bouton du formulaire."
+      write_directly_before: "Ou"
+      write_directly: "écris-la directement"
+      replace_title: "Remplacer la recette ?"
+      replace_body: "Ce que tu as rempli sera remplacé par la nouvelle transcription."
+      replace_button: "Remplacer"
+    transcriptions:
+      create:
+        transcribed: "Transcrite :"
+        read_from_site: "Lue sur le site :"
+        summary: "%{origin} %{counts}. Vérifie, puis ajoute la recette."
+        ingredients:
+          zero: "aucun ingrédient"
+          one: "1 ingrédient"
+          other: "%{count} ingrédients"
+        steps:
+          zero: "aucune étape"
+          one: "1 étape"
+          other: "%{count} étapes"
+        good_to_know:
+          one: "1 info dans À savoir"
+          other: "%{count} infos dans À savoir"
+        clamped: "Trop long pour une recette de l'app, raccourci : %{fields}. Vérifie-les."
+        name_missing: "Le texte ne donne pas de nom : écris-le."
+        double_ingredients:
+          one: "Une ligne semble contenir deux ingrédients : %{lines}. Coupe-la pour bien les envoyer aux courses."
+          other: "%{count} lignes semblent contenir deux ingrédients : %{lines}. Coupe-les pour bien les envoyer aux courses."
+      errors:
+        blank: "Colle d'abord un texte ou un lien."
+        invalid_url: "Cette adresse ne peut pas être lue : colle une adresse qui commence par http:// ou https://."
+        refused_address: "Cette adresse n'est pas celle d'un site public : l'app ne peut pas la lire."
+        unreachable: "Impossible de lire ce site pour l'instant. Réessaie plus tard, ou copie la recette à la main."
+        too_large: "Cette page est trop lourde pour être lue. Copie la recette à la main."
+        not_html: "Cette adresse n'est pas une page web. Copie la recette à la main."
+        no_recipe: "Ce site ne décrit pas sa recette. Copie-la à la main."
+        rate_limited: "Trop de transcriptions pour l'instant. Réessaie dans une heure, ou écris la recette à la main."
+    edit:
+      title: "Modifier « %{name} »"
+      submit: "Enregistrer"
+      destroy: "Supprimer la recette"
+      destroy_confirm:
+        zero: "Supprimer « %{name} » ? Les avis du foyer disparaissent aussi."
+        one: "Supprimer « %{name} » ? Sa note et les avis du foyer disparaissent aussi."
+        other: "Supprimer « %{name} » ? Ses %{count} notes et les avis du foyer disparaissent aussi."
+    create:
+      success: "Recette « %{name} » ajoutée."
+    update:
+      success: "Recette « %{name} » enregistrée."
+    destroy:
+      success: "Recette « %{name} » supprimée."
+    shopping_additions:
+      create:
+        added:
+          one: "1 ingrédient dans les courses."
+          other: "%{count} ingrédients dans les courses."
+        already: "Déjà dans les courses : %{names}."
+        refused: "Nom trop long, non ajouté : %{names}."
+        nothing_selected: "Coche au moins un ingrédient."
+      destroy:
+        success:
+          zero: "Rien à retirer : ils ont déjà été achetés ou retirés."
+          one: "1 ingrédient retiré des courses."
+          other: "%{count} ingrédients retirés des courses."
   household_infos:
     back: "← Infos pratiques"
     index:
@@ -453,7 +785,7 @@ fr:
       name_placeholder: "Ex. Clim de la chambre"
       name_help: "Facultatif : le nom du type si vide."
       more: "Ajouter ce qui est bon à savoir"
-      notes_placeholder: "Ex. référence du filtre, fin de garantie"
+      notes_placeholder: "Ex. Référence du filtre, fin de garantie"
     index:
       back: "← Maison"
       title: "Équipements"
@@ -577,9 +909,11 @@ fr:
   comments:
     create:
       success: "Commentaire ajouté."
+      note_success: "Note ajoutée."
       subject_archived: "Plus de nouveau commentaire : restaure d'abord la plante."
     destroy:
       success: "Commentaire supprimé."
+      note_success: "Note supprimée."
     new:
       title: "Ton commentaire"
       back: "← Retour"
@@ -610,6 +944,7 @@ fr:
     edit: "Modifier"
     destroy: "Supprimer"
     destroy_confirm: "Supprimer ce commentaire ? La photo jointe reste dans les photos."
+    note_destroy_confirm: "Supprimer cette note ?"
   journal_entry_component:
     watered: "Arrosé"
     watered_by_rain: "Arrosé par la pluie"
@@ -858,6 +1193,8 @@ fr:
     equipment: "Équipements"
     house: "Maison"
     infos: "Infos"
+    addresses: "Adresses"
+    kitchen: "Cuisine"
     settings: "Réglages"
   today_poster_component:
     water: "Arroser %{name}"
@@ -894,7 +1231,18 @@ fr:
     equipment:
       fine: "Rien en retard"
     infos:
-      what: "Wi-Fi, codes, contacts"
+      what: "Wi-Fi, codes"
+    addresses:
+      count:
+        zero: "Aucune adresse"
+        one: "Une adresse"
+        other: "%{count} adresses"
+    kitchen:
+      idea: "Idée : %{name}"
+      count:
+        zero: "Aucune recette"
+        one: "1 recette"
+        other: "%{count} recettes"
   today:
     waterings:
       show:
@@ -981,9 +1329,9 @@ fr:
     action_task_origin: "Proposée par l’analyse du %{date}."
     form:
       name_placeholder: "Ex. Hibiscus de l'entrée"
-      species_placeholder: "Facultatif, ex. Hibiscus rosa-sinensis"
+      species_placeholder: "Ex. Hibiscus rosa-sinensis (facultatif)"
       no_location: "Aucun emplacement"
-      new_location_placeholder: "Facultatif, ex. Terrasse, Salon"
+      new_location_placeholder: "Ex. Terrasse, Salon (facultatif)"
       every: "Tous les"
       days: "jours"
       photo_help: "Facultative : l'analyse en déduit l'espèce et l'arrosage."
@@ -1071,7 +1419,7 @@ fr:
         remove_new_photo: "Retirer cette photo"
         full: "%{max} photos au maximum"
         photo_label: "Analyser la photo du %{date}"
-        note_placeholder: "Ex. les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
+        note_placeholder: "Ex. Les feuilles du bas jaunissent depuis une semaine, faut-il rempoter ?"
         submit: "Lancer l'analyse"
       create:
         success: "Analyse lancée : le résultat s'affichera ici dans une minute ou deux."
@@ -1138,7 +1486,7 @@ fr:
         title: "Poser une question"
       form:
         body: "Une question sur cette analyse ?"
-        placeholder: "Ex. faut-il couper les feuilles jaunes ? Quel paillis utiliser ?"
+        placeholder: "Ex. Faut-il couper les feuilles jaunes ? Quel paillis utiliser ?"
         photo: "Joindre une photo (facultatif)"
         submit: "Envoyer la question"
       thread:
@@ -1383,7 +1731,7 @@ fr:
         other: "Changer l'exposition ou l'abri signalera les analyses de ses %{count} plantes à revoir."
       submit: "Enregistrer"
     fields:
-      placeholder: "Ex. bord de piscine"
+      placeholder: "Ex. Bord de piscine"
       rain_hint: "À cocher pour un emplacement à ciel ouvert : une forte pluie y compte comme un arrosage."
     exposures:
       full_sun: "Plein soleil"

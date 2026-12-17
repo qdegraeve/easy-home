@@ -96,6 +96,27 @@ Rails.application.routes.draw do
   end
   # Practical information of the house (UX review v3): the Wi-Fi, the gate code, the meters.
   resources :household_infos, path: "infos", except: :show
+  # Useful addresses of the house (ADR 0029): a doctor, a plumber, a restaurant. show is the sheet (a modal).
+  # Retrouver l'adresse (ADR 0030): Google Places through the server. Before the contacts: "suggestions" is no id.
+  namespace :contacts, path: "adresses" do
+    resources :place_suggestions, path: "suggestions", only: [ :index, :show ]
+  end
+  resources :contacts, path: "adresses" do
+    resource :favorite, only: [ :create, :destroy ], module: :contacts
+  end
+  # "Transcrire" of a new recipe (a pasted text or a link), before the recipes: it is not the sheet of one.
+  resource :recipe_transcription, path: "recettes/transcription", controller: "recipes/transcriptions", only: :create
+  # The recipes of the house (ADR 0031, "Cuisine"). show is the sheet (a modal).
+  # "Ajouter aux courses" of its ingredients, and its "Annuler".
+  # Its notes (comments, ADR 0026), the opinion of each member and its "faite aujourd'hui", its cooking mode.
+  resources :recipes, path: "recettes" do
+    resource :shopping_addition, only: [ :create, :destroy ], path: "courses", module: :recipes
+    resource :rating, only: :update, path: "avis", module: :recipes
+    resource :cooking, only: :create, path: "faite", module: :recipes
+    # The full-screen cooking mode, step by step; "Terminé" (create) notes it cooked today.
+    resource :cooking_mode, only: [ :show, :create ], path: "cuisiner", module: :recipes
+    resources :comments, only: :create
+  end
   # What the household maintains (ADR 0016): "equipment" is uncountable, its list is equipment_index_path.
   resources :equipment do
     # The screen after adding one: its suggested upkeep tasks.

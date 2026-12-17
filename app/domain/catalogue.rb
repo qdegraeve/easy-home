@@ -77,6 +77,13 @@ module Catalogue
     end
   end
 
+  # A category of useful addresses: its key ("restaurants") and icon; its name comes from I18n.
+  ContactCategory = Data.define(:key, :icon) do
+    def name
+      I18n.t("catalogue.contact_categories.#{key}")
+    end
+  end
+
   class << self
     def info_kinds
       @info_kinds ||= Ractor.make_shareable(
@@ -93,6 +100,22 @@ module Catalogue
 
     def info_kind_keys
       info_kinds.map(&:key)
+    end
+
+    def contact_categories
+      @contact_categories ||= Ractor.make_shareable(
+        data.fetch("contact_categories").map do |key, entry|
+          ContactCategory.new(key:, icon: entry.fetch("icon").to_sym)
+        end
+      )
+    end
+
+    def contact_category(key)
+      contact_categories.find { |category| category.key == key.to_s }
+    end
+
+    def contact_category_keys
+      contact_categories.map(&:key)
     end
 
     def equipment_kinds

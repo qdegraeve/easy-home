@@ -1,0 +1,79 @@
+<%# Locals: recipe, return_to (the sheet, where each gesture comes back without JavaScript), comments (the notes,
+    newest first), users (the members of the household who are not guests), values (their opinions by user id),
+    my_value, cookings_count, last_cooked_on, and the optional message with its message_tone (:notice or :alert).
+    The whole block is what a Turbo Stream replaces after each gesture: the dialog stays open, like the ingredients
+    after an addition. %>
+<% message = local_assigns[:message] %>
+<% stay = modal_stay_data %>
+<div id="recipe-notes" class="space-y-6">
+  <% if message.present? %>
+    <div
+      role="<%= local_assigns[:message_tone] == :alert ? "alert" : "status" %>"
+      class="<%= class_names(
+        "border-2 border-line px-4 py-3 font-bold",
+        "bg-ink text-paper": local_assigns[:message_tone] != :alert,
+        "bg-danger text-white": local_assigns[:message_tone] == :alert
+      ) %>"
+    ><%= message %></div>
+  <% end %>
+
+  <section class="space-y-3">
+    <% if policy(Comment.new(household: recipe.household, subject: recipe)).create? %>
+      <%= form_with model: CommentForm.new, url: recipe_comments_path(recipe), class: "space-y-2", data: stay do |f| %>
+        <%= hidden_field_tag :return_to, return_to, id: nil %>
+        <%= f.label :body, t("recipes.notes.new_note"), class: "sr-only" %>
+        <%= f.text_area :body, rows: 2, maxlength: Comment::BODY_MAX, required: true,
+              placeholder: t("recipes.notes.placeholder"), class: "block w-full" %>
+        <%= f.button t("recipes.notes.add"), type: "submit", class: button_class(:primary) %>
+      <% end %>
+    <% end %>
+    <% if comments.any? %>
+      <ul class="divide-y-2 divide-line border-y-2 border-line">
+        <% comments.each do |comment| %>
+          <li>
+            <%= render CommentComponent.new(comment:, return_to:, stay: true,
+                                            editable: policy(comment).update?,
+                                            deletable: policy(comment).destroy?) %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-muted"><%= t("recipes.notes.empty") %></p>
+    <% end %>
+  </section>
+
+  <section class="space-y-3">
+    <h3 class="text-lg font-extrabold"><%= t("recipes.notes.household_opinion") %></h3>
+    <ul>
+      <% users.each do |user| %>
+        <li class="flex justify-between gap-4 border-b-2 border-subtle py-2">
+          <span class="font-extrabold"><%= user.display_name %></span>
+          <span class="<%= "font-extrabold" if values[user.id] == RecipeRating::VALUES.key("love") %>">
+            <%= recipe_opinion_text(values[user.id]) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="font-extrabold"><%= t("recipes.notes.your_opinion") %></p>
+    <div class="flex flex-wrap gap-2">
+      <% [ 2, 1, 0 ].each do |value| %>
+        <%= button_to recipe_opinion_text(value), recipe_rating_path(recipe), method: :put,
+              params: { value:, return_to: },
+              form: { data: stay },
+              aria: { pressed: (my_value == value).to_s },
+              class: class_names(
+                "inline-flex min-h-11 items-center justify-center rounded-full px-4 font-extrabold",
+                "bg-ink text-paper": my_value == value,
+                "bg-subtle": my_value != value
+              ) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h3 class="text-lg font-extrabold"><%= t("recipes.notes.already_cooked") %></h3>
+    <p><%= recipe_cooked_history(cookings_count, last_cooked_on) %></p>
+    <%= button_to t("recipes.notes.cooked_today"), recipe_cooking_path(recipe), params: { return_to: },
+          form: { data: stay }, class: button_class(:secondary) %>
+  </section>
+</div>

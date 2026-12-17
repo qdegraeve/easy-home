@@ -1,5 +1,5 @@
-# "Infos pratiques" (UX review v3), a section of Maison: the Wi-Fi, the gate code, where the meters are, a useful
-# contact, by group of the catalogue. Members add and change them; a sensitive value is masked until "Afficher".
+# "Infos pratiques" (UX review v3), a section of Maison: the Wi-Fi, the gate code, where the meters are,
+# by group of the catalogue. Members add and change them; a sensitive value is masked until "Afficher".
 # "new" without a kind first asks which one (?kind=wifi prefills the form with its name).
 class HouseholdInfosController < ApplicationController
   def index

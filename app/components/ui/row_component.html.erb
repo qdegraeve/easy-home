@@ -4,6 +4,7 @@
     <%= content_tag(
       href ? :a : :div,
       href:,
+      data: link_data,
       class: class_names("flex min-h-12 flex-col justify-center", "after:absolute after:inset-0 hover:underline": href)
     ) do %>
       <span class="block text-lg leading-tight font-extrabold wrap-anywhere"><%= title_content || title %></span>

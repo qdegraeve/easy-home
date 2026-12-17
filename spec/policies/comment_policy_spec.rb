@@ -106,6 +106,58 @@ RSpec.describe CommentPolicy do
     it { is_expected.to permit_actions(%i[show create]) }
   end
 
+  describe "on the notes of a recipe (ADR 0031)" do
+    subject { described_class.new(user, note) }
+
+    let(:recipe) { create(:recipe, household:) }
+    let(:note) { create(:comment, subject: recipe, author: writer) }
+
+    context "for its author" do
+      let(:user) { writer }
+
+      it { is_expected.to permit_actions(%i[show create update destroy]) }
+    end
+
+    context "for another member" do
+      let(:user) { member(:member).user }
+
+      it { is_expected.to permit_actions(%i[show create]) }
+      it { is_expected.to forbid_actions(%i[update destroy]) }
+    end
+
+    context "for a manager" do
+      let(:user) { member(:manager).user }
+
+      it { is_expected.to permit_actions(%i[show create destroy]) }
+      it { is_expected.to forbid_action(:update) }
+    end
+
+    context "for a guest, even given everything" do
+      let(:user) { member(:guest, guest_full_access: true).user }
+
+      it { is_expected.to forbid_actions(%i[show create update destroy]) }
+    end
+
+    context "for a read-only guest" do
+      let(:user) { member(:guest, guest_read_only: true).user }
+
+      it { is_expected.to forbid_actions(%i[show create update destroy]) }
+    end
+
+    context "for a user of another household" do
+      let(:user) { create(:user, :with_household) }
+
+      it { is_expected.to forbid_actions(%i[show create update destroy]) }
+    end
+
+    it "shows the notes to the members of the household and to nobody else" do
+      guest = member(:guest, guest_full_access: true).user
+
+      expect(described_class::Scope.new(writer, Comment).resolve).to include(note)
+      expect(described_class::Scope.new(guest, Comment).resolve).not_to include(note)
+    end
+  end
+
   describe "scope" do
     def visible_to(user)
       described_class::Scope.new(user, Comment).resolve

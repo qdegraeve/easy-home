@@ -22,6 +22,9 @@ application.register("background-submit", BackgroundSubmitController)
 import BasketController from "./basket_controller"
 application.register("basket", BasketController)
 
+import Bridge__AwakeController from "./bridge/awake_controller"
+application.register("bridge--awake", Bridge__AwakeController)
+
 import Bridge__BackController from "./bridge/back_controller"
 application.register("bridge--back", Bridge__BackController)
 
@@ -31,11 +34,23 @@ application.register("bridge--poster", Bridge__PosterController)
 import Bridge__PushController from "./bridge/push_controller"
 application.register("bridge--push", Bridge__PushController)
 
+import Bridge__ShareController from "./bridge/share_controller"
+application.register("bridge--share", Bridge__ShareController)
+
 import Bridge__SheetController from "./bridge/sheet_controller"
 application.register("bridge--sheet", Bridge__SheetController)
 
+import ContactSearchController from "./contact_search_controller"
+application.register("contact-search", ContactSearchController)
+
+import CookingController from "./cooking_controller"
+application.register("cooking", CookingController)
+
 import EscapeController from "./escape_controller"
 application.register("escape", EscapeController)
+
+import FullscreenController from "./fullscreen_controller"
+application.register("fullscreen", FullscreenController)
 
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
@@ -55,8 +70,20 @@ application.register("photo-picker", PhotoPickerController)
 import PhotoViewerController from "./photo_viewer_controller"
 application.register("photo-viewer", PhotoViewerController)
 
+import PlaceSearchController from "./place_search_controller"
+application.register("place-search", PlaceSearchController)
+
 import PlantMoveController from "./plant_move_controller"
 application.register("plant-move", PlantMoveController)
+
+import RecipeComposerController from "./recipe_composer_controller"
+application.register("recipe-composer", RecipeComposerController)
+
+import RecipeListController from "./recipe_list_controller"
+application.register("recipe-list", RecipeListController)
+
+import RecipeMissingController from "./recipe_missing_controller"
+application.register("recipe-missing", RecipeMissingController)
 
 import RequiredWithController from "./required_with_controller"
 application.register("required-with", RequiredWithController)
@@ -66,6 +93,9 @@ application.register("rhythm-preview", RhythmPreviewController)
 
 import SecretController from "./secret_controller"
 application.register("secret", SecretController)
+
+import ShareController from "./share_controller"
+application.register("share", ShareController)
 
 import ShoppingAutocompleteController from "./shopping_autocomplete_controller"
 application.register("shopping-autocomplete", ShoppingAutocompleteController)
@@ -81,3 +111,6 @@ application.register("theme", ThemeController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
+
+import WakeLockController from "./wake_lock_controller"
+application.register("wake-lock", WakeLockController)

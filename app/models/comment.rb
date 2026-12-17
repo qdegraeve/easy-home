@@ -1,9 +1,10 @@
-# A dated remark of a person on a plant, an equipment or a task of the house, with an optional photo (ADR 0026).
+# A dated remark of a person on a plant, an equipment, a task of the house or a recipe (its notes, ADR 0031), with an
+# optional photo (not on a recipe, which has none) (ADR 0026).
 # Written from the sheet of a task, it names that task: on a task of an element, the comment still belongs to the
 # element (shown there "via" the task, and in the task sheet); a task of the house is its own subject. The photo is
 # one of the subject's photos, so that it is also in its photos.
 class Comment < ApplicationRecord
-  SUBJECT_TYPES = [ "Plant", "Equipment", "Task" ].freeze
+  SUBJECT_TYPES = [ "Plant", "Equipment", "Task", "Recipe" ].freeze
   BODY_MAX = 2_000
 
   belongs_to :household

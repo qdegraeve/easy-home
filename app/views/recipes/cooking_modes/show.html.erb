@@ -1,0 +1,200 @@
+<%# The cooking mode of a recipe (docs/conception/cuisine.md, § 6): the whole screen, one step at a time, very large; no
+    rail, no banner. cooking_controller.js moves from a step to the next and runs the timers, the checklist of the
+    ingredients is the browser's own checkboxes (nothing is saved), bridge/wake_lock_controller.js keeps the screen on.
+    All the steps are in the page, only the one shown is not hidden. "Terminé" is the only thing that goes to the
+    server. A ticked ingredient and a running timer live in this page only. %>
+<% content_for(:full_screen, true) %>
+<% content_for(:title, t(".page_title", name: @recipe.name)) %>
+<%# Not in the Turbo cache: coming back to a page restored with its timers gone would be misleading. %>
+<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
+<% ratio = Rational(@servings, @recipe.servings) %>
+<% lines = @recipe.parsed_ingredient_lines.map { |line| line.scaled(ratio) } %>
+<% total = @steps.size %>
+<% leave_path = recipe_path(@recipe, servings: (@servings unless @servings == @recipe.servings)) %>
+
+<div
+  class="flex min-h-dvh flex-col"
+  data-controller="cooking"
+  data-cooking-timer-done-value="<%= t(".timer_done", label: "{label}") %>"
+>
+  <div class="sticky top-0 z-20">
+    <header
+      data-ink="coral"
+      data-controller="wake-lock bridge--awake"
+      data-action="wake-lock:refused->bridge--awake#keepOn"
+      class="flex min-h-17 items-center gap-3 border-b-2 border-(--ink-edge) bg-(--ink-background) px-3 py-2
+             text-(--ink-text) md:px-8"
+    >
+      <%# On a phone the pills leave no room for the name: the step titles are enough there. %>
+      <p class="min-w-0 flex-1 text-2xl font-extrabold wrap-anywhere">
+        <span class="max-md:sr-only"><%= @recipe.name %></span>
+      </p>
+      <span
+        hidden
+        data-wake-lock-target="pill"
+        data-bridge--awake-target="pill"
+        class="shrink-0 rounded-full bg-paper px-3 py-1 text-sm font-extrabold text-ink"
+      ><%= t(".screen_on") %></span>
+      <% unless hotwire_native_app? %>
+        <%# Only where the browser offers it (fullscreen_controller.js shows it); the app is already full screen. %>
+        <button
+          type="button"
+          hidden
+          aria-pressed="false"
+          data-controller="fullscreen"
+          data-action="fullscreen#toggle"
+          data-fullscreen-enter-value="<%= t(".fullscreen") %>"
+          data-fullscreen-exit-value="<%= t(".exit_fullscreen") %>"
+          class="shrink-0 rounded-full border-2 border-current px-3 py-1 text-sm font-extrabold"
+        ><%= t(".fullscreen") %></button>
+      <% end %>
+      <%= link_to leave_path,
+            title: t(".leave"),
+            class: "grid size-12 shrink-0 place-items-center rounded-full hover:bg-black/10",
+            data: { controller: "bridge--back back", action: "bridge--back#back back#back" } do %>
+        <%= icon(:x, size: 28) %><span class="sr-only"><%= t(".leave") %></span>
+      <% end %>
+    </header>
+    <%# The timers running (several at once, each one cancelled alone), then those that rang, until dismissed. %>
+    <div
+      data-cooking-target="timers"
+      aria-label="<%= t(".timers_label") %>"
+      class="flex flex-wrap gap-2 bg-paper px-3 empty:hidden md:px-8 py-2"
+    ></div>
+    <div data-cooking-target="alerts" class="space-y-2 bg-paper px-3 empty:hidden md:px-8 pb-2"></div>
+  </div>
+
+  <div class="flex-1 md:grid md:grid-cols-[22rem_minmax(0,1fr)]">
+    <aside
+      data-cooking-target="ingredients"
+      aria-label="<%= t(".ingredients") %>"
+      class="hidden border-line bg-paper p-4 md:block md:border-r-2 md:p-6
+             max-md:data-open:fixed max-md:data-open:inset-0 max-md:data-open:z-30 max-md:data-open:block
+             max-md:data-open:overflow-y-auto"
+    >
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h2 class="text-xl font-extrabold">
+          <%= t(".ingredients") %>
+          <small class="font-normal text-muted">
+            <%= t(".ingredients_for", servings: t("recipes.show.servings", count: @servings)) %>
+          </small>
+        </h2>
+        <button
+          type="button"
+          data-action="cooking#toggleIngredients"
+          class="<%= button_class(:secondary) %> md:hidden"
+        ><%= t(".close_ingredients") %></button>
+      </div>
+      <% if lines.empty? %>
+        <p class="text-muted"><%= t("recipes.show.no_ingredients") %></p>
+      <% else %>
+        <ul>
+          <% lines.each do |line| %>
+            <li class="border-b-2 border-subtle">
+              <label
+                class="flex min-h-12 items-start gap-3 py-2 wrap-anywhere has-checked:line-through
+                       has-checked:opacity-60"
+              >
+                <input type="checkbox" class="mt-0.5 size-6 shrink-0">
+                <span class="min-w-0 flex-1">
+                  <% if line.quantity_text %><strong><%= line.quantity_text %></strong><% end %>
+                  <%= line.label %>
+                </span>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </aside>
+
+    <div class="px-4 py-6 md:px-12 md:py-10">
+      <% @steps.each_with_index do |step, index| %>
+        <% minutes = Recipes::StepTimer.minutes(step) %>
+        <section
+          data-cooking-target="step"
+          <%= "hidden" unless index.zero? %>
+          class="max-w-4xl space-y-6"
+        >
+          <h2
+            data-ink="coral"
+            class="inline-block rounded-full bg-(--ink-background) px-4 py-1 text-xl font-extrabold text-(--ink-text)
+                   md:text-3xl"
+          ><%= t(".step", current: index + 1, total:) %></h2>
+          <p class="text-3xl leading-snug font-extrabold wrap-anywhere md:text-5xl md:leading-tight"><%= step %></p>
+          <% if minutes %>
+            <button
+              type="button"
+              data-action="cooking#startTimer"
+              data-minutes="<%= minutes %>"
+              data-label="<%= t(".timer_label", number: index + 1, duration: recipe_duration(minutes)) %>"
+              class="<%= button_class(:primary) %>"
+            ><%= t(".start_timer", duration: recipe_duration(minutes)) %></button>
+          <% end %>
+          <% if @steps[index + 1] %>
+            <p class="line-clamp-3 text-lg text-muted md:text-2xl">
+              <%= t(".next_up", text: @steps[index + 1]) %>
+            </p>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+
+  <nav
+    aria-label="<%= t(".steps_nav") %>"
+    class="sticky bottom-0 z-20 flex items-center gap-2 border-t-2 border-line bg-paper p-3 md:px-8"
+  >
+    <button
+      type="button"
+      data-cooking-target="previous"
+      data-action="cooking#previous"
+      class="<%= button_class(:secondary) %> min-w-0 flex-1 disabled:opacity-40 max-md:px-3 md:flex-none"
+    ><%= t(".previous") %></button>
+    <button
+      type="button"
+      data-cooking-target="ingredientsButton"
+      data-action="cooking#toggleIngredients"
+      aria-expanded="false"
+      class="<%= button_class(:secondary) %> min-w-0 flex-1 max-md:px-3 md:hidden"
+    ><%= t(".ingredients") %></button>
+    <button
+      type="button"
+      data-cooking-target="next"
+      data-action="cooking#next"
+      <%= "hidden" if total == 1 %>
+      class="<%= button_class(:primary) %> min-w-0 flex-1 max-md:px-3 md:ml-auto md:flex-none"
+    ><%= t(".next") %></button>
+    <% if policy(@recipe).cook? %>
+      <%= button_to t(".done"), recipe_cooking_mode_path(@recipe), method: :post,
+            form: {
+              data: { cooking_target: "finish" },
+              hidden: total > 1,
+              class: "min-w-0 flex-1 md:ml-auto md:flex-none"
+            },
+            class: "#{button_class(:primary)} w-full max-md:px-3" %>
+    <% end %>
+  </nav>
+
+  <template data-cooking-target="timerTemplate">
+    <span role="timer" class="inline-flex items-center gap-1 rounded-full bg-sheet py-1 pr-1 pl-4 font-extrabold">
+      <span data-label></span> · <span data-remaining class="tabular-nums"></span>
+      <button
+        type="button"
+        data-action="cooking#cancelTimer"
+        aria-label="<%= t(".cancel_timer") %>"
+        class="grid size-9 place-items-center rounded-full hover:bg-subtle"
+      ><%= icon(:x, size: 20) %></button>
+    </span>
+  </template>
+  <template data-cooking-target="alertTemplate">
+    <p
+      role="alert"
+      class="flex items-center justify-between gap-3 border-2 border-line bg-ink px-4 py-2 font-extrabold text-paper"
+    >
+      <span data-message></span>
+      <button type="button" data-action="cooking#dismissAlert" class="rounded-full px-3 py-1 underline">
+        <%= t(".dismiss") %>
+      </button>
+    </p>
+  </template>
+</div>

@@ -31,7 +31,7 @@
                 class: class_names("min-h-dvh bg-inherit", "md:ml-21": show_rail?)) do %>
       <%= yield :banner %>
       <%# The wall fills the window; the other pages are a column on a phone, the width of the window on a computer. %>
-      <main class="<%= "mx-auto max-w-md px-4 pt-5 pb-24 md:mx-0 md:max-w-[90rem] md:px-8 md:pt-8" unless wall? %>">
+      <main class="<%= "mx-auto max-w-md px-4 pt-5 pb-24 md:mx-0 md:max-w-[90rem] md:px-8 md:pt-8" unless wall? || full_screen? %>">
         <%= render "layouts/flash" %>
         <%= yield %>
       </main>

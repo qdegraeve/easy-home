@@ -1,0 +1,22 @@
+<%# Locals: recipe, transcription (what it was filled with; nil for the empty form). The right part of a new recipe:
+    what was transcribed or cut to the limits of a recipe is said above the form, to be checked. Replaced as a whole by
+    a new transcription (a Turbo Stream), which then shows this part on a phone (recipe-composer). %>
+<% transcription = local_assigns[:transcription] %>
+<div id="recipe-draft" data-recipe-composer-target="draft" data-transcribed="<%= transcription.present? %>">
+  <% if transcription %>
+    <div class="mb-4 space-y-2 border-2 border-line bg-sheet px-4 py-3" role="status">
+      <p><%= recipe_transcription_summary(transcription) %></p>
+      <% if transcription.clamped.any? %>
+        <% fields = transcription.clamped.map { |field| Recipe.human_attribute_name(field).downcase }.to_sentence %>
+        <p><%= t("recipes.transcriptions.create.clamped", fields:) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "recipes/form",
+        recipe:,
+        url: recipes_path,
+        method: :post,
+        submit: t("recipes.new.submit"),
+        transcription: %>
+</div>

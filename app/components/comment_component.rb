@@ -6,17 +6,23 @@
 class CommentComponent < ApplicationComponent
   RELATIVE_FOR = 7.days
 
-  def initialize(comment:, return_to:, via_task: false, editable: false, deletable: false)
+  # stay: its deletion is answered in the dialog it is shown in (the notes of a recipe), not by leaving for the page.
+  def initialize(comment:, return_to:, via_task: false, editable: false, deletable: false, stay: false)
     @comment = comment
     @return_to = return_to
     @via_task = via_task
     @editable = editable
     @deletable = deletable
+    @stay = stay
   end
 
   private
 
   attr_reader :comment, :return_to, :editable, :deletable
+
+  def delete_form_data(confirm)
+    @stay ? confirm.merge(turbo_frame: "modal") : confirm
+  end
 
   def via_task
     comment.task if @via_task && comment.via_task?
