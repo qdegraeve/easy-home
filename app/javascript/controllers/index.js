@@ -55,6 +55,9 @@ application.register("photo-picker", PhotoPickerController)
 import PhotoViewerController from "./photo_viewer_controller"
 application.register("photo-viewer", PhotoViewerController)
 
+import PlantMoveController from "./plant_move_controller"
+application.register("plant-move", PlantMoveController)
+
 import RequiredWithController from "./required_with_controller"
 application.register("required-with", RequiredWithController)
 

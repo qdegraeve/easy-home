@@ -7,11 +7,11 @@
   <% end %>
   <% if rows? %>
     <%# The rows reach the edges of the group, whatever they hold. %>
-    <ul class="divide-y-2 divide-line border-y-2 border-line [&>li>*]:px-0">
+    <%= tag.ul(class: "divide-y-2 divide-line border-y-2 border-line [&>li>*]:px-0", **list) do %>
       <% rows.each do |row| %>
         <li><%= row %></li>
       <% end %>
-    </ul>
+    <% end %>
   <% else %>
     <%= content %>
   <% end %>
