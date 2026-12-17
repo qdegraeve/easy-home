@@ -29,6 +29,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0024](0024-lecture-seule-type-entier-et-parrainage.md) | Invité en lecture seule, accès à tout un type et parrainage | Acceptée (parrainage depuis le panel admin, ADR 0025) |
 | [0025](0025-panel-admin-administrate.md) | Panel admin avec Administrate, comptes désactivés | Acceptée |
 | [0026](0026-commentaires.md) | Commentaires sur les éléments et les tâches | Acceptée |
+| [0032](0032-glisser-deposer-sortablejs.md) | Glisser-déposer avec SortableJS (plantes entre emplacements) | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 

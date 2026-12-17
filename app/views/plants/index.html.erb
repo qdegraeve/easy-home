@@ -11,11 +11,27 @@
   <p class="text-lg font-extrabold"><%= t(".count", count: @plants.size) %></p>
   <%# One block per location, as the stores of the shopping list: in a grid that wraps on a computer, never a
       horizontal scroll. %>
-  <div class="mt-4 grid items-start gap-8 lg:grid-cols-[repeat(auto-fill,minmax(21rem,1fr))]">
+  <%# Those who manage the plants drag them from one location to another. %>
+  <%= tag.div(
+    class: class_names(
+      "mt-4 grid items-start gap-8 lg:grid-cols-[repeat(auto-fill,minmax(21rem,1fr))]",
+      # A long press drags the row: it neither selects its text nor opens the menu of its link.
+      "select-none [-webkit-touch-callout:none]": @can_move_plants
+    ),
+    data: (if @can_move_plants
+      {
+        controller: "plant-move",
+        action: "click->plant-move#ignoreClickAfterDrag:capture contextmenu->plant-move#preventTouchMenu",
+        # In the Android app, a drag down would pull the page to refresh it: the shell decides as soon as the finger
+        # touches, before the long press that starts a drag, so the lists never pull it.
+        "native-prevent-pull-to-refresh": ""
+      }
+    end)
+  ) do %>
     <% @plants_by_location.each do |location, plants| %>
-      <%= render "plants/location", location:, plants: %>
+      <%= render "plants/location", location:, plants:, movable: @can_move_plants %>
     <% end %>
-  </div>
+  <% end %>
 <% end %>
 
 <% if policy(@household).edit? %>
