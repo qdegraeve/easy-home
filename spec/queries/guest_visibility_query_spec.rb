@@ -54,6 +54,21 @@ RSpec.describe GuestVisibilityQuery do
     expect(described_class.new(guest.user, on: Date.new(2027, 1, 6)).tasks).to be_empty
   end
 
+  it "gives the kitchens opened, during the period only, never with Tout ouvrir alone" do
+    Members::SetGuestAccess.new.call(
+      member: guest,
+      params: { kitchen_access: "1", starts_on: "2026-12-20", ends_on: "2027-01-05" }
+    )
+    other_kitchen = create(:household_member, user: guest.user, household: create(:household), role: :guest)
+    Members::SetGuestAccess.new.call(member: other_kitchen, params: { full_access: "1" })
+
+    kitchens = ->(on) { described_class.new(guest.user, on:).kitchen_household_ids.pluck(:household_id) }
+    expect(kitchens.call(Date.new(2026, 12, 19))).to be_empty
+    expect(kitchens.call(Date.new(2026, 12, 20))).to eq([ household.id ])
+    expect(kitchens.call(Date.new(2027, 1, 6))).to be_empty
+    expect(described_class.new(nil).kitchen_household_ids.pluck(:household_id)).to be_empty
+  end
+
   it "gives nothing to a member through this query, nor to nobody" do
     member = create(:household_member, household:, role: :member)
 

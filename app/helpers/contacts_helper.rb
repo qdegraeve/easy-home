@@ -2,6 +2,25 @@
 module ContactsHelper
   MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=".freeze
 
+  # Whether the account has more than one address book: only then do the addresses say their household (ADR 0033).
+  def several_address_books?
+    return @several_address_books if defined?(@several_address_books)
+
+    @several_address_books = ContactPolicy::Scope.new(Current.user, Contact).households.many?
+  end
+
+  # The household of an address, as a tag; nothing for an account with a single address book.
+  def contact_household_tag(contact)
+    return unless several_address_books?
+
+    render(
+      Ui::HouseholdTagComponent.new(
+        name: contact.household.name,
+        active: contact.household_id == current_household.id
+      )
+    )
+  end
+
   # Opens the app Maps of the phone (the universal address of Google Maps: no key, no position stored).
   def contact_map_url(contact)
     "#{MAPS_SEARCH_URL}#{ERB::Util.url_encode(contact.address)}"
@@ -52,9 +71,13 @@ module ContactsHelper
   end
 
   # Whether the form offers "Retrouver l'adresse" (ADR 0030): a new address, a key in the credentials, and the
-  # household has not used up its Place Details of the month.
-  def place_search_available?(contact)
-    contact.new_record? && Places.enabled? && !PlacesUsage.limit_reached?(contact.household)
+  # household has not used up its Place Details of the month. With a "Foyer" choice, one household under its cap is
+  # enough: the server checks the one chosen.
+  def place_search_available?(contact, households = [])
+    return false unless contact.new_record? && Places.enabled?
+
+    offered = households.presence || [ contact.household ]
+    offered.any? { |household| !PlacesUsage.limit_reached?(household) }
   end
 
   # What the Stimulus controller of the search needs on the form.

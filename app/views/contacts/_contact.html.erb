@@ -1,7 +1,8 @@
 <%# An address in the list: its category, name (a star when a favorite) and first line of "À savoir", opening its
-    sheet; then its buttons, in full words, under the row. Locals: contact. %>
+    sheet; then its buttons, in full words, under the row. Its household, as a tag, when the account has several address
+    books. Locals: contact. %>
 <div id="<%= dom_id(contact) %>" data-contact-search-target="row"
-     data-search-text="<%= contact_search_text(contact) %>">
+     data-search-text="<%= contact_search_text(contact) %>" data-household="<%= contact.household_id %>">
   <%= render Ui::RowComponent.new(
         title: contact.name,
         detail: contact.notes_summary,
@@ -13,6 +14,12 @@
       <% row.with_title_content do %>
         <%= contact.name %>
         <%= icon(:star, size: 18, label: t("contacts.contact.favorite"), class: "ml-1 fill-current") %>
+      <% end %>
+    <% end %>
+    <% if (household_tag = contact_household_tag(contact)) %>
+      <% row.with_detail_content do %>
+        <%= contact.notes_summary %>
+        <span class="mt-1 block"><%= household_tag %></span>
       <% end %>
     <% end %>
   <% end %>

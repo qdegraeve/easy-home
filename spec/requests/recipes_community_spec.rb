@@ -2,7 +2,7 @@ require "rails_helper"
 
 # The kitchen of the community (ADR 0033, docs/conception/plusieurs-foyers.md, § 4): the recipes of every household of
 # the account in one list, the household of a new recipe, the shopping list of the active household. A guest sees no
-# recipe here (the kitchen opened to a guest comes later).
+# recipe here without the kitchen opened to them (spec/requests/recipe_guests_spec.rb).
 RSpec.describe "Recipes of the community", type: :request do
   let(:user) { create(:user, name: "Camille") }
   let!(:case_household) { create(:household_member, user:, household: create(:household, name: "La Case")).household }

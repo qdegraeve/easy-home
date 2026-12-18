@@ -6,7 +6,7 @@ module Recipes
   # reason under the text. Limited to 30 an hour for each member, whatever the text (not each address: behind the
   # proxy, all would look alike).
   class TranscriptionsController < ApplicationController
-    include RecipeHouseholdChoice
+    include HouseholdChoice
 
     # Its own store: the cache of the test environment is a null store, which would never limit anything.
     RATE_LIMIT_STORE = ActiveSupport::Cache::MemoryStore.new
@@ -24,7 +24,7 @@ module Recipes
     def create
       return redirect_to(new_household_path) unless current_household
 
-      @recipe = household_for_new_recipe(params[:household_id]).recipes.build
+      @recipe = household_for_new(Recipe, params[:household_id]).recipes.build
       authorize @recipe, :create?
       return render_failure(:blank) if submitted_text.blank?
 
