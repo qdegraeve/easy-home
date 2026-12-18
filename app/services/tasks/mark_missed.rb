@@ -4,20 +4,33 @@ module Tasks
   # missed again until done (a watering, a flexible task on fixed dates); a fixed task that must not be missed opens
   # the next date of its rule (a collection is not caught up); a one-off task is over. Run every hour by
   # MarkMissedJob; each task is locked like a completion, so that a "done" at the same moment wins or fails cleanly.
+  # Household by household, in its time zone (ADR 0033): a day is over at midnight at the house. today: the same day
+  # for every household (specs).
   class MarkMissed
     include Dry::Monads[:result]
 
-    def call(today: Time.zone.today)
-      missed = candidates(today).count { |occurrence| mark(occurrence, today) }
+    def call(today: nil)
+      missed = Household.find_each.sum do |household|
+        Time.use_zone(household.time_zone) { mark_household(household, today || Time.zone.today) }
+      # One household in error must not keep the others late tasks open; it is reported and caught up next hour.
+      rescue StandardError => error
+        Rails.error.report(error, context: { household_id: household.id })
+        0
+      end
 
       Success(missed)
     end
 
     private
 
+    def mark_household(household, today)
+      candidates(household, today).count { |occurrence| mark(occurrence, today) }
+    end
+
     # Late ones past their tolerance, never reopened ones; checked again under the task lock.
-    def candidates(today)
-      TaskOccurrence.pending.where(reopened_after_miss: false).joins(:task).where(tasks: { active: true })
+    def candidates(household, today)
+      TaskOccurrence.pending.where(reopened_after_miss: false).joins(:task)
+        .where(tasks: { household_id: household.id, active: true })
         .where.not(tasks: { importance: "flexible", recurrence_type: "once" }) # never missed
         .where(due_on: ...today).includes(:task)
         .select { |occurrence| past_tolerance?(occurrence, occurrence.task, today) }

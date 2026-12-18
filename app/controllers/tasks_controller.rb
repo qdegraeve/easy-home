@@ -105,6 +105,7 @@ class TasksController < ApplicationController
     return redirect_to(new_household_path) unless @household
 
     authorize Task.new(household: @household, subject: @subject), :create?
+    use_time_zone_of!(@household)
     @on = on_param
     @return_to = helpers.safe_return_path(params[:return_to])
   end
@@ -126,7 +127,10 @@ class TasksController < ApplicationController
   end
 
   def find_task(query = :show?)
-    policy_scope(Task).find(params[:id]).tap { |task| authorize task, query }
+    task = policy_scope(Task).find(params[:id])
+    authorize task, query
+    use_time_zone_of!(task.household)
+    task
   end
 
   # The subject's page, or the list of the house tasks.

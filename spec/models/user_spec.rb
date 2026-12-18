@@ -12,6 +12,19 @@ RSpec.describe User, type: :model do
     expect(build(:user, email: "  Moi@Example.COM ").email).to eq("moi@example.com")
   end
 
+  describe "#time_zone" do
+    it "is that of the first household of the digest, else the time zone of the application" do
+      user = create(:user)
+      expect(user.time_zone).to eq("Indian/Reunion")
+
+      create(:household_member, user:, household: create(:household, name: "Maison", time_zone: "Europe/Paris"))
+      create(:household_member, user:, role: :guest, digest: false,
+                                household: create(:household, name: "Chalet", time_zone: "America/Montreal"))
+
+      expect(user.time_zone).to eq("Europe/Paris")
+    end
+  end
+
   describe "#display_name" do
     it "is the first name, squished, else the start of the email" do
       expect(build(:user, name: "  Léa  ").display_name).to eq("Léa")

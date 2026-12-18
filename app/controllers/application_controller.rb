@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
+  around_action :use_household_time_zone
+
   helper_method :can_do_tasks?
   # What the user sees of the sections (SectionsHelper).
   helper_method :current_household
@@ -17,9 +19,22 @@ class ApplicationController < ActionController::Base
     Current.user
   end
 
+  # "Today", the late tasks and the reminders follow the time zone of the current household (ADR 0033); the time zone
+  # of the application outside a household. After the authentication, which may stop the request first.
+  def use_household_time_zone(&)
+    time_zone = current_household&.time_zone if authenticated?
+    Time.use_zone(time_zone || Time.zone, &)
+  end
+
+  # A task of another household is done or postponed on the day of its own household (ADR 0033). Within
+  # use_household_time_zone, which restores the zone at the end of the request.
+  def use_time_zone_of!(household)
+    Time.zone = household.time_zone
+  end
+
   # Current household stored in the session; otherwise the user's first household. nil when they have none.
   def current_household
-    return @current_household if @current_household
+    return @current_household if defined?(@current_household)
 
     households = policy_scope(Household)
     @current_household = households.find_by(id: session[:household_id]) || households.order(:name, :id).first

@@ -26,7 +26,10 @@ module Tasks
     private
 
     def find_task
-      policy_scope(Task).find(params[:task_id]).tap { |record| authorize record, :record_done? }
+      task = policy_scope(Task).find(params[:task_id])
+      authorize task, :record_done?
+      use_time_zone_of!(task.household)
+      task
     end
 
     def done_notice(task)

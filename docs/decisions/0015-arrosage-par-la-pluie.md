@@ -15,7 +15,8 @@ position (ADR 0009), et Open-Meteo y était annoncé pour la météo.
   défaut**, y compris pour les emplacements existants. La case « Abrité du vent » ne suffit pas : une terrasse couverte
   peut être exposée au vent sans jamais être mouillée. Les plantes sans emplacement ne sont jamais touchées.
 - **Quand** : un job chaque soir à 22 h, heure de La Réunion (`RecordRainJob`, `config/recurring.yml`), avant le
-  résumé du matin.
+  résumé du matin. **Depuis l'ADR 0033** : le job tourne toutes les heures et relève la pluie de chaque foyer une fois
+  22 h passées dans son fuseau.
 - **Données** : le cumul de pluie de la journée à la position de la maison, par l'API de prévision d'Open-Meteo
   (`daily=precipitation_sum`, fuseau du foyer : mesuré pour les heures passées, prévu pour les deux dernières). Gratuit,
   sans clé. Appel derrière l'adaptateur `Weather::OpenMeteoRain` (`Weather.rain`), remplacé par un faux en test.
@@ -56,6 +57,7 @@ position (ADR 0009), et Open-Meteo y était annoncé pour la météo.
 - Nouvelle table `rainfalls` ; colonnes `locations.rain_exposed` et `task_occurrences.source` (`manual` / `rain`).
 - Rien ne change pour un foyer tant qu'aucun emplacement n'est marqué « Reçoit la pluie ».
 - Le fuseau utilisé pour « aujourd'hui » reste celui de l'application (`Indian/Reunion`), comme le reste des tâches.
+  **Remplacé par l'ADR 0033** : c'est celui du foyer.
 - Limites connues : un décalage par la pluie ne s'annule pas depuis le journal (comme le bouton « Reporter » une fois
   le toast passé) ; modifier la tâche le lendemain peut ramener l'échéance au lendemain du décalage (recalcul) ; un
   job retardé au-delà de minuit prendrait la pluie du jour suivant.

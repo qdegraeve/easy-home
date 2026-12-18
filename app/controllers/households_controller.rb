@@ -34,7 +34,7 @@ class HouseholdsController < ApplicationController
     @household = policy_scope(Household).find(params[:id])
     authorize @household
 
-    result = Households::UpdateAddress.new.call(household: @household, params: address_params)
+    result = Households::Update.new.call(household: @household, params: update_params)
 
     if result.success?
       redirect_to edit_household_path(@household), notice: t(".success")
@@ -46,10 +46,10 @@ class HouseholdsController < ApplicationController
   private
 
   def household_params
-    params.expect(household: [ :name ])
+    params.expect(household: [ :name, :time_zone ])
   end
 
-  def address_params
-    params.expect(household: [ :address, :latitude, :longitude, :altitude_m ])
+  def update_params
+    params.expect(household: [ :address, :latitude, :longitude, :altitude_m, :time_zone ])
   end
 end

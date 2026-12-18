@@ -31,10 +31,21 @@ RSpec.describe Notifications::SendDigests do
     expect(described_class.new.call.value!).to eq(0)
   end
 
-  it "follows the time chosen by the user, in the app time zone" do
+  it "follows the time chosen by the user, in the time zone of their household (ADR 0033)" do
     user.update!(digest_minute: 6 * 60 + 45)
 
     expect(described_class.new.call.value!).to eq(1)
+  end
+
+  it "sends the digest of a household in Paris at 8 am in Paris" do
+    household.update!(time_zone: "Europe/Paris")
+
+    travel_to(Time.utc(2026, 11, 16, 6, 59)) # 7:59 am in Paris, 10:59 am at Reunion
+    expect(described_class.new.call.value!).to eq(0)
+
+    travel_to(Time.utc(2026, 11, 16, 7, 0))
+    expect(described_class.new.call.value!).to eq(1)
+    expect(user.reload.last_digest_on).to eq(Date.new(2026, 11, 16))
   end
 
   it "sends nothing to a user who turned the digest off" do

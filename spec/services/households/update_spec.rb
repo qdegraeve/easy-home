@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Households::UpdateAddress do
+RSpec.describe Households::Update do
   let(:household) { create(:household) }
   let(:address) { { address: "12 Rue des Exemples", latitude: "-20.9", longitude: "55.45" } }
 
@@ -52,5 +52,18 @@ RSpec.describe Households::UpdateAddress do
 
     expect(result.failure).to match([ :invalid, household ])
     expect(household.reload.address).to be_nil
+  end
+
+  it "changes the time zone of the household" do
+    expect(call(time_zone: "Europe/Paris")).to be_success
+
+    expect(household.reload.time_zone).to eq("Europe/Paris")
+  end
+
+  it "refuses a time zone it does not know" do
+    result = call(time_zone: "Mars/Olympus")
+
+    expect(result.failure).to match([ :invalid, household ])
+    expect(household.reload.time_zone).to eq("Indian/Reunion")
   end
 end

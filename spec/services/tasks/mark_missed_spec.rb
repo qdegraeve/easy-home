@@ -29,6 +29,35 @@ RSpec.describe Tasks::MarkMissed do
       .to have_attributes(due_on: Date.parse("2026-11-19"), reopened_after_miss: true)
   end
 
+  it "ends a day at midnight in the time zone of each household (ADR 0033)" do
+    at_reunion = task_due(Date.new(2026, 11, 21), interval_days: 1) # no tolerance; already the 22nd at Reunion
+    in_paris = task_due(Date.new(2026, 11, 21), interval_days: 1)
+    in_paris.household.update!(time_zone: "Europe/Paris") # still the 21st, 10:05 pm
+
+    expect(run).to eq(1)
+
+    expect(at_reunion.occurrences.missed).to exist
+    expect(in_paris.occurrences.sole).to be_pending
+  end
+
+  it "goes on with the next households when one fails, and reports it" do
+    failing = task_due(Date.new(2026, 11, 1), interval_days: 1)
+    next_one = task_due(Date.new(2026, 11, 1), interval_days: 1)
+    allow(TaskOccurrence).to receive(:pending).and_wrap_original do |original|
+      raise ActiveRecord::ConnectionTimeoutError, "boom" if Time.zone.name == "Europe/Paris"
+
+      original.call
+    end
+    failing.household.update!(time_zone: "Europe/Paris")
+    allow(Rails.error).to receive(:report)
+
+    expect(run).to eq(1)
+
+    expect(Rails.error).to have_received(:report)
+      .with(kind_of(ActiveRecord::ConnectionTimeoutError), context: { household_id: failing.household_id })
+    expect(next_one.occurrences.missed).to exist
+  end
+
   it "misses a due date once: the reopened occurrence stays to do, however late, until done" do
     task = task_due(Date.new(2026, 11, 1), interval_days: 1) # no tolerance
 

@@ -176,6 +176,7 @@ fr:
         name: "Nom du foyer"
         address: "Adresse"
         altitude_m: "Altitude"
+        time_zone: "Fuseau horaire"
       photo:
         taken_at: "Date de la photo"
       comment:
@@ -1179,7 +1180,7 @@ fr:
       members: "Membres du foyer"
       members_detail: "Les membres, les invités et ce qu'ils voient"
       address: "Adresse de la maison"
-      address_detail: "Pour la pluie et l'ensoleillement"
+      address_detail: "Pour la pluie, l'ensoleillement et le fuseau horaire"
   places:
     none: "sans emplacement"
     sheltered: "abrité du vent"
@@ -1710,7 +1711,9 @@ fr:
       situation_help: "Elle sert à adapter l'arrosage à ton climat. Elle n'est jamais transmise à l'IA."
       address_placeholder: "Commence à taper ton adresse"
       no_address: "Pas encore d'adresse."
-      address_by_managers: "Seul un gestionnaire du foyer peut changer l'adresse."
+      address_by_managers: "Seul un gestionnaire du foyer peut changer l'adresse et le fuseau horaire."
+      time_zone: "Fuseau horaire : %{time_zone}"
+      time_zone_help: "Les jours, les retards et l'heure des rappels suivent l'heure de la maison."
       meters: "mètres"
       altitude_help: "Calculée à partir de l'adresse. Tu peux la corriger."
       altitude_unknown: >-

@@ -69,6 +69,9 @@ Le code est écrit et relu par des agents, et le chef de projet ne le lit pas : 
 - Récurrence basée sur l'usage : calcul initial, puis recalibrage après un feedback « voyant allumé » et après un feedback « voyant éteint ».
 - Fuseau du foyer (ADR 0033) : le moteur ne manie que des dates ; un rappel tombe à l'heure du foyer, heure d'été
   comprise, et le jour du foyer peut être déjà le lendemain en UTC (`spec/queries/reminders_due_query_spec.rb`).
+  Chaque requête suit le jour du foyer courant (`spec/requests/home_spec.rb`) ; les jobs passent foyer par foyer : les
+  oublis à minuit chez soi, la pluie à 22 h chez soi, le résumé du matin à l'heure du foyer de la personne. Les system
+  specs fixent le fuseau du navigateur (`spec/support/capybara.rb`), indépendant de la machine.
 - Changement des propriétés d'un élément (ex. cycles par semaine) : recalcul de l'intervalle.
 
 ## Parcours critiques (system specs obligatoires)
@@ -78,7 +81,7 @@ Liste maintenue à jour : une PR qui crée ou modifie un parcours critique l'ajo
 | Parcours | Spec | État |
 |---|---|---|
 | Connexion, déconnexion, mauvais mot de passe | `spec/system/authentication_spec.rb` | Fait |
-| Premier foyer à la première connexion, second foyer, changement de foyer | `spec/system/households_spec.rb` | Fait |
+| Premier foyer à la première connexion (dans le fuseau du navigateur), second foyer, changement de foyer | `spec/system/households_spec.rb`, `spec/javascript/browser_time_zone_controller.test.js` | Fait |
 | Mot de passe oublié jusqu'à la reconnexion | `spec/system/password_reset_spec.rb` | À faire |
 | Adresse de la maison (Réglages) choisie dans les suggestions, altitude affichée ; emplacements, sous la liste des plantes : ajout et suppression | `spec/system/house_spec.rb` | Fait |
 | Ajout rapide d'une plante (emplacement créé avec la première plante, photo d'abord, arrosage prérempli à 7 jours, espèce et dernier arrosage repliés), arrosage unique du jour, aussi depuis la liste des plantes, annulation, intervalle, archivage et restauration | `spec/system/plants_spec.rb` | Fait |

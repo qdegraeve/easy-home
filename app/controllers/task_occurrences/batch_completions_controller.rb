@@ -37,9 +37,14 @@ module TaskOccurrences
 
     private
 
+    # The day of their household when they all belong to one (ADR 0033), the case of a line of the screen.
     def find_occurrences
-      policy_scope(TaskOccurrence).where(id: Array(params[:occurrence_ids])).includes(task: :subject)
-        .order(:due_on, :id).to_a.each { |occurrence| authorize occurrence, :complete? }
+      occurrences = policy_scope(TaskOccurrence).where(id: Array(params[:occurrence_ids]))
+        .includes(task: [ :subject, :household ]).order(:due_on, :id).to_a
+      occurrences.each { |occurrence| authorize occurrence, :complete? }
+      households = occurrences.map { |occurrence| occurrence.task.household }.uniq
+      use_time_zone_of!(households.sole) if households.one?
+      occurrences
     end
 
     def back_path

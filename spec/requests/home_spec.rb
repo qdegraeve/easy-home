@@ -2,6 +2,26 @@ require "rails_helper"
 
 RSpec.describe "Home", type: :request do
   describe "GET /today" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it "follows the day of the household, in its time zone (ADR 0033)" do
+      travel_to(Time.utc(2026, 12, 1, 21, 0)) # 2 December, 1 am at Reunion; 1 December, 10 pm in Paris
+      user = create(:user, :with_household)
+      household = user.households.sole
+      task = create(:task, household:, title: "Sortir la poubelle", template_key: nil)
+      create(:task_occurrence, task:, due_on: Date.new(2026, 12, 2))
+      post session_path, params: { email: user.email, password: "passwordpassword" }
+
+      get today_path
+      expect(response.parsed_body.at_css("main").text.squish).to include("2 décembre 2026", "Aujourd'hui · 1")
+
+      household.update!(time_zone: "Europe/Paris")
+      get today_path
+      text = response.parsed_body.at_css("main").text.squish
+      expect(text).to include("1 décembre 2026", "mer 2 Sortir la poubelle")
+      expect(text).not_to include("Aujourd'hui · 1")
+    end
+
     it "redirects a visitor to the sign in form" do
       get today_path
 

@@ -49,6 +49,7 @@ module TaskOccurrences
     def find_occurrence
       occurrence = policy_scope(TaskOccurrence).find(params[:task_occurrence_id])
       authorize occurrence, :complete?
+      use_time_zone_of!(occurrence.task.household)
       occurrence
     end
   end

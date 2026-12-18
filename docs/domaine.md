@@ -42,7 +42,7 @@ User
   has_many :devices
 
 Household
-  name, time_zone (défaut "Indian/Reunion")
+  name, time_zone (défaut "Indian/Reunion" ; le fuseau des jours et des heures du foyer, ADR 0033)
   address (optionnel)            # libellé choisi dans l'autocomplétion
   latitude, longitude            # issus du géocodage
   altitude_m                     # calculée depuis la position (ADR 0009)
