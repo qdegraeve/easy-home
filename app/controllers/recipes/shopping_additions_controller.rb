@@ -3,14 +3,17 @@ module Recipes
   # The dialog of the sheet stays open: the form is answered by a Turbo Stream that replaces the ingredients block
   # (same number of people, boxes cleared, badges up to date) with the message and its "Annuler" at the top. A toast
   # of the page could not be seen nor tapped: the dialog is above it. Without JavaScript, a redirect to the list of
-  # recipes, where the toast shows.
+  # recipes, where the toast shows. The articles go to the list of the active household (ADR 0033), the one the page
+  # was drawn for (household_id, which another tab may have changed): read again among the households of the user,
+  # and authorized on the shopping list, whatever the household of the recipe.
   class ShoppingAdditionsController < ApplicationController
     def create
       recipe = find_recipe
-      authorize ShoppingItem.new(household: recipe.household), :create?
+      household = shopping_household
+      authorize ShoppingItem.new(household:), :create?
       servings = recipe.servings_from(params[:servings])
       result = Recipes::AddToShopping.new.call(
-        household: recipe.household,
+        household:,
         user: Current.user,
         recipe:,
         servings:,
@@ -19,21 +22,22 @@ module Recipes
 
       if result.success?
         outcome = result.value!
-        answer(recipe, servings, message(outcome), undo_ids: outcome.added.map(&:id))
+        answer(recipe, household, servings, message(outcome), undo_ids: outcome.added.map(&:id))
       else
-        answer(recipe, servings, t(".nothing_selected"), tone: :alert)
+        answer(recipe, household, servings, t(".nothing_selected"), tone: :alert)
       end
     end
 
     def destroy
       recipe = find_recipe
-      authorize ShoppingItem.new(household: recipe.household), :destroy?
+      household = shopping_household
+      authorize ShoppingItem.new(household:), :destroy?
       result = Recipes::RemoveFromShopping.new.call(
-        household: recipe.household,
+        household:,
         ids: params.permit(item_ids: [])[:item_ids]
       )
 
-      answer(recipe, recipe.servings_from(params[:servings]), t(".success", count: result.value!))
+      answer(recipe, household, recipe.servings_from(params[:servings]), t(".success", count: result.value!))
     end
 
     private
@@ -42,7 +46,14 @@ module Recipes
       policy_scope(Recipe).find(params[:recipe_id]).tap { |recipe| authorize recipe, :show? }
     end
 
-    def answer(recipe, servings, message, undo_ids: [], tone: :notice)
+    # The active household the page was drawn for; the one of the session when the form does not say.
+    def shopping_household
+      return policy_scope(Household).find(params[:household_id].to_s) if params[:household_id].present?
+
+      current_household
+    end
+
+    def answer(recipe, household, servings, message, undo_ids: [], tone: :notice)
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace(
@@ -51,22 +62,25 @@ module Recipes
             locals: {
               recipe:,
               servings:,
-              listed_keys: recipe.household.shopping_items.listed.pluck(:key),
+              shopping_household: household,
+              listed_keys: household.shopping_items.listed.pluck(:key),
               message:,
               message_tone: tone,
               undo_ids:
             }
           )
         end
-        format.html { redirect_after(recipe, servings, message, undo_ids, tone) }
+        format.html { redirect_after(recipe, household, servings, message, undo_ids, tone) }
       end
     end
 
-    def redirect_after(recipe, servings, message, undo_ids, tone)
+    def redirect_after(recipe, household, servings, message, undo_ids, tone)
       return redirect_to(recipe_path(recipe, servings:), alert: message, status: :see_other) if tone == :alert
 
       flash[:notice] = message
-      flash[:undo_recipe_addition] = { recipe_id: recipe.id, item_ids: undo_ids } if undo_ids.any?
+      if undo_ids.any?
+        flash[:undo_recipe_addition] = { recipe_id: recipe.id, household_id: household.id, item_ids: undo_ids }
+      end
       redirect_to recipes_path, status: :see_other
     end
 

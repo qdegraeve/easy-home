@@ -56,4 +56,33 @@ RSpec.describe RecipePolicy do
       expect(described_class::Scope.new(nil, Recipe).resolve).to be_empty
     end
   end
+
+  describe "index? on the class (the section Cuisine)" do
+    it "is open to who manages or lives in at least one household, whichever is active" do
+      member = create(:household_member, household:, role: :member).user
+      guest_elsewhere = create(:user)
+      create(:household_member, user: guest_elsewhere, household:, role: :guest)
+      create(:household_member, user: guest_elsewhere, household: create(:household), role: :member)
+
+      expect(described_class.new(member, Recipe).index?).to be(true)
+      expect(described_class.new(guest_elsewhere, Recipe).index?).to be(true)
+    end
+
+    it "is closed to a user who is only a guest, or has no household, or is nobody" do
+      guest = create(:household_member, household:, role: :guest, guest_full_access: true).user
+
+      expect(described_class.new(guest, Recipe).index?).to be(false)
+      expect(described_class.new(create(:user), Recipe).index?).to be(false)
+      expect(described_class.new(nil, Recipe).index?).to be(false)
+    end
+  end
+
+  describe "Scope#households" do
+    it "gives the households where the user manages or lives in, never a guest's" do
+      member = create(:household_member, household:, role: :member).user
+      create(:household_member, user: member, household: create(:household), role: :guest)
+
+      expect(described_class::Scope.new(member, Recipe).households).to eq([ household ])
+    end
+  end
 end

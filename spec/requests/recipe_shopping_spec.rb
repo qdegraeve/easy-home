@@ -161,7 +161,8 @@ RSpec.describe "Recipe ingredients and shopping", type: :request do
       expect(household.shopping_items.listed.order(:id).map { |item| [ item.name, item.quantity ] })
         .to eq([ [ "Riz", "2 kg" ], [ "Tomates", "4" ], [ "Sel, poivre", nil ] ])
       added_ids = household.shopping_items.where(name: [ "Tomates", "Sel, poivre" ]).order(:id).pluck(:id)
-      expect(flash[:undo_recipe_addition]).to eq(recipe_id: recipe.id, item_ids: added_ids)
+      expect(flash[:undo_recipe_addition])
+        .to eq(recipe_id: recipe.id, household_id: household.id, item_ids: added_ids)
 
       follow_redirect!
       undo = response.parsed_body.at_css("#toasts form[action='#{recipe_shopping_addition_path(recipe)}']")

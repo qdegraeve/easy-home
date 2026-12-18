@@ -15,16 +15,19 @@ const SORTS = {
 }
 
 // The list of recipes (recipes/index.html.erb): searches (name and ingredients, accents and case aside), filters and
-// sorts the cards in the page, as one types or taps: a household has a few dozen recipes, not thousands. Run again
-// when the page is morphed (it comes back from the server in its own order, the search field keeps what was typed).
+// sorts the cards in the page, as one types or taps: a household has a few dozen recipes, not thousands. With several
+// kitchens, a "Foyer" select keeps the recipes of one household (data-household of a card; absent with one kitchen).
+// Run again when the page is morphed (it comes back from the server in its own order, the search field keeps what was
+// typed).
 export default class extends Controller {
-  static targets = ["input", "grid", "card", "count", "empty", "courseChip", "flagChip", "sort"]
+  static targets = ["input", "grid", "card", "count", "empty", "courseChip", "flagChip", "sort", "household"]
   static values = { filtered: String }
 
   connect() {
     this.course = ""
     this.flags = new Set()
     this.sortKey = this.sortTarget.value
+    this.householdKey = ""
     this.apply()
   }
 
@@ -39,10 +42,11 @@ export default class extends Controller {
     this.apply()
   }
 
-  // "Tout afficher": no search, no filter; the sort stays.
+  // "Tout afficher": no search, no filter (the household included); the sort stays.
   reset() {
     this.inputTarget.value = ""
     this.course = ""
+    this.householdKey = ""
     this.flags.clear()
     this.apply()
   }
@@ -51,6 +55,12 @@ export default class extends Controller {
     // A change of the select is the new sort; after a morph the select may be back on the server's value.
     if (event?.target === this.sortTarget) this.sortKey = this.sortTarget.value
     this.sortTarget.value = this.sortKey
+    // No more choice (a single kitchen left after a morph): no more filter either.
+    if (!this.hasHouseholdTarget) this.householdKey = ""
+    if (this.hasHouseholdTarget) {
+      if (event?.target === this.householdTarget) this.householdKey = this.householdTarget.value
+      this.householdTarget.value = this.householdKey
+    }
 
     const query = normalize(this.inputTarget.value)
     const cards = this.cardTargets.map((element) => this.read(element))
@@ -59,7 +69,10 @@ export default class extends Controller {
     cards.forEach((card) => { card.element.hidden = !shown.includes(card) })
     this.gridTarget.append(...cards.sort((a, b) => this.compare(a, b)).map((card) => card.element))
     this.showChips()
-    this.showCount(shown.length, Boolean(query) || this.course !== "" || this.flags.size > 0)
+    this.showCount(
+      shown.length,
+      Boolean(query) || this.course !== "" || this.householdKey !== "" || this.flags.size > 0
+    )
     this.emptyTarget.hidden = shown.length > 0
   }
 
@@ -77,11 +90,13 @@ export default class extends Controller {
       average: data.average ? Number(data.average) : -1,
       lastCooked: data.lastCooked || "",
       position: Number(data.position),
+      household: data.household || "",
     }
   }
 
   matches(card, query) {
     return card.searchText.includes(query) &&
+      (this.householdKey === "" || card.household === this.householdKey) &&
       (this.course === "" || card.course === this.course) &&
       (!this.flags.has("quick") || card.minutes <= QUICK_MINUTES) &&
       (!this.flags.has("easy") || card.easy) &&

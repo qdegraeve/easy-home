@@ -1,0 +1,31 @@
+<%# Locals: lines (the parsed ingredient lines), ratio (the servings wanted over those of the recipe), selectable (a box
+    for each line, to add it to the shopping list: only for who may add to the list of the active household),
+    listed_keys (the keys of the articles already in that list). %>
+<ul>
+  <% lines.each_with_index do |line, index| %>
+    <% scaled = line.scaled(ratio) %>
+    <li class="border-b-2 border-subtle">
+      <%= content_tag(selectable ? :label : :div, class: "flex min-h-12 items-start gap-3 py-2 wrap-anywhere") do %>
+        <% if selectable %>
+          <%= check_box_tag "ingredient_indexes[]", index, false, id: "ingredient-#{index}",
+                class: "mt-0.5 size-6 shrink-0",
+                data: { recipe_missing_target: "box", action: "recipe-missing#update" } %>
+        <% end %>
+        <span class="min-w-0 flex-1">
+          <% if scaled.quantity_text %><strong><%= scaled.quantity_text %></strong><% end %>
+          <%= scaled.label %>
+          <% if scaled.rounded? %>
+            <span class="ml-1 inline-block whitespace-nowrap rounded-full bg-subtle px-2 text-sm">
+              <%= t("recipes.show.rounded") %>
+            </span>
+          <% end %>
+          <% if selectable && listed_keys.include?(line.key) %>
+            <span class="ml-1 inline-block whitespace-nowrap rounded-full bg-subtle px-2 text-sm">
+              <%= t("recipes.show.already_listed") %>
+            </span>
+          <% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

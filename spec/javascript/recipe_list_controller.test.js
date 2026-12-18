@@ -35,24 +35,29 @@ describe("list of the recipes", () => {
           <option value="quickest">Rapides</option>
           <option value="alphabetical">A à Z</option>
         </select>
+        <select id="household" data-recipe-list-target="household" data-action="recipe-list#apply">
+          <option value="">Tous les foyers</option>
+          <option value="1">La Case</option>
+          <option value="2">Le Gîte</option>
+        </select>
         <span data-recipe-list-target="count" data-total="4">4</span>
         <ul data-recipe-list-target="grid">
           ${card("rougail", {
-            position: 0, "search-text": "rougail saucisses saucisses tomates", name: "rougail saucisses",
+            household: 1, position: 0, "search-text": "rougail saucisses saucisses tomates", name: "rougail saucisses",
             course: "main", minutes: 55, easy: "false", vegetarian: "false", average: "1.5",
             "last-cooked": "2026-12-02",
           })}
           ${card("tarte", {
-            position: 1, "search-text": "tarte aux pommes pommes beurre", name: "tarte aux pommes",
+            household: 2, position: 1, "search-text": "tarte aux pommes pommes beurre", name: "tarte aux pommes",
             course: "dessert", minutes: 25, easy: "true", vegetarian: "true", average: "2.0",
             "last-cooked": "2026-11-10",
           })}
           ${card("salade", {
-            position: 2, "search-text": "salade verte", name: "salade verte",
+            household: 1, position: 2, "search-text": "salade verte", name: "salade verte",
             course: "starter", minutes: 10, easy: "true", vegetarian: "true", average: "", "last-cooked": "",
           })}
           ${card("curry", {
-            position: 3, "search-text": "curry de poulet", name: "curry de poulet",
+            household: 2, position: 3, "search-text": "curry de poulet", name: "curry de poulet",
             course: "main", minutes: 40, easy: "true", vegetarian: "false", average: "1.5",
             "last-cooked": "2026-10-01",
           })}
@@ -159,6 +164,47 @@ describe("list of the recipes", () => {
     expect(document.querySelector("select").value).toBe("alphabetical")
   })
 
+  const chooseHousehold = (value) => {
+    const select = document.getElementById("household")
+    select.value = value
+    select.dispatchEvent(new Event("change"))
+  }
+
+  it("keeps the recipes of one household, with the other filters and the count", () => {
+    chooseHousehold("1")
+    expect(shown()).toEqual(["rougail", "salade"])
+    expect(count()).toBe("2 sur 4")
+
+    click("easy")
+    expect(shown()).toEqual(["salade"])
+
+    chooseHousehold("")
+    expect(shown()).toEqual(["tarte", "curry", "salade"])
+    expect(count()).toBe("3 sur 4")
+  })
+
+  it("clears the household with 'Tout afficher'", () => {
+    chooseHousehold("2")
+    search("zzz")
+    expect(shown()).toEqual([])
+
+    click("reset")
+
+    expect(document.getElementById("household").value).toBe("")
+    expect(shown().length).toBe(4)
+    expect(count()).toBe("4")
+  })
+
+  it("keeps the household chosen after a morph", () => {
+    chooseHousehold("2")
+    document.getElementById("household").value = ""
+
+    document.dispatchEvent(new Event("turbo:morph"))
+
+    expect(document.getElementById("household").value).toBe("2")
+    expect(shown()).toEqual(["tarte", "curry"])
+  })
+
   it("applies again after a morph: the server's order and sort come back, the chosen ones stay", () => {
     sortBy("quickest")
     click("easy")
@@ -173,5 +219,35 @@ describe("list of the recipes", () => {
     expect(order()).toEqual(["salade", "tarte", "curry", "rougail"])
     expect(shown()).toEqual(["salade", "tarte", "curry"])
     expect(document.getElementById("easy").getAttribute("aria-pressed")).toBe("true")
+  })
+})
+
+describe("list of the recipes with a single kitchen", () => {
+  let application
+
+  beforeEach(async () => {
+    document.body.innerHTML = `
+      <div data-controller="recipe-list" data-recipe-list-filtered-value="%{shown} sur %{total}">
+        <input data-recipe-list-target="input" data-action="input->recipe-list#apply">
+        <select data-recipe-list-target="sort" data-action="recipe-list#apply">
+          <option value="alphabetical">A à Z</option>
+        </select>
+        <span data-recipe-list-target="count" data-total="1">1</span>
+        <ul data-recipe-list-target="grid">
+          <li id="tarte" data-recipe-list-target="card" data-position="0" data-search-text="tarte" data-name="tarte"
+              data-course="dessert" data-minutes="25" data-easy="true" data-vegetarian="true"></li>
+        </ul>
+        <div data-recipe-list-target="empty" hidden></div>
+      </div>`
+    application = Application.start()
+    application.register("recipe-list", RecipeListController)
+    await Promise.resolve()
+  })
+
+  afterEach(() => application.stop())
+
+  it("shows every recipe without any household select", () => {
+    expect(document.getElementById("tarte").hidden).toBe(false)
+    expect(document.querySelector("[data-recipe-list-target=count]").textContent).toBe("1")
   })
 })

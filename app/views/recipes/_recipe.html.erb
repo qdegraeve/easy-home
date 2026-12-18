@@ -1,10 +1,12 @@
 <%# A recipe in the list: its drawing, name, "55 min, facile" and what the household thinks of it, opening its sheet
     in the modal. Locals: recipe (from RecipeStatsQuery), position (in the order the server sent). The data
-    attributes are what recipe_list_controller.js searches, filters and sorts on, in the page. %>
+    attributes are what recipe_list_controller.js searches, filters and sorts on, in the page. Its household, as a tag,
+    when the account has several kitchens. %>
 <%= tag.li(
       data: {
         recipe_list_target: "card",
         position:,
+        household: recipe.household_id,
         search_text: recipe_search_text(recipe),
         name: HistoryHelper.searchable(recipe.name),
         course: recipe.course,
@@ -23,6 +25,9 @@
       <span class="block text-muted"><%= recipe_summary(recipe) %></span>
       <% if (stats = recipe_card_stats(recipe)) %>
         <span class="block text-muted"><%= stats %></span>
+      <% end %>
+      <% if (household_tag = recipe_household_tag(recipe)) %>
+        <span class="mt-1.5 block"><%= household_tag %></span>
       <% end %>
     </span>
   <% end %>

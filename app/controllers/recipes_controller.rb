@@ -1,7 +1,9 @@
-# The recipes of the household (ADR 0031, "Cuisine"): the list, the sheet (a modal over the list, a page when visited
-# directly), the form. Members add and change them; deleting is for who added one and the managers (RecipePolicy).
+# The recipes of the community (ADR 0031, "Cuisine"; ADR 0033): the list of every household of the user, the sheet (a
+# modal over the list, a page when visited directly), the form. Members add and change them; deleting is for who added
+# one and the managers (RecipePolicy). Opening a recipe never changes the active household.
 class RecipesController < ApplicationController
   include RecipeNotesResponse
+  include RecipeHouseholdChoice
 
   TABS = [ "ingredients", "steps", "notes", "infos" ].freeze
 
@@ -9,41 +11,45 @@ class RecipesController < ApplicationController
     @household = current_household
     return redirect_to(new_household_path) unless @household
 
-    authorize @household, :manage?
-    recipes = policy_scope(Recipe).where(household: @household)
-    @recipes = RecipeStatsQuery.new(recipes).call.includes(:created_by).sort_by { |recipe| favorites_order(recipe) }
+    authorize Recipe
+    recipes = policy_scope(Recipe)
+    @recipes = RecipeStatsQuery.new(recipes).call.includes(:created_by, :household)
+      .sort_by { |recipe| favorites_order(recipe) }
+    @kitchens = RecipePolicy::Scope.new(Current.user, Recipe).households.order(:name, :id)
+    @creatable_households = recipe_households
     @idea_position = Integer(params[:idea].to_s, 10, exception: false).to_i.abs
-    @idea = RecipeIdeasQuery.new(recipes).idea(@idea_position)
+    @idea = RecipeIdeasQuery.new(recipes, preferred_household: @household).idea(@idea_position)
   end
 
   def show
     @recipe = find_recipe
     @tab = TABS.find { |tab| tab == params[:tab] } || TABS.first
     @servings = @recipe.servings_from(params[:servings])
-    @listed_keys = listed_shopping_keys(@recipe) if @tab == "ingredients"
+    @shopping_household = shopping_household if @tab == "ingredients"
+    @listed_keys = listed_shopping_keys(@shopping_household) if @shopping_household
     @notes = recipe_notes_locals(@recipe) if @tab == "notes"
     @share_text = share_text(@recipe, @servings) if @tab == "infos"
   end
 
   def new
-    household = current_household
-    return redirect_to(new_household_path) unless household
+    return redirect_to(new_household_path) unless current_household
 
-    @recipe = household.recipes.build
+    @recipe = household_for_new_recipe(nil).recipes.build
     authorize @recipe
+    @households = recipe_households
   end
 
   def create
-    household = current_household
-    return redirect_to(new_household_path) unless household
+    return redirect_to(new_household_path) unless current_household
 
-    @recipe = household.recipes.build(recipe_params)
+    @recipe = household_for_new_recipe(params[:household_id]).recipes.build(recipe_params)
     @recipe.created_by = Current.user
     authorize @recipe
 
     if @recipe.save
       redirect_to recipes_path, notice: t(".success", name: @recipe.name)
     else
+      @households = recipe_households
       render :new, status: :unprocessable_content
     end
   end
@@ -94,9 +100,16 @@ class RecipesController < ApplicationController
     ).call
   end
 
+  # Where the missing ingredients go: the shopping list of the active household, where the user cooks, whatever the
+  # household of the recipe. nil when the user may not add to it: the sheet then has no "Ajouter aux courses".
+  def shopping_household
+    household = current_household
+    household if policy(ShoppingItem.new(household:)).create?
+  end
+
   # The articles already in the shopping list of the household (to buy or in the basket), by key.
-  def listed_shopping_keys(recipe)
-    policy_scope(ShoppingItem).where(household: recipe.household).listed.pluck(:key)
+  def listed_shopping_keys(household)
+    policy_scope(ShoppingItem).where(household:).listed.pluck(:key)
   end
 
   def find_recipe

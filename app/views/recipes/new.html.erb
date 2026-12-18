@@ -84,6 +84,18 @@
       class="<%= class_names("md:p-6 md:pt-0", "max-md:hidden": first_tab != "recipe") %>"
     >
       <h2 class="mb-3 text-xl font-extrabold max-md:sr-only"><%= t(".draft_title") %></h2>
+      <% if @households.many? %>
+        <%# Outside of the draft, which a transcription replaces: the household chosen stays. It belongs to the form of
+            the recipe all the same (the form attribute). %>
+        <div class="mb-4">
+          <%= label_tag :household_id, t(".household_label"), class: "block font-extrabold" %>
+          <%= select_tag :household_id,
+                options_from_collection_for_select(@households, :id, :name, @recipe.household_id),
+                form: "recipe-form",
+                class: "mt-1 w-full" %>
+          <p class="text-[15px] text-muted"><%= t(".household_help") %></p>
+        </div>
+      <% end %>
       <%= render "recipes/draft", recipe: @recipe %>
     </section>
   </div>
