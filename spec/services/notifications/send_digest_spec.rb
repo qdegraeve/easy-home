@@ -91,6 +91,20 @@ RSpec.describe Notifications::SendDigest do
         )
     end
 
+    it "orders the households as the database does, accents included" do
+      elsewhere = create(:household, name: "Élan")
+      create(:household_member, household: elsewhere, user:, role: :member)
+      due_plant("Ficus", household: elsewhere)
+      bins_due(household)
+
+      expect { described_class.new.call(user:, today:) }
+        .to have_enqueued_job(ApplicationPushNotificationJob).with(
+          anything,
+          push(path: "/today?household=#{Household.where(id: [ elsewhere.id, household.id ]).order(:name).first.id}"),
+          device
+        )
+    end
+
     it "names the only household concerned that day at the head" do
       bins_due(household)
 
@@ -169,7 +183,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, push(title: "1 tâche aujourd'hui", body: "#{household.name} : arroser Citronnier."), device)
+      .with(anything, push(title: "1 tâche aujourd'hui", body: "Arroser Citronnier"), device)
   end
 
   it "skips the tasks of an archived plant" do

@@ -8,8 +8,10 @@ RSpec.describe "Home", type: :request do
 
     before { post session_path, params: { email: user.email, password: "passwordpassword" } }
 
-    it "switches to a household of the user, as the digest asks" do
+    it "switches to a household of the user, as the digest asks, then drops the parameter from the address" do
       get today_path(household: second_household.id)
+      expect(response).to redirect_to(today_path)
+
       get today_path
 
       expect(response.body).to include("Zébu")

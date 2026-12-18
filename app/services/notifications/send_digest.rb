@@ -57,8 +57,10 @@ module Notifications
     # with its share of the body, so that a talkative household does not drop the next one. The digest opens today on
     # the first one cited.
     def grouped_body_and_path(occurrences)
-      households = occurrences.group_by { |occurrence| occurrence.task.household }
-        .sort_by { |household, _occurrences| [ household.name.downcase, household.id ] }
+      by_household = occurrences.group_by { |occurrence| occurrence.task.household }
+      # The order of the database, as the switcher and the default household (accents included).
+      order = Household.where(id: by_household.keys).order(:name, :id).ids
+      households = by_household.sort_by { |household, _occurrences| order.index(household.id) }
       share = (MAX_BODY_LENGTH - (households.size - 1)) / households.size
       sentences = households.map do |household, household_occurrences|
         I18n.t(

@@ -5,9 +5,11 @@
 class HomeController < ApplicationController
   NEXT_DAYS = 5
 
-  before_action :select_household_from_params, only: :show
-
   def show
+    # The morning digest opens today on the household it cites first; the clean address then, so that a reload or the
+    # pull to refresh does not switch again.
+    return redirect_to(today_path) if select_household_from_params
+
     @household = current_household
     return redirect_to(new_household_path) unless @household
 
@@ -34,13 +36,14 @@ class HomeController < ApplicationController
 
   private
 
-  # The morning digest opens today on the household it cites first (?household=<id>); an id out of the user's scope is
-  # ignored. Not on a prefetched request (switch_household!).
+  # ?household=<id>: that household becomes the active one. An id out of the user's scope is ignored, and so is a
+  # prefetched request (switch_household!). Whether there was one to select.
   def select_household_from_params
-    return if params[:household].blank?
+    return false if params[:household].blank? || prefetch_request?
 
     household = policy_scope(Household).find_by(id: params[:household])
     switch_household!(household) if household
+    household.present?
   end
 
   # The last evening's rain, when it watered or postponed plants (Plants::RecordRain): said once at the top, with the

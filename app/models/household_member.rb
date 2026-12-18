@@ -32,9 +32,12 @@ class HouseholdMember < ApplicationRecord
     guest.where(access_starts_on: [ nil, ..date ]).where(access_ends_on: [ nil, date.. ])
   }
 
-  # The followed households (notified, a guest only during their period) of these users: { user_id => count }.
+  # The followed households of these users, those whose tasks may be reminded to them: notified, and for a guest
+  # during their period with tasks opened (everything, or some subjects). { user_id => count }.
   def self.followed_counts(user_ids, date = Time.zone.today)
-    notified.where(user_id: user_ids).merge(where.not(role: :guest).or(guests_on(date))).group(:user_id).count
+    guests_with_tasks = guests_on(date).where(guest_full_access: true)
+      .or(guests_on(date).where(id: GuestAccess.select(:household_member_id)))
+    notified.where(user_id: user_ids).merge(where.not(role: :guest).or(guests_with_tasks)).group(:user_id).count
   end
 
   def pending?

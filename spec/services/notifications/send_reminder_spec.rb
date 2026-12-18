@@ -92,13 +92,29 @@ RSpec.describe Notifications::SendReminder do
         .with(anything, push(title: "La maison de famille au… · Sortir la poubelle jaune"), device)
     end
 
-    it "does not count a guest household outside their period, nor an unfollowed one" do
-      create(:household_member, household: paul, user:, role: :guest, access_ends_on: Date.new(2026, 11, 30))
+    it "does not count a guest household outside their period or with nothing opened, nor an unfollowed one" do
+      create(
+        :household_member,
+        household: paul,
+        user:,
+        role: :guest,
+        guest_full_access: true,
+        access_ends_on: Date.new(2026, 11, 30)
+      )
+      create(:household_member, household: create(:household), user:, role: :guest)
       create(:household_member, household: create(:household), user:, role: :member, digest: false)
 
       expect { described_class.new.call(occurrence: bins) }
         .to have_enqueued_job(ApplicationPushNotificationJob)
         .with(anything, push(title: "Sortir la poubelle jaune"), device)
+    end
+
+    it "counts a guest household during their period, with tasks opened" do
+      create(:household_member, household: paul, user:, role: :guest, guest_full_access: true)
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "La Case · Sortir la poubelle jaune"), device)
     end
 
     it "counts per recipient: two accounts of the same reminder get different titles" do
