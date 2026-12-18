@@ -1108,6 +1108,8 @@ fr:
       shopping_access: "Liste de courses"
       shopping_access_help: >-
         Voir la liste, ajouter et cocher des articles pendant la période, sans gérer les magasins.
+      kitchen_access: "La cuisine"
+      kitchen_access_help: "Voir les recettes, donner son avis, noter « faite »"
       house_tasks: "Tâches de la maison"
       all:
         plants: "Toutes les plantes"

@@ -213,7 +213,7 @@ Directement dans `main`, une PR à la fois ; le propriétaire teste au fil de l'
 | 3 | Le contexte choisit le foyer : fiches d'un lieu, message « Tu es dans le foyer… », autres foyers en haut d'Aujourd'hui |
 | 4 | La cuisine de la communauté : section, liste, filtre, étiquettes, foyer d'une nouvelle recette, courses |
 | 5 | Les adresses de la communauté : section, liste, filtre, étiquettes, foyer d'une nouvelle adresse (fait) |
-| 6 | La cuisine ouverte à un invité |
+| 6 | La cuisine ouverte à un invité (fait) |
 | 7 | « Copier dans mon foyer » (plus tard) |
 
 Parcours critiques ajoutés à `docs/tests.md` (avec, en request specs : choisir un foyer où l'on est invité pour une

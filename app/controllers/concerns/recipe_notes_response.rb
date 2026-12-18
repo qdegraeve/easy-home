@@ -7,8 +7,8 @@ module RecipeNotesResponse
 
   # What recipes/_notes_panel shows, read for the current user.
   def recipe_notes_locals(recipe)
-    users = recipe.household.members.joined.where(role: [ "manager", "member" ]).includes(:user).order(:id).map(&:user)
     values = recipe.ratings.pluck(:user_id, :value).to_h
+    users = opinion_users(recipe, values.keys)
 
     {
       recipe:,
@@ -19,6 +19,14 @@ module RecipeNotesResponse
       cookings_count: recipe.cookings.count,
       last_cooked_on: recipe.last_cooked_on
     }
+  end
+
+  # The members of the household, and the guests who gave their opinion (given the kitchen, even if their period is
+  # over): their opinion counts in the average, so it shows.
+  def opinion_users(recipe, rating_user_ids)
+    members = recipe.household.members.joined
+    members.where(role: [ "manager", "member" ]).or(members.where(role: "guest", user_id: rating_user_ids))
+      .includes(:user).order(:id).map(&:user)
   end
 
   def notes_return_path(recipe)
