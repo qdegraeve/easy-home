@@ -41,4 +41,18 @@ RSpec.describe ContactPolicy do
       expect(described_class::Scope.new(nil, Contact).resolve).to be_empty
     end
   end
+
+  describe "index?" do
+    it "is for who lives in at least one household, whichever is active, never a guest everywhere" do
+      member = create(:household_member, household: contact.household, role: :member).user
+      mixed = create(:household_member, household: contact.household, role: :guest).user
+      create(:household_member, user: mixed, role: :manager)
+      guest = create(:household_member, household: contact.household, role: :guest).user
+
+      expect(described_class.new(member, Contact)).to permit_action(:index)
+      expect(described_class.new(mixed, Contact)).to permit_action(:index)
+      expect(described_class.new(guest, Contact)).to forbid_action(:index)
+      expect(described_class.new(nil, Contact)).to forbid_action(:index)
+    end
+  end
 end

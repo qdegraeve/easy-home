@@ -468,6 +468,8 @@ fr:
       favorites: "Favoris"
       search_label: "Chercher une adresse"
       search_placeholder: "Chercher : médecin, pizza, plombier…"
+      household_label: "Foyer"
+      all_households: "Tous les foyers"
       no_match: "Aucune adresse ne correspond."
       empty_title: "Aucune adresse pour l'instant"
       empty_body: "Le médecin, l'électricien, ton resto préféré : le numéro, l'adresse et le menu en un geste."
@@ -481,6 +483,8 @@ fr:
       favorite: "Ajouter « %{name} » aux favoris"
       unfavorite: "Retirer « %{name} » des favoris"
     form:
+      household_label: "Foyer"
+      household_help: "Les foyers où tu peux ajouter une adresse."
       url_help: "Un site, un menu, une page Facebook."
       place_search:
         title: "Retrouver l'adresse"

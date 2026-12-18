@@ -4,6 +4,8 @@ module Contacts
   # session token. Nothing is saved here. The safeguards of the quota: input checked before Google sees it, a rate
   # limit per user, and a monthly cap of suggestions and details per household.
   class PlaceSuggestionsController < ApplicationController
+    include HouseholdChoice
+
     QUERY_LENGTH = 3..100
     SESSION_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
     PLACE_ID_FORMAT = /\A[A-Za-z0-9_-]{10,300}\z/
@@ -64,13 +66,13 @@ module Contacts
 
     private
 
-    # The household the user adds an address to, nil when the search is not configured (no key): it does not exist.
+    # The household the user adds an address to (the one chosen in the form, else as for a new address), nil when the
+    # search is not configured (no key): it does not exist.
     def searchable_household
       return unless Places.enabled?
+      return unless current_household
 
-      household = current_household
-      return unless household
-
+      household = household_for_new(Contact, params[:household_id])
       authorize Contact.new(household:), :create?
       household
     end

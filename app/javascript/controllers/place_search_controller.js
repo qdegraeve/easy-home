@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // address form with the chosen one. Every call of a search carries the same session token, renewed after a choice:
 // Google then bills only the details of the place chosen. Nothing is saved here.
 export default class extends Controller {
-  static targets = ["input", "results", "status", "name", "phone", "address", "link", "category"]
+  static targets = ["input", "results", "status", "name", "phone", "address", "link", "category", "household"]
   static values = {
     url: String,
     session: String,
@@ -87,6 +87,8 @@ export default class extends Controller {
     if (!this.sessionValue) this.sessionValue = crypto.randomUUID()
 
     const url = new URL(path, window.location.origin)
+    // The household the address is for, when the form offers a choice (the quota is counted for it).
+    if (this.hasHouseholdTarget) url.searchParams.set("household_id", this.householdTarget.value)
     url.searchParams.set("session", this.sessionValue)
     return url
   }
