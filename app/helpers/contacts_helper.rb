@@ -71,9 +71,13 @@ module ContactsHelper
   end
 
   # Whether the form offers "Retrouver l'adresse" (ADR 0030): a new address, a key in the credentials, and the
-  # household has not used up its Place Details of the month.
-  def place_search_available?(contact)
-    contact.new_record? && Places.enabled? && !PlacesUsage.limit_reached?(contact.household)
+  # household has not used up its Place Details of the month. With a "Foyer" choice, one household under its cap is
+  # enough: the server checks the one chosen.
+  def place_search_available?(contact, households = [])
+    return false unless contact.new_record? && Places.enabled?
+
+    offered = households.presence || [ contact.household ]
+    offered.any? { |household| !PlacesUsage.limit_reached?(household) }
   end
 
   # What the Stimulus controller of the search needs on the form.

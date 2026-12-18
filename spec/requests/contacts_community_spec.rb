@@ -166,10 +166,23 @@ RSpec.describe "Addresses of the community", type: :request do
       expect(active_household_name).to include("La Case")
     end
 
-    it "keeps the rights of that household: favorite and edit still work" do
+    it "keeps the rights of that household: favorite, update and destroy still work" do
       post contact_favorite_path(plombier)
-
       expect(plombier.reload.favorite).to be(true)
+
+      patch contact_path(plombier), params: { contact: { name: "Alain Pro" } }
+      expect(response).to redirect_to(contacts_path)
+      expect(plombier.reload.name).to eq("Alain Pro")
+
+      delete contact_path(plombier)
+      expect(response).to redirect_to(contacts_path)
+      expect(Contact.exists?(plombier.id)).to be(false)
+    end
+
+    it "ignores a household sent with the address on update" do
+      patch contact_path(plombier), params: { contact: { name: "Alain Pro", household_id: case_household.id } }
+
+      expect(plombier.reload).to have_attributes(name: "Alain Pro", household_id: gite.id)
     end
 
     it "stays a 404 for a household out of the account's scope" do
@@ -319,12 +332,44 @@ RSpec.describe "Addresses of the community", type: :request do
       expect(PlacesUsage.where(household: case_household)).to exist
     end
 
+    it "answers 404, not 500, for a household sent as a list, and falls back on the default one when blank" do
+      suggest(household_id: [ gite.id ])
+      expect(response).to have_http_status(:not_found)
+
+      get contacts_place_suggestions_path, params: { q: "chez lulu", session: session_token, household_id: "" }
+      expect(response).to have_http_status(:ok)
+      expect(PlacesUsage.where(household: case_household)).to exist
+    end
+
     it "answers 403 for a household where the account is a guest and 404 out of scope" do
       suggest(household_id: paul.id)
       expect(response).to have_http_status(:forbidden)
 
       suggest(household_id: stranger.id)
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "the place search block of the new address form" do
+    before { Places.client.enabled = true }
+
+    it "is shown when the default household is capped but another one offered has quota" do
+      5.times { PlacesUsage.record_suggestions_call!(case_household) }
+
+      get new_contact_path
+
+      expect(response.parsed_body.at_css("#place-search-input")).to be_present
+    end
+
+    it "is hidden when every household offered is capped" do
+      5.times do
+        PlacesUsage.record_suggestions_call!(case_household)
+        PlacesUsage.record_suggestions_call!(gite)
+      end
+
+      get new_contact_path
+
+      expect(response.parsed_body.at_css("#place-search-input")).to be_nil
     end
   end
 end

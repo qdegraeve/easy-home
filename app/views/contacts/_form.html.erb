@@ -1,7 +1,7 @@
 <%# Locals: contact, url, method, submit, households (new address only). The category is chosen in pills, "Autre" by
     default. %>
 <%# "Retrouver l'adresse" (ADR 0030) only for a new address, when the key is set and the monthly cap is not reached. %>
-<% place_search = place_search_available?(contact) %>
+<% place_search = place_search_available?(contact, local_assigns.fetch(:households, [])) %>
 <% form_data = place_search ? place_search_data : {} %>
 <%= form_with model: contact, url:, method:, class: "space-y-4", data: form_data do |f| %>
   <%= render "shared/errors", record: contact %>

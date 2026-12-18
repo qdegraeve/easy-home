@@ -169,6 +169,15 @@ describe("household filter of the addresses", () => {
     expect(shownRows()).toEqual(["pharmacie", "lulu"])
   })
 
+  it("follows the select when the household chosen is no longer among its options", () => {
+    choose("2")
+    document.querySelector("option[value='2']").remove()
+    application.controllers[0].filter()
+
+    expect(document.querySelector("select").value).toBe("")
+    expect(shownRows()).toEqual(["payet", "pharmacie", "lulu"])
+  })
+
   it("drops the filter when the select is gone after a morph", () => {
     choose("1")
     document.querySelector("select").remove()

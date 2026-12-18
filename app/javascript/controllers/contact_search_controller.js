@@ -18,6 +18,8 @@ export default class extends Controller {
     if (this.hasHouseholdTarget) {
       if (event?.target === this.householdTarget) this.householdKey = this.householdTarget.value
       this.householdTarget.value = this.householdKey
+      // The option may be gone after a morph (the select then fell back to another value): follow what it shows.
+      this.householdKey = this.householdTarget.value
     }
 
     const query = normalize(this.inputTarget.value)
