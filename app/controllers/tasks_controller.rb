@@ -16,6 +16,7 @@ class TasksController < ApplicationController
 
   def show
     @task = find_task
+    follow_household_of!(@task)
     @occurrence = @task.pending_occurrence
     @last_done_at = @task.occurrences.done.maximum(:completed_at)
     # A miss still to catch up ("Je l'ai fait"): the bins taken out but not noted (Task#catchable?).

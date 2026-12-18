@@ -33,6 +33,22 @@ class ApplicationController < ActionController::Base
     @current_household = nil
   end
 
+  # A task, a plant or an equipment of another household of the account, opened (from a notification, a link, the
+  # history): that household becomes the active one, and the page says so with a way back (ADR 0033). The message
+  # carries the household left, nothing else is kept. Nothing for a household already active, nor for a prefetch.
+  def follow_household_of!(record)
+    previous = current_household
+    return if prefetch_request? || previous.nil? || record.household_id == previous.id
+
+    household = policy_scope(Household).find_by(id: record.household_id)
+    return unless household
+
+    switch_household!(household)
+    flash.now[:notice] = t("households.followed.message", name: household.name)
+    flash.now[:previous_household_id] = previous.id
+    flash.now[:previous_household_name] = previous.name
+  end
+
   # Whether the user may do the tasks of this household (TaskPolicy#record_done?): everyone in it but a read-only guest
   # (ADR 0024). The views hide "Fait", "Reporter" and "Annuler" otherwise. One query per request.
   def can_do_tasks?(household_id)

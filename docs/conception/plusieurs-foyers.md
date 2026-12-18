@@ -81,13 +81,14 @@ Ouvrir une **tâche**, une **plante** ou un **équipement** d'un autre foyer de 
 un lien, l'historique) rend ce foyer actif. Un message le dit, avec de quoi revenir :
 
 ```
-Tu es chez Paul.                                      [Revenir à La Case]
+Tu es dans le foyer Chez Paul.                        [Revenir à La Case]
 ```
 
 Le retour, les onglets et le mur montrent alors Chez Paul. Une recette ou une adresse ne change rien (§ 1).
 « Revenir à La Case » est un appui sur la sélection de La Case : le message porte le foyer quitté, rien n'est
 mémorisé de plus. Un lien **préchargé** par Turbo (survol, en-tête `X-Sec-Purpose: prefetch`) ne change jamais le
-foyer : seule la visite réelle le fait.
+foyer : seule la visite réelle le fait. Comme Turbo montrerait au clic la page préchargée au survol, les fiches
+d'une tâche, d'une plante et d'un équipement ne sont jamais préchargées.
 
 ### Aujourd'hui signale les autres foyers
 
@@ -209,7 +210,7 @@ Directement dans `main`, une PR à la fois ; le propriétaire teste au fil de l'
 | 0 | Cette conception, l'ADR 0033, la maquette ; une fois validées : mises à jour des ADR 0029 et 0031, de `docs/domaine.md`, de `docs/tests.md`, de la roadmap |
 | 1 | Changer de foyer en un geste : la ligne du bandeau et du mur, le volet, le retour dans la même section |
 | 2 | Le foyer dans les notifications : rappels, relances, résumé groupé par foyer |
-| 3 | Le contexte choisit le foyer : fiches d'un lieu, message « Tu es chez… », autres foyers en haut d'Aujourd'hui |
+| 3 | Le contexte choisit le foyer : fiches d'un lieu, message « Tu es dans le foyer… », autres foyers en haut d'Aujourd'hui |
 | 4 | La cuisine de la communauté : section, liste, filtre, étiquettes, foyer d'une nouvelle recette, courses |
 | 5 | Les adresses de la communauté |
 | 6 | La cuisine ouverte à un invité |

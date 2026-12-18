@@ -47,6 +47,21 @@
   <% end %>
 </p>
 
+<%# The other households followed with something to do: one line each, a button to go there (ADR 0033). %>
+<% if @other_households_due.any? %>
+  <ul class="mt-4 space-y-2" id="other-households" aria-label="<%= t(".other_households") %>">
+    <% @other_households_due.each do |household, count| %>
+      <li class="flex items-center justify-between gap-3 bg-subtle py-1 pr-1 pl-4">
+        <span class="min-w-0 font-extrabold wrap-anywhere">
+          <%= t(".other_household_due", household: household.name, count:) %>
+        </span>
+        <%= button_to t(".go"), household_selection_path(household), params: { return_to: today_path },
+              aria: { label: t(".go_to", household: household.name) }, class: button_class(:secondary) %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
 <%# One column on a phone; on a large screen what is to do on the left, the next days and the rest of the day on the
     right (desktop mockups); one column there too once nothing is left to do. %>
 <% two_columns = @items.any? || !@has_content %>

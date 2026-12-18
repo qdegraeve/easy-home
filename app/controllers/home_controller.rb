@@ -4,6 +4,7 @@
 # the next days are beside the list too.
 class HomeController < ApplicationController
   NEXT_DAYS = 5
+  MAX_OTHER_HOUSEHOLDS = 3
 
   def show
     # The morning digest opens today on the household it cites first; the clean address then, so that a reload or the
@@ -32,6 +33,7 @@ class HomeController < ApplicationController
     load_nothing_due_details if @due_today.empty?
     load_next_days if @has_content && !hotwire_native_app?
     load_rain
+    load_other_households_due
   end
 
   private
@@ -44,6 +46,17 @@ class HomeController < ApplicationController
     household = policy_scope(Household).find_by(id: params[:household])
     switch_household!(household) if household
     household.present?
+  end
+
+  # The other followed households with something due today or late, for the lines "Chez Paul aussi : 4 tâches" at the
+  # top: only what the account may do (guests: what is opened to them, during their period), the first three by name
+  # as the database orders them. One grouped query, whatever the number of households.
+  def load_other_households_due
+    other_ids = Current.user.household_members.notified.where.not(household_id: @household.id).select(:household_id)
+    counts = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: other_ids, today: @today)
+      .group("tasks.household_id").count
+    households = policy_scope(Household).where(id: counts.keys).order(:name, :id).limit(MAX_OTHER_HOUSEHOLDS)
+    @other_households_due = households.map { |household| [ household, counts.fetch(household.id) ] }
   end
 
   # The last evening's rain, when it watered or postponed plants (Plants::RecordRain): said once at the top, with the

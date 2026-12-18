@@ -21,11 +21,11 @@ RSpec.describe "Adding to the shopping list from a task", type: :request do
     expect(household.shopping_items.pluck(:name)).to eq([ "Sel lave-vaisselle" ])
   end
 
-  it "offers it only for a task of the household whose list is shown (the current one: the first by name)" do
+  it "offers it only for a task of the household whose list is shown (a prefetch does not switch household)" do
     other = create(:household_member, user:, household: create(:household, name: "Zone atelier")).household
     elsewhere = create(:task, household: other, title: "Huile")
 
-    get task_path(elsewhere)
+    get task_path(elsewhere), headers: { "X-Sec-Purpose" => "prefetch" }
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.at_css("input[name='shopping_item[name]']")).to be_nil

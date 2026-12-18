@@ -23,6 +23,7 @@ class PlantsController < ApplicationController
 
   def show
     @plant = find_plant
+    follow_household_of!(@plant)
     @tab = params[:tab].presence_in(TABS) || "care"
     # On a computer, the plants of the household beside the sheet.
     @plants = policy_scope(Plant).where(household: @plant.household).active.order(:name)
