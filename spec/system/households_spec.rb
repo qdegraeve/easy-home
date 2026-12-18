@@ -68,6 +68,45 @@ RSpec.describe "Households", type: :system do
     end
   end
 
+  describe "opening a sheet of another household" do
+    it "makes that household active from a link, then goes back to the previous one" do
+      user = create(:user, email: "quentin@example.com", password: "passwordpassword")
+      create(:household_member, user:, household: create(:household, name: "La Case"))
+      paul = create(:household, name: "Maison de Paul")
+      create(:household_member, user:, household: paul)
+      task = create(:task, household: paul, title: "Sortir la poubelle jaune", template_key: nil)
+      create(:task_occurrence, task:, due_at: Time.current.beginning_of_day)
+      sign_in_through_the_form("quentin@example.com")
+
+      visit task_path(task)
+
+      expect(page).to have_css("h1", text: "Sortir la poubelle jaune")
+      expect(page).to have_css("#toasts", text: "Tu es dans le foyer Maison de Paul.")
+      click_on "Revenir à La Case"
+
+      expect(page).to have_current_path(house_tasks_path)
+      expect(page).to have_button("Changer de foyer, foyer actuel : La Case")
+    end
+
+    it "signals the other household on Aujourd'hui, then goes there" do
+      user = create(:user, email: "quentin@example.com", password: "passwordpassword")
+      create(:household_member, user:, household: create(:household, name: "La Case"))
+      paul = create(:household, name: "Maison de Paul")
+      create(:household_member, user:, household: paul)
+      task = create(:task, household: paul, title: "Sortir la poubelle jaune", template_key: nil)
+      create(:task_occurrence, task:, due_at: Time.current.beginning_of_day)
+      sign_in_through_the_form("quentin@example.com")
+
+      visit today_path
+      expect(page).to have_css("#other-households", text: "Maison de Paul aussi : 1 tâche aujourd'hui")
+      click_on "Y aller : Maison de Paul"
+
+      expect(page).to have_current_path(today_path)
+      expect(page).to have_content("Sortir la poubelle jaune")
+      expect(page).to have_no_css("#other-households", text: "Maison de Paul")
+    end
+  end
+
   def sign_in_through_the_form(email)
     visit root_path
     fill_in "Ton adresse e-mail", with: email

@@ -16,6 +16,7 @@ class EquipmentController < ApplicationController
 
   def show
     @equipment = find_equipment
+    follow_household_of!(@equipment)
     @tab = params[:tab].presence_in(TABS) || "care"
     # On a computer, the equipment of the household beside the sheet.
     @equipment_list = policy_scope(Equipment).where(household: @equipment.household)

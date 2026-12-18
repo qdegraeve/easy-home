@@ -20,7 +20,13 @@
              py-3 font-bold text-paper"
     >
       <span data-toast-target="message" class="min-w-0 break-words"><%= notice %></span>
-      <% if flash[:undo_ids].present? %>
+      <% if flash[:previous_household_id].present? %>
+        <%# Opened a sheet of another household, now the active one: a way back to the one left (ADR 0033). %>
+        <%= button_to t(".back_to_household", name: flash[:previous_household_name]),
+              household_selection_path(flash[:previous_household_id]),
+              params: { return_to: section_path(current_section) },
+              class: undo_class %>
+      <% elsif flash[:undo_ids].present? %>
         <%# Undo what was just done (a completion, or several): an error of the finger, repaired on the spot. %>
         <%= button_to t(".undo"), task_occurrences_batch_completion_path, method: :delete,
               params: { occurrence_ids: flash[:undo_ids] },

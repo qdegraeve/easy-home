@@ -313,6 +313,12 @@ fr:
       guest_nothing: "Rien ne t'est encore confié dans %{household}."
       title: "Aujourd'hui"
       posters: "À faire aujourd'hui"
+      other_households: "Les autres foyers"
+      other_household_due:
+        one: "%{household} aussi : %{count} tâche aujourd'hui"
+        other: "%{household} aussi : %{count} tâches aujourd'hui"
+      go: "Y aller"
+      go_to: "Y aller : %{household}"
       late: "En retard · %{count}"
       on_demand: "Quand il le faut"
       hello: "Bonjour %{name}."
@@ -1703,6 +1709,8 @@ fr:
           other: "%{count} annulés, prochaines échéances recalculées."
         nothing_cancelled: "Rien à annuler."
   households:
+    followed:
+      message: "Tu es dans le foyer %{name}."
     line:
       label: "Changer de foyer, foyer actuel : %{name}"
     switchers:
@@ -1819,6 +1827,7 @@ fr:
     flash:
       close: "Fermer le message"
       undo: "Annuler"
+      back_to_household: "Revenir à %{name}"
     application:
       app_name: "Easy Home"
       sign_out: "Se déconnecter"
