@@ -1,7 +1,8 @@
 # What a user sees as a guest today (ADR 0019): in the households where they are a guest and their period includes
 # today, the tasks of the subjects opened to them (a plant, an equipment, or the household for the tasks of the
-# house), of the types opened whole (all the plants, ADR 0024), or all of them with "Tout ouvrir". Read by the policies, so that every screen, the digest and the reminders
-# share one definition. Returns composable relations; managers and members are handled by the policies themselves.
+# house), of the types opened whole (all the plants, ADR 0024), or all of them with "Tout ouvrir". Read by the
+# policies, so that every screen, the digest and the reminders share one definition. Returns composable relations;
+# managers and members are handled by the policies themselves.
 #
 #   GuestVisibilityQuery.new(user).tasks          # => Task relation
 #   GuestVisibilityQuery.new(user).subjects(Plant) # => Plant relation

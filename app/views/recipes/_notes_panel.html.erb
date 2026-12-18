@@ -1,6 +1,7 @@
 <%# Locals: recipe, return_to (the sheet, where each gesture comes back without JavaScript), comments (the notes,
-    newest first), users (the members of the household who are not guests), values (their opinions by user id),
-    my_value, cookings_count, last_cooked_on, and the optional message with its message_tone (:notice or :alert).
+    newest first), users (the members of the household, and the guests who gave their opinion), values (their
+    opinions by user id), my_value, cookings_count, last_cooked_on, and the optional message with its message_tone
+    (:notice or :alert).
     The whole block is what a Turbo Stream replaces after each gesture: the dialog stays open, like the ingredients
     after an addition. %>
 <% message = local_assigns[:message] %>

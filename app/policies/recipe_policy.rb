@@ -55,7 +55,8 @@ class RecipePolicy < HouseholdRecordPolicy
 
   def kitchen_opened?
     return false unless user
+    return @kitchen_opened if defined?(@kitchen_opened)
 
-    GuestVisibilityQuery.new(user).kitchen_household_ids.exists?(household_id: record.household_id)
+    @kitchen_opened = GuestVisibilityQuery.new(user).kitchen_household_ids.exists?(household_id: record.household_id)
   end
 end

@@ -62,9 +62,10 @@ RSpec.describe GuestVisibilityQuery do
     other_kitchen = create(:household_member, user: guest.user, household: create(:household), role: :guest)
     Members::SetGuestAccess.new.call(member: other_kitchen, params: { full_access: "1" })
 
-    expect(described_class.new(guest.user, on: Date.new(2026, 12, 19)).kitchen_household_ids.pluck(:household_id)).to be_empty
-    expect(described_class.new(guest.user, on: Date.new(2026, 12, 20)).kitchen_household_ids.pluck(:household_id)).to eq([ household.id ])
-    expect(described_class.new(guest.user, on: Date.new(2027, 1, 6)).kitchen_household_ids.pluck(:household_id)).to be_empty
+    kitchens = ->(on) { described_class.new(guest.user, on:).kitchen_household_ids.pluck(:household_id) }
+    expect(kitchens.call(Date.new(2026, 12, 19))).to be_empty
+    expect(kitchens.call(Date.new(2026, 12, 20))).to eq([ household.id ])
+    expect(kitchens.call(Date.new(2027, 1, 6))).to be_empty
     expect(described_class.new(nil).kitchen_household_ids.pluck(:household_id)).to be_empty
   end
 
