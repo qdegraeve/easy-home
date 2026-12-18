@@ -87,7 +87,8 @@ Tu es dans le foyer Chez Paul.                        [Revenir à La Case]
 Le retour, les onglets et le mur montrent alors Chez Paul. Une recette ou une adresse ne change rien (§ 1).
 « Revenir à La Case » est un appui sur la sélection de La Case : le message porte le foyer quitté, rien n'est
 mémorisé de plus. Un lien **préchargé** par Turbo (survol, en-tête `X-Sec-Purpose: prefetch`) ne change jamais le
-foyer : seule la visite réelle le fait.
+foyer : seule la visite réelle le fait. Comme Turbo montrerait au clic la page préchargée au survol, les fiches
+d'une tâche, d'une plante et d'un équipement ne sont jamais préchargées.
 
 ### Aujourd'hui signale les autres foyers
 

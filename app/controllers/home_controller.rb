@@ -54,7 +54,7 @@ class HomeController < ApplicationController
   def load_other_households_due
     other_ids = Current.user.household_members.notified.where.not(household_id: @household.id).select(:household_id)
     counts = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: other_ids, today: @today)
-      .group(:household_id).count
+      .group("tasks.household_id").count
     households = policy_scope(Household).where(id: counts.keys).order(:name, :id).limit(MAX_OTHER_HOUSEHOLDS)
     @other_households_due = households.map { |household| [ household, counts.fetch(household.id) ] }
   end

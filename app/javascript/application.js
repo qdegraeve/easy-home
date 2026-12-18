@@ -3,12 +3,14 @@ import { Turbo } from "@hotwired/turbo-rails"
 import "./controllers"
 import { startPageTransitions } from "./lib/page_transitions"
 import { startWayBack } from "./lib/way_back"
+import { startSheetPrefetchGuard } from "./lib/sheet_prefetch"
 import { confirmWithDialog, confirmOptions } from "./lib/confirm_dialog"
 
 Turbo.config.forms.confirm = (message, form) => confirmWithDialog(message, confirmOptions(form))
 
 startPageTransitions()
 startWayBack()
+startSheetPrefetchGuard()
 
 // A morph refresh (home page after a completion, plant page) would fold the <details> the user opened (archived
 // plants): their state is the user's, not the server's.
