@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Home : tout ce que sait ta maison, au même endroit</title>
+<meta name="description" content="Tâches et rappels, courses, recettes, codes, adresses : tout ce que sait ta
+  maison, au même endroit et partagé avec ton foyer.">
+<link rel="stylesheet" href="vitrine.css">
+<script>
+  // Arriving by a view transition (vitrine.css): the wall is already there, it is not printed again.
+  addEventListener("pagereveal", (event) => {
+    if (event.viewTransition) document.documentElement.classList.add("vt")
+  })
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Easy Home, le mur">
+    <svg viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="15" fill="#16247a"/>
+      <g transform="translate(54 54) scale(.88) translate(-53 -55)">
+      <path fill="#ff48b0" d="M50 30 80 56H73V83H27V56H20Z"/>
+      <path fill="#ffe100" d="M54 27 84 53H77V80H31V53H24Z"/><path fill="none" stroke="#16247a" stroke-width="7.5"
+      stroke-linecap="round" stroke-linejoin="round" d="m42.5 63 8.5 8.5L66.5 55"/></g></svg>
+    <span class="name">Easy Home</span>
+  </a>
+  <nav class="nav" aria-label="Principale">
+    <a href="index.html#memoire">Ce qu’elle retient</a>
+    <a href="cuisine.html">Cuisine</a>
+    <a href="index.html#pour-qui">Pour qui</a>
+    <a href="index.html#questions">Questions</a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <ul>
+        <li><a href="index.html">Le mur</a></li>
+        <li><a href="agenda.html">Agenda</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="cuisine.html">Cuisine</a></li>
+        <li><a href="plantes.html">Plantes</a></li>
+        <li><a href="maison-et-equipements.html">Maison et équipements</a></li>
+        <li><a href="infos-et-adresses.html">Infos et adresses</a></li>
+        <li><a href="confiance.html">Tes données</a></li>
+        <li><a href="index.html#questions">Questions</a></li>
+      </ul>
+    </details>
+    <a class="btn" href="#inscription">Être prévenu</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wall demo">
+    <section class="poster p-hero" data-ink="yellow" style="--i: 0" aria-labelledby="titre">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div>
+      <button class="btn pause wall-pause" type="button" aria-pressed="false"
+        aria-label="Mettre en pause les animations du mur">Pause</button>
+      <h1 id="titre"><span class="w" style="--w: 0">Tout</span> <span class="w" style="--w: 1">ce</span>
+        <span class="w" style="--w: 2">que</span> <span class="w" style="--w: 3">sait</span>
+        <span class="w" style="--w: 4">ta&nbsp;maison.</span></h1>
+      <p class="strap">Au même endroit, pour tout le&nbsp;monde.</p>
+      <div class="cta">
+        <a class="btn" href="#inscription">Être prévenu de l’ouverture</a>
+      </div>
+    </section>
+
+    <a class="poster p-agenda" data-ink="blue" style="--i: 1" href="agenda.html">
+      <h2>Agenda</h2>
+      <p class="say">Arrête d’y penser&nbsp;: elle te le rappelle au bon moment.</p>
+      <span class="number" aria-hidden="true">19&nbsp;h</span>
+      <span class="when" aria-hidden="true">Poubelle jaune, ce soir</span>
+      <span class="stamp live" aria-hidden="true">Fait</span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-plants" data-ink="green" style="--i: 2" href="plantes.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+      </div>
+      <h2>Plantes</h2>
+      <p class="say swap"><span>2 plantes ont soif</span><span aria-hidden="true">Tout le monde a bu</span></p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-house" data-ink="lilac" style="--i: 3" href="maison-et-equipements.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div>
+      <h2>Maison</h2>
+      <p class="say">Tout le monde participe.</p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-kitchen" data-ink="coral" style="--i: 6" href="cuisine.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+      </div>
+      <h2>Cuisine</h2>
+      <p class="say">Les recettes qu’on refait vraiment.</p>
+      <p class="ideas" aria-hidden="true">
+        <span style="--n: 0">Idée&nbsp;: cari poulet</span>
+        <span style="--n: 1">Idée&nbsp;: tarte de mamie</span>
+        <span style="--n: 2">Idée&nbsp;: gratin</span>
+      </p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-equipment" data-ink="sky" style="--i: 5" href="maison-et-equipements.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M146 22a48 48 0 0 0-62 60L26 140a24 24 0 0 0 34 34l58-58a48 48 0 0 0 60-62l-32
+            32-30-8-8-30z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M146 22a48 48 0 0 0-62 60L26 140a24 24 0 0 0 34 34l58-58a48 48 0 0 0 60-62l-32
+            32-30-8-8-30z"/>
+        </svg>
+      </div>
+      <h2>Équipements</h2>
+      <p class="say">Le filtre, c’est où déjà&nbsp;? C’est noté.</p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-infos" data-ink="cream" style="--i: 7" href="infos-et-adresses.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+      </div>
+      <h2>Infos</h2>
+      <p class="say">Le wifi, le portail&nbsp;: masqués et chiffrés.</p>
+      <p class="secret swap" aria-hidden="true">
+        <span>Wifi&nbsp;••••••</span><span>Wifi&nbsp;8412</span>
+      </p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-shopping" data-ink="pink" style="--i: 4" href="courses.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+      </div>
+      <h2>Courses</h2>
+      <p class="say">Cochées au magasin, à jour chez tous.</p>
+      <ul aria-hidden="true">
+        <li style="--n: 0">Riz</li><li style="--n: 1">Œufs</li><li style="--n: 2">Chlore</li>
+        <li style="--n: 3">Terreau</li>
+      </ul>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-addresses" data-ink="orange" style="--i: 8" href="infos-et-adresses.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+      </div>
+      <h2>Adresses</h2>
+      <p class="say">Le plombier, le médecin&nbsp;: un geste pour appeler.</p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="poster p-trust" data-ink="navy" style="--i: 9" href="confiance.html">
+      <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-line" d="M24 54h152M24 100h152M24 146h152"/>
+          <circle class="ink-a" cx="70" cy="54" r="20"/>
+          <circle class="ink-a" cx="132" cy="100" r="20"/>
+          <circle class="ink-a" cx="90" cy="146" r="20"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-line" d="M24 54h152M24 100h152M24 146h152"/>
+          <circle class="ink-a" cx="70" cy="54" r="20"/>
+          <circle class="ink-a" cx="132" cy="100" r="20"/>
+          <circle class="ink-a" cx="90" cy="146" r="20"/>
+        </svg>
+      </div>
+      <h2>Tes données</h2>
+      <p class="say">Des invités qui ne voient que ce que tu leur ouvres, des codes chiffrés, et tu choisis ce
+        que tu y mets.</p>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <section class="pandora" id="memoire" aria-labelledby="memoire-titre">
+    <div class="box-stage">
+      <div class="box-scene">
+        <h2 class="sr-only" id="memoire-titre">Ta maison a enfin une mémoire</h2>
+        <ol class="box-lines" role="list">
+          <li class="intro">Ce que sait ta maison traîne un peu&nbsp;partout.</li>
+          <li style="--k: 0">Quel jour passe la poubelle jaune.</li>
+          <li style="--k: 1">Quand arroser le monstera.</li>
+          <li style="--k: 2">Le code du portail.</li>
+          <li style="--k: 3">Quand vérifier le pH de la piscine.</li>
+          <li style="--k: 4">La tarte de mamie.</li>
+          <li style="--k: 5">Le numéro du plombier.</li>
+          <li style="--k: 6">Ce qui manque dans le placard.</li>
+          <li style="--k: 7">Tout ça tenait dans une seule tête.</li>
+          <li class="mark"><span>Maintenant, toute la maison le&nbsp;sait.</span></li>
+        </ol>
+        <div class="box-phone" aria-hidden="true">
+          <div class="pin">
+            <div class="phone">
+              <div class="screen">
+                <div class="bar">Easy Home</div>
+                <div class="tiles">
+                  <span class="tile" data-ink="blue" style="--k: 0"><b>Agenda</b>Une chose demain</span>
+                  <span class="tile" data-ink="green" style="--k: 1"><b>Plantes</b>Une plante a soif</span>
+                  <span class="tile" data-ink="cream" style="--k: 2"><b>Infos</b>Wi-Fi, codes</span>
+                  <span class="tile" data-ink="sky" style="--k: 3"><b>Équipements</b>Rien en retard</span>
+                  <span class="tile" data-ink="coral" style="--k: 4"><b>Cuisine</b>Idée&nbsp;: tarte de mamie</span>
+                  <span class="tile" data-ink="orange" style="--k: 5"><b>Adresses</b>Une adresse</span>
+                  <span class="tile" data-ink="pink" style="--k: 6"><b>Courses</b>Riz, et 2 autres articles</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="box-things" aria-hidden="true">
+          <div class="thing" style="--k: 0; --x: 48; --y: 25; --sx: 20; --sy: 42; --r: -7deg">
+            <div class="pin"><div class="paper" data-ink="yellow">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M48 72h104l-13 108H61z"/>
+          <path class="ink-b" d="M36 44h128v20H36z" transform="rotate(-11 36 60)"/>
+          <path class="ink-line" d="M78 92l5 66M100 92v66M122 92l-5 66"/>
+          <circle class="ink-b" cx="68" cy="182" r="13"/>
+          <circle class="ink-b" cx="132" cy="182" r="13"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M48 72h104l-13 108H61z"/>
+          <path class="ink-b" d="M36 44h128v20H36z" transform="rotate(-11 36 60)"/>
+          <path class="ink-line" d="M78 92l5 66M100 92v66M122 92l-5 66"/>
+          <circle class="ink-b" cx="68" cy="182" r="13"/>
+          <circle class="ink-b" cx="132" cy="182" r="13"/>
+        </svg>
+      </div>
+              <p>Jaune&nbsp;: le mardi, une semaine sur deux</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 1; --x: 88; --y: 22; --sx: 80; --sy: 38; --r: 6deg">
+            <div class="pin"><div class="paper" data-ink="green">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+      </div>
+              <p>Le monstera&nbsp;: à arroser tous les 7 jours</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 2; --x: 46; --y: 54; --sx: 16; --sy: 61; --r: 4deg">
+            <div class="pin"><div class="paper" data-ink="cream">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+      </div>
+              <p>Portail&nbsp;: 8412</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 3; --x: 90; --y: 50; --sx: 84; --sy: 59; --r: -5deg">
+            <div class="pin"><div class="paper" data-ink="sky">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ink-a" cx="100" cy="112" r="82"/>
+          <path class="ink-line" d="M22 116q20-20 39 0t39 0 39 0 39 0
+            M30 146q18-18 35 0t35 0 35 0 35 0
+            M50 174q13-13 25 0t25 0 25 0 25 0
+            M112 96V38q0-16 16-16
+            M154 96V38q0-16 16-16
+            M112 54h42
+            M112 78h42"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ink-a" cx="100" cy="112" r="82"/>
+          <path class="ink-line" d="M22 116q20-20 39 0t39 0 39 0 39 0
+            M30 146q18-18 35 0t35 0 35 0 35 0
+            M50 174q13-13 25 0t25 0 25 0 25 0
+            M112 96V38q0-16 16-16
+            M154 96V38q0-16 16-16
+            M112 54h42
+            M112 78h42"/>
+        </svg>
+      </div>
+              <p>Piscine&nbsp;: le pH, chaque semaine</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 4; --x: 49; --y: 84; --sx: 22; --sy: 79; --r: -4deg">
+            <div class="pin"><div class="paper" data-ink="coral">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+      </div>
+              <p>Tarte de mamie&nbsp;: 3 œufs, 200 g de farine</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 5; --x: 86; --y: 78; --sx: 80; --sy: 77; --r: 7deg">
+            <div class="pin"><div class="paper" data-ink="orange">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+      </div>
+              <p>Plombier&nbsp;: 06 39 98 12 34</p>
+            </div></div>
+          </div>
+          <div class="thing" style="--k: 6; --x: 70; --y: 90; --sx: 52; --sy: 90; --r: -9deg">
+            <div class="pin"><div class="paper" data-ink="pink">
+              <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+      </div>
+              <p>Riz, œufs, terreau</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="pour-qui" aria-labelledby="pour-qui-titre">
+    <div class="wrap">
+      <h2 id="pour-qui-titre">Chacun voit ce qui le&nbsp;concerne.</h2>
+      <p class="lead">Tu invites qui tu veux, et tu choisis ce que chacun peut voir ou faire. Rien d’autre ne
+        sort.</p>
+    </div>
+    <ul class="people" role="list">
+      <li class="poster" data-ink="yellow">
+        <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div>
+        <h3>Le foyer</h3>
+        <p>Toute la maison&nbsp;: les tâches, les courses, les recettes, les codes.</p>
+      </li>
+      <li class="poster" data-ink="green">
+        <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 10C176 60 176 130 100 160 24 130 24 60 100 10z"/>
+          <path class="ink-cut" d="M100 130l36-30M100 100l30-26M100 130L64 100M100 100L70 74"/>
+          <path class="ink-line" d="M100 50v142"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 10C176 60 176 130 100 160 24 130 24 60 100 10z"/>
+          <path class="ink-cut" d="M100 130l36-30M100 100l30-26M100 130L64 100M100 100L70 74"/>
+          <path class="ink-line" d="M100 50v142"/>
+        </svg>
+      </div>
+        <h3>Le jardinier, l’aide à domicile</h3>
+        <p>Seulement ce que tu lui ouvres, le jardin ou la piscine, avec le «&nbsp;Comment faire&nbsp;».</p>
+      </li>
+      <li class="poster" data-ink="sky">
+        <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M36 30l42 34h44l42-34v92a64 60 0 0 1-128 0z"/>
+          <path class="ink-b" d="M62 96a12 12 0 0 1 24 0v10H62zM114 96a12 12 0 0 1 24 0v10h-24zM92 128h16l-8 10z"/>
+          <path class="ink-line" d="M52 132l-38-8M52 144l-36 6M148 132l38-8M148 144l36 6"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M36 30l42 34h44l42-34v92a64 60 0 0 1-128 0z"/>
+          <path class="ink-b" d="M62 96a12 12 0 0 1 24 0v10H62zM114 96a12 12 0 0 1 24 0v10h-24zM92 128h16l-8 10z"/>
+          <path class="ink-line" d="M52 132l-38-8M52 144l-36 6M148 132l38-8M148 144l36 6"/>
+        </svg>
+      </div>
+        <h3>Le voisin qui garde le chat</h3>
+        <p>Ce qu’il faut pour les vacances, à cocher ou en lecture seule.</p>
+      </li>
+      <li class="poster" data-ink="lilac">
+        <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+      </div>
+        <h3>Tes locataires <span class="soon">Bientôt</span></h3>
+        <p>Le livret d’accueil de la maison, toujours à jour.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="band wrap" id="fonctionnement" aria-labelledby="fonctionnement-titre">
+    <h2 id="fonctionnement-titre">Pour commencer.</h2>
+    <ol class="steps" role="list">
+      <li><span class="number" aria-hidden="true">1</span><h3>Décris ta maison</h3>
+        <p>Tes équipements, tes plantes, tes poubelles. L’app te propose les tâches qui vont avec.</p></li>
+      <li><span class="number" aria-hidden="true">2</span><h3>Invite ton foyer</h3>
+        <p>Une adresse e-mail suffit&nbsp;: l’app envoie le lien. Chacun voit la même maison, et ce qui est fait est
+          fait
+          pour tout le monde.</p></li>
+      <li><span class="number" aria-hidden="true">3</span><h3>Oublie</h3>
+        <p>L’app te prévient au bon moment, et garde la trace de qui a fait quoi.</p></li>
+    </ol>
+  </section>
+
+  <section class="band wrap faq" id="questions" aria-labelledby="faq-titre">
+    <h2 id="faq-titre">Les questions qu’on nous pose.</h2>
+    <details><summary>C’est combien&nbsp;?</summary>
+      <div><p><span class="todo">À décider</span></p></div></details>
+    <details><summary>Ça marche sur quoi&nbsp;?</summary>
+      <div><p>Dans le navigateur, sur téléphone comme sur ordinateur. Les rappels arrivent sur l’app Android.</p>
+        <p><span class="todo">iPhone et notifications dans le navigateur&nbsp;: à décider</span></p></div></details>
+    <details><summary>Tout le monde doit installer l’app&nbsp;?</summary>
+      <div><p>Non&nbsp;: un navigateur suffit pour voir la maison et cocher. Pour recevoir les rappels, il faut
+        l’app Android.</p></div></details>
+    <details><summary>Il y a de l’IA&nbsp;?</summary>
+      <div><p>Pour les plantes&nbsp;: une photo, et l’IA propose l’espèce, l’état et quoi faire. Tu valides avant que
+        ça devienne une tâche. Le reste de l’app s’en passe.</p>
+        <p><span class="todo">Qui y a accès à l’ouverture&nbsp;: à décider</span></p></div></details>
+    <details><summary>C’est de la domotique&nbsp;?</summary>
+      <div><p>Non. Easy Home ne pilote aucun appareil&nbsp;: elle retient ce qu’il faut faire, et comment.</p>
+      </div></details>
+    <details><summary>Et le reste des questions&nbsp;?</summary>
+      <div><p>Chaque page de section a les siennes, qui servent aussi de mode d’emploi. Par exemple&nbsp;:
+        <a href="cuisine.html#questions">les questions sur la Cuisine</a>.</p></div></details>
+  </section>
+
+  <section class="poster end" data-ink="pink" id="inscription" aria-labelledby="fin-titre">
+    <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div>
+    <div>
+      <h2 id="fin-titre">Vide-toi la&nbsp;tête.</h2>
+      <p>Easy Home ouvre bientôt. Laisse ton adresse, on te prévient le jour J, et c’est tout.</p>
+    </div>
+    <form action="#" onsubmit="return false">
+      <label for="email">Ton adresse e-mail</label>
+      <input id="email" type="email" name="email" autocomplete="email" placeholder="toi@example.com" required>
+      <button class="btn" type="submit">Être prévenu</button>
+      <label class="consent"><input type="checkbox" name="consent" required>
+        J’accepte de recevoir un e-mail le jour de l’ouverture, et rien d’autre.</label>
+      <small><span class="todo">Mention RGPD à écrire</span></small>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Easy Home</span>
+  <a href="#">Confidentialité</a>
+  <a href="#">Mentions légales</a>
+  <a href="#">Contact</a>
+</footer>
+<script>
+// What moves plays only in view, and each one can be paused (WCAG 2.2.2).
+document.documentElement.classList.add("js")
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => entry.target.classList.toggle("playing", entry.isIntersecting))
+}, { threshold: 0 })
+document.querySelectorAll(".demo").forEach((demo) => {
+  observer.observe(demo)
+  const button = demo.querySelector(".pause")
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-pressed", String(demo.classList.toggle("paused")))
+  })
+})
+// On the wall, the drawings follow the pointer and their second pass goes the other way (vitrine.css).
+const wall = document.querySelector(".wall")
+if (wall && matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+  let frame = null
+  let pointer = null
+  const follow = () => {
+    const box = wall.getBoundingClientRect()
+    const x = pointer ? (pointer.x - box.left) / box.width - 0.5 : 0
+    const y = pointer ? (pointer.y - box.top) / box.height - 0.5 : 0
+    wall.style.setProperty("--mx", x.toFixed(3))
+    wall.style.setProperty("--my", y.toFixed(3))
+    frame = null
+  }
+  wall.addEventListener("pointermove", (event) => {
+    pointer = { x: event.clientX, y: event.clientY }
+    frame ||= requestAnimationFrame(follow)
+  })
+  wall.addEventListener("pointerleave", () => {
+    pointer = null
+    frame ||= requestAnimationFrame(follow)
+  })
+}
+</script>
+</body>
+</html>
