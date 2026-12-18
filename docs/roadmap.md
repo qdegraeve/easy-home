@@ -94,8 +94,9 @@ de livraison complet (Docker, agent relecteur, staging) est gelé sur la branche
   la communauté, la cuisine ouverte à un invité ; « Copier dans mon foyer » plus tard
 - [ ] Distribution des apps : Play Store en test interne, puis app iOS
 - [ ] Vitrine, un site statique séparé de l'app, dans le dépôt `easy-home-presentation` :
-  `docs/conception/vitrine.md`, ADR 0034, maquettes dans `docs/maquettes/vitrine/`. Le nom reste à choisir ;
-  l'ouverture des inscriptions attend son propre ADR
+  `docs/conception/vitrine.md`, ADR 0034, maquettes dans `docs/maquettes/vitrine/`. PR 1 à 5 faites (le mur, les
+  neuf pages, la liste d'attente, le référencement, trois conseils) ; la mise en ligne attend la relecture du
+  propriétaire et le nom. L'ouverture des inscriptions attend son propre ADR
 
 ## L'IA sans le forfait du propriétaire
 

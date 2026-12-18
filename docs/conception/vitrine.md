@@ -80,9 +80,11 @@ Une affiche du mur s'ouvre sur sa page, comme dans l'app : l'affiche grandit jus
    nos recettes ? ». Ce sont aussi les pages qui ramènent du trafic de recherche (§ 5).
 5. **Le reste de la maison** : les autres affiches, en petit, puis la liste d'attente.
 
-Pages prévues : `/cuisine`, `/agenda` (tâches, rappels, poubelles), `/courses`, `/plantes`, `/maison-et-equipements`,
-`/infos-et-adresses`, `/confiance` (les données) et `/partager` (membres, invités, parrainage), ouverte depuis
-« Chacun voit ce qui le concerne ». La page confiance dit aussi les limites : les infos sont chiffrées dans la base,
+Pages construites : une par affiche du mur, `/agenda` (tâches, rappels, poubelles), `/plantes`, `/maison`,
+`/courses`, `/equipements`, `/cuisine`, `/infos`, `/adresses` et `/confiance` (les données, les membres et les
+invités : ce que chacun voit). Une page par affiche plutôt que des pages qui en regroupent deux : l'affiche grandit
+toujours en une seule page. Pas de page `/partager` : membres et invités sont dans `/confiance`, et le parrainage
+n'existe pas encore. La page confiance dit aussi les limites : les infos sont chiffrées dans la base,
 avec une clé sur le serveur, ce n'est pas du chiffrement de bout en bout ; le masque est un confort (ADR 0023).
 
 **Le mouvement**, repris de l'app : les affiches s'impriment l'une après l'autre au chargement, la seconde passe du
@@ -104,14 +106,16 @@ téléphone et tablette, un menu remplace les liens de la barre.
 - **Plus tard, la piste la plus forte** : « jour de collecte poubelle jaune + commune » est une recherche massive. Une
   page par commune suppose les calendriers de collecte (hors MVP, `docs/produit.md`) : à étudier à part.
 - **Les questions des sous-pages** : chacune répond à une recherche (« importer une recette depuis un site »,
-  « partager le code wifi avec sa famille »), balisée `FAQPage`, et les parcours en `HowTo`.
-- **Technique** : titre et description par page, données structurées `SoftwareApplication`, `FAQPage` et `HowTo`, plan
-  du site (`@astrojs/sitemap`), images de partage, HTML lisible sans JavaScript, Core Web Vitals verts.
+  « partager le code wifi avec sa famille »). Sans balisage `FAQPage` ni `HowTo` : Google a retiré les résultats
+  enrichis `HowTo` et réserve ceux des FAQ aux sites officiels.
+- **Technique** : titre et description par page, données structurées `SoftwareApplication` (accueil) et `Article`
+  (conseils), plan du site écrit à la main (une page Astro, sans dépendance), images de partage par page, HTML
+  lisible sans JavaScript, Core Web Vitals verts. Les adresses absolues attendent le domaine (`SITE_URL`).
 
 ## 6. La liste d'attente
 
 Une adresse e-mail et une case à cocher (« recevoir un e-mail le jour de l'ouverture, et rien d'autre »), rien
-d'autre. Deux possibilités :
+d'autre. Deux possibilités étudiées :
 
 | | Formulaire Brevo | Worker Cloudflare qui appelle l'API Brevo |
 |---|---|---|
@@ -119,9 +123,11 @@ d'autre. Deux possibilités :
 | Code | Aucun : formulaire hébergé par Brevo, double opt-in compris | Une fonction, une clé API en secret du Worker |
 | Style | Celui de Brevo, intégré par iframe ou script | Le nôtre, sans script tiers |
 
-**Recommandé : le Worker.** Le site reste sans script tiers et la page garde son style ; c'est une fonction de quelques
-lignes. Le double opt-in de Brevo est à vérifier avant de choisir. C'est un nouvel usage de Brevo (l'ADR 0018 ne
-couvre que le relais SMTP), qui partage les 300 e-mails par jour de l'offre gratuite : l'ADR 0034 le dit.
+**Retenu : le Worker, sans double opt-in.** Le site reste sans script tiers et la page garde son style. Pas d'e-mail
+de confirmation : il permettrait d'écrire à n'importe quelle adresse depuis le formulaire, et d'épuiser les 300
+e-mails par jour de l'offre gratuite que la liste partage avec le relais SMTP (l'ADR 0018 ne couvre que lui). Rien
+n'est envoyé avant l'ouverture, un seul e-mail ce jour-là, puis la liste est supprimée ; le Worker limite les essais
+par connexion et par adresse. Une adresse saisie par erreur ne reçoit donc qu'un e-mail, le jour de l'ouverture.
 
 ## 7. Technique
 
@@ -172,8 +178,8 @@ l'inscription, pas avant de publier la liste d'attente :
 | 0 | Cette conception, ADR 0034, roadmap, maquettes |
 | 1 | Le dépôt de la vitrine : Astro, l'accueil en mur, la charte, le mouvement, la CI |
 | 2 | Le gabarit des sous-pages et la Cuisine, la transition depuis le mur |
-| 3 | La liste d'attente (Worker ou formulaire Brevo, selon le § 6), consentement, mentions légales |
-| 4 | Les autres sous-pages, une ou deux par PR, chaque phrase relue contre le code |
+| 3 | La liste d'attente (le Worker, § 6), consentement, mentions légales |
+| 4 | Les autres sous-pages, deux ou trois par PR, chaque phrase relue contre le code |
 | 5 | SEO : données structurées, plan du site, images de partage, trois premiers articles |
 | 6 | Mise en ligne : Workers, domaine (le jour où le nom est choisi), voir ci-dessous |
 
@@ -184,5 +190,4 @@ e-mails, le domaine d'expédition Brevo (ADR 0018).
 
 - Le nom.
 - Le prix, à afficher dans la FAQ.
-- Brevo hébergé ou Worker pour la liste d'attente.
 - Parcours animés en HTML, ou captures vidéo de l'app réelle.

@@ -28,9 +28,12 @@ publique en dehors de la connexion, et le dépôt doit passer en privé (concept
 - **Le mouvement en CSS** (View Transitions entre documents, animations liées au défilement) là où le navigateur le
   connaît ; ailleurs, la page est fixe et complète. Rien ne bouge avec `prefers-reduced-motion`, et chaque boucle a
   un bouton Pause.
-- **Une liste d'attente**, pas d'inscription : l'ouverture de l'app fera l'objet de son propre ADR. Les adresses vont
-  dans une liste de contacts Brevo ; le moyen (formulaire hébergé ou Worker) reste à choisir (conception, § 6). C'est
-  un nouvel usage de Brevo, qui partage les 300 e-mails par jour de l'offre gratuite avec le relais SMTP (ADR 0018).
+- **Une liste d'attente**, pas d'inscription : l'ouverture de l'app fera l'objet de son propre ADR. Un Worker
+  Cloudflare reçoit le formulaire et ajoute l'adresse à une liste de contacts Brevo, **sans e-mail de confirmation**
+  (pas de double opt-in) : sinon n'importe qui pourrait se servir du formulaire pour écrire à une adresse qui n'est
+  pas la sienne, et épuiser les 300 e-mails par jour de l'offre gratuite, que la liste partage avec le relais SMTP
+  de l'app (ADR 0018). Rien n'est envoyé avant l'ouverture : un seul e-mail ce jour-là, puis la liste est supprimée.
+  Le Worker limite les essais par connexion et par adresse (conception, § 6).
 - **Pas de mesure d'audience** au début, ou une mesure sans cookie, pour se passer de bandeau de consentement.
 
 ## Alternatives écartées
@@ -58,8 +61,9 @@ publique en dehors de la connexion, et le dépôt doit passer en privé (concept
   chaque publication, et « Bientôt » pour ce qui n'existe pas encore.
 - L'app change d'hôte à la mise en ligne : un nouvel APK (l'adresse y est figée), les liens des e-mails et le
   domaine d'expédition de Brevo.
-- De nouveaux secrets : le jeton Cloudflare du déploiement en CI, la clé Brevo si la liste d'attente passe par un
-  Worker. `docs/infrastructure.md` les décrira à l'acceptation, avec Cloudflare et Brevo comme services externes.
+- De nouveaux secrets : la clé d'API Brevo du Worker, propre au site et distincte de celle du relais SMTP ; Cloudflare
+  construit le site lui-même (Workers Builds), sans jeton dans la CI GitHub. `docs/infrastructure.md` les décrira
+  à la mise en ligne, avec Cloudflare et Brevo comme services externes.
 - Des textes légaux réécrits (mentions légales, confidentialité qui nomme Cloudflare et Brevo).
 - Le nom et le domaine restent à choisir avant la mise en ligne ; l'ouverture des inscriptions, avant d'ouvrir
   l'inscription (conception, § 8).
