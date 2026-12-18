@@ -5,7 +5,7 @@ gem "rails", "~> 8.1.4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
@@ -46,7 +46,7 @@ gem "ruby-vips", "~> 2.3"
 gem "dry-monads", "~> 1.11"
 
 # Reusable, testable & encapsulated view components [https://github.com/ViewComponent/view_component]
-gem "view_component", "~> 4.15"
+gem "view_component", "~> 4.25"
 
 # Minimal authorization through OO design and pure Ruby classes [https://github.com/varvet/pundit]
 gem "pundit", "~> 2.5"
