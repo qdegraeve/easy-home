@@ -40,9 +40,9 @@ class CalendarQuery
     range = from.beginning_of_day.in_time_zone..to.end_of_day.in_time_zone
     closed = @occurrences.joins(:task).where(tasks: { household_id: household_ids })
     done = closed.done.where(completed_at: range)
-    others = closed.where(status: %w[missed postponed], due_at: range)
+    others = closed.where(status: %w[missed postponed], due_on: from..to)
     done.or(others).preload(:completed_by, task: :subject).map do |occurrence|
-      date = (occurrence.done? ? occurrence.completed_at : occurrence.due_at).to_date
+      date = occurrence.done? ? occurrence.completed_at.to_date : occurrence.due_on
       Entry.new(date:, kind: occurrence.status.to_sym, task: occurrence.task, occurrence:)
     end
   end
@@ -51,7 +51,7 @@ class CalendarQuery
     horizon = [ to, today >> PROJECTION_MONTHS ].min
     open_tasks(household_ids).flat_map do |task|
       occurrence = task.pending_occurrence
-      due_on = occurrence.due_at.to_date
+      due_on = occurrence.due_on
       entries = (from..to).cover?(due_on) ? [ Entry.new(date: due_on, kind: :due, task:, occurrence:) ] : []
       entries + projected(task, due_on, today, from, horizon)
     end
@@ -61,8 +61,8 @@ class CalendarQuery
   # "Hier" on the list view).
   def without_reopened(closed, open)
     reopened = open.select { |entry| entry.kind == :due && entry.occurrence.reopened_after_miss? }
-      .to_set { |entry| [ entry.task.id, entry.occurrence.due_at ] }
-    closed.reject { |entry| entry.kind == :missed && reopened.include?([ entry.task.id, entry.occurrence.due_at ]) }
+      .to_set { |entry| [ entry.task.id, entry.occurrence.due_on ] }
+    closed.reject { |entry| entry.kind == :missed && reopened.include?([ entry.task.id, entry.occurrence.due_on ]) }
   end
 
   # The dates after the open one, as if each were done on its day. A late task, as if done today: its dates are only

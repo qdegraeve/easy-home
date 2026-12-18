@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe TodayItem do
-  def occurrence(title, due_at: Time.zone.now, critical: false, watering: false)
+  def occurrence(title, due_on: Time.zone.today, critical: false, watering: false)
     task = instance_double(Task, title:, critical?: critical, watering?: watering)
-    instance_double(TaskOccurrence, task:, due_at:)
+    instance_double(TaskOccurrence, task:, due_on:)
   end
 
   def titles(items)
@@ -16,8 +16,8 @@ RSpec.describe TodayItem do
       occurrence("Basilic", watering: true),
       occurrence("Poubelle", critical: true),
       occurrence("Menthe", watering: true),
-      occurrence("Filtre", due_at: 2.days.ago),
-      occurrence("Cactus", due_at: 1.day.ago, watering: true)
+      occurrence("Filtre", due_on: 2.days.ago.to_date),
+      occurrence("Cactus", due_on: 1.days.ago.to_date, watering: true)
     ])
 
     expect(titles(items))
@@ -26,7 +26,7 @@ RSpec.describe TodayItem do
   end
 
   it "is due on the day of its oldest watering" do
-    late = [ 1, 3 ].map { |days| occurrence("Basilic", due_at: days.days.ago, watering: true) }
+    late = [ 1, 3 ].map { |days| occurrence("Basilic", due_on: days.days.ago.to_date, watering: true) }
 
     expect(described_class.list(late).sole.due_on).to eq(3.days.ago.to_date)
   end

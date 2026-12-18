@@ -3,7 +3,7 @@ module Recurrence
   # from the task itself (Tasks::RecordDone), with the last time shown; never in "Aujourd'hui", never missed, never
   # reminded. The rhythm can be changed into a dated one when editing the task.
   class OnDemand
-    def next_due_at(last_completed_at:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
+    def next_due_on(last_completed_on:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
       nil
     end
 

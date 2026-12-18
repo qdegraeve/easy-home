@@ -12,7 +12,7 @@ RSpec.describe "Agenda, week view", type: :request do
   def task(title, due_on, subject: nil, **occurrence)
     task = create(:task, household:, subject:, title:, template_key: nil, recurrence_type: "once",
                          recurrence_config: { "due_on" => due_on })
-    task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, **occurrence)
+    task.occurrences.create!(due_on: Date.parse(due_on), **occurrence)
   end
 
   def sign_in(as = user)
@@ -67,7 +67,7 @@ RSpec.describe "Agenda, week view", type: :request do
     task("Changer les draps", "2026-11-18")
     create(:task, household:, title: "Laver la voiture", template_key: nil, recurrence_type: "sliding",
                   recurrence_config: { "interval" => 2, "unit" => "days" })
-      .occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+      .occurrences.create!(due_on: Date.new(2026, 11, 18))
     sign_in
 
     get agenda_path

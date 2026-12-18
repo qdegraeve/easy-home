@@ -4,8 +4,8 @@
 <section aria-labelledby="next-task" class="min-w-0 flex-1 basis-44 md:flex-none">
   <h2 id="next-task" class="text-xl leading-tight font-extrabold tracking-normal"><%= task.title %></h2>
   <p>
-    <span class="<%= class_names("bg-danger px-1.5 text-white": occurrence.due_at.to_date < Time.zone.today) %>">
-      <%= render DueLabelComponent.new(due_at: occurrence.due_at, plain: true) %></span>
+    <span class="<%= class_names("bg-danger px-1.5 text-white": occurrence.due_on < Time.zone.today) %>">
+      <%= render DueLabelComponent.new(due_on: occurrence.due_on, plain: true) %></span>
     · <%= rhythm_label(task) %>
   </p>
 </section>

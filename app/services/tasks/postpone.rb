@@ -20,7 +20,7 @@ module Tasks
 
         occurrence.update!(status: :postponed, completed_at: Time.current, completed_by: user, source:)
         postponed = occurrence
-        task.occurrences.create!(due_at: ([ occurrence.due_at.to_date, today ].max + 1).in_time_zone)
+        task.occurrences.create!(due_on: [ occurrence.due_on, today ].max + 1)
       end
 
       Success([ postponed, next_occurrence ])
@@ -32,7 +32,7 @@ module Tasks
       return Failure[:missed, occurrence] if occurrence.missed?
       return Failure[:not_pending, occurrence] unless occurrence.pending?
       return Failure[:inactive, occurrence] unless task.active?
-      return Failure[:not_due, occurrence] if occurrence.due_at.to_date > latest
+      return Failure[:not_due, occurrence] if occurrence.due_on > latest
 
       Success(occurrence)
     end

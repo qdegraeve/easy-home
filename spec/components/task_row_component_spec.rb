@@ -6,7 +6,7 @@ RSpec.describe TaskRowComponent, type: :component do
   around { |example| travel_to(Time.zone.parse("2026-11-16 10:00")) { example.run } }
 
   let(:plant) { create(:plant, :watered, name: "Citronnier", interval_days: 3) }
-  let(:occurrence) { plant.watering_task.pending_occurrence.tap { |o| o.update!(due_at: Date.new(2026, 11, 15)) } }
+  let(:occurrence) { plant.watering_task.pending_occurrence.tap { |o| o.update!(due_on: Date.new(2026, 11, 15)) } }
 
   it "says what to do and when, with a round done button named for screen readers" do
     render_inline(described_class.new(occurrence:, title: "Citronnier", href: "/plants/1", detail: "Arrosage"))
@@ -28,7 +28,7 @@ RSpec.describe TaskRowComponent, type: :component do
   it "names the button of a task without subject (bins, to come) by its title" do
     task = create(:task, subject: nil, title: "Sortir la poubelle jaune", template_key: nil, recurrence_type: :once,
                          recurrence_config: { "due_on" => "2026-11-16" })
-    occurrence = task.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+    occurrence = task.occurrences.create!(due_on: Date.new(2026, 11, 16))
 
     render_inline(described_class.new(occurrence:, title: task.title, detail: "Une fois"))
 
@@ -57,7 +57,7 @@ RSpec.describe TaskRowComponent, type: :component do
                                       done_today: true))
     expect(page).to have_no_button("Reporter à demain : Arrosage (Citronnier)")
 
-    occurrence.update!(due_at: Date.new(2026, 11, 17).in_time_zone)
+    occurrence.update!(due_on: Date.new(2026, 11, 17))
     render_inline(described_class.new(occurrence:, title: "Citronnier", detail: "Arrosage", postpone: true))
     expect(page).to have_no_button("Reporter à demain : Arrosage (Citronnier)")
   end

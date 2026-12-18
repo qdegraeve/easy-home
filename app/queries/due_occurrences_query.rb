@@ -8,6 +8,6 @@ class DueOccurrencesQuery
   def call(household_ids:, today: Time.zone.today, days_ahead: 0)
     @scope.pending.joins(:task)
       .where(tasks: { household_id: household_ids, active: true })
-      .where(due_at: ..(today + days_ahead).end_of_day)
+      .where(due_on: ..(today + days_ahead))
   end
 end

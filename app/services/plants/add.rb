@@ -66,11 +66,12 @@ module Plants
         recurrence_type: :sliding,
         recurrence_config: form.watering_recurrence_config
       )
-      watered_at = (form.last_watered_on || Time.zone.today).in_time_zone
-      task.occurrences.create!(status: :done, due_at: watered_at, completed_at: watered_at, completed_by: user)
+      watered_on = form.last_watered_on || Time.zone.today
+      task.occurrences.create!(status: :done, due_on: watered_on, completed_at: watered_on.in_time_zone,
+                               completed_by: user)
       # Watered long ago: due within its tolerance, not missed at once (Tolerance.earliest).
-      next_due_at = task.recurrence.next_due_at(last_completed_at: watered_at)
-      task.occurrences.create!(due_at: task.due_within_tolerance(next_due_at))
+      next_due_on = task.recurrence.next_due_on(last_completed_on: watered_on)
+      task.occurrences.create!(due_on: task.due_within_tolerance(next_due_on))
     end
   end
 end

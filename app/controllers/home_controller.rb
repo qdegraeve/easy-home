@@ -18,10 +18,10 @@ class HomeController < ApplicationController
     @has_content = @has_plants || tasks.to_do.exists? || tasks.active.on_demand.exists?
     @today = Time.zone.today
     due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
-      .includes(task: { subject: [ :location, Photo::FACE_INCLUDES ] }).order(:due_at, :id).to_a
+      .includes(task: { subject: [ :location, Photo::FACE_INCLUDES ] }).order(:due_on, :id).to_a
     TaskOccurrence.preload_last_closed_at(due) # the "Fait" menus of its posters and rows (DoneMenuComponent)
     @items = TodayItem.list(due)
-    @late, @due_today = due.partition { |occurrence| occurrence.due_at.to_date < @today }
+    @late, @due_today = due.partition { |occurrence| occurrence.due_on < @today }
     load_done_today
     load_on_demand
     @has_content ||= @done_today.any?
@@ -75,7 +75,7 @@ class HomeController < ApplicationController
   def load_nothing_due_details
     @next_occurrence = policy_scope(TaskOccurrence).pending.joins(:task)
       .where(tasks: { household_id: @household.id, active: true })
-      .where(due_at: @today.tomorrow.beginning_of_day..)
-      .includes(task: :subject).order(:due_at, :id).first
+      .where(due_on: @today.tomorrow..)
+      .includes(task: :subject).order(:due_on, :id).first
   end
 end

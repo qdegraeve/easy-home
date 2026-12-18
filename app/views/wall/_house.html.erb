@@ -9,7 +9,7 @@
   <ul class="mt-1 max-w-[78%] text-sm leading-tight md:text-lg">
     <% @house_tasks.each do |task| %>
       <li class="truncate">
-        <%= task.title %>, <%= render DueLabelComponent.new(due_at: task.pending_occurrence.due_at, plain: true) %>
+        <%= task.title %>, <%= render DueLabelComponent.new(due_on: task.pending_occurrence.due_on, plain: true) %>
       </li>
     <% end %>
   </ul>

@@ -20,7 +20,7 @@ RSpec.describe Notifications::SendDigest do
     due_plant("Basilic", last_watered_at: Time.zone.parse("2026-11-10 08:00")) # late
     due_plant("Menthe", last_watered_at: Time.zone.parse("2026-11-15 08:00")) # due on the 18th
     create(:task, household:, subject: lemon, title: "Pailler le pied", template_key: nil, recurrence_type: :once,
-                  recurrence_config: { "due_on" => "2026-11-16" }).occurrences.create!(due_at: today.in_time_zone)
+                  recurrence_config: { "due_on" => "2026-11-16" }).occurrences.create!(due_on: today)
     other_phone = create(:push_device, owner: create(:session, user:))
 
     expect { described_class.new.call(user:, today:) }
@@ -67,7 +67,7 @@ RSpec.describe Notifications::SendDigest do
     lemon = due_plant("Citronnier")
     create(:task, household:, subject: lemon, title: "Traitement", template_key: nil, importance: :critical,
                   recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-      .occurrences.create!(due_at: today.in_time_zone)
+      .occurrences.create!(due_on: today)
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
@@ -83,7 +83,7 @@ RSpec.describe Notifications::SendDigest do
     user.reload.update!(last_digest_on: nil) # the next day, as it were
     create(:task, household:, subject: lemon, title: "Traitement", template_key: nil, importance: :critical,
                   recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-      .occurrences.create!(due_at: today.in_time_zone)
+      .occurrences.create!(due_on: today)
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
       .with(anything, push(title: "1 tâche aujourd'hui", body: "Traitement (Citronnier)"), device)
@@ -130,7 +130,7 @@ RSpec.describe Notifications::SendDigest do
     15.times do |index|
       create(:task, household:, subject: nil, title: "Tâche numéro #{index}", template_key: nil,
                     recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-        .occurrences.create!(due_at: today.in_time_zone)
+        .occurrences.create!(due_on: today)
     end
 
     described_class.new.call(user:, today:)
@@ -145,7 +145,7 @@ RSpec.describe Notifications::SendDigest do
     { "Sortir la poubelle jaune" => 19 * 60, "Aérer la cave" => 14 * 60 + 30 }.each do |title, reminder_minute|
       create(:task, household:, subject: nil, title:, template_key: nil, importance: :critical, reminder_minute:,
                     recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-        .occurrences.create!(due_at: today.in_time_zone)
+        .occurrences.create!(due_on: today)
     end
 
     described_class.new.call(user:, today:)
@@ -157,10 +157,10 @@ RSpec.describe Notifications::SendDigest do
   it "announces no time for a late task, nor for a reminder already past" do
     create(:task, household:, subject: nil, title: "Sortir la poubelle", template_key: nil, reminder_minute: 19 * 60,
                   recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-15" })
-      .occurrences.create!(due_at: (today - 1).in_time_zone)
+      .occurrences.create!(due_on: today - 1)
     create(:task, household:, subject: nil, title: "Aérer", template_key: nil, reminder_minute: 7 * 60,
                   recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-      .occurrences.create!(due_at: today.in_time_zone)
+      .occurrences.create!(due_on: today)
 
     described_class.new.call(user:, today:)
 

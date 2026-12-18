@@ -33,11 +33,11 @@ RSpec.describe TaskOccurrence, type: :model do
       watering = build_stubbed(:task)
       today = Date.new(2026, 12, 10)
 
-      expect(build_stubbed(:task_occurrence, task: bins, due_at: Time.zone.parse("2026-12-11")).completable?(today))
+      expect(build_stubbed(:task_occurrence, task: bins, due_on: Date.parse("2026-12-11")).completable?(today))
         .to be(true)
-      expect(build_stubbed(:task_occurrence, task: bins, due_at: Time.zone.parse("2026-12-13")).completable?(today))
+      expect(build_stubbed(:task_occurrence, task: bins, due_on: Date.parse("2026-12-13")).completable?(today))
         .to be(false)
-      expect(build_stubbed(:task_occurrence, task: watering, due_at: Time.zone.parse("2026-12-13"))
+      expect(build_stubbed(:task_occurrence, task: watering, due_on: Date.parse("2026-12-13"))
         .completable?(today)).to be(true)
     end
   end
@@ -46,7 +46,7 @@ RSpec.describe TaskOccurrence, type: :model do
     it "offers the days after the last completion and the last postponement, within a year, up to today" do
       task = create(:task)
       create(:task_occurrence, :done, task:, completed_at: Time.zone.parse("2026-12-05 18:00"))
-      pending = create(:task_occurrence, task:, due_at: Time.zone.parse("2026-12-08"))
+      pending = create(:task_occurrence, task:, due_on: Date.parse("2026-12-08"))
       today = Date.new(2026, 12, 10)
 
       expect(pending.done_on_days(today)).to eq(Date.new(2026, 12, 6)..today)

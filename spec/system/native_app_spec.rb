@@ -33,7 +33,7 @@ RSpec.describe "In the Android app", type: :system do
       user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
       task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                            recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-18" })
-      task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+      task.occurrences.create!(due_on: Date.new(2026, 11, 18))
 
       visit root_path
       fill_in "Ton adresse e-mail", with: "quentin@example.com"

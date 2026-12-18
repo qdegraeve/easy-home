@@ -9,7 +9,7 @@ module Today
       authorize @household, :show?
       @occurrences = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
         .merge(Task.where(template_key: Plant::WATERING_TEMPLATE_KEY))
-        .includes(task: { subject: :location }).order(:due_at, :id)
+        .includes(task: { subject: :location }).order(:due_on, :id)
       @occurrences = @occurrences.where(id: Array(params[:ids])) if params[:ids].present?
       @occurrences = @occurrences.to_a
       return redirect_to(today_path, notice: t(".nothing")) if @occurrences.empty?

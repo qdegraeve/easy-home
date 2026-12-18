@@ -11,7 +11,7 @@ class WallController < ApplicationController
     authorize @household
     @today = Time.zone.today
     @due = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
-      .includes(task: { subject: :location }).order(:due_at, :id).to_a
+      .includes(task: { subject: :location }).order(:due_on, :id).to_a
     @items = TodayItem.list(@due)
     load_tomorrow
     load_shopping
@@ -50,7 +50,7 @@ class WallController < ApplicationController
   # The next tasks of the house itself, after today.
   def load_house
     @house_tasks = policy_scope(Task).where(household: @household).without_subject.to_do
-      .includes(:pending_occurrence).where("task_occurrences.due_at >= ?", @today.tomorrow.in_time_zone)
-      .order("task_occurrences.due_at", :id).limit(HOUSE_LINES)
+      .includes(:pending_occurrence).where("task_occurrences.due_on >= ?", @today.tomorrow)
+      .order("task_occurrences.due_on", :id).limit(HOUSE_LINES)
   end
 end

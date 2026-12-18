@@ -13,7 +13,8 @@ FactoryBot.define do
       after(:create) do |plant, context|
         task = create(:task, household: plant.household, subject: plant, interval_days: context.interval_days)
         create(:task_occurrence, :done, task:, completed_at: context.last_watered_at)
-        create(:task_occurrence, task:, due_at: task.recurrence.next_due_at(last_completed_at: context.last_watered_at))
+        next_due_on = task.recurrence.next_due_on(last_completed_on: context.last_watered_at.to_date)
+        create(:task_occurrence, task:, due_on: next_due_on)
       end
     end
   end

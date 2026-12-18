@@ -12,7 +12,7 @@ class TaskOccurrence < ApplicationRecord
   # The token of the "Fait" button of a reminder (ADR 0021): this user does this occurrence, for 2 days, nothing else.
   COMPLETION_TOKEN_LIFETIME = 2.days
 
-  validates :due_at, presence: true
+  validates :due_on, presence: true
   validates :completed_at, presence: true, unless: :pending?
 
   def completion_token(user_id:)
@@ -35,7 +35,7 @@ class TaskOccurrence < ApplicationRecord
 
   # Due today or late: "Fait" is the main action and "Reporter" is offered.
   def due_by?(date = Time.zone.today)
-    due_at.to_date <= date
+    due_on <= date
   end
 
   # "Fait" can be offered on this open occurrence: any day, except for a task done on its day (Task#done_on_its_day?),
@@ -52,10 +52,10 @@ class TaskOccurrence < ApplicationRecord
       today - Tasks::Complete::MAX_DAYS_AGO,
       last_closed_at["done"]&.in_time_zone&.to_date&.next_day,
       last_closed_at["postponed"]&.in_time_zone&.to_date&.next_day,
-      (due_at.to_date.prev_day if task.done_on_its_day?)
+      (due_on.prev_day if task.done_on_its_day?)
     ].compact.max
-    next_due_at = task.pending_occurrence&.due_at if missed?
-    first..(next_due_at ? [ today, next_due_at.to_date.prev_day ].min : today)
+    next_due_on = task.pending_occurrence&.due_on if missed?
+    first..(next_due_on ? [ today, next_due_on.prev_day ].min : today)
   end
 
   # When its task was last done and last postponed ({ "done" => time, "postponed" => time }), for #done_on_days; set

@@ -12,7 +12,7 @@ RSpec.describe "Agenda", type: :system do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                          recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-17" })
-    task.occurrences.create!(due_at: Date.new(2026, 11, 17).in_time_zone, status: :done, completed_by: user,
+    task.occurrences.create!(due_on: Date.new(2026, 11, 17), status: :done, completed_by: user,
                              completed_at: Time.zone.parse("2026-11-17 18:00"))
 
     visit root_path
@@ -43,7 +43,7 @@ RSpec.describe "Agenda", type: :system do
     bins = create(:task, household: user.households.sole, title: "Sortir la poubelle jaune", template_key: nil,
                          recurrence_type: "fixed",
                          recurrence_config: { "anchor_on" => "2026-11-18", "interval" => 1, "unit" => "weeks" })
-    bins.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+    bins.occurrences.create!(due_on: Date.new(2026, 11, 18))
 
     visit root_path
     fill_in "Ton adresse e-mail", with: "quentin@example.com"
@@ -69,7 +69,7 @@ RSpec.describe "Agenda", type: :system do
     bins = create(:task, household: user.households.sole, title: "Sortir la poubelle", template_key: nil,
                          recurrence_type: "fixed",
                          recurrence_config: { "anchor_on" => "2026-11-24", "interval" => 2, "unit" => "weeks" })
-    bins.occurrences.create!(due_at: Date.new(2026, 11, 24).in_time_zone)
+    bins.occurrences.create!(due_on: Date.new(2026, 11, 24))
 
     visit root_path
     fill_in "Ton adresse e-mail", with: "quentin@example.com"

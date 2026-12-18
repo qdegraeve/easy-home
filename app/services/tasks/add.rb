@@ -14,7 +14,7 @@ module Tasks
 
       task = ActiveRecord::Base.transaction do
         task = Task.create!(household: subject&.household || household, subject:, **form.task_attributes)
-        task.occurrences.create!(due_at: task.first_due_at!(form.due_on)) if task.recurrence.dated?
+        task.occurrences.create!(due_on: task.first_due_on!(form.due_on)) if task.recurrence.dated?
         task
       end
 

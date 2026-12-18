@@ -9,7 +9,7 @@ RSpec.describe "Members", type: :system do
 
   it "names a second manager, removes a member, and keeps her name in the journal" do
     task = create(:task, household:, title: "Sortir la poubelle jaune", template_key: nil)
-    task.occurrences.create!(due_at: Time.current, status: :done, completed_at: Time.current, completed_by: lea)
+    task.occurrences.create!(due_on: Time.zone.today, status: :done, completed_at: Time.current, completed_by: lea)
 
     visit new_session_path
     fill_in "Ton adresse e-mail", with: manager.email

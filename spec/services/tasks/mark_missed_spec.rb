@@ -8,7 +8,7 @@ RSpec.describe Tasks::MarkMissed do
   def task_due(on, interval_days: 7, importance: :flexible, recurrence_type: :sliding, active: true)
     config = recurrence_type == :once ? { "due_on" => on.iso8601 } : { "interval" => interval_days, "unit" => "days" }
     task = create(:task, importance:, recurrence_type:, recurrence_config: config, active:, template_key: nil)
-    create(:task_occurrence, task:, due_at: on.in_time_zone)
+    create(:task_occurrence, task:, due_on: on)
     task
   end
 
@@ -26,7 +26,7 @@ RSpec.describe Tasks::MarkMissed do
     missed = past_margin.occurrences.missed.sole
     expect(missed).to have_attributes(completed_at: Time.current, completed_by: nil)
     expect(past_margin.occurrences.pending.sole)
-      .to have_attributes(due_at: Time.zone.parse("2026-11-19 00:00"), reopened_after_miss: true)
+      .to have_attributes(due_on: Date.parse("2026-11-19"), reopened_after_miss: true)
   end
 
   it "misses a due date once: the reopened occurrence stays to do, however late, until done" do
@@ -49,7 +49,7 @@ RSpec.describe Tasks::MarkMissed do
 
     expect(run).to eq(2)
 
-    expect(repeating.occurrences.pending.sole.due_at).to eq(Time.zone.parse("2026-11-21 00:00"))
+    expect(repeating.occurrences.pending.sole.due_on).to eq(Date.parse("2026-11-21"))
     expect(one_off.occurrences.map(&:status)).to eq([ "missed" ])
     expect(today.occurrences.sole).to be_pending
   end

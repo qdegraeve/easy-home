@@ -9,7 +9,7 @@ module Recurrence
   # - N years (the cyclone season every November 1st: the day of the year comes from the anchor; February 29 falls on
   #   the 28th the other years).
   # In months and years, `day` keeps the wanted day of the month when the anchor is a date pushed back to the end of a
-  # shorter month (Task#first_due_at! makes the first due date the anchor: November 30th for a 31st).
+  # shorter month (Task#first_due_on! makes the first due date the anchor: November 30th for a 31st).
   # Done early, late or postponed, the next one is the first date of the rule after the last due date or completion; a
   # missed date is never caught up (see Tolerance.after_miss).
   class Fixed
@@ -38,10 +38,10 @@ module Recurrence
     # The first date of the rule strictly after the last due date and the last completion (the one just closed), and
     # not before not_before. With neither, the first date not before not_before (the first date of the rule when it is
     # still ahead).
-    def next_due_at(last_completed_at:, last_due_on: nil, not_before: nil)
-      after = [ last_due_on, last_completed_at&.to_date ].compact.max
+    def next_due_on(last_completed_on:, last_due_on: nil, not_before: nil)
+      after = [ last_due_on, last_completed_on ].compact.max
       floor = [ after&.next_day, not_before ].compact.max
-      first_on_or_after(floor || anchor_on).in_time_zone
+      first_on_or_after(floor || anchor_on)
     end
 
     # first_on (a date of the rule, or a postponed one), then the dates of the rule after it.

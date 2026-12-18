@@ -14,7 +14,7 @@ RSpec.describe Tasks::Postpone do
 
     expect(postponed).to eq(occurrence)
     expect(occurrence.reload).to have_attributes(status: "postponed", completed_by: user, completed_at: Time.current)
-    expect(tomorrow).to have_attributes(due_at: Time.zone.parse("2026-11-17 00:00"), status: "pending")
+    expect(tomorrow).to have_attributes(due_on: Date.parse("2026-11-17"), status: "pending")
     expect(plant.watering_task.occurrences.pending.sole).to eq(tomorrow)
   end
 
@@ -23,11 +23,11 @@ RSpec.describe Tasks::Postpone do
     travel 1.day
 
     Tasks::Complete.new.call(occurrence: tomorrow, user:)
-    expect(plant.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-24 00:00"))
+    expect(plant.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-24"))
   end
 
   it "postpones only an open occurrence of an active task, due today or late" do
-    later = create(:task_occurrence, task: create(:task), due_at: Time.zone.parse("2026-11-18 00:00"))
+    later = create(:task_occurrence, task: create(:task), due_on: Date.parse("2026-11-18"))
     expect(described_class.new.call(occurrence: later, user:).failure.first).to eq(:not_due)
 
     described_class.new.call(occurrence:, user:)
@@ -56,7 +56,7 @@ RSpec.describe Tasks::Postpone do
     postponed, tomorrow = described_class.new.call(occurrence: stale_copy, user:, today:).value!
     expect(postponed).to eq(reopened)
     # A new due date, missed again once if left (docs/domaine.md).
-    expect(tomorrow).to have_attributes(due_at: Time.zone.parse("2026-11-19 00:00"), reopened_after_miss: false)
+    expect(tomorrow).to have_attributes(due_on: Date.parse("2026-11-19"), reopened_after_miss: false)
   end
 
   it "is undone from the toast, until tomorrow's task is done" do
@@ -78,6 +78,6 @@ RSpec.describe Tasks::Postpone do
     done = Tasks::Complete.new.call(occurrence: tomorrow, user:).value!
 
     Tasks::CancelCompletion.new.call(occurrence: done)
-    expect(plant.watering_task.occurrences.pending.sole.due_at).to eq(Time.zone.parse("2026-11-17 00:00"))
+    expect(plant.watering_task.occurrences.pending.sole.due_on).to eq(Date.parse("2026-11-17"))
   end
 end

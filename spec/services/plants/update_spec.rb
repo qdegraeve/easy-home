@@ -16,17 +16,17 @@ RSpec.describe Plants::Update do
 
     task = plant.watering_task.reload
     expect(task.recurrence.interval_days).to eq(5)
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-20 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-20"))
     expect(task.occurrences.count).to eq(2)
   end
 
   it "keeps the occurrence and the species source when nothing changes" do
-    due_at = plant.watering_task.pending_occurrence.due_at
+    due_on = plant.watering_task.pending_occurrence.due_on
 
     described_class.new.call(plant:, params: params.merge(name: "Basilic de la terrasse"))
 
     expect(plant.reload).to have_attributes(name: "Basilic de la terrasse", species_source: "ai")
-    expect(plant.watering_task.pending_occurrence.due_at).to eq(due_at)
+    expect(plant.watering_task.pending_occurrence.due_on).to eq(due_on)
   end
 
   it "marks the species as entered by the user when corrected, and clears it when emptied" do

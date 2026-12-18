@@ -8,7 +8,7 @@
   <% end %>
   <% row.with_detail_content do %>
     <%= safe_join([ detail.presence,
-                    render(DueLabelComponent.new(due_at: occurrence.due_at, critical: task.critical?)) ].compact,
+                    render(DueLabelComponent.new(due_on: occurrence.due_on, critical: task.critical?)) ].compact,
                   " · ") %>
   <% end %>
   <%# Under the text, not beside the round button: on a narrow phone the title keeps its width. %>

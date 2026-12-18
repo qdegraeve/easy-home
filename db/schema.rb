@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_122645) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -365,7 +365,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
 
   create_table "task_occurrences", force: :cascade do |t|
     t.bigint "task_id", null: false
-    t.datetime "due_at", null: false
     t.string "status", default: "pending", null: false
     t.bigint "completed_by_id"
     t.datetime "completed_at"
@@ -375,9 +374,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.string "source", default: "manual", null: false
     t.integer "reminders_sent", default: 0, null: false
     t.datetime "last_reminded_at"
+    t.date "due_on", null: false
     t.index ["completed_by_id"], name: "index_task_occurrences_on_completed_by_id"
-    t.index ["due_at"], name: "index_task_occurrences_pending_due_at", where: "((status)::text = 'pending'::text)"
-    t.index ["task_id", "due_at"], name: "index_task_occurrences_on_task_id_and_due_at"
+    t.index ["due_on"], name: "index_task_occurrences_pending_due_on", where: "((status)::text = 'pending'::text)"
+    t.index ["task_id", "due_on"], name: "index_task_occurrences_on_task_id_and_due_on"
     t.index ["task_id"], name: "index_task_occurrences_one_pending", unique: true, where: "((status)::text = 'pending'::text)"
   end
 

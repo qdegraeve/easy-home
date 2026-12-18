@@ -159,7 +159,8 @@ Task
   active : boolean
 
 TaskOccurrence                   # = une ligne du journal
-  task, due_at                   # une seule échéance pending par tâche (index unique partiel)
+  task, due_on : date            # le jour d'échéance, dans le fuseau du foyer (ADR 0033) ; une seule pending
+                                 # par tâche (index unique partiel)
   status (pending | done | missed | postponed)
   completed_by (User, optionnel), completed_at
   source (manual | rain)         # fermée par une personne ou par la pluie (sans auteur, ADR 0015)
@@ -297,9 +298,10 @@ dernière fois, ou toute tâche en retard : rien ne s'ouvre avant qu'elle soit f
 rouvert n'apparaît qu'une fois, en retard ; une tâche faite un autre jour que prévu n'apparaît que le jour où elle a
 été faite. Calcul en mémoire, sans cache ni table.
 
-Interface commune : `#next_due_at(last_completed_at:, last_due_on:, not_before:)`, `#period_days` (tolérance : un
-quart de la période, de 0 à 3 jours) et `#dated?`, construits depuis `recurrence_type` + `recurrence_config` par
-`Recurrence.build(type:, config:)` ; `nil` en retour signifie qu'il n'y a plus d'échéance. Le rythme d'une tâche se
+Interface commune : `#next_due_on(last_completed_on:, last_due_on:, not_before:)` (des dates, sans fuseau, ADR 0033),
+`#period_days` (tolérance : un quart de la période, de 0 à 3 jours) et `#dated?`, construits depuis
+`recurrence_type` + `recurrence_config` par `Recurrence.build(type:, config:)` ; `nil` en retour signifie qu'il n'y
+a plus d'échéance. Le rythme d'une tâche se
 change en la modifiant (`Tasks::Update`).
 
 Après un oubli, la règle dépend du rythme et de l'importance (`Tolerance.after_miss`) :

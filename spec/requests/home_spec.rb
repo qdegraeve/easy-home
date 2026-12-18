@@ -63,7 +63,7 @@ RSpec.describe "Home", type: :request do
     it "draws what to do today in the yellow of Aujourd'hui, whatever its title" do
       task = create(:task, household: user.households.sole, title: "Payer la taxe foncière", template_key: nil,
                            recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-16" })
-      task.occurrences.create!(due_at: Time.zone.parse("2026-11-16 00:00"))
+      task.occurrences.create!(due_on: Date.parse("2026-11-16"))
 
       get today_path
 
@@ -116,7 +116,7 @@ RSpec.describe "Home", type: :request do
       done = lambda do |name, by:, at:, home: household|
         task = create(:task, household: home, subject: create(:plant, household: home, name:))
         at = Time.zone.parse(at)
-        task.occurrences.create!(due_at: at.beginning_of_day, status: :done, completed_at: at, completed_by: by)
+        task.occurrences.create!(due_on: at.to_date, status: :done, completed_at: at, completed_by: by)
       end
       done.call("Basilic", by: sam, at: "2026-11-16 08:00")
       done.call("Citronnier", by: user, at: "2026-11-16 09:15")
@@ -217,7 +217,7 @@ RSpec.describe "Home", type: :request do
     def task(title, due_on, **occurrence)
       task = create(:task, household:, title:, template_key: nil, recurrence_type: "once",
                            recurrence_config: { "due_on" => due_on })
-      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, **occurrence)
+      task.occurrences.create!(due_on: Date.parse(due_on), **occurrence)
     end
 
     def sign_in(as = user)
@@ -342,7 +342,7 @@ RSpec.describe "Home", type: :request do
     it "lists the tasks done when needed last, with their Fait and their last time" do
       salt = create(:task, household:, title: "Remettre du sel", template_key: nil, recurrence_type: "on_demand",
                            recurrence_config: {})
-      salt.occurrences.create!(due_at: Date.new(2026, 11, 10).in_time_zone, status: :done, completed_by: user,
+      salt.occurrences.create!(due_on: Date.new(2026, 11, 10), status: :done, completed_by: user,
                                completed_at: Time.zone.parse("2026-11-10 18:00"))
       create(:task, household:, title: "Ancien", template_key: nil, recurrence_type: "on_demand",
                     recurrence_config: {}, active: false)
@@ -380,11 +380,11 @@ RSpec.describe "Home", type: :request do
       [ [ ficus, "Tailler le ficus" ], [ pool, "Mesurer le pH" ] ].each do |subject, title|
         task = create(:task, household:, subject:, title:, template_key: nil, recurrence_type: "once",
                              recurrence_config: { "due_on" => "2026-11-18" })
-        task.occurrences.create!(due_at: Date.new(2026, 11, 18).in_time_zone)
+        task.occurrences.create!(due_on: Date.new(2026, 11, 18))
       end
       late = create(:task, household:, subject: pool, title: "Brosser", template_key: nil, recurrence_type: "once",
                            recurrence_config: { "due_on" => "2026-11-16" })
-      late.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+      late.occurrences.create!(due_on: Date.new(2026, 11, 16))
       sign_in(guest.user)
 
       get today_path

@@ -13,7 +13,7 @@ RSpec.describe "History", type: :system do
     pool = create(:equipment, household:, name: "Piscine", kind: "pool")
     ph = create(:task, household:, subject: pool, title: "Mesurer le pH", template_key: nil, recurrence_type: "sliding",
                        recurrence_config: { "interval" => 1, "unit" => "weeks" })
-    ph.occurrences.create!(due_at: Date.new(2026, 12, 7).in_time_zone, status: :done, completed_by: user,
+    ph.occurrences.create!(due_on: Date.new(2026, 12, 7), status: :done, completed_by: user,
                            completed_at: Time.zone.parse("2026-12-09 18:00"))
     create(:task, household:, title: "Changer les draps", template_key: nil, recurrence_type: "once",
                   recurrence_config: { "due_on" => "2026-12-20" })

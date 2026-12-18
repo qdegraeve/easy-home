@@ -176,10 +176,10 @@ class DueOccurrencesQuery
     @relation = relation
   end
 
-  def call(at: Time.current)
+  def call(today: Time.zone.today)
     @relation.pending
              .joins(:task).merge(Task.active)
-             .where(due_at: ..at.end_of_day)
+             .where(due_on: ..today)
   end
 end
 ```
@@ -206,7 +206,7 @@ class TaskCardComponent < ApplicationComponent
     @occurrence = occurrence
   end
 
-  def overdue? = @occurrence.due_at.past?
+  def overdue? = @occurrence.due_on < Time.zone.today
 end
 ```
 

@@ -61,7 +61,7 @@ RSpec.describe "Plants", type: :request do
       post task_occurrence_completion_path(watering), headers: { "Referer" => plants_url }
       expect(response).to redirect_to(plants_url)
 
-      basilic.watering_task.reload.pending_occurrence.update!(due_at: Time.current)
+      basilic.watering_task.reload.pending_occurrence.update!(due_on: Time.zone.today)
       sign_in(reader.user)
       get plants_path
       expect(response.body).to include("Basilic")
@@ -202,7 +202,7 @@ RSpec.describe "Plants", type: :request do
 
       plant = household.plants.sole
       expect(response).to redirect_to(plant_path(plant))
-      expect(plant.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-18 00:00"))
+      expect(plant.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-18"))
     end
 
     it "creates the place of the first plant with it, when the household has none" do
@@ -320,12 +320,12 @@ RSpec.describe "Plants", type: :request do
       get plant_path(plant)
       expect(watering_button["class"]).not_to include("bg-(--ink-text)")
 
-      plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-16 00:00"))
+      plant.watering_task.pending_occurrence.update!(due_on: Date.parse("2026-11-16"))
       get plant_path(plant)
       expect(watering_button["class"]).to include("bg-(--ink-text)")
       expect(watering_button.text).to include("J'ai arrosé")
 
-      plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-15 00:00"))
+      plant.watering_task.pending_occurrence.update!(due_on: Date.parse("2026-11-15"))
       get plant_path(plant)
       expect(watering_button["class"]).to include("bg-(--ink-text)")
     end
@@ -530,7 +530,7 @@ RSpec.describe "Plants", type: :request do
 
       expect(flash[:notice]).to eq("Arrosage annulé, prochaine échéance recalculée.")
       expect(TaskOccurrence.exists?(watering.id)).to be(false)
-      expect(plant.reload.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-17 00:00"))
+      expect(plant.reload.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-17"))
     end
   end
 
@@ -585,7 +585,7 @@ RSpec.describe "Plants", type: :request do
     let(:plant) { create(:plant, :watered, household:, name: "Basilic", interval_days: 2) }
     let(:occurrence) { plant.watering_task.pending_occurrence }
 
-    before { occurrence.update!(due_at: Time.zone.today.in_time_zone) }
+    before { occurrence.update!(due_on: Time.zone.today) }
 
     it "postpones the task to tomorrow and goes back to the previous page" do
       sign_in(user)
@@ -595,13 +595,13 @@ RSpec.describe "Plants", type: :request do
       expect(response).to redirect_to(root_url)
       expect(flash[:notice]).to eq("Reporté à demain : Arrosage (Basilic).")
       expect(occurrence.reload).to be_postponed
-      expect(TaskOccurrence.pending.find_by(task: occurrence.task).due_at.to_date).to eq(Time.zone.tomorrow)
+      expect(TaskOccurrence.pending.find_by(task: occurrence.task).due_on).to eq(Time.zone.tomorrow)
     end
 
     it "names only the task in the toast when it has no subject (bins, to come)" do
       task = create(:task, household:, subject: nil, title: "Sortir la poubelle jaune", template_key: nil,
                            recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-      bins = task.occurrences.create!(due_at: Time.zone.today.in_time_zone)
+      bins = task.occurrences.create!(due_on: Time.zone.today)
       sign_in(user)
 
       post task_occurrence_postponement_path(bins)

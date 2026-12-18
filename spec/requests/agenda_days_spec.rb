@@ -12,7 +12,7 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
   def task(title, type, config, due_on: nil, **attributes)
     created = create(:task, household:, title:, template_key: nil, recurrence_type: type,
                             recurrence_config: config, **attributes)
-    created.occurrences.create!(due_at: Date.parse(due_on).in_time_zone) if due_on
+    created.occurrences.create!(due_on: Date.parse(due_on)) if due_on
     created
   end
 
@@ -39,11 +39,11 @@ RSpec.describe "Agenda, a day and what is late", type: :request do
       plants = %w[Basilic Ficus].map { |name| create(:plant, household:, name:) }
       plants.each do |plant|
         watering = create(:task, household:, subject: plant)
-        watering.occurrences.create!(due_at: Date.new(2026, 12, 3).in_time_zone, status: :done, completed_by: user,
+        watering.occurrences.create!(due_on: Date.new(2026, 12, 3), status: :done, completed_by: user,
                                      completed_at: Time.zone.parse("2026-12-03 18:10"))
       end
       bins = task("Sortir la poubelle grise", "once", { "due_on" => "2026-12-03" }, importance: :critical)
-      bins.occurrences.create!(due_at: Date.new(2026, 12, 3).in_time_zone, status: :missed,
+      bins.occurrences.create!(due_on: Date.new(2026, 12, 3), status: :missed,
                                completed_at: Time.zone.parse("2026-12-04 02:00"))
       sign_in
 

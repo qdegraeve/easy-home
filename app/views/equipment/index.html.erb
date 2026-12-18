@@ -11,12 +11,12 @@
       <li class="lg:border-b-2 lg:border-line">
         <%= render Ui::RowComponent.new(title: equipment.name, href: equipment_path(equipment)) do |row| %>
           <% row.with_tile { equipment_tile(equipment) } %>
-          <% kind_name, next_due_at = equipment.distinct_kind_name, @next_due[equipment.id] %>
-          <% if kind_name || next_due_at %>
+          <% kind_name, next_due_on = equipment.distinct_kind_name, @next_due[equipment.id] %>
+          <% if kind_name || next_due_on %>
             <% row.with_detail_content do %>
               <%= kind_name %>
-              <% if next_due_at %>
-                <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_at: next_due_at) %>
+              <% if next_due_on %>
+                <%= "·" if kind_name %> <%= render DueLabelComponent.new(due_on: next_due_on) %>
               <% end %>
             <% end %>
           <% end %>

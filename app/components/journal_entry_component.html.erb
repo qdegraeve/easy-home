@@ -17,8 +17,8 @@
   <% if catch_up? %>
     <% row.with_action do %>
       <%= button_to t(".catch_up"), task_occurrence_completion_path(entry),
-            params: { done_on: entry.due_at.to_date.iso8601 },
-            aria: { label: t(".catch_up_label", what:, date: l(entry.due_at.to_date, format: :day)) },
+            params: { done_on: entry.due_on.iso8601 },
+            aria: { label: t(".catch_up_label", what:, date: l(entry.due_on, format: :day)) },
             class: helpers.small_action_class %>
     <% end %>
   <% end %>

@@ -1,5 +1,5 @@
 module Recurrence
-  # A single occurrence on due_on (at the start of the local day). Once done, there is none left.
+  # A single occurrence on due_on. Once done, there is none left.
   class Once
     attr_reader :due_on
 
@@ -9,8 +9,8 @@ module Recurrence
       @due_on = due_on
     end
 
-    def next_due_at(last_completed_at:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
-      due_on.in_time_zone if last_completed_at.nil?
+    def next_due_on(last_completed_on:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
+      due_on if last_completed_on.nil?
     end
 
     def dates_between(from:, to:, first_on:)

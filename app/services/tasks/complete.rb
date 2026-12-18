@@ -64,7 +64,7 @@ module Tasks
       if last_postponed_on && done_on <= last_postponed_on && done_on != today
         return Failure[:before_last_postponed, occurrence]
       end
-      return Failure[:not_yet_due, occurrence] if task.done_on_its_day? && done_on < occurrence.due_at.to_date.prev_day
+      return Failure[:not_yet_due, occurrence] if task.done_on_its_day? && done_on < occurrence.due_on.prev_day
       return Failure[:after_next, occurrence] if occurrence.missed? && after_next?(task, done_on)
 
       Success(occurrence)
@@ -76,8 +76,8 @@ module Tasks
 
     # A caught up miss is done before the next date of its task, which then stays the same.
     def after_next?(task, done_on)
-      next_due_at = task.pending_occurrence&.due_at
-      next_due_at.present? && done_on >= next_due_at.to_date
+      next_due_on = task.pending_occurrence&.due_on
+      next_due_on.present? && done_on >= next_due_on
     end
 
     def complete!(task, occurrence, done_on:, user:, source:)
@@ -90,13 +90,13 @@ module Tasks
         occurrence = noted_miss
       end
       occurrence.update!(status: :done, completed_at:, completed_by: user, source:)
-      next_due_at = task.recurrence.next_due_at(
-        last_completed_at: completed_at,
-        last_due_on: occurrence.due_at.to_date,
+      next_due_on = task.recurrence.next_due_on(
+        last_completed_on: done_on,
+        last_due_on: occurrence.due_on,
         not_before: Time.zone.today - task.grace_days.to_i
       )
       # Done days ago, the next one may be due already: late, never missed at once (Tolerance.earliest).
-      task.occurrences.create!(due_at: task.due_within_tolerance(next_due_at)) if next_due_at
+      task.occurrences.create!(due_on: task.due_within_tolerance(next_due_on)) if next_due_on
       occurrence
     end
 
@@ -109,7 +109,7 @@ module Tasks
     def noted_miss_before(task, occurrence, done_on)
       return unless occurrence.reopened_after_miss?
 
-      miss = task.occurrences.missed.where(due_at: occurrence.due_at).order(:completed_at).last
+      miss = task.occurrences.missed.where(due_on: occurrence.due_on).order(:completed_at).last
       miss if miss && done_on < miss.completed_at.in_time_zone.to_date
     end
 

@@ -12,7 +12,7 @@ RSpec.describe "Push completions", type: :request do
     create(:task, household:, subject: nil, template_key: nil, title: "Sortir la poubelle jaune",
                   reminder_minute: 19 * 60)
   end
-  let(:occurrence) { task.occurrences.create!(due_at: Time.zone.parse("2026-12-01 00:00"), reminders_sent: 1) }
+  let(:occurrence) { task.occurrences.create!(due_on: Date.parse("2026-12-01"), reminders_sent: 1) }
 
   around { |example| travel_to(Time.zone.parse("2026-12-01 19:05")) { example.run } }
 

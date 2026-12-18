@@ -60,7 +60,7 @@ module Plants
       tasks = household.tasks.active.where(template_key: Plant::WATERING_TEMPLATE_KEY, subject: plants)
       closed_today = TaskOccurrence.where(completed_at: today.all_day)
         .where(status: :done).or(TaskOccurrence.where(completed_at: today.all_day, source: :rain))
-      TaskOccurrence.pending.where(task: tasks, due_at: ..(today + 1).end_of_day)
+      TaskOccurrence.pending.where(task: tasks, due_on: ..(today + 1))
         .where.not(task_id: closed_today.select(:task_id)).includes(:task).to_a
     end
 

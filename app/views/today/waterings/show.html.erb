@@ -19,7 +19,7 @@
                 <span class="block text-lg leading-tight font-extrabold"><%= plant.name %></span>
                 <span class="text-[15px]">
                   <%= t(".every", count: occurrence.task.recurrence.interval_days) %> ·
-                  <%= render DueLabelComponent.new(due_at: occurrence.due_at) %>
+                  <%= render DueLabelComponent.new(due_on: occurrence.due_on) %>
                 </span>
               </span>
               <% if can_do %>

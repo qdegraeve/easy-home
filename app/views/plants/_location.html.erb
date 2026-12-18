@@ -24,8 +24,8 @@
           <% if plant.watering_task %>
             <% row.with_detail_content do %>
               <%= rhythm_label(plant.watering_task) %>
-              <% if plant.next_watering_at %>
-                · <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+              <% if plant.next_watering_on %>
+                · <%= render DueLabelComponent.new(due_on: plant.next_watering_on) %>
               <% end %>
             <% end %>
           <% end %>

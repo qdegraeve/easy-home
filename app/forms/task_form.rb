@@ -46,7 +46,7 @@ class TaskForm
     attributes = {
       title: task.title,
       recurrence_type: task.recurrence_type,
-      due_on: task.pending_occurrence&.due_at&.to_date || first_day(recurrence),
+      due_on: task.pending_occurrence&.due_on || first_day(recurrence),
       critical: task.critical?,
       instructions: task.instructions,
       reminder_time: ReminderTime.to_field(task.reminder_minute)
@@ -106,17 +106,17 @@ class TaskForm
   end
 
   # The next dates of the rule as typed (UX review v3: "on vérifie sans comprendre le moteur"), each one assumed done on
-  # its day: the first one as saved (Task#first_due_at!, never past the tolerance), or the open date kept when editing.
+  # its day: the first one as saved (Task#first_due_on!, never past the tolerance), or the open date kept when editing.
   def upcoming_dates(today: Time.zone.today, count: 3, task: nil)
     rule = preview_rule(task:)
     return [] unless rule
 
-    first = date_kept?(task) ? task.pending_occurrence.due_at.to_date : first_date(rule, today)
+    first = date_kept?(task) ? task.pending_occurrence.due_on : first_date(rule, today)
     case rule
     when Recurrence::Once then [ first ]
     when Recurrence::Sliding
-      following(first, count) { |last| rule.next_due_at(last_completed_at: last.in_time_zone) }
-    else following(first, count) { |last| rule.next_due_at(last_completed_at: nil, last_due_on: last) }
+      following(first, count) { |last| rule.next_due_on(last_completed_on: last) }
+    else following(first, count) { |last| rule.next_due_on(last_completed_on: nil, last_due_on: last) }
     end
   end
 
@@ -124,7 +124,7 @@ class TaskForm
   # the same step and days.
   def date_kept?(task)
     pending = task&.pending_occurrence
-    pending.present? && pending.due_at.to_date == due_on && same_rule_as?(task)
+    pending.present? && pending.due_on == due_on && same_rule_as?(task)
   end
 
   # The same type and, on fixed dates, the same step and days (every other week turned into every month on the same
@@ -189,17 +189,17 @@ class TaskForm
     nil
   end
 
-  # The first date as Task#first_due_at! gives it: never past the tolerance (fixed dates: the first date of the rule
+  # The first date as Task#first_due_on! gives it: never past the tolerance (fixed dates: the first date of the rule
   # from there).
   def first_date(rule, today)
     grace_days = Tolerance.grace_days(importance: critical ? "critical" : "flexible", recurrence: rule)
-    return rule.next_due_at(last_completed_at: nil, not_before: today - grace_days.to_i).to_date if fixed?
+    return rule.next_due_on(last_completed_on: nil, not_before: today - grace_days.to_i) if fixed?
 
-    Tolerance.earliest(due_on.in_time_zone, grace_days:, today:).to_date
+    Tolerance.earliest(due_on, grace_days:, today:)
   end
 
   def following(first, count)
-    (count - 1).times.each_with_object([ first ]) { |_, dates| dates << yield(dates.last).to_date }
+    (count - 1).times.each_with_object([ first ]) { |_, dates| dates << yield(dates.last) }
   end
 
   def weekdays_must_be_days

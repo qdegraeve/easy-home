@@ -19,7 +19,7 @@ module Tasks
     def candidates(today)
       TaskOccurrence.pending.where(reopened_after_miss: false).joins(:task).where(tasks: { active: true })
         .where.not(tasks: { importance: "flexible", recurrence_type: "once" }) # never missed
-        .where(due_at: ...today.beginning_of_day).includes(:task)
+        .where(due_on: ...today).includes(:task)
         .select { |occurrence| past_tolerance?(occurrence, occurrence.task, today) }
     end
 
@@ -38,18 +38,17 @@ module Tasks
 
     def follow_up(task, missed, today)
       case task.after_miss
-      when :reopen then task.occurrences.create!(due_at: missed.due_at, reopened_after_miss: true)
+      when :reopen then task.occurrences.create!(due_on: missed.due_on, reopened_after_miss: true)
       when :advance
-        last_completed_at = task.occurrences.done.maximum(:completed_at)&.in_time_zone
-        next_due_at = task.recurrence.next_due_at(last_completed_at:, last_due_on: missed.due_at.to_date,
-                                                  not_before: today)
-        task.occurrences.create!(due_at: next_due_at) if next_due_at
+        last_completed_on = task.occurrences.done.maximum(:completed_at)&.in_time_zone&.to_date
+        next_due_on = task.recurrence.next_due_on(last_completed_on:, last_due_on: missed.due_on, not_before: today)
+        task.occurrences.create!(due_on: next_due_on) if next_due_on
       end
     end
 
     def past_tolerance?(occurrence, task, today)
       grace_days = task.grace_days
-      !occurrence.reopened_after_miss? && !grace_days.nil? && occurrence.due_at.to_date + grace_days < today
+      !occurrence.reopened_after_miss? && !grace_days.nil? && occurrence.due_on + grace_days < today
     end
   end
 end

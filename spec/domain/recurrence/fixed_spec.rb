@@ -6,7 +6,7 @@ RSpec.describe Recurrence::Fixed do
   end
 
   def next_due_on(rule, last_completed_on: nil, last_due_on: nil, not_before: nil)
-    rule.next_due_at(last_completed_at: last_completed_on&.in_time_zone, last_due_on:, not_before:).to_date
+    rule.next_due_on(last_completed_on:, last_due_on:, not_before:)
   end
 
   # The yellow bin, every other Tuesday from Tuesday December 1st 2026.
@@ -207,11 +207,8 @@ RSpec.describe Recurrence::Fixed do
     end
   end
 
-  it "returns the start of the local day" do
-    due_at = bins.next_due_at(last_completed_at: nil)
-
-    expect(due_at).to eq(Time.zone.parse("2026-12-01 00:00"))
-    expect(due_at.time_zone).to eq(Time.zone)
+  it "returns a date" do
+    expect(bins.next_due_on(last_completed_on: nil)).to eq(Date.new(2026, 12, 1))
   end
 
   it "has a period for the tolerance, and due dates" do
@@ -286,14 +283,14 @@ RSpec.describe Recurrence::Fixed do
       expect(dates(bins, "2026-11-01", "2026-11-30", "2026-12-01")).to eq([])
     end
 
-    it "matches next_due_at done on each date, for every rhythm" do
+    it "matches next_due_on done on each date, for every rhythm" do
       [
         bins,
         fixed(Date.new(2026, 11, 30), 2, "weeks", weekdays: [ 2, 5, 7 ]),
         described_class.new(anchor_on: Date.new(2026, 12, 31), interval: 2, unit: "months"),
         fixed(Date.new(2028, 2, 29), 1, "years")
       ].each do |rule|
-        first_on = rule.next_due_at(last_completed_at: nil).to_date
+        first_on = rule.next_due_on(last_completed_on: nil)
         chained = [ first_on ]
         chained << next_due_on(rule, last_completed_on: chained.last, last_due_on: chained.last) while chained.size < 8
 

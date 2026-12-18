@@ -33,8 +33,8 @@ class Plant < ApplicationRecord
     cover_photo || photos.first
   end
 
-  def next_watering_at
-    watering_task&.pending_occurrence&.due_at
+  def next_watering_on
+    watering_task&.pending_occurrence&.due_on
   end
 
   # The growing conditions of the plant's place, as recorded on an analysis: a change makes its advice doubtful. The

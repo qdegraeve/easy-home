@@ -25,7 +25,7 @@ RSpec.describe Plants::RecordRain do
   end
 
   def due_on(plant)
-    plant.watering_task.pending_occurrence.due_at.to_date.day
+    plant.watering_task.pending_occurrence.due_on.day
   end
 
   around { |example| travel_to(Time.zone.parse("2026-11-16 22:00")) { example.run } }

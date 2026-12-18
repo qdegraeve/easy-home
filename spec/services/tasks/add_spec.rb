@@ -16,7 +16,7 @@ RSpec.describe Tasks::Add do
       title: "Tailler", household: plant.household, subject: plant, template_key: nil,
       recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-30" }
     )
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-30 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-30"))
   end
 
   it "adds a task of the house (no subject) to the given household, with its instructions trimmed" do
@@ -27,7 +27,7 @@ RSpec.describe Tasks::Add do
     ).value!
 
     expect(task).to have_attributes(household:, subject: nil, instructions: "Bac jaune.")
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-17 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-17"))
   end
 
   it "keeps no blank instructions, and refuses instructions too long" do
@@ -51,7 +51,7 @@ RSpec.describe Tasks::Add do
     ).value!
 
     expect(task.recurrence).to have_attributes(interval_days: 14, start_on: Date.new(2026, 11, 20))
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-20 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-20"))
   end
 
   {

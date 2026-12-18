@@ -9,7 +9,7 @@ RSpec.describe Accounts::Destroy do
     create(:household_member, household: shared, user:, role: :member)
     device = create(:push_device, owner: create(:session, user:))
     task = create(:task, household: shared)
-    done = task.occurrences.create!(due_at: Time.current, status: :done, completed_at: Time.current, completed_by: user)
+    done = task.occurrences.create!(due_on: Time.zone.today, status: :done, completed_at: Time.current, completed_by: user)
 
     expect(described_class.new.call(user:, password: "passwordpassword")).to be_success
 

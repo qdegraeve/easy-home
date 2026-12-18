@@ -3,46 +3,28 @@ require "rails_helper"
 RSpec.describe Recurrence::Sliding do
   let(:zone) { ActiveSupport::TimeZone["Indian/Reunion"] }
 
-  def next_due(interval, last_completed_at)
-    described_class.new(interval:).next_due_at(last_completed_at:)
+  def next_due(interval, last_completed_on)
+    described_class.new(interval:).next_due_on(last_completed_on: Date.parse(last_completed_on))
   end
 
-  describe "#next_due_at" do
-    it "falls interval_days days after the completion, at the start of the day" do
-      expect(next_due(3, zone.parse("2026-11-16 18:42"))).to eq(zone.parse("2026-11-19 00:00"))
-    end
-
-    it "keeps the time zone of the completion (Indian/Reunion, UTC+4)" do
-      due = next_due(1, zone.parse("2026-11-16 02:00"))
-
-      expect(due.time_zone).to eq(zone)
-      expect(due.utc).to eq(Time.utc(2026, 11, 16, 20, 0))
-    end
-
-    it "counts the local day, even when the completion is the day before in UTC" do
-      # 2026-11-17 01:00 in Reunion = 2026-11-16 21:00 UTC
-      expect(next_due(2, zone.parse("2026-11-17 01:00"))).to eq(zone.parse("2026-11-19 00:00"))
+  describe "#next_due_on" do
+    it "falls interval_days days after the day of the completion" do
+      expect(next_due(3, "2026-11-16")).to eq(Date.new(2026, 11, 19))
     end
 
     it "crosses the end of a month and of a year" do
-      expect(next_due(3, zone.parse("2026-11-29 08:00"))).to eq(zone.parse("2026-12-02 00:00"))
-      expect(next_due(5, zone.parse("2026-12-30 08:00"))).to eq(zone.parse("2027-01-04 00:00"))
+      expect(next_due(3, "2026-11-29")).to eq(Date.new(2026, 12, 2))
+      expect(next_due(5, "2026-12-30")).to eq(Date.new(2027, 1, 4))
     end
 
     it "counts February 29 in a leap year, not in a common year" do
-      expect(next_due(1, zone.parse("2028-02-28 08:00"))).to eq(zone.parse("2028-02-29 00:00"))
-      expect(next_due(1, zone.parse("2027-02-28 08:00"))).to eq(zone.parse("2027-03-01 00:00"))
+      expect(next_due(1, "2028-02-28")).to eq(Date.new(2028, 2, 29))
+      expect(next_due(1, "2027-02-28")).to eq(Date.new(2027, 3, 1))
     end
 
     it "accepts the 1 and 60 day bounds" do
-      expect(next_due(1, zone.parse("2026-11-16 23:59"))).to eq(zone.parse("2026-11-17 00:00"))
-      expect(next_due(60, zone.parse("2026-11-16 00:00"))).to eq(zone.parse("2027-01-15 00:00"))
-    end
-
-    it "stays at local midnight across a DST change (zone with daylight saving)" do
-      paris = ActiveSupport::TimeZone["Europe/Paris"]
-
-      expect(next_due(2, paris.parse("2026-03-28 10:00"))).to eq(paris.parse("2026-03-30 00:00"))
+      expect(next_due(1, "2026-11-16")).to eq(Date.new(2026, 11, 17))
+      expect(next_due(60, "2026-11-16")).to eq(Date.new(2027, 1, 15))
     end
   end
 
@@ -55,20 +37,18 @@ RSpec.describe Recurrence::Sliding do
       later = described_class.new(interval: 14, start_on: Date.new(2026, 11, 20))
       past = described_class.new(interval: 14, start_on: Date.new(2026, 11, 1))
 
-      expect(later.next_due_at(last_completed_at: nil)).to eq(zone.parse("2026-11-20 00:00"))
-      expect(past.next_due_at(last_completed_at: nil)).to eq(zone.parse("2026-11-01 00:00"))
+      expect(later.next_due_on(last_completed_on: nil)).to eq(Date.new(2026, 11, 20))
+      expect(past.next_due_on(last_completed_on: nil)).to eq(Date.new(2026, 11, 1))
     end
 
-    it "falls interval_days days from today (local day) without a start date" do
-      expect(described_class.new(interval: 3).next_due_at(last_completed_at: nil))
-        .to eq(zone.parse("2026-11-19 00:00"))
+    it "falls interval_days days from today (the day of the current time zone) without a start date" do
+      expect(described_class.new(interval: 3).next_due_on(last_completed_on: nil)).to eq(Date.new(2026, 11, 19))
     end
 
     it "ignores the start date once done" do
       recurrence = described_class.new(interval: 2, start_on: Date.new(2026, 12, 25))
 
-      expect(recurrence.next_due_at(last_completed_at: zone.parse("2026-11-16 08:00")))
-        .to eq(zone.parse("2026-11-18 00:00"))
+      expect(recurrence.next_due_on(last_completed_on: Date.new(2026, 11, 16))).to eq(Date.new(2026, 11, 18))
     end
 
     it "rejects a start date that is not a date" do
@@ -86,7 +66,7 @@ RSpec.describe Recurrence::Sliding do
 
   describe "weeks, months and years" do
     def next_on(interval, unit, done_on)
-      described_class.new(interval:, unit:).next_due_at(last_completed_at: done_on.in_time_zone).to_date
+      described_class.new(interval:, unit:).next_due_on(last_completed_on: done_on)
     end
 
     it "counts N weeks, months or years after the last time" do
@@ -128,12 +108,12 @@ RSpec.describe Recurrence::Sliding do
       expect(dates(rule, "2026-12-05", "2026-12-12", "2026-12-01")).to eq(%w[2026-12-07 2026-12-10])
     end
 
-    it "counts weeks, months and years like next_due_at does after a completion on each date" do
+    it "counts weeks, months and years like next_due_on does after a completion on each date" do
       { "weeks" => 2, "months" => 1, "years" => 1 }.each do |unit, interval|
         rule = described_class.new(interval:, unit:)
         chained = [ Date.new(2027, 1, 31) ]
         while chained.size < 6
-          chained << rule.next_due_at(last_completed_at: chained.last.in_time_zone.change(hour: 18)).to_date
+          chained << rule.next_due_on(last_completed_on: chained.last)
         end
 
         expect(rule.dates_between(from: chained.first, to: chained.last, first_on: chained.first)).to eq(chained)
