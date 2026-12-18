@@ -3,7 +3,13 @@
 # Réglages stays last.
 #
 # ink: its color (Ui::Inks). drawing: its drawing. size: the place of its poster on the wall, in cells (Wall::Layout).
-Section = Data.define(:key, :ink, :drawing, :size) do
+# across_households: a section of research (recipes, addresses) shows the whole community of the account, not only the
+# active household, so it has no "change household" line (ADR 0033).
+Section = Data.define(:key, :ink, :drawing, :size, :across_households) do
+  def initialize(key:, ink:, drawing:, size:, across_households: false)
+    super
+  end
+
   def self.all
     self::ALL
   end
@@ -23,11 +29,11 @@ Section::ALL = [
   Section.new(key: :agenda, ink: :blue, drawing: :calendar, size: [ 2, 2 ]),
   Section.new(key: :plants, ink: :green, drawing: :monstera, size: [ 2, 1 ]),
   Section.new(key: :house, ink: :lilac, drawing: :house, size: [ 2, 1 ]),
-  Section.new(key: :kitchen, ink: :coral, drawing: :pot, size: [ 2, 1 ]),
+  Section.new(key: :kitchen, ink: :coral, drawing: :pot, size: [ 2, 1 ], across_households: true),
   Section.new(key: :equipment, ink: :sky, drawing: :wrench, size: [ 2, 1 ]),
   Section.new(key: :infos, ink: :cream, drawing: :note, size: [ 2, 1 ]),
   Section.new(key: :shopping, ink: :pink, drawing: :cart, size: [ 2, 2 ]),
-  Section.new(key: :addresses, ink: :orange, drawing: :book, size: [ 2, 1 ]),
+  Section.new(key: :addresses, ink: :orange, drawing: :book, size: [ 2, 1 ], across_households: true),
   Section.new(key: :settings, ink: :navy, drawing: :sliders, size: [ 4, 1 ])
 ].freeze
 

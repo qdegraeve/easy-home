@@ -30,4 +30,49 @@ RSpec.describe "Households", type: :system do
     within("#wall section", text: "Réglages") { expect(page).to have_content("Maison") }
     expect(page).to have_no_content("Case des Hauts")
   end
+
+  describe "changing household in one gesture" do
+    it "opens Changer de foyer from the Agenda, then stays in the Agenda of the household chosen" do
+      user = create(:user, email: "quentin@example.com", password: "passwordpassword")
+      create(:household_member, user:, household: create(:household, name: "La Case"))
+      paul = create(:household, name: "Maison de Paul")
+      create(:household_member, user:, role: :guest, household: paul, access_ends_on: Time.zone.today + 30)
+      sign_in_through_the_form("quentin@example.com")
+
+      visit agenda_path
+      expect(page).to have_css("header h1", text: "Agenda")
+      click_on "Changer de foyer, foyer actuel : La Case"
+
+      within("dialog#modal-dialog[open]") do
+        expect(page).to have_css("h1", text: "Changer de foyer")
+        expect(page).to have_css("[aria-current=true]", text: "La Case")
+        expect(page).to have_content("Gestionnaire")
+        expect(page).to have_content(/Maison de Paul\s+Invité · jusqu'au/)
+        expect(page).to have_link("Gérer mes foyers", href: households_path)
+        click_on "Maison de Paul"
+      end
+
+      expect(page).to have_css("header h1", text: "Agenda")
+      expect(page).to have_current_path(agenda_path)
+      expect(page).to have_button("Changer de foyer, foyer actuel : Maison de Paul")
+    end
+
+    it "shows no household line to an account with a single household" do
+      create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
+      sign_in_through_the_form("quentin@example.com")
+
+      visit agenda_path
+
+      expect(page).to have_css("header h1", text: "Agenda")
+      expect(page).to have_no_css("button[aria-label^='Changer de foyer']")
+    end
+  end
+
+  def sign_in_through_the_form(email)
+    visit root_path
+    fill_in "Ton adresse e-mail", with: email
+    fill_in "Ton mot de passe", with: "passwordpassword"
+    click_on "Se connecter"
+    expect(page).to have_css("#wall")
+  end
 end

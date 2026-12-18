@@ -25,6 +25,14 @@ class ApplicationController < ActionController::Base
     @current_household = households.find_by(id: session[:household_id]) || households.order(:name, :id).first
   end
 
+  # Makes this household the active one. Never for a prefetched request: nobody asked for it.
+  def switch_household!(household)
+    return if prefetch_request?
+
+    session[:household_id] = household.id
+    @current_household = nil
+  end
+
   # Whether the user may do the tasks of this household (TaskPolicy#record_done?): everyone in it but a read-only guest
   # (ADR 0024). The views hide "Fait", "Reporter" and "Annuler" otherwise. One query per request.
   def can_do_tasks?(household_id)

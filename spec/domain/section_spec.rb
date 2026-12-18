@@ -14,4 +14,10 @@ RSpec.describe Section do
   it "gives every section an ink known to Ui::Inks" do
     expect(Section.all.map(&:ink) - Ui::Inks::NAMES).to be_empty
   end
+
+  it "shows the whole community only in the sections of research, Cuisine and Adresses" do
+    across = Section.all.select(&:across_households).map(&:key)
+
+    expect(across).to contain_exactly(:kitchen, :addresses)
+  end
 end
