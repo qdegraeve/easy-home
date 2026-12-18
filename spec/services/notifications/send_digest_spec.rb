@@ -63,6 +63,61 @@ RSpec.describe Notifications::SendDigest do
     expect(described_class.new.call(user: guest.user, today:).failure.first).to eq(:nothing_due)
   end
 
+  describe "for an account following several households" do
+    let(:household) { create(:household, name: "La Case") }
+    let(:paul) { create(:household, name: "Chez Paul") }
+
+    before { create(:household_member, household: paul, user:, role: :member) }
+
+    def bins_due(household)
+      create(:task, household:, subject: nil, template_key: nil, title: "Sortir la poubelle jaune",
+                    importance: :critical, recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" },
+                    reminder_minute: 19 * 60)
+        .occurrences.create!(due_at: today.in_time_zone)
+    end
+
+    it "groups the text by household, in the order of their names, and opens today on the first one" do
+      2.times { |index| due_plant("Plante #{index}", household: paul) }
+      bins_due(household)
+
+      expect { described_class.new.call(user:, today:) }
+        .to have_enqueued_job(ApplicationPushNotificationJob).with(
+          anything,
+          push(
+            body: "Chez Paul : arroser 2 plantes. La Case : ce soir 19 h : sortir la poubelle jaune.",
+            path: "/today?household=#{paul.id}"
+          ),
+          device
+        )
+    end
+
+    it "names the only household concerned that day at the head" do
+      bins_due(household)
+
+      expect { described_class.new.call(user:, today:) }
+        .to have_enqueued_job(ApplicationPushNotificationJob).with(
+          anything,
+          push(body: "La Case : ce soir 19 h : sortir la poubelle jaune.", path: "/today?household=#{household.id}"),
+          device
+        )
+    end
+
+    it "gives each household its share of the body, so that a talkative one does not drop the next" do
+      30.times do |index|
+        create(:task, household: paul, subject: nil, template_key: nil, title: "Une tâche très bavarde numéro #{index}",
+                      recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
+          .occurrences.create!(due_at: today.in_time_zone)
+      end
+      bins_due(household)
+
+      described_class.new.call(user:, today:)
+
+      body = ActiveJob::Arguments.deserialize(enqueued_jobs.last[:args])[1][:data][:body]
+      expect(body.length).to be <= 240
+      expect(body).to start_with("Chez Paul : ").and include("… La Case : ")
+    end
+  end
+
   it "puts the tasks that must not be missed first, and names a single watering" do
     lemon = due_plant("Citronnier")
     create(:task, household:, subject: lemon, title: "Traitement", template_key: nil, importance: :critical,
@@ -114,7 +169,7 @@ RSpec.describe Notifications::SendDigest do
 
     expect { described_class.new.call(user:, today:) }
       .to have_enqueued_job(ApplicationPushNotificationJob)
-      .with(anything, push(title: "1 tâche aujourd'hui", body: "Arroser Citronnier"), device)
+      .with(anything, push(title: "1 tâche aujourd'hui", body: "#{household.name} : arroser Citronnier."), device)
   end
 
   it "skips the tasks of an archived plant" do

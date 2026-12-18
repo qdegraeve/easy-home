@@ -5,6 +5,8 @@
 class HomeController < ApplicationController
   NEXT_DAYS = 5
 
+  before_action :select_household_from_params, only: :show
+
   def show
     @household = current_household
     return redirect_to(new_household_path) unless @household
@@ -31,6 +33,15 @@ class HomeController < ApplicationController
   end
 
   private
+
+  # The morning digest opens today on the household it cites first (?household=<id>); an id out of the user's scope is
+  # ignored. Not on a prefetched request (switch_household!).
+  def select_household_from_params
+    return if params[:household].blank?
+
+    household = policy_scope(Household).find_by(id: params[:household])
+    switch_household!(household) if household
+  end
 
   # The last evening's rain, when it watered or postponed plants (Plants::RecordRain): said once at the top, with the
   # plants it concerned, so that a watering gone from the list is not a surprise.

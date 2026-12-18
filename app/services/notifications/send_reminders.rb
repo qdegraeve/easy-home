@@ -5,7 +5,7 @@ module Notifications
     include Dry::Monads[:result]
 
     def call(now: Time.current)
-      occurrences = RemindersDueQuery.new.call(now:).includes(task: :subject).to_a
+      occurrences = RemindersDueQuery.new.call(now:).includes(task: [ :subject, :household ]).to_a
       members = Hash.new { |cache, household_id| cache[household_id] = SendReminder.member_devices(household_id) }
 
       sent = occurrences.count do |occurrence|

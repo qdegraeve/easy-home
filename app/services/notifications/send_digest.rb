@@ -12,7 +12,7 @@ module Notifications
     def call(user:, today: Time.zone.today)
       yield claim_day(user, today)
       occurrences = yield due_occurrences(user, today)
-      notification(occurrences).deliver_later_to(user.push_devices.to_a)
+      notification(user, occurrences, today).deliver_later_to(user.push_devices.to_a)
 
       Success(occurrences.size)
     end
@@ -32,19 +32,43 @@ module Notifications
       household_ids = user.household_members.notified.select(:household_id)
       visible = TaskOccurrencePolicy::Scope.new(user, TaskOccurrence).resolve
       occurrences = DueOccurrencesQuery.new(visible).call(household_ids:, today:)
-        .includes(task: :subject).order(:due_at, :id).to_a
+        .includes(task: [ :subject, :household ]).order(:due_at, :id).to_a
       occurrences.select! { |occurrence| occurrence.task.critical? } if user.digest_critical?
       occurrences.any? ? Success(occurrences) : Failure[:nothing_due, user]
     end
 
-    def notification(occurrences)
+    def notification(user, occurrences, today)
+      several_households = HouseholdMember.followed_counts([ user.id ], today).fetch(user.id, 0) > 1
+      body, path = several_households ? grouped_body_and_path(occurrences) : [ single_body(occurrences), "/today" ]
       ApplicationPushNotification.data_only(
         kind: :digest,
         title: I18n.t("notifications.digest.title", count: occurrences.size),
-        body: items(occurrences).join(", ").upcase_first.truncate(MAX_BODY_LENGTH),
-        path: "/today",
+        body:,
+        path:,
         thread: "digest"
       )
+    end
+
+    def single_body(occurrences)
+      items(occurrences).join(", ").upcase_first.truncate(MAX_BODY_LENGTH)
+    end
+
+    # An account following several households: one sentence per household concerned, in the order of their names, each
+    # with its share of the body, so that a talkative household does not drop the next one. The digest opens today on
+    # the first one cited.
+    def grouped_body_and_path(occurrences)
+      households = occurrences.group_by { |occurrence| occurrence.task.household }
+        .sort_by { |household, _occurrences| [ household.name.downcase, household.id ] }
+      share = (MAX_BODY_LENGTH - (households.size - 1)) / households.size
+      sentences = households.map do |household, household_occurrences|
+        I18n.t(
+          "notifications.digest.household",
+          household: household.name,
+          items: items(household_occurrences).join(", ").downcase_first
+        ).truncate(share, omission: "…")
+      end
+
+      [ sentences.join(" "), Rails.application.routes.url_helpers.today_path(household: households.first.first.id) ]
     end
 
     # In the order of the screen (TaskListComponent): the waterings are grouped first, then the critical tasks lead.
