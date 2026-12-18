@@ -29,6 +29,17 @@ RSpec.describe Tasks::MarkMissed do
       .to have_attributes(due_on: Date.parse("2026-11-19"), reopened_after_miss: true)
   end
 
+  it "ends a day at midnight in the time zone of each household (ADR 0033)" do
+    at_reunion = task_due(Date.new(2026, 11, 21), interval_days: 1) # no tolerance; already the 22nd at Reunion
+    in_paris = task_due(Date.new(2026, 11, 21), interval_days: 1)
+    in_paris.household.update!(time_zone: "Europe/Paris") # still the 21st, 10:05 pm
+
+    expect(run).to eq(1)
+
+    expect(at_reunion.occurrences.missed).to exist
+    expect(in_paris.occurrences.sole).to be_pending
+  end
+
   it "misses a due date once: the reopened occurrence stays to do, however late, until done" do
     task = task_due(Date.new(2026, 11, 1), interval_days: 1) # no tolerance
 

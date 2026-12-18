@@ -18,6 +18,7 @@
       placeholder: t(".name_placeholder"),
       class: "w-full"
     ) %>
+    <%= form.hidden_field :time_zone, data: { controller: "browser-time-zone" } %>
     <%= form.submit t(".submit"), class: button_class(:primary, block: true) %>
   <% end %>
 </div>

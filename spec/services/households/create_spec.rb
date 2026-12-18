@@ -18,4 +18,16 @@ RSpec.describe Households::Create do
       .not_to change { [ Household.count, HouseholdMember.count ] }
     expect(result.failure).to match([ :invalid, an_instance_of(Household) ])
   end
+
+  it "takes the time zone given by the browser" do
+    described_class.new.call(user:, params: { name: "Ma maison", time_zone: "Europe/Paris" })
+
+    expect(user.households.sole.time_zone).to eq("Europe/Paris")
+  end
+
+  it "keeps the default time zone when the browser gives an unknown one" do
+    described_class.new.call(user:, params: { name: "Ma maison", time_zone: "Mars/Olympus" })
+
+    expect(user.households.sole.time_zone).to eq("Indian/Reunion")
+  end
 end

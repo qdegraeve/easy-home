@@ -2,6 +2,10 @@ require "rails_helper"
 require "fugit"
 
 RSpec.describe RecordRainJob do
+  include ActiveSupport::Testing::TimeHelpers
+
+  around { |example| travel_to(Time.zone.parse("2026-11-16 22:01")) { example.run } }
+
   it "records the rain of each household with an address" do
     located = create(:household, :located)
     create(:household)
@@ -32,10 +36,31 @@ RSpec.describe RecordRainJob do
     expect(Rainfall.pluck(:household_id)).to eq([ next_one.id ])
   end
 
-  it "is scheduled every evening at 10 pm, Reunion time, in production" do
+  it "waits for 10 pm in the time zone of each household (ADR 0033)" do
+    at_reunion = create(:household, :located)
+    create(:household, :located, time_zone: "Europe/Paris") # 7:01 pm there
+    Weather.rain.result = 4
+
+    described_class.perform_now
+
+    expect(Rainfall.pluck(:household_id)).to eq([ at_reunion.id ])
+  end
+
+  it "records the day once, the runs before midnight finding it done" do
+    create(:household, :located)
+    Weather.rain.result = 4
+
+    described_class.perform_now
+    travel 1.hour
+    described_class.perform_now
+
+    expect(Rainfall.pluck(:fell_on)).to eq([ Date.new(2026, 11, 16) ])
+  end
+
+  it "is scheduled every hour in production" do
     schedule = YAML.load_file(Rails.root.join("config/recurring.yml")).dig("production", "record_rain")
 
-    expect(schedule).to eq("class" => "RecordRainJob", "schedule" => "every day at 10pm Indian/Reunion")
-    expect(Fugit.parse_cronish(schedule["schedule"]).to_cron_s).to eq("0 22 * * * Indian/Reunion")
+    expect(schedule).to eq("class" => "RecordRainJob", "schedule" => "every hour at minute 1")
+    expect(Fugit.parse_cronish(schedule["schedule"]).to_cron_s).to eq("1 * * * *")
   end
 end

@@ -30,5 +30,7 @@ RSpec.configure do |config|
       "Emulation.setEmulatedMedia",
       features: [ { name: "prefers-reduced-motion", value: "reduce" } ]
     )
+    # The browser in the time zone of the app, whatever the machine: a new household takes it (ADR 0033).
+    page.driver.browser.page.command("Emulation.setTimezoneOverride", timezoneId: Time.zone.tzinfo.identifier)
   end
 end

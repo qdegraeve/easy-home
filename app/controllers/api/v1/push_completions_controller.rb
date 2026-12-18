@@ -13,6 +13,14 @@ module Api
       def create
         occurrence, user = TaskOccurrence.from_completion_token(params[:token])
         return render(json: { status: "expired" }, status: :gone) unless occurrence
+
+        # "Today" is the day of the household of the task (ADR 0033), for the right to do it as for the completion.
+        Time.use_zone(occurrence.task.household.time_zone) { complete(occurrence, user) }
+      end
+
+      private
+
+      def complete(occurrence, user)
         return render(json: { status: "forbidden" }, status: :forbidden) unless allowed?(user, occurrence)
 
         result = Tasks::Complete.new.call(occurrence:, user:, source: :notification)
@@ -24,8 +32,6 @@ module Api
         # No longer to do at all: missed, task stopped.
         render json: { status: "closed" }, status: :conflict
       end
-
-      private
 
       # Not a disabled account (ADR 0025): its phones were signed out, an old notification may remain.
       def allowed?(user, occurrence)

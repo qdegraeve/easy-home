@@ -40,6 +40,9 @@ application.register("bridge--share", Bridge__ShareController)
 import Bridge__SheetController from "./bridge/sheet_controller"
 application.register("bridge--sheet", Bridge__SheetController)
 
+import BrowserTimeZoneController from "./browser_time_zone_controller"
+application.register("browser-time-zone", BrowserTimeZoneController)
+
 import ContactSearchController from "./contact_search_controller"
 application.register("contact-search", ContactSearchController)
 

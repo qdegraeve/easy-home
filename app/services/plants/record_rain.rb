@@ -6,8 +6,8 @@ module Plants
   # through the usual services, under the task lock, and is undone from its day like a manual one.
   #
   # The rule is applied again until it went through (Rainfall#applied_at): a restart in the middle is caught up by the
-  # next run, and the tasks already closed by the rain that day are skipped. "Today" is the day of the application time
-  # zone, like every task; the weather service is asked in the household's time zone, the same one for now.
+  # next run, and the tasks already closed by the rain that day are skipped. "Today" is the day of the household, in
+  # its time zone (RecordRainJob, ADR 0033), the one the weather service is asked in.
   class RecordRain
     include Dry::Monads[:result, :do]
 

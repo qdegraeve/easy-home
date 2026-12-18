@@ -43,10 +43,17 @@
             </p>
           </div>
 
+          <div>
+            <%= form.label :time_zone, class: "block font-extrabold" %>
+            <%= form.select :time_zone, time_zone_choices(@household), {}, class: "mt-1 w-full" %>
+            <p class="mt-1 text-[15px] text-muted"><%= t(".time_zone_help") %></p>
+          </div>
+
           <%= form.submit t(".save"), class: button_class(:primary, block: true) %>
         <% end %>
       <% else %>
         <p class="text-lg font-extrabold"><%= @household.address.presence || t(".no_address") %></p>
+        <p><%= t(".time_zone", time_zone: @household.time_zone.tr("_", " ")) %></p>
         <p class="text-muted"><%= t(".address_by_managers") %></p>
       <% end %>
     </section>

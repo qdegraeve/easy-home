@@ -71,7 +71,9 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 ## Conventions
 
 - Aucun texte en dur dans les vues : I18n avec `config/locales/fr.yml`. L'interface tutoie (usage familial).
-- Fuseau horaire de l'utilisateur : `Indian/Reunion`. Toujours `Time.current` / `Date.current`, jamais `Time.now`. Stockage en UTC.
+- Fuseau horaire : celui du foyer (`households.time_zone`, ADR 0033), appliqué à chaque requête et dans chaque job
+  (`Time.use_zone`) ; `Indian/Reunion` par défaut. Toujours `Time.current` / `Date.current`, jamais `Time.now`.
+  Stockage en UTC ; une échéance est une date.
 - Style : `rubocop-rails-omakase`.
 - Pas de nouvelle gem ou paquet npm sans justification. Un choix structurant donne lieu à un ADR dans `docs/decisions/`.
 - Le Kotlin de l'app Android reste de la plomberie : la logique métier vit dans Rails.
