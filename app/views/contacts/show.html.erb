@@ -4,6 +4,9 @@
 <%= modal_frame do %>
   <div class="max-w-2xl space-y-4">
     <%= render "shared/modal_head", title: @contact.name if turbo_frame_request? %>
+    <% if (household_tag = contact_household_tag(@contact)) %>
+      <p><%= household_tag %></p>
+    <% end %>
     <div class="flex flex-wrap items-center gap-2">
       <% if policy(@contact).update? %>
         <%# One tap: the answer comes back in the sheet, the list behind is refreshed once it is closed. %>

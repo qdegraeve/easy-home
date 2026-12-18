@@ -2,6 +2,25 @@
 module ContactsHelper
   MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=".freeze
 
+  # Whether the account has more than one address book: only then do the addresses say their household (ADR 0033).
+  def several_address_books?
+    return @several_address_books if defined?(@several_address_books)
+
+    @several_address_books = ContactPolicy::Scope.new(Current.user, Contact).households.many?
+  end
+
+  # The household of an address, as a tag; nothing for an account with a single address book.
+  def contact_household_tag(contact)
+    return unless several_address_books?
+
+    render(
+      Ui::HouseholdTagComponent.new(
+        name: contact.household.name,
+        active: contact.household_id == current_household.id
+      )
+    )
+  end
+
   # Opens the app Maps of the phone (the universal address of Google Maps: no key, no position stored).
   def contact_map_url(contact)
     "#{MAPS_SEARCH_URL}#{ERB::Util.url_encode(contact.address)}"

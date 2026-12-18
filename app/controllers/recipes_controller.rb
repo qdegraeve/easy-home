@@ -3,7 +3,7 @@
 # one and the managers (RecipePolicy). Opening a recipe never changes the active household.
 class RecipesController < ApplicationController
   include RecipeNotesResponse
-  include RecipeHouseholdChoice
+  include HouseholdChoice
 
   TABS = [ "ingredients", "steps", "notes", "infos" ].freeze
 
@@ -16,7 +16,7 @@ class RecipesController < ApplicationController
     @recipes = RecipeStatsQuery.new(recipes).call.includes(:created_by, :household)
       .sort_by { |recipe| favorites_order(recipe) }
     @kitchens = RecipePolicy::Scope.new(Current.user, Recipe).households.order(:name, :id)
-    @creatable_households = recipe_households
+    @creatable_households = creatable_households(Recipe)
     @idea_position = Integer(params[:idea].to_s, 10, exception: false).to_i.abs
     @idea = RecipeIdeasQuery.new(recipes, preferred_household: @household).idea(@idea_position)
   end
@@ -34,22 +34,22 @@ class RecipesController < ApplicationController
   def new
     return redirect_to(new_household_path) unless current_household
 
-    @recipe = household_for_new_recipe(nil).recipes.build
+    @recipe = household_for_new(Recipe, nil).recipes.build
     authorize @recipe
-    @households = recipe_households
+    @households = creatable_households(Recipe)
   end
 
   def create
     return redirect_to(new_household_path) unless current_household
 
-    @recipe = household_for_new_recipe(params[:household_id]).recipes.build(recipe_params)
+    @recipe = household_for_new(Recipe, params[:household_id]).recipes.build(recipe_params)
     @recipe.created_by = Current.user
     authorize @recipe
 
     if @recipe.save
       redirect_to recipes_path, notice: t(".success", name: @recipe.name)
     else
-      @households = recipe_households
+      @households = creatable_households(Recipe)
       render :new, status: :unprocessable_content
     end
   end

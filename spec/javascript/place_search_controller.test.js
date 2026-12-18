@@ -76,6 +76,25 @@ describe("place-search", () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it("sends the household chosen in the form, if the form has a choice", async () => {
+    document.querySelector("form").insertAdjacentHTML(
+      "afterbegin",
+      '<select data-place-search-target="household"><option value="7" selected>La Case</option></select>'
+    )
+
+    type("chez lulu")
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get("household_id")).toBe("7")
+  })
+
+  it("sends no household without a choice", async () => {
+    type("chez lulu")
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.has("household_id")).toBe(false)
+  })
+
   it("waits 400 ms without typing, then queries once", async () => {
     type("chez")
     await vi.advanceTimersByTimeAsync(399)

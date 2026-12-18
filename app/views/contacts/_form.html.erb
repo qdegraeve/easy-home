@@ -1,9 +1,21 @@
-<%# Locals: contact, url, method, submit. The category is chosen in pills, "Autre" by default. %>
+<%# Locals: contact, url, method, submit, households (new address only). The category is chosen in pills, "Autre" by
+    default. %>
 <%# "Retrouver l'adresse" (ADR 0030) only for a new address, when the key is set and the monthly cap is not reached. %>
 <% place_search = place_search_available?(contact) %>
 <% form_data = place_search ? place_search_data : {} %>
 <%= form_with model: contact, url:, method:, class: "space-y-4", data: form_data do |f| %>
   <%= render "shared/errors", record: contact %>
+
+  <% if local_assigns.fetch(:households, []).many? %>
+    <div>
+      <%= label_tag :household_id, t("contacts.form.household_label"), class: "block font-extrabold" %>
+      <%= select_tag :household_id,
+            options_from_collection_for_select(households, :id, :name, contact.household_id),
+            class: "mt-1 w-full",
+            data: { place_search_target: "household" } %>
+      <p class="text-[15px] text-muted"><%= t("contacts.form.household_help") %></p>
+    </div>
+  <% end %>
 
   <% if place_search %>
     <section class="space-y-2">

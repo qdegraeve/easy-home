@@ -32,9 +32,10 @@ module SectionsHelper
     t("sections.#{section.key}")
   end
 
-  # What the user sees: not the shopping list of a guest it is not given to, nor the infos and addresses, which guests
-  # never see; the recipes whenever a household of the community opens its kitchen, whichever is active; nor the
-  # plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
+  # What the user sees: not the shopping list of a guest it is not given to, nor the infos, which guests never see;
+  # the recipes whenever a household of the community opens its kitchen, and the addresses whenever the user lives in
+  # one, whichever is active; nor the plants or the equipment of a guest to whom none is opened, which would look
+  # empty by mistake.
   def visible_sections
     household = current_household
     Section.all.select do |section|
@@ -43,7 +44,8 @@ module SectionsHelper
       when :equipment then any_opened?(Equipment, household)
       when :shopping then policy(ShoppingItem.new(household:)).index?
       when :kitchen then policy(Recipe).index?
-      when :infos, :addresses then policy(household).manage?
+      when :addresses then policy(Contact).index?
+      when :infos then policy(household).manage?
       else true
       end
     end

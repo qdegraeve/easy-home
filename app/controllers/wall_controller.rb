@@ -35,9 +35,9 @@ class WallController < ApplicationController
     @shopping_names = items.order(created_at: :desc, id: :desc).limit(SHOPPING_LINES).pluck(:name)
   end
 
-  # The addresses poster is only shown to who manages the household.
+  # The addresses poster speaks for the whole community, and is only shown to who manages the household.
   def load_contacts
-    @contacts_count = policy_scope(Contact).where(household: @household).count
+    @contacts_count = policy_scope(Contact).count
   end
 
   # The recipes poster speaks for the whole community, the active household first (ADR 0033).

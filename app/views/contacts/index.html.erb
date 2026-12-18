@@ -4,7 +4,7 @@
   <%= turbo_exempts_page_from_preview %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<% add = add_action(t(".add"), new_contact_path) if policy(Contact.new(household: @household)).create? %>
+<% add = add_action(t(".add"), new_contact_path) if @creatable_households.any? %>
 <% page_banner(t(".title"), actions: [ add ]) %>
 
 <% if @groups.empty? %>
@@ -14,7 +14,8 @@
     <% end %>
   <% end %>
 <% else %>
-  <%# The search filters the rows in place, as one types: every address is on the page. %>
+  <%# The search filters the rows in place, as one types: every address is on the page. With several address books, a
+      "Foyer" select keeps those of one household (data-household of a row; absent with one address book). %>
   <div data-controller="contact-search" data-action="turbo:morph@document->contact-search#filter">
     <label id="contact-search" data-turbo-permanent class="mb-6 flex items-center gap-2 border-2 border-line bg-paper px-3 lg:max-w-2xl">
       <%= icon(:search, size: 20, class: "shrink-0 text-muted") %>
@@ -23,6 +24,19 @@
              placeholder="<%= t(".search_placeholder") %>" autocomplete="off" enterkeyhint="search"
              class="block w-full border-0 bg-transparent px-0 focus:ring-0">
     </label>
+    <% if @address_books.many? %>
+      <% household_options = [
+           [ t(".all_households"), "" ],
+           *@address_books.map { |address_book| [ address_book.name, address_book.id ] }
+         ] %>
+      <label class="-mt-3 mb-6 flex items-center gap-2">
+        <span class="font-extrabold"><%= t(".household_label") %></span>
+        <%= select_tag :household,
+              options_for_select(household_options),
+              data: { contact_search_target: "household", action: "contact-search#filter" },
+              class: "min-h-11 min-w-0" %>
+      </label>
+    <% end %>
     <div class="grid items-start gap-8 lg:grid-cols-2">
       <% @groups.each do |key, contacts| %>
         <% favorites = key == ContactGroupsQuery::FAVORITES %>
