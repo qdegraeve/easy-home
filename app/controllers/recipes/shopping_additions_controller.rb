@@ -48,7 +48,7 @@ module Recipes
 
     # The active household the page was drawn for; the one of the session when the form does not say.
     def shopping_household
-      return policy_scope(Household).find(params[:household_id]) if params[:household_id].present?
+      return policy_scope(Household).find(params[:household_id].to_s) if params[:household_id].present?
 
       current_household
     end

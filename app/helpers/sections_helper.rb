@@ -33,8 +33,8 @@ module SectionsHelper
   end
 
   # What the user sees: not the shopping list of a guest it is not given to, nor the infos and addresses, which guests
-  # never see; the recipes whenever a household of the community opens its kitchen, whichever is active; nor the plants or the equipment of a guest to whom none is opened, which would look empty
-  # by mistake.
+  # never see; the recipes whenever a household of the community opens its kitchen, whichever is active; nor the
+  # plants or the equipment of a guest to whom none is opened, which would look empty by mistake.
   def visible_sections
     household = current_household
     Section.all.select do |section|

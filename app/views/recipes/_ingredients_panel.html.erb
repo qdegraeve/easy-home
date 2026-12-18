@@ -1,10 +1,10 @@
 <%# Locals: recipe, servings (the number of people wanted), shopping_household (the active household, whose shopping
     list the missing ingredients go to; nil when the user may not add to it: no box, no button), listed_keys (the keys
     of the articles already in that list), message (what "Ajouter aux courses" or its "Annuler" answered, with
-    message_tone :notice or :alert) and undo_ids (the articles added, for "Annuler"). One line per non-blank line of the text, the quantity recomputed
-    for `servings` and in bold, the name as typed (user text, escaped). A line without readable quantity never
-    changes. The whole block is what a Turbo Stream replaces after an addition: the dialog stays open (its toast
-    could not be seen: the dialog is above everything, the toasts of the page included). %>
+    message_tone :notice or :alert) and undo_ids (the articles added, for "Annuler"). One line per non-blank line of
+    the text, the quantity recomputed for `servings` and in bold, the name as typed (user text, escaped). A line
+    without readable quantity never changes. The whole block is what a Turbo Stream replaces after an addition: the
+    dialog stays open (its toast could not be seen: the dialog is above everything, the toasts of the page included). %>
 <% message = local_assigns[:message] %>
 <% undo_ids = local_assigns[:undo_ids] %>
 <% lines = recipe.parsed_ingredient_lines %>

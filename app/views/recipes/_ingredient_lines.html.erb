@@ -1,6 +1,6 @@
 <%# Locals: lines (the parsed ingredient lines), ratio (the servings wanted over those of the recipe), selectable (a box
-    for each line, to add it to the shopping list: only for who may add to the list of the active household), listed_keys
-    (the keys of the articles already in that list). %>
+    for each line, to add it to the shopping list: only for who may add to the list of the active household),
+    listed_keys (the keys of the articles already in that list). %>
 <ul>
   <% lines.each_with_index do |line, index| %>
     <% scaled = line.scaled(ratio) %>

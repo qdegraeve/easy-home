@@ -55,6 +55,8 @@ export default class extends Controller {
     // A change of the select is the new sort; after a morph the select may be back on the server's value.
     if (event?.target === this.sortTarget) this.sortKey = this.sortTarget.value
     this.sortTarget.value = this.sortKey
+    // No more choice (a single kitchen left after a morph): no more filter either.
+    if (!this.hasHouseholdTarget) this.householdKey = ""
     if (this.hasHouseholdTarget) {
       if (event?.target === this.householdTarget) this.householdKey = this.householdTarget.value
       this.householdTarget.value = this.householdKey

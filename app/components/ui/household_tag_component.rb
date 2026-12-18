@@ -4,7 +4,8 @@ module Ui
   #
   #   render(Ui::HouseholdTagComponent.new(name: "Chez Paul", active: false))
   class HouseholdTagComponent < ApplicationComponent
-    BASE = "inline-block max-w-full truncate border-2 border-ink px-1.5 align-top text-sm leading-snug font-extrabold".freeze
+    BASE = "inline-block max-w-full truncate border-2 border-ink px-1.5 align-top text-sm leading-snug " \
+           "font-extrabold".freeze
 
     def initialize(name:, active:)
       @name = name

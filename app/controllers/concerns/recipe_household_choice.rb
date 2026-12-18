@@ -13,7 +13,7 @@ module RecipeHouseholdChoice
   # `chosen_id`: what the form sent, if anything. Without any household where the user may add a recipe, the active one
   # is returned: the policy then answers for it.
   def household_for_new_recipe(chosen_id)
-    return policy_scope(Household).find(chosen_id) if chosen_id.present?
+    return policy_scope(Household).find(chosen_id.to_s) if chosen_id.present?
 
     choices = recipe_households
     choices.find { |household| household.id == current_household.id } || choices.first || current_household
