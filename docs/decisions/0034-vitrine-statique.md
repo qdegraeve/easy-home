@@ -1,4 +1,4 @@
-# 0034. Vitrine : un site statique séparé de l'app, en Astro, hébergé par Cloudflare
+# 0034. Vitrine : un site statique en Astro, dans son propre dépôt public, hébergé par Cloudflare
 
 - Statut : proposée
 - Date : 2026-12-18
@@ -12,14 +12,19 @@ publique en dehors de la connexion, et le dépôt doit passer en privé (concept
 
 ## Décision
 
-- **Un site statique séparé de l'app**, dans `site/` de ce dépôt, construit par **Astro** : HTML statique, articles en
-  Markdown, très peu de JavaScript (jouer les parcours visibles, leur bouton Pause, la souris sur le mur, l'arrivée
-  par une transition).
+- **Un site statique séparé de l'app**, construit par **Astro** : HTML statique, articles en Markdown, très peu de
+  JavaScript (jouer les parcours visibles, leur bouton Pause, la souris sur le mur, l'arrivée par une transition).
+  Node ne sert qu'à construire le site ; rien de Node n'est mis en ligne.
+- **Dans son propre dépôt GitHub, public** : le texte d'une vitrine n'a rien de secret, les minutes de CI d'un dépôt
+  public sont gratuites, et le site vit à son rythme, sans lancer les tests de l'app. La conception et cet ADR
+  restent ici, avec les autres décisions.
 - **Hébergé par Cloudflare Workers** (assets statiques, offre gratuite) : la vitrine sur le domaine nu, l'app sur un
-  sous-domaine. Elle reste en ligne quand le serveur de la maison est éteint. Déploiement par `wrangler deploy`
-  depuis `main`, après un job de CI qui construit le site et vérifie les liens.
+  sous-domaine. Elle reste en ligne quand le serveur de la maison est éteint. Cloudflare construit et met en ligne
+  le site à chaque push sur `main` du dépôt (Workers Builds), et publie un aperçu de chaque branche ; la CI GitHub
+  du dépôt construit le site et vérifie les liens sur chaque PR.
 - **La charte des affiches** (ADR 0027) : encres, police et dessins repris de l'app ; une spec vérifie que les valeurs
-  des encres n'ont pas divergé de `app/assets/stylesheets/application.tailwind.css` (Vitest, dans le site).
+  des encres sont copiées une fois. Une couleur ou un dessin qui change dans l'app est reporté à la main dans la
+  vitrine : l'ADR 0027 le rappelle.
 - **Le mouvement en CSS** (View Transitions entre documents, animations liées au défilement) là où le navigateur le
   connaît ; ailleurs, la page est fixe et complète. Rien ne bouge avec `prefers-reduced-motion`, et chaque boucle a
   un bouton Pause.
@@ -32,8 +37,13 @@ publique en dehors de la connexion, et le dépôt doit passer en privé (concept
 
 - **Des pages publiques dans l'app Rails** : la vitrine tomberait avec le serveur de la maison, et chaque changement
   de texte passerait par un déploiement de l'app. Le site n'a besoin d'aucune donnée de l'app.
-- **Un générateur de site en Ruby** (Bridgetown, Jekyll) : moins de composants et d'intégrations prêtes (plan du
-  site, images), pour un site où le Ruby n'apporte rien.
+- **Un générateur de site en Ruby** (Bridgetown, Jekyll) : la langue du propriétaire, mais moins d'intégrations
+  prêtes (plan du site, images de partage) ; Bridgetown passe aussi par Node pour le CSS et le JavaScript.
+- **Eleventy, Hugo** : plus de pièces à assembler soi-même, ou des gabarits en Go pénibles à écrire.
+- **Le site dans `site/` de ce dépôt** : une vérification automatique des encres, mais un job de plus sur des minutes
+  de CI comptées une fois le dépôt privé, et chaque phrase changée relancerait la CI de l'app.
+- **Vercel** : son offre gratuite exclut l'usage commercial, il faudrait l'offre payante. **GitHub Pages** : rien ne
+  tourne côté serveur pour la liste d'attente.
 - **Un constructeur de sites hébergé** : pas de dessins ni de mouvement propres aux affiches, et le texte quitte le
   dépôt, où il est relu contre le code.
 - **Des démos en GIF ou en vidéo** : flou ou lourd, texte illisible par les moteurs. Les parcours sont en HTML et CSS
@@ -41,7 +51,9 @@ publique en dehors de la connexion, et le dépôt doit passer en privé (concept
 
 ## Conséquences
 
-- Un second livrable dans le dépôt, avec son job de CI et Node pour le construire.
+- Un second dépôt, avec sa CI et Node pour le construire ; le nom du dépôt suivra le nom de l'app.
+- Astro appartient à Cloudflare depuis janvier 2026 (licence MIT conservée) : un choix cohérent avec l'hébergement,
+  qui reste remplaçable.
 - Chaque phrase du site doit être vraie dans l'app le jour de la mise en ligne : une relecture contre le code avant
   chaque publication, et « Bientôt » pour ce qui n'existe pas encore.
 - L'app change d'hôte à la mise en ligne : un nouvel APK (l'adresse y est figée), les liens des e-mails et le

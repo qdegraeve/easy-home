@@ -37,3 +37,4 @@ Conception : `docs/conception/affiches-composants.md`.
 - Onze PR dans `refonte/affiches`. L'ADR 0022 reste vraie jusqu'à la fusion dans `main`.
 - Ajouter un dessin : son fichier dans `app/assets/images/drawings` et ses mots dans le dictionnaire.
 - Ajouter une brique demande sa preview : une spec échoue sinon.
+- La vitrine (ADR 0034) copie les encres, la police et les dessins : un changement ici s'y reporte à la main.

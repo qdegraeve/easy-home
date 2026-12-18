@@ -124,19 +124,20 @@ couvre que le relais SMTP), qui partage les 300 e-mails par jour de l'offre grat
 
 ## 7. Technique
 
-- **Astro**, dans `site/` de ce dépôt : HTML statique, articles en Markdown. Le seul JavaScript : jouer les
+- **Astro**, dans son propre dépôt public : HTML statique, articles en Markdown. Le seul JavaScript : jouer les
   parcours quand ils sont visibles, leur bouton Pause, les dessins qui suivent la souris, et marquer l'arrivée
   par une transition pour ne pas réimprimer le mur (`pagereveal`), quelques lignes.
   Version la plus récente datant d'au moins deux semaines au moment de l'installer.
 - **Charte des affiches** (ADR 0027) : les encres et la police viennent des mêmes valeurs que
   `app/assets/stylesheets/application.tailwind.css`, les dessins sont copiés depuis `app/assets/images/drawings`.
-  Un test Vitest du site vérifie que les valeurs des encres n'ont pas divergé.
+  Copiés une fois : un changement dans l'app est reporté à la main (ADR 0027).
 - **Cloudflare Workers** (assets statiques), gratuit : la vitrine sur le domaine nu, l'app sur un sous-domaine. Elle
   reste en ligne quand le serveur de la maison est éteint.
 - **Le mouvement en CSS** : `@view-transition` entre les pages (`view-transition-class` pour les affiches qui
   tombent), animations par images clés, animations liées au défilement (`animation-timeline`, la boîte et le mur
   qui se décolle) là où le navigateur le connaît (Chrome, Edge, Safari 26) ; ailleurs, la page est simplement fixe.
-- **CI** : un job construit le site et vérifie les liens ; déploiement par `wrangler deploy` depuis `main`.
+- **CI** : la CI GitHub du dépôt construit le site et vérifie les liens sur chaque PR ; Cloudflare construit et
+  met en ligne à chaque push sur `main`, avec un aperçu par branche.
 - **Pas de mesure d'audience** au début, ou une mesure sans cookie (Cloudflare Web Analytics), pour se passer de
   bandeau de consentement.
 
@@ -168,7 +169,7 @@ l'inscription, pas avant de publier la liste d'attente :
 | PR | Contenu |
 |---|---|
 | 0 | Cette conception, ADR 0034, roadmap, maquettes |
-| 1 | `site/` : Astro, l'accueil en mur, la charte, le mouvement, la CI |
+| 1 | Le dépôt de la vitrine : Astro, l'accueil en mur, la charte, le mouvement, la CI |
 | 2 | Le gabarit des sous-pages et la Cuisine, la transition depuis le mur |
 | 3 | La liste d'attente (Worker ou formulaire Brevo, selon le § 6), consentement, mentions légales |
 | 4 | Les autres sous-pages, une ou deux par PR, chaque phrase relue contre le code |

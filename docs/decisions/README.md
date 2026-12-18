@@ -36,7 +36,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0031](0031-cuisine.md) | Cuisine : les recettes du foyer, sans IA, ingrédients en texte lu à l'affichage | Acceptée |
 | [0032](0032-glisser-deposer-sortablejs.md) | Glisser-déposer avec SortableJS (plantes entre emplacements) | Acceptée |
 | [0033](0033-plusieurs-foyers.md) | Plusieurs foyers : sections d'un lieu et de recherche, foyer actif changé en un geste ou par le contexte | Acceptée |
-| [0034](0034-vitrine-statique.md) | Vitrine : un site statique séparé de l'app, en Astro, hébergé par Cloudflare | Proposée |
+| [0034](0034-vitrine-statique.md) | Vitrine : un site statique en Astro, dans son propre dépôt public, hébergé par Cloudflare | Proposée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 
