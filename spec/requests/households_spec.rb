@@ -196,6 +196,18 @@ RSpec.describe "Households", type: :request do
       expect(line.ancestors("form").first["action"]).to eq(households_switcher_path)
     end
 
+    it "brings the switch back to the root of the section, or to the wall above its posters" do
+      create(:household_member, user:, household: create(:household, name: "Case"))
+      create(:household_member, user:, household: create(:household, name: "Zébu"))
+      sign_in(user)
+
+      get plants_path
+      expect(response.parsed_body.at_css("header input[name=return_to]")["value"]).to eq(plants_path)
+
+      get root_path
+      expect(response.parsed_body.at_css("input[name=return_to]")["value"]).to eq(root_path)
+    end
+
     it "is not shown in the sections of research" do
       create(:household_member, user:, household: create(:household, name: "Case"))
       create(:household_member, user:, household: create(:household, name: "Zébu"))

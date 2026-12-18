@@ -5,7 +5,7 @@
 <h1 class="sr-only"><%= page_title t(".title") %></h1>
 
 <%# The household, for who has several, above the posters (ADR 0033). %>
-<% household_line = household_line(Section.find(:today)) %>
+<% household_line = household_line(Section.find(:today), return_to: root_path) %>
 <% if household_line %>
   <div class="flex h-11 items-center bg-dark px-4 text-paper md:px-8"><%= household_line %></div>
 <% end %>

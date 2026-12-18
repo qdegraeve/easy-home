@@ -48,9 +48,9 @@ module SectionsHelper
     end
   end
 
-  # Where a switch of household lands: the root of the section of the page it was asked from (return_to), if that
-  # section is visible for the household now active, else Aujourd'hui. The wall stays the wall, and so does no
-  # (or an unsafe) return_to: where a switch from Réglages has always led.
+  # Where a switch of household lands: the root of the section it was asked from (return_to, given by the household
+  # line), if that section is visible for the household now active, else Aujourd'hui. The wall stays the wall, and so
+  # does no (or an unsafe) return_to, as from Réglages → Mes foyers. Another page (Réglages) lands on Aujourd'hui.
   def section_landing_path(return_to)
     path = safe_return_path(return_to)
     return root_path unless path
@@ -66,12 +66,13 @@ module SectionsHelper
   end
 
   # The line "LA CASE ▾" above the title of a banner, or the wall: for the sections of a place (not those of research,
-  # nor Réglages), once the account has several households. Nothing for one household.
-  def household_line(section)
+  # nor Réglages), once the account has several households. Nothing for one household. The switch comes back to the
+  # root of the section (return_to), not to the page: a task of a plant is not in the other household.
+  def household_line(section, return_to: section_path(section))
     return if section.across_households || section.key == :settings
     return unless current_household && several_households?
 
-    render(HouseholdLineComponent.new(name: current_household.name, return_to: request.path))
+    render(HouseholdLineComponent.new(name: current_household.name, return_to:))
   end
 
   def several_households?
