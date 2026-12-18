@@ -48,6 +48,38 @@ module SectionsHelper
     end
   end
 
+  # Where a switch of household lands: the root of the section of the page it was asked from (return_to), if that
+  # section is visible for the household now active, else Aujourd'hui. The wall stays the wall, and so does no
+  # (or an unsafe) return_to: where a switch from Réglages has always led.
+  def section_landing_path(return_to)
+    path = safe_return_path(return_to)
+    return root_path unless path
+
+    controller = Rails.application.routes.recognize_path(path.split(/[?#]/).first)[:controller]
+    return root_path if controller == "wall"
+
+    key, = CONTROLLERS.find { |_, controllers| controllers.include?(controller) }
+    section = visible_sections.find { |visible| visible.key == key }
+    section ? section_path(section) : today_path
+  rescue ActionController::RoutingError
+    today_path
+  end
+
+  # The line "LA CASE ▾" above the title of a banner, or the wall: for the sections of a place (not those of research,
+  # nor Réglages), once the account has several households. Nothing for one household.
+  def household_line(section)
+    return if section.across_households || section.key == :settings
+    return unless current_household && several_households?
+
+    render(HouseholdLineComponent.new(name: current_household.name, return_to: request.path))
+  end
+
+  def several_households?
+    return @several_households if defined?(@several_households)
+
+    @several_households = policy_scope(Household).many?
+  end
+
   # A section always for who manages the household or lives in it; for a guest, when something in it is opened to them.
   def any_opened?(model, household)
     policy(household).manage? || policy_scope(model).exists?(household:)
@@ -78,6 +110,8 @@ module SectionsHelper
           back_url: back&.last
         )
       ) do |banner|
+        line = household_line(current_section)
+        banner.with_household_line { line } if line
         actions.compact_blank.each { |action| banner.with_action { action } }
       end
     end

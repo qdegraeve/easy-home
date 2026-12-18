@@ -1,0 +1,39 @@
+<%# "Changer de foyer": a dialog over the page, or a page of its own. Choosing a household comes back to the same
+    section of it (Households::SelectionsController). %>
+<% page_banner(t(".title"), back: [ t(".back"), settings_path ]) unless turbo_frame_request? %>
+<%= modal_frame do %>
+  <div class="max-w-2xl space-y-4">
+    <%= render "shared/modal_head", title: t(".title") if turbo_frame_request? %>
+    <%= render Ui::GroupComponent.new do |group| %>
+      <% @households.each do |household| %>
+        <% current = household == @current_household %>
+        <% group.with_row do %>
+          <%= button_to(
+            household_selection_path(household),
+            params: { return_to: @return_to },
+            class: "flex min-h-16 w-full items-center gap-3 py-2 text-left",
+            aria: { current: ("true" if current) },
+            form: { class: "contents" }
+          ) do %>
+            <span class="grid w-7 shrink-0 place-items-center">
+              <%= render IconComponent.new(:check, size: 24) if current %>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-lg leading-tight font-extrabold wrap-anywhere"><%= household.name %></span>
+              <span class="mt-0.5 block text-[15px] leading-snug">
+                <%= member_period_label(@memberships.fetch(household.id)) %>
+                <% if current %><span class="sr-only">, <%= t(".current") %></span><% end %>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= link_to(
+      households_path,
+      class: "flex min-h-12 items-center justify-between text-lg font-extrabold underline underline-offset-3"
+    ) do %>
+      <%= t(".manage") %><%= render IconComponent.new(:chevron_right, size: 20) %>
+    <% end %>
+  </div>
+<% end %>

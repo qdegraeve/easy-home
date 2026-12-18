@@ -4,16 +4,23 @@
 <% end %>
 <h1 class="sr-only"><%= page_title t(".title") %></h1>
 
-<%# 4 columns on a phone, 8 on a computer; the posters fill the screen, then scroll (Wall::Layout). %>
+<%# The household, for who has several, above the posters (ADR 0033). %>
+<% household_line = household_line(Section.find(:today)) %>
+<% if household_line %>
+  <div class="flex h-11 items-center bg-dark px-4 text-paper md:px-8"><%= household_line %></div>
+<% end %>
+<%# 4 columns on a phone, 8 on a computer; the posters fill the screen under the household bar, then scroll
+    (Wall::Layout). %>
 <% sections = visible_sections %>
 <% sizes = sections.to_h { |section| [ section.key, section.size ] } %>
 <% small = Wall::Layout.new(sizes:, columns: 4) %>
 <% large = Wall::Layout.new(sizes: Section.large_wall_sizes(sizes), columns: 8) %>
+<% screen = household_line ? "calc(100dvh - 2.75rem)" : "100dvh" %>
 <div
   id="wall"
-  style="--rows: <%= small.rows %>; --rows-md: <%= large.rows %>"
-  class="grid min-h-dvh grid-cols-4 auto-rows-[max(6.125rem,calc(100dvh/var(--rows)))] md:grid-cols-8
-         md:auto-rows-[max(9.75rem,calc(100dvh/var(--rows-md)))]"
+  style="--rows: <%= small.rows %>; --rows-md: <%= large.rows %>; --screen: <%= screen %>"
+  class="grid min-h-(--screen) grid-cols-4 auto-rows-[max(6.125rem,calc(var(--screen)/var(--rows)))] md:grid-cols-8
+         md:auto-rows-[max(9.75rem,calc(var(--screen)/var(--rows-md)))]"
 >
   <% sections.each do |section| %>
     <% poster = {

@@ -14,11 +14,14 @@
       <%= render Ui::WallMarkComponent.new(class: "size-8") %>
     <% end %>
   <% end %>
-  <%# A long title (a day) is smaller on a phone rather than cut. %>
-  <h1
-    class="<%= class_names("mr-auto min-w-0 truncate leading-tight font-extrabold tracking-tighter md:text-5xl",
-                           title.length > 16 ? "text-2xl" : "text-3xl") %>"
-  ><%= title %></h1>
+  <div class="mr-auto min-w-0">
+    <%= household_line %>
+    <%# A long title (a day) is smaller on a phone rather than cut. %>
+    <h1
+      class="<%= class_names("truncate leading-tight font-extrabold tracking-tighter md:text-5xl",
+                             title.length > 16 ? "text-2xl" : "text-3xl") %>"
+    ><%= title %></h1>
+  </div>
   <% if actions? %>
     <div class="flex shrink-0 items-center gap-2"><%= safe_join(actions) %></div>
   <% end %>

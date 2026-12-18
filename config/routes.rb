@@ -40,6 +40,10 @@ Rails.application.routes.draw do
   end
   resources :passwords, param: :token
 
+  # "Changer de foyer", the dialog opened by the household line of the sections (ADR 0033).
+  namespace :households do
+    resource :switcher, only: :show
+  end
   resources :households, only: [ :index, :new, :create, :edit, :update ] do
     resource :selection, only: :create, module: :households
     resources :locations, only: :create

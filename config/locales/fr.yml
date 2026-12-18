@@ -1701,6 +1701,17 @@ fr:
           other: "%{count} annulés, prochaines échéances recalculées."
         nothing_cancelled: "Rien à annuler."
   households:
+    line:
+      label: "Changer de foyer, foyer actuel : %{name}"
+    switchers:
+      show:
+        title: "Changer de foyer"
+        back: "← Réglages"
+        current: "foyer actuel"
+        manage: "Gérer mes foyers"
+        until: "%{role} · jusqu'au %{date}"
+        upcoming: "%{role} · à partir du %{date}"
+        over: "%{role} · terminé"
     create:
       success: "Foyer « %{name} » créé."
     edit:

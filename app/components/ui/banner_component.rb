@@ -8,6 +8,8 @@ module Ui
   #   end
   class BannerComponent < ApplicationComponent
     renders_many :actions
+    # The line above the title (the household, when the account has several).
+    renders_one :household_line
 
     def initialize(title:, ink:, home_url: nil, home_label: nil, back_url: nil, back_label: nil)
       @title = title

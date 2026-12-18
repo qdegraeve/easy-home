@@ -32,8 +32,13 @@ module Authentication
 
     def request_authentication
       # Not the page of a link only hovered (Turbo prefetches it): nobody asked for it.
-      session[:return_to_after_authenticating] = request.url unless request.headers["X-Sec-Purpose"] == "prefetch"
+      session[:return_to_after_authenticating] = request.url unless prefetch_request?
       redirect_to new_session_path
+    end
+
+    # A link only hovered, which Turbo loads ahead of a visit: it must change nothing.
+    def prefetch_request?
+      request.headers["X-Sec-Purpose"] == "prefetch"
     end
 
     def after_authentication_url
