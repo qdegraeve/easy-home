@@ -50,6 +50,13 @@ class GuestVisibilityQuery
     guests.where(guest_shopping_access: true).select(:household_id)
   end
 
+  # The households whose kitchen is opened to the guest: their recipes, opinions, "faite" and notes.
+  def kitchen_household_ids
+    return Household.none.select(:id) unless user
+
+    guests.where(guest_kitchen_access: true).select(:household_id)
+  end
+
   private
 
   attr_reader :user, :on

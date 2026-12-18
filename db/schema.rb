@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -131,6 +131,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.date "access_ends_on"
     t.boolean "guest_read_only", default: false, null: false
     t.boolean "guest_shopping_access", default: false, null: false
+    t.boolean "guest_kitchen_access", default: false, null: false
     t.index ["household_id"], name: "index_household_members_on_household_id"
     t.index ["user_id", "household_id"], name: "index_household_members_on_user_id_and_household_id", unique: true
   end

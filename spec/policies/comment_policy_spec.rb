@@ -144,6 +144,41 @@ RSpec.describe CommentPolicy do
       it { is_expected.to forbid_actions(%i[show create update destroy]) }
     end
 
+    context "for a guest given the kitchen" do
+      let(:user) { member(:guest, guest_kitchen_access: true).user }
+
+      it { is_expected.to permit_actions(%i[show create]) }
+      it { is_expected.to forbid_actions(%i[update destroy]) }
+
+      it "edits and deletes their own notes" do
+        own = create(:comment, subject: recipe, author: user)
+
+        expect(described_class.new(user, own)).to permit_actions(%i[show update destroy])
+      end
+
+      it "sees the notes of the recipes of the household in the scope, not those of other kitchens" do
+        elsewhere = create(:comment, subject: create(:recipe), author: create(:user))
+
+        resolved = described_class::Scope.new(user, Comment).resolve
+        expect(resolved).to include(note)
+        expect(resolved).not_to include(elsewhere)
+      end
+    end
+
+    context "for a read-only guest given the kitchen" do
+      let(:user) { member(:guest, guest_kitchen_access: true, guest_read_only: true).user }
+
+      it { is_expected.to permit_action(:show) }
+      it { is_expected.to forbid_actions(%i[create update destroy]) }
+
+      it "keeps their own notes, read only" do
+        own = create(:comment, subject: recipe, author: user)
+
+        expect(described_class.new(user, own)).to permit_action(:show)
+        expect(described_class.new(user, own)).to forbid_actions(%i[update destroy])
+      end
+    end
+
     context "for a user of another household" do
       let(:user) { create(:user, :with_household) }
 

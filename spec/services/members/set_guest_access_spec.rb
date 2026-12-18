@@ -44,11 +44,25 @@ RSpec.describe Members::SetGuestAccess do
     expect(guest.reload).to have_attributes(guest_shopping_access: false, guest_full_access: true)
   end
 
+  it "gives the kitchen apart from everything else, and takes it back" do
+    described_class.new.call(member: guest, params: { kitchen_access: "1" })
+    expect(guest.reload).to have_attributes(guest_kitchen_access: true, guest_full_access: false)
+
+    described_class.new.call(member: guest, params: { full_access: "1" })
+    expect(guest.reload).to have_attributes(guest_kitchen_access: false, guest_full_access: true)
+  end
+
   it "loses the accesses when the guest becomes a member" do
     create(:household_member, household:, role: :manager)
     described_class.new.call(
       member: guest,
-      params: { full_access: "1", shopping_access: "1", read_only: "1", subjects: [ "Plant:#{ficus.id}" ] }
+      params: {
+        full_access: "1",
+        shopping_access: "1",
+        kitchen_access: "1",
+        read_only: "1",
+        subjects: [ "Plant:#{ficus.id}" ]
+      }
     )
     expect(guest.reload).to have_attributes(guest_full_access: true, guest_read_only: true)
 
@@ -58,7 +72,8 @@ RSpec.describe Members::SetGuestAccess do
       role: "member",
       guest_full_access: false,
       guest_read_only: false,
-      guest_shopping_access: false
+      guest_shopping_access: false,
+      guest_kitchen_access: false
     )
     expect(guest.guest_accesses).to be_empty
   end

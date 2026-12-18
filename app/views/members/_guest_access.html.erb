@@ -22,6 +22,17 @@
       <%= check_box_tag "guest_access[shopping_access]", "1", member.guest_shopping_access,
             aria: { describedby: "guest_access_shopping_help" } %>
     <% end %>
+
+    <%# The kitchen, apart from "Tout ouvrir" too (docs/conception/plusieurs-foyers.md, § 6). %>
+    <%= hidden_field_tag "guest_access[kitchen_access]", "0", id: nil %>
+    <%= render Ui::OptionComponent.new(
+          title: t("members.guest_access.kitchen_access"),
+          help: t("members.guest_access.kitchen_access_help"),
+          help_id: "guest_access_kitchen_help"
+        ) do %>
+      <%= check_box_tag "guest_access[kitchen_access]", "1", member.guest_kitchen_access,
+            aria: { describedby: "guest_access_kitchen_help" } %>
+    <% end %>
   </div>
 
   <%= hidden_field_tag "guest_access[subjects][]", "", id: nil %>

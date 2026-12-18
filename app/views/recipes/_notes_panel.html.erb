@@ -54,26 +54,30 @@
         </li>
       <% end %>
     </ul>
-    <p class="font-extrabold"><%= t("recipes.notes.your_opinion") %></p>
-    <div class="flex flex-wrap gap-2">
-      <% [ 2, 1, 0 ].each do |value| %>
-        <%= button_to recipe_opinion_text(value), recipe_rating_path(recipe), method: :put,
-              params: { value:, return_to: },
-              form: { data: stay },
-              aria: { pressed: (my_value == value).to_s },
-              class: class_names(
-                "inline-flex min-h-11 items-center justify-center rounded-full px-4 font-extrabold",
-                "bg-ink text-paper": my_value == value,
-                "bg-subtle": my_value != value
-              ) %>
-      <% end %>
-    </div>
+    <% if policy(recipe).rate? %>
+      <p class="font-extrabold"><%= t("recipes.notes.your_opinion") %></p>
+      <div class="flex flex-wrap gap-2">
+        <% [ 2, 1, 0 ].each do |value| %>
+          <%= button_to recipe_opinion_text(value), recipe_rating_path(recipe), method: :put,
+                params: { value:, return_to: },
+                form: { data: stay },
+                aria: { pressed: (my_value == value).to_s },
+                class: class_names(
+                  "inline-flex min-h-11 items-center justify-center rounded-full px-4 font-extrabold",
+                  "bg-ink text-paper": my_value == value,
+                  "bg-subtle": my_value != value
+                ) %>
+        <% end %>
+      </div>
+    <% end %>
   </section>
 
   <section class="space-y-3">
     <h3 class="text-lg font-extrabold"><%= t("recipes.notes.already_cooked") %></h3>
     <p><%= recipe_cooked_history(cookings_count, last_cooked_on) %></p>
-    <%= button_to t("recipes.notes.cooked_today"), recipe_cooking_path(recipe), params: { return_to: },
-          form: { data: stay }, class: button_class(:secondary) %>
+    <% if policy(recipe).cook? %>
+      <%= button_to t("recipes.notes.cooked_today"), recipe_cooking_path(recipe), params: { return_to: },
+            form: { data: stay }, class: button_class(:secondary) %>
+    <% end %>
   </section>
 </div>
