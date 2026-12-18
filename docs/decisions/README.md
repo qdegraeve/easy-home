@@ -35,6 +35,7 @@ Une décision structurante = un fichier court : contexte, décision, alternative
 | [0030](0030-recherche-google-places.md) | Retrouver l'adresse : Google Places (New), appelé par le serveur, sous garde-fous | Acceptée |
 | [0031](0031-cuisine.md) | Cuisine : les recettes du foyer, sans IA, ingrédients en texte lu à l'affichage | Acceptée |
 | [0032](0032-glisser-deposer-sortablejs.md) | Glisser-déposer avec SortableJS (plantes entre emplacements) | Acceptée |
+| [0033](0033-plusieurs-foyers.md) | Plusieurs foyers : sections d'un lieu et de recherche, foyer actif changé en un geste ou par le contexte | Acceptée |
 
 Le numéro 0007 est réservé au flux de livraison (branche `chore/flux-de-livraison`, gelée).
 

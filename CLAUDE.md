@@ -94,8 +94,9 @@ Détails et exemples dans `docs/architecture.md`. Principe directeur : **une str
 Les **plantes** sont faites (inventaire, arrosage, pluie, photos, analyse par IA, ADR 0008), avec l'app Android et la
 refonte UX, puis les **autres domaines** (tâches de la maison et poubelles, rappels, équipements, ADR 0016, 0017), les
 notifications Android, la mise en production, les **membres et invités** (ADR 0019) et le **partage** (ADR 0024).
-En cours : les **adresses** utiles (médecin, artisans, restos), suivant `docs/conception/adresses.md` (ADR 0029),
-puis la **cuisine** (recettes du foyer, sans IA), suivant `docs/conception/cuisine.md` (ADR 0031).
+Puis les **adresses** utiles (ADR 0029) et la **cuisine** (recettes du foyer, sans IA, ADR 0031). En cours :
+**plusieurs foyers** (changer en un geste, cuisine et adresses de la communauté), suivant
+`docs/conception/plusieurs-foyers.md` (ADR 0033).
 Voir `docs/roadmap.md`. **Vérifier le `Gemfile` avant de supposer qu'une gem citée ici est installée.**
 
 ## Façon de travailler

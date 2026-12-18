@@ -41,7 +41,9 @@ première version. Conception : `docs/conception/cuisine.md` ; maquettes : `docs
 - **Mode cuisine** dans la page : Screen Wake Lock (composant natif si le WebView ne la fournit pas) et minuteurs en
   JavaScript, qui ne sonnent que page visible.
 - Mêmes droits que les Adresses, sauf la suppression d'une recette, qui emporte les notes et les avis des autres :
-  réservée à celui qui l'a ajoutée et aux gestionnaires. La section reste fermée aux invités.
+  réservée à celui qui l'a ajoutée et aux gestionnaires. La section reste fermée aux invités. Depuis l'ADR 0033, la
+  liste montre les recettes de toute la communauté du compte, et un gestionnaire peut ouvrir la cuisine d'un foyer à
+  un invité (voir, donner son avis, noter « faite », écrire des notes ; jamais ajouter ni modifier une recette).
 - **Le lien de la source** dans sa propre colonne, limité à `http` et `https` par le modèle.
 
 ## Alternatives écartées
