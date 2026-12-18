@@ -18,7 +18,7 @@ RSpec.describe "Agenda on a computer", type: :system do
     { "Changer les draps" => "2026-11-20", "Purger les radiateurs" => "2026-11-16" }.each do |title, due_on|
       task = create(:task, household:, title:, template_key: nil, recurrence_type: "once",
                            recurrence_config: { "due_on" => due_on })
-      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone)
+      task.occurrences.create!(due_on: Date.parse(due_on))
     end
 
     visit root_path
@@ -61,7 +61,7 @@ RSpec.describe "Agenda on a computer", type: :system do
     user = create(:user, :with_household, email: "quentin@example.com", password: "passwordpassword")
     task = create(:task, household: user.households.sole, title: "Purger les radiateurs", template_key: nil,
                          recurrence_type: "once", recurrence_config: { "due_on" => "2026-11-17" })
-    task.occurrences.create!(due_at: Date.new(2026, 11, 17).in_time_zone)
+    task.occurrences.create!(due_on: Date.new(2026, 11, 17))
 
     visit root_path
     fill_in "Ton adresse e-mail", with: "quentin@example.com"

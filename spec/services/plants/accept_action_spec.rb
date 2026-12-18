@@ -15,7 +15,7 @@ RSpec.describe Plants::AcceptAction do
 
     task = result.value!
     expect(task).to have_attributes(title: "Pailler le pied", recurrence_type: "once", subject: plant)
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-19 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-19"))
     expect(analysis.reload).to be_action_accepted(0)
   end
 
@@ -44,7 +44,7 @@ RSpec.describe Plants::AcceptAction do
 
     task = described_class.new.call(analysis:, index: 0).value!
 
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-25 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-25"))
   end
 
   it "adds each action once only" do

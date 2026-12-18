@@ -13,7 +13,7 @@ class AgendaMonthsController < ApplicationController
     @days = CalendarQuery.new(tasks: policy_scope(Task), occurrences: policy_scope(TaskOccurrence))
       .call(household_ids: @household.id, from: @weeks.first.first, to: @weeks.last.last, today:)
     @late_count = DueOccurrencesQuery.new(policy_scope(TaskOccurrence)).call(household_ids: @household.id)
-      .where(due_at: ...today.beginning_of_day).count
+      .where(due_on: ...today).count
   end
 
   private

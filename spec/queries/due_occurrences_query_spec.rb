@@ -19,7 +19,7 @@ RSpec.describe DueOccurrencesQuery do
       recurrence_config: { "due_on" => on.iso8601 },
       active:
     )
-    task.occurrences.create!(due_at: on.in_time_zone)
+    task.occurrences.create!(due_on: on)
   end
 
   it "keeps the open occurrences due today or late, of the active tasks of the households" do

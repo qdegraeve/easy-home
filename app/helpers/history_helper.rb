@@ -38,7 +38,7 @@ module HistoryHelper
 
   # Days between the day due and the day done (in the household's zone): 0 on time or early.
   def days_late(occurrence)
-    [ (occurrence.completed_at.to_date - occurrence.due_at.to_date).to_i, 0 ].max
+    [ (occurrence.completed_at.to_date - occurrence.due_on).to_i, 0 ].max
   end
 
   # What a row is searched by, accents and case aside (history_search_controller.js does the same to the query): the

@@ -1,5 +1,5 @@
 <%# locals: (section:, poster:) %>
-<% late = @due.find { |occurrence| occurrence.task.subject.is_a?(Equipment) && occurrence.due_at.to_date < @today } %>
+<% late = @due.find { |occurrence| occurrence.task.subject.is_a?(Equipment) && occurrence.due_on < @today } %>
 <%= render Ui::PosterComponent.new(
       ink: section.ink,
       drawing: section.drawing,

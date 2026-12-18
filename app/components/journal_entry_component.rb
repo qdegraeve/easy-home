@@ -49,7 +49,7 @@ class JournalEntryComponent < ApplicationComponent
   def meta
     parts = [ (task.subject.name if task.subject && !task.watering?) ]
     if entry.missed?
-      parts << t(task.watering? ? ".watering_missed" : ".missed", date: l(entry.due_at.to_date, format: :day))
+      parts << t(task.watering? ? ".watering_missed" : ".missed", date: l(entry.due_on, format: :day))
     elsif entry.postponed?
       parts += [ t(task.watering? ? ".watering_postponed" : ".postponed"), author ]
     else

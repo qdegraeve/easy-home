@@ -7,8 +7,8 @@ class DueLabelComponent < ApplicationComponent
   LONG_DAYS = 60
 
   # plain: without any tone, on a poster, which has its own.
-  def initialize(due_at:, critical: false, plain: false)
-    @days = (due_at.to_date - Time.zone.today).to_i
+  def initialize(due_on:, critical: false, plain: false)
+    @days = (due_on - Time.zone.today).to_i
     @critical = critical
     @plain = plain
   end

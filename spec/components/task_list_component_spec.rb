@@ -36,7 +36,7 @@ RSpec.describe TaskListComponent, type: :component do
       recurrence_type: :once,
       recurrence_config: { "due_on" => "2026-11-16" }
     )
-    occurrences << pruning.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+    occurrences << pruning.occurrences.create!(due_on: Date.new(2026, 11, 16))
 
     render_inline(described_class.new(occurrences:, title: "Aujourd'hui", id: "today"))
 
@@ -51,7 +51,7 @@ RSpec.describe TaskListComponent, type: :component do
   it "shows a task of the house with no detail, its sheet a tap away, and the book when it says how to do it" do
     bins = create(:task, household:, subject: nil, title: "Poubelle jaune", template_key: nil, recurrence_type: :once,
                          recurrence_config: { "due_on" => "2026-11-16" }, instructions: "Bac devant le portail.")
-    occurrence = bins.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+    occurrence = bins.occurrences.create!(due_on: Date.new(2026, 11, 16))
 
     render_inline(described_class.new(occurrences: [ occurrence ], title: "Aujourd'hui", id: "today"))
 
@@ -77,7 +77,7 @@ RSpec.describe TaskListComponent, type: :component do
     plant = occurrences.first.task.subject
     treatment = create(:task, household:, subject: plant, title: "Traitement", template_key: nil, importance: :critical,
                               recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-16" })
-    occurrences << treatment.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+    occurrences << treatment.occurrences.create!(due_on: Date.new(2026, 11, 16))
 
     render_inline(described_class.new(occurrences:, title: "À faire", id: "due"))
 
@@ -92,8 +92,8 @@ RSpec.describe TaskListComponent, type: :component do
                                reminder_minute: 19 * 60)
     late_task = create(:task, household:, subject: nil, title: "Aérer", template_key: nil, reminder_minute: 19 * 60)
     occurrences = [
-      today_task.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone),
-      late_task.occurrences.create!(due_at: Date.new(2026, 11, 14).in_time_zone)
+      today_task.occurrences.create!(due_on: Date.new(2026, 11, 16)),
+      late_task.occurrences.create!(due_on: Date.new(2026, 11, 14))
     ]
 
     render_inline(described_class.new(occurrences:, title: "Aujourd'hui", id: "today"))
@@ -105,7 +105,7 @@ RSpec.describe TaskListComponent, type: :component do
   it "marks a task of an equipment on the ink of the equipment" do
     pool = create(:equipment, household:, kind: "pool", name: "Piscine")
     task = create(:task, household:, subject: pool, title: "Mesurer le pH", template_key: nil)
-    occurrence = task.occurrences.create!(due_at: Date.new(2026, 11, 16).in_time_zone)
+    occurrence = task.occurrences.create!(due_on: Date.new(2026, 11, 16))
 
     render_inline(described_class.new(occurrences: [ occurrence ], title: "Aujourd'hui", id: "today"))
 

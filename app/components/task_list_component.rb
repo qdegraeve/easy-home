@@ -49,7 +49,7 @@ class TaskListComponent < ApplicationComponent
     return t(".watering") if task.watering?
     return task.subject.name if task.subject
 
-    ReminderTime.label(task.reminder_minute) if task.reminder_minute && occurrence.due_at.to_date == Time.zone.today
+    ReminderTime.label(task.reminder_minute) if task.reminder_minute && occurrence.due_on == Time.zone.today
   end
 
   # The page of the list ("Tout arroser" and the detail of the waterings come back to it): in the dialog over the

@@ -11,7 +11,7 @@ class EquipmentController < ApplicationController
     @equipment = policy_scope(Equipment).where(household: @household).includes(photos: { image_attachment: :blob })
       .order(:name).to_a
     # The next due date of each, in one query.
-    @next_due = Task.to_do.where(subject: @equipment).group(:subject_id).minimum("task_occurrences.due_at")
+    @next_due = Task.to_do.where(subject: @equipment).group(:subject_id).minimum("task_occurrences.due_on")
   end
 
   def show
@@ -20,8 +20,8 @@ class EquipmentController < ApplicationController
     # On a computer, the equipment of the household beside the sheet.
     @equipment_list = policy_scope(Equipment).where(household: @equipment.household)
       .includes(photos: { image_attachment: :blob }).order(:name).to_a
-    @next_due = Task.to_do.where(subject: @equipment_list).group(:subject_id).minimum("task_occurrences.due_at")
-    @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id).to_a
+    @next_due = Task.to_do.where(subject: @equipment_list).group(:subject_id).minimum("task_occurrences.due_on")
+    @tasks = @equipment.tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_on", :id).to_a
     TaskOccurrence.preload_last_closed_at(@tasks.map(&:pending_occurrence))
     @on_demand_tasks = @equipment.tasks.active.on_demand.order(:title).to_a
     @last_done_at = Task.last_done_at_by_id(@on_demand_tasks)

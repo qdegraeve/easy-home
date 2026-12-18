@@ -100,7 +100,7 @@ RSpec.describe TaskForm do
           form = TaskForm.new(title: "Tâche", **rhythm)
           task = Tasks::Add.new.call(household:, params: form.attributes).value!
 
-          expect(task.pending_occurrence.due_at.to_date).to eq(form.upcoming_dates.first), rhythm.to_s
+          expect(task.pending_occurrence.due_on).to eq(form.upcoming_dates.first), rhythm.to_s
         end
       end
     end

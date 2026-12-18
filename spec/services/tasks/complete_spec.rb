@@ -18,7 +18,7 @@ RSpec.describe Tasks::Complete do
       completed_by: user,
       completed_at: Time.zone.parse("2026-11-16 18:30")
     )
-    expect(plant.reload.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-19 00:00"))
+    expect(plant.reload.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-19"))
   end
 
   it "does not water twice on a double tap" do
@@ -75,7 +75,7 @@ RSpec.describe Tasks::Complete do
   it "says it is too late for a one-off task missed" do
     task = create(:task, household: plant.household, subject: plant, title: "Traitement", template_key: nil,
                          importance: :critical, recurrence_type: :once, recurrence_config: { "due_on" => "2026-11-14" })
-    missed = task.occurrences.create!(due_at: Time.zone.parse("2026-11-14 00:00"))
+    missed = task.occurrences.create!(due_on: Date.parse("2026-11-14"))
     Tasks::MarkMissed.new.call
 
     expect(described_class.new.call(occurrence: missed, user:).failure.first).to eq(:missed)
@@ -85,7 +85,7 @@ RSpec.describe Tasks::Complete do
     result = described_class.new.call(occurrence:, user:, done_on: Date.new(2026, 11, 12))
 
     expect(result.value!.completed_at).to eq(Time.zone.parse("2026-11-12 12:00"))
-    expect(plant.reload.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-15 00:00"))
+    expect(plant.reload.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-15"))
   end
 
   it "refuses a day more than a year ago" do

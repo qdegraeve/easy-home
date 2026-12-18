@@ -2,10 +2,11 @@
 # (docs/conception/equipements-et-taches.md).
 #
 # Common interface:
-# - #next_due_at(last_completed_at:, last_due_on: nil, not_before: nil): the due date (TimeWithZone, start of the
-#   local day) of the occurrence to open after the last closed one, or nil when there is none left.
-#   last_completed_at: the last "done" (nil if never done); last_due_on: due date of the last done or missed
-#   occurrence; not_before: earliest acceptable day (only Fixed uses it, to skip the past dates of its rule).
+# - #next_due_on(last_completed_on:, last_due_on: nil, not_before: nil): the due date (Date, a day of the household)
+#   of the occurrence to open after the last closed one, or nil when there is none left.
+#   last_completed_on: the day of the last "done" (nil if never done); last_due_on: due date of the last done or
+#   missed occurrence; not_before: earliest acceptable day (only Fixed uses it, to skip the past dates of its rule).
+#   All are days of the household's time zone: the engine knows no time zone (ADR 0033).
 # - #period_days: approximate length of a period (tolerance), nil without one.
 # - #dated?: whether the task has due dates (not "quand il le faut", Recurrence::OnDemand).
 # - #dates_between(from:, to:, first_on:): the dates in from..to of the series that starts on first_on (the open

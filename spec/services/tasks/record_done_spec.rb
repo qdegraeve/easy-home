@@ -17,7 +17,7 @@ RSpec.describe Tasks::RecordDone do
 
     done = described_class.new.call(task: salt, user:).value!
 
-    expect(done).to have_attributes(status: "done", completed_by: user, due_at: Time.zone.parse("2026-11-16 00:00"))
+    expect(done).to have_attributes(status: "done", completed_by: user, due_on: Date.parse("2026-11-16"))
     expect(salt.occurrences.pending).to be_empty
   end
 
@@ -36,7 +36,7 @@ RSpec.describe Tasks::RecordDone do
   it "records it another day of the last year it was not done, at noon, never in the future" do
     done = described_class.new.call(task: salt, user:, done_on: Date.new(2026, 11, 14)).value!
 
-    expect(done).to have_attributes(due_at: Time.zone.parse("2026-11-14 00:00"),
+    expect(done).to have_attributes(due_on: Date.parse("2026-11-14"),
                                     completed_at: Time.zone.parse("2026-11-14 12:00"))
     { Date.new(2026, 11, 14) => :already_done_that_day, Date.new(2026, 11, 17) => :future_day,
       Date.new(2025, 11, 15) => :too_old }.each do |done_on, failure|
@@ -64,7 +64,7 @@ RSpec.describe Tasks::RecordDone do
         unit: "months"
       }
     )
-    expect(salt.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 12, 1))
+    expect(salt.reload.pending_occurrence.due_on).to eq(Date.new(2026, 12, 1))
 
     Tasks::Update.new.call(task: salt, params: { title: "Remettre du sel", recurrence_type: "on_demand" })
     expect(salt.reload.occurrences.pending).to be_empty
@@ -78,7 +78,7 @@ RSpec.describe Tasks::RecordDone do
 
         Tasks::Update.new.call(task:, params: { title: rhythm, recurrence_type: rhythm, due_on: "2026-12-01", **extra })
 
-        expect(task.reload.pending_occurrence&.due_at&.to_date).to eq(Date.new(2026, 12, 1)), rhythm
+        expect(task.reload.pending_occurrence&.due_on).to eq(Date.new(2026, 12, 1)), rhythm
       end
   end
 

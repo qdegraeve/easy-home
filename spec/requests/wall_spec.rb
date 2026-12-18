@@ -16,7 +16,7 @@ RSpec.describe "Wall", type: :request do
   def add_task(title, due_on, **attributes)
     task = create(:task, household:, title:, template_key: nil, recurrence_type: "once",
                          recurrence_config: { "due_on" => due_on }, **attributes)
-    task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone)
+    task.occurrences.create!(due_on: Date.parse(due_on))
   end
 
   def wall
@@ -149,7 +149,7 @@ RSpec.describe "Wall", type: :request do
     other = create(:household)
     [ "2026-11-18", "2026-11-19" ].each do |date|
       task = create(:task, household: other, title: "Tondre", template_key: nil)
-      task.occurrences.create!(due_at: Date.parse(date).in_time_zone)
+      task.occurrences.create!(due_on: Date.parse(date))
     end
     create(:shopping_item, household: other, name: "Lait")
     sign_in

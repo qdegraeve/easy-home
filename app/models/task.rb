@@ -58,7 +58,7 @@ class Task < ApplicationRecord
     last_closed = occurrences.where(status: %i[done missed postponed]).order(completed_at: :desc, id: :desc).first
     return false unless last_closed&.postponed? && last_closed.by_rain? && pending_occurrence
 
-    pending_occurrence.due_at.to_date == [ last_closed.due_at.to_date, last_closed.completed_at.to_date ].max + 1
+    pending_occurrence.due_on == [ last_closed.due_on, last_closed.completed_at.to_date ].max + 1
   end
 
   # The photos its viewer scrolls through: those of its sheet; for a task of the house, also those of its comments,
@@ -95,30 +95,30 @@ class Task < ApplicationRecord
 
     pending = occurrences.pending.first
     return occurrence unless pending
-    return pending if occurrence.postponed? || pending.due_at == occurrence.due_at
+    return pending if occurrence.postponed? || pending.due_on == occurrence.due_on
 
     occurrence
   end
 
-  # due_at moved forward when it would start past the tolerance (see Tolerance.earliest).
-  def due_within_tolerance(due_at)
-    Tolerance.earliest(due_at, grace_days:, today: Time.zone.today)
+  # due_on moved forward when it would start past the tolerance (see Tolerance.earliest).
+  def due_within_tolerance(due_on)
+    Tolerance.earliest(due_on, grace_days:, today: Time.zone.today)
   end
 
   # The first due date of a task added or edited with "Prochaine fois le" (on): that day, never past the tolerance; for
   # fixed dates, the first date of the rule from there (a past anchor jumps to its next date, like a collection), which
   # then becomes the anchor, so that the series never starts before it (Tasks::Reschedule replays from the anchor). In
   # months and years, a first date pushed back to the end of a shorter month keeps the wanted day (a 31st stays one).
-  def first_due_at!(on)
-    return due_within_tolerance(on.in_time_zone) unless fixed?
+  def first_due_on!(on)
+    return due_within_tolerance(on) unless fixed?
 
     rule = recurrence
-    due_at = rule.next_due_at(last_completed_at: nil, not_before: Time.zone.today - grace_days.to_i)
-    config = recurrence_config.merge("anchor_on" => due_at.to_date.iso8601)
-    config["day"] = rule.day if rule.day && rule.day != due_at.day
+    due_on = rule.next_due_on(last_completed_on: nil, not_before: Time.zone.today - grace_days.to_i)
+    config = recurrence_config.merge("anchor_on" => due_on.iso8601)
+    config["day"] = rule.day if rule.day && rule.day != due_on.day
     self.recurrence_config = config
     save! if persisted? && changed?
-    due_at
+    due_on
   end
 
   def after_miss

@@ -32,9 +32,9 @@ module Tolerance
 
   # A due date given by the app (a recomputation, a restored plant, a first watering long ago) never starts past its
   # tolerance: it would be missed at once, for something nobody could do. Never before today minus the grace days.
-  def self.earliest(due_at, grace_days:, today:)
-    return due_at if due_at.nil? || grace_days.nil?
+  def self.earliest(due_on, grace_days:, today:)
+    return due_on if due_on.nil? || grace_days.nil?
 
-    [ due_at, (today - grace_days).in_time_zone ].max
+    [ due_on, today - grace_days ].max
   end
 end

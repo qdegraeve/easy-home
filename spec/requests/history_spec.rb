@@ -16,7 +16,7 @@ RSpec.describe "History", type: :request do
   end
 
   def passage(task, due_on, done_on: due_on, by: user, status: :done)
-    task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, status:, completed_by: (by if status == :done),
+    task.occurrences.create!(due_on: Date.parse(due_on), status:, completed_by: (by if status == :done),
                              completed_at: Date.parse(done_on).in_time_zone.change(hour: 18))
   end
 
@@ -79,7 +79,7 @@ RSpec.describe "History", type: :request do
     expect(lines(page)).to eq([ "Remettre du sel L Fait le 25 nov. par toi",
                                 "Mesurer le pH L Fait le 24 nov. par toi souvent en retard" ])
 
-    ph_late.update!(completed_at: ph_late.due_at.change(hour: 20))
+    ph_late.update!(completed_at: ph_late.due_on.in_time_zone.change(hour: 20))
     get history_path
 
     expect(lines(response.parsed_body).last).to eq("Mesurer le pH L Fait le 22 nov. par toi")

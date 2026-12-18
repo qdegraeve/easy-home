@@ -14,7 +14,7 @@ RSpec.describe Tasks::AddSuggestions do
     expect(filter).to have_attributes(title: "Nettoyer le filtre", recurrence_type: "sliding",
                                       suggestion_key: "dishwasher.filter")
     expect(filter.instructions).to include("quart de tour")
-    expect(filter.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 12, 23)) # one month: nothing today
+    expect(filter.pending_occurrence.due_on).to eq(Date.new(2026, 12, 23)) # one month: nothing today
     expect(salt).to have_attributes(recurrence_type: "on_demand")
     expect(salt.occurrences).to be_empty
   end
@@ -24,7 +24,7 @@ RSpec.describe Tasks::AddSuggestions do
 
     cyclone = described_class.new.call(subject: pool, keys: %w[pool.cyclone_season]).value!.sole
 
-    expect(cyclone.pending_occurrence.due_at.to_date).to eq(Date.new(2027, 11, 1))
+    expect(cyclone.pending_occurrence.due_on).to eq(Date.new(2027, 11, 1))
     expect(cyclone.recurrence).to have_attributes(anchor_on: Date.new(2027, 11, 1), unit: "years")
   end
 

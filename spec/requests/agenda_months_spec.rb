@@ -12,7 +12,7 @@ RSpec.describe "Agenda, month view", type: :request do
   def task(title, type, config, due_on: nil, **attributes)
     created = create(:task, household:, title:, template_key: nil, recurrence_type: type,
                             recurrence_config: config, **attributes)
-    created.occurrences.create!(due_at: Date.parse(due_on).in_time_zone) if due_on
+    created.occurrences.create!(due_on: Date.parse(due_on)) if due_on
     created
   end
 
@@ -66,16 +66,16 @@ RSpec.describe "Agenda, month view", type: :request do
     pool = create(:equipment, household:, name: "Piscine", kind: "pool")
     bins = task("Sortir la poubelle", "fixed", { "anchor_on" => "2026-12-15", "interval" => 1, "unit" => "weeks" },
                 due_on: "2026-12-15", importance: :critical)
-    bins.occurrences.create!(due_at: Date.new(2026, 12, 8).in_time_zone, status: :missed,
+    bins.occurrences.create!(due_on: Date.new(2026, 12, 8), status: :missed,
                              completed_at: Time.zone.parse("2026-12-09 02:00"))
     ph = task("Mesurer le pH", "sliding", { "interval" => 1, "unit" => "weeks" }, due_on: "2026-12-14", subject: pool)
-    ph.occurrences.create!(due_at: Date.new(2026, 12, 7).in_time_zone, status: :done, completed_by: user,
+    ph.occurrences.create!(due_on: Date.new(2026, 12, 7), status: :done, completed_by: user,
                            completed_at: Time.zone.parse("2026-12-07 18:10"))
     plant = create(:plant, household:)
     watering = create(:task, household:, subject: plant, title: "Arrosage")
-    watering.occurrences.create!(due_at: Date.new(2026, 12, 2).in_time_zone, status: :missed,
+    watering.occurrences.create!(due_on: Date.new(2026, 12, 2), status: :missed,
                                  completed_at: Time.zone.parse("2026-12-04 02:00"))
-    watering.occurrences.create!(due_at: Date.new(2026, 12, 5).in_time_zone, status: :done, completed_by: user,
+    watering.occurrences.create!(due_on: Date.new(2026, 12, 5), status: :done, completed_by: user,
                                  completed_at: Time.zone.parse("2026-12-03 18:00"))
     task("Purger les radiateurs", "once", { "due_on" => "2026-12-04" }, due_on: "2026-12-04")
     sign_in
@@ -99,7 +99,7 @@ RSpec.describe "Agenda, month view", type: :request do
 
   it "shows four dots on a phone and three chips on a computer, then how many more, and nothing for a postponement" do
     moved = task("Changer l'ampoule", "once", { "due_on" => "2026-12-05" }, due_on: "2026-12-11")
-    moved.occurrences.create!(due_at: Date.new(2026, 12, 5).in_time_zone, status: :postponed,
+    moved.occurrences.create!(due_on: Date.new(2026, 12, 5), status: :postponed,
                               completed_at: Time.zone.parse("2026-12-05 20:00"))
     subjects = [ nil, create(:plant, household:), create(:equipment, household:, kind: "pool"),
                  create(:equipment, household:, kind: "dishwasher") ]

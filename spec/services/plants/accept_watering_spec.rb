@@ -16,7 +16,7 @@ RSpec.describe Plants::AcceptWatering do
     expect(result).to be_success
     task = plant.watering_task.reload
     expect(task.recurrence.interval_days).to eq(4)
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-19 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-19"))
     expect(task.occurrences.pending.count).to eq(1)
     expect(analysis).to be_watering_accepted
   end

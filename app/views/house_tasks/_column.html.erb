@@ -10,7 +10,7 @@
           <span class="block truncate font-extrabold"><%= task.title %></span>
           <span class="block truncate text-sm text-muted">
             <% if task.pending_occurrence %>
-              <%= render DueLabelComponent.new(due_at: task.pending_occurrence.due_at) %>
+              <%= render DueLabelComponent.new(due_on: task.pending_occurrence.due_on) %>
             <% else %>
               <%= rhythm_label(task) %>
             <% end %>

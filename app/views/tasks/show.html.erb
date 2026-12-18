@@ -46,17 +46,17 @@
           <% if catch_up_days&.any? %>
             <div class="space-y-2" id="task-catch-up">
               <p class="font-extrabold text-alert">
-                <%= t(".missed", date: l(@catchable_miss.due_at.to_date, format: :day)) %>
+                <%= t(".missed", date: l(@catchable_miss.due_on, format: :day)) %>
               </p>
               <%= render "tasks/done_on", url: task_occurrence_completion_path(@catchable_miss),
                                           submit: t(".catch_up"), days: catch_up_days, field_id: "done_on_catch_up",
-                                          value: @catchable_miss.due_at.to_date, hidden: { from: "sheet" } %>
+                                          value: @catchable_miss.due_on, hidden: { from: "sheet" } %>
             </div>
           <% end %>
           <% if @occurrence && !done_today && can_do && @occurrence.completable? %>
             <p>
               <%= t(".next") %>
-              <%= render DueLabelComponent.new(due_at: @occurrence.due_at, critical: @task.critical?) %>
+              <%= render DueLabelComponent.new(due_on: @occurrence.due_on, critical: @task.critical?) %>
             </p>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center">
@@ -89,7 +89,7 @@
             </div>
           <% elsif @occurrence %>
             <p class="text-sm text-muted">
-              <%= t(".next") %> <%= render DueLabelComponent.new(due_at: @occurrence.due_at) %>
+              <%= t(".next") %> <%= render DueLabelComponent.new(due_on: @occurrence.due_on) %>
             </p>
           <% elsif !done_today %>
             <p class="text-muted"><%= t(".none") %></p>
@@ -174,7 +174,7 @@
                     <span class="size-6 shrink-0" aria-hidden="true"></span>
                   <% end %>
                   <span class="min-w-0 flex-1">
-                    <%= l((passage.done? ? passage.completed_at : passage.due_at).to_date, format: :day) %>
+                    <%= l(passage.done? ? passage.completed_at.to_date : passage.due_on, format: :day) %>
                     <% if passage.done? %><span class="text-sm text-muted"><%= done_by(passage) %></span><% end %>
                   </span>
                   <span class="<%= class_names("shrink-0 text-sm",

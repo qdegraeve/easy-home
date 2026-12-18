@@ -3,7 +3,7 @@
 RSpec.shared_examples "a task subject" do
   it "names itself, answers archived?, and deletes its tasks and their history with it" do
     task = create(:task, household: subject.household, subject:, template_key: nil, title: "Entretenir")
-    task.occurrences.create!(due_at: Time.current, status: :done, completed_at: Time.current)
+    task.occurrences.create!(due_on: Time.zone.today, status: :done, completed_at: Time.current)
 
     expect(subject.name).to be_present
     expect(subject.archived?).to be_in([ true, false ])

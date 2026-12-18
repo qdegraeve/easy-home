@@ -7,7 +7,7 @@ RSpec.describe Members::Remove do
   it "removes a member, keeping the account and what they did" do
     member = create(:household_member, household:, role: :member)
     task = create(:task, household:)
-    done = task.occurrences.create!(due_at: Time.current, status: :done, completed_at: Time.current,
+    done = task.occurrences.create!(due_on: Time.zone.today, status: :done, completed_at: Time.current,
                                     completed_by: member.user)
 
     described_class.new.call(member:)

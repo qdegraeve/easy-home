@@ -10,12 +10,12 @@ FactoryBot.define do
 
   factory :task_occurrence do
     task
-    due_at { Time.current.beginning_of_day }
+    due_on { Time.zone.today }
 
     trait :done do
       status { :done }
       completed_at { Time.current }
-      due_at { completed_at }
+      due_on { completed_at.to_date }
     end
   end
 end

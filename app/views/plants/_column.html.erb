@@ -11,8 +11,8 @@
           <span class="block truncate text-lg leading-tight font-extrabold"><%= plant.name %></span>
           <span class="block truncate text-[15px]">
             <%= plant.location&.name || t("plants.index.no_location") %>
-            <% if plant.next_watering_at %>
-              · <%= render DueLabelComponent.new(due_at: plant.next_watering_at) %>
+            <% if plant.next_watering_on %>
+              · <%= render DueLabelComponent.new(due_on: plant.next_watering_on) %>
             <% end %>
           </span>
         </span>

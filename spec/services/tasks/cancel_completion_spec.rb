@@ -18,7 +18,7 @@ RSpec.describe Tasks::CancelCompletion do
     task = plant.reload.watering_task
     expect(task.occurrences.done.count).to eq(1)
     # Due on the 13th after the previous watering, moved within its tolerance (1 day): not missed at once.
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-15 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-15"))
     expect(task.occurrences.pending.count).to eq(1)
   end
 
@@ -27,7 +27,7 @@ RSpec.describe Tasks::CancelCompletion do
 
     described_class.new.call(occurrence: watering)
 
-    expect(plant.reload.watering_task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-19 00:00"))
+    expect(plant.reload.watering_task.pending_occurrence.due_on).to eq(Date.parse("2026-11-19"))
   end
 
   it "puts a one-off task back to do, on its planned date" do
@@ -36,7 +36,7 @@ RSpec.describe Tasks::CancelCompletion do
 
     described_class.new.call(occurrence: task.occurrences.done.sole)
 
-    expect(task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-14 00:00"))
+    expect(task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-14"))
   end
 
   it "rejects an occurrence that is not done" do

@@ -71,7 +71,7 @@ RSpec.describe "The app on a computer", type: :system do
     { "Purger les radiateurs" => "2026-11-18", "Nettoyer le skimmer" => "2026-11-21" }.each do |title, due_on|
       task = create(:task, household: user.households.sole, title:, template_key: nil, recurrence_type: "once",
                            recurrence_config: { "due_on" => due_on })
-      task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone)
+      task.occurrences.create!(due_on: Date.parse(due_on))
     end
 
     visit root_path

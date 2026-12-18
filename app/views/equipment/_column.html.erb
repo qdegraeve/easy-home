@@ -11,7 +11,7 @@
           <span class="block truncate text-lg leading-tight font-extrabold"><%= item.name %></span>
           <% if next_due[item.id] %>
             <span class="block truncate text-[15px]">
-              <%= render DueLabelComponent.new(due_at: next_due[item.id]) %>
+              <%= render DueLabelComponent.new(due_on: next_due[item.id]) %>
             </span>
           <% end %>
         </span>

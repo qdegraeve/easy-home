@@ -59,9 +59,9 @@ module Tasks
       end
 
       if pending
-        pending.tap { _1.update!(due_at: task.first_due_at!(due_on), reopened_after_miss: false) }
+        pending.tap { _1.update!(due_on: task.first_due_on!(due_on), reopened_after_miss: false) }
       elsif task.active? && (was_on_demand || !task.once?)
-        task.occurrences.create!(due_at: task.first_due_at!(due_on))
+        task.occurrences.create!(due_on: task.first_due_on!(due_on))
       end
     end
   end

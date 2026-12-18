@@ -79,7 +79,7 @@ RSpec.describe "Today", type: :system do
     household = user.households.sole
     [ "Purger les radiateurs", "Changer les draps", "Aérer la cave" ].each do |title|
       create(:task_occurrence, task: create(:task, household:, title:, template_key: nil),
-                               due_at: Time.zone.parse("2026-11-16"))
+                               due_on: Date.parse("2026-11-16"))
     end
 
     visit today_path

@@ -43,10 +43,10 @@ class TaskHistoryQuery
   # Due dates late since the window started, by task: missed, or done a day after the one due (in the household's
   # zone). A miss reopened then done late (Tasks::MarkMissed) is two occurrences of one due date: counted once.
   def late_counts(tasks, today)
-    @occurrences.where(task: tasks, status: %i[done missed]).where(due_at: (today - LATE_WINDOW).beginning_of_day..)
-      .pluck(:task_id, :status, :due_at, :completed_at)
-      .select { |_, status, due_at, completed_at| status == "missed" || completed_at.to_date > due_at.to_date }
-      .map { |task_id, _, due_at, _| [ task_id, due_at.to_date ] }.uniq.map(&:first).tally
+    @occurrences.where(task: tasks, status: %i[done missed]).where(due_on: (today - LATE_WINDOW)..)
+      .pluck(:task_id, :status, :due_on, :completed_at)
+      .select { |_, status, due_on, completed_at| status == "missed" || completed_at.in_time_zone.to_date > due_on }
+      .map { |task_id, _, due_on, _| [ task_id, due_on ] }.uniq.map(&:first).tally
   end
 
   # The most recently done first, then the tasks never done by title (accents aside).

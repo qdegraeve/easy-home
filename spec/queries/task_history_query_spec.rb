@@ -14,7 +14,7 @@ RSpec.describe TaskHistoryQuery do
   end
 
   def passage(task, due_on, closed_at, status: :done)
-    task.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, status:, completed_at: Time.zone.parse(closed_at))
+    task.occurrences.create!(due_on: Date.parse(due_on), status:, completed_at: Time.zone.parse(closed_at))
   end
 
   def rows

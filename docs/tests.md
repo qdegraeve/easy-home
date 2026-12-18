@@ -67,7 +67,8 @@ Le code est écrit et relu par des agents, et le chef de projet ne le lit pas : 
 - Récurrence fixe « une semaine sur deux » : continuité sur un changement d'année et sur une année bissextile.
 - Échéance sautée ou manquée : une récurrence fixe ne se décale pas, une récurrence glissante repart de la réalisation.
 - Récurrence basée sur l'usage : calcul initial, puis recalibrage après un feedback « voyant allumé » et après un feedback « voyant éteint ».
-- Fuseau `Indian/Reunion` (UTC+4, sans heure d'été) : une échéance « la veille à 19h » tombe bien le bon jour en UTC.
+- Fuseau du foyer (ADR 0033) : le moteur ne manie que des dates ; un rappel tombe à l'heure du foyer, heure d'été
+  comprise, et le jour du foyer peut être déjà le lendemain en UTC (`spec/queries/reminders_due_query_spec.rb`).
 - Changement des propriétés d'un élément (ex. cycles par semaine) : recalcul de l'intervalle.
 
 ## Parcours critiques (system specs obligatoires)

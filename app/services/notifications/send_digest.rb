@@ -32,7 +32,7 @@ module Notifications
       household_ids = user.household_members.notified.select(:household_id)
       visible = TaskOccurrencePolicy::Scope.new(user, TaskOccurrence).resolve
       occurrences = DueOccurrencesQuery.new(visible).call(household_ids:, today:)
-        .includes(task: :subject).order(:due_at, :id).to_a
+        .includes(task: :subject).order(:due_on, :id).to_a
       occurrences.select! { |occurrence| occurrence.task.critical? } if user.digest_critical?
       occurrences.any? ? Success(occurrences) : Failure[:nothing_due, user]
     end
@@ -74,7 +74,7 @@ module Notifications
     def reminder_to_come?(occurrence)
       minute = occurrence.task.reminder_minute
       now = Time.current
-      minute && occurrence.due_at.to_date == now.to_date && minute > (now.hour * 60) + now.min
+      minute && occurrence.due_on == now.to_date && minute > (now.hour * 60) + now.min
     end
 
     def what(task)

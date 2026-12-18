@@ -28,7 +28,7 @@ RSpec.describe "Tasks", type: :request do
 
     task = household.tasks.sole
     expect(task).to have_attributes(subject: nil, instructions: "Bac devant le portail.")
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-17 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-17"))
     expect(response).to redirect_to(house_tasks_path)
     follow_redirect!
     expect(response.parsed_body.text.squish).to include("Sortir la poubelle jaune Une fois · demain")
@@ -249,7 +249,7 @@ RSpec.describe "Tasks", type: :request do
       post task_occurrence_completion_path(task.pending_occurrence), params: { from: "sheet", done_on: "2026-11-14" }
 
       expect(flash[:notice]).to eq("Aérer noté.")
-      expect(task.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 11, 21))
+      expect(task.reload.pending_occurrence.due_on).to eq(Date.new(2026, 11, 21))
     end
 
     it "says why a day is refused, writing nothing" do
@@ -287,7 +287,7 @@ RSpec.describe "Tasks", type: :request do
       expect(missed.reload).to be_done
       follow_redirect!
       expect(response.parsed_body.at_css("#task-catch-up")).to be_nil
-      expect(task.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 11, 22))
+      expect(task.reload.pending_occurrence.due_on).to eq(Date.new(2026, 11, 22))
     end
 
     it "catches up a missed bin from its day in the agenda" do
@@ -361,7 +361,7 @@ RSpec.describe "Tasks", type: :request do
       { "2026-11-02" => [ :done, "2026-11-02", user ], "2026-11-06" => [ :done, "2026-11-08", tom ],
         "2026-11-10" => [ :missed, "2026-11-11", nil ], "2026-11-12" => [ :postponed, "2026-11-12", user ] }
         .each do |due_on, (status, closed_on, by)|
-          ph.occurrences.create!(due_at: Date.parse(due_on).in_time_zone, status:, completed_by: by,
+          ph.occurrences.create!(due_on: Date.parse(due_on), status:, completed_by: by,
                                  completed_at: Date.parse(closed_on).in_time_zone.change(hour: 19))
         end
       sign_in(user)
@@ -383,7 +383,7 @@ RSpec.describe "Tasks", type: :request do
       post task_occurrence_postponement_path(task.pending_occurrence), params: { from: "sheet" }
 
       expect(response).to redirect_to(task_path(task))
-      expect(task.reload.pending_occurrence.due_at.to_date).to eq(Date.new(2026, 11, 17))
+      expect(task.reload.pending_occurrence.due_on).to eq(Date.new(2026, 11, 17))
     end
 
     it "shows a watering without edit nor deletion, the task of an archived plant with its deletion only" do

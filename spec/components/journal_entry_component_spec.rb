@@ -19,7 +19,7 @@ RSpec.describe JournalEntryComponent, type: :component do
   end
 
   def entry(task, status: :done, by: nil, source: :manual)
-    task.occurrences.create!(due_at: Date.new(2026, 11, 15).in_time_zone, status:, completed_at: Time.current,
+    task.occurrences.create!(due_on: Date.new(2026, 11, 15), status:, completed_at: Time.current,
                              completed_by: by, source:)
   end
 

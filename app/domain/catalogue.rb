@@ -31,7 +31,7 @@ module Catalogue
       when "once" then today
       when "sliding"
         Recurrence::Sliding.new(interval: recurrence.fetch("interval"), unit: recurrence.fetch("unit"))
-          .next_due_at(last_completed_at: today.in_time_zone).to_date
+          .next_due_on(last_completed_on: today)
       when "fixed" then next_yearly_date(today) if recurrence["unit"] == "years" && recurrence["month"]
       end
     end

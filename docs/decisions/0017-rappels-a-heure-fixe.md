@@ -15,7 +15,8 @@ relancée tant qu'elle n'est pas faite (promesse de départ du produit).
   contrainte `CHECK` en base), **le jour de l'échéance**. Désactivé par défaut. Pas de décalage en jours : l'échéance
   d'une poubelle est le jour où on la sort. L'heure est celle du fuseau de l'application, sans heure d'été
   (Indian/Reunion), comme toutes les échéances (`due_at` = début du jour local) ; un foyer dans un autre fuseau
-  demandera de calculer avec `households.time_zone`.
+  demandera de calculer avec `households.time_zone`. **Remplacé par l'ADR 0033** : l'heure est celle du fuseau du
+  foyer, heure d'été comprise, et l'échéance est une date (`due_on`).
 - Les compteurs ne valent que pour le jour de l'échéance (envois depuis son début) : une échéance déplacée repart de
   zéro. Changer l'heure du rappel en fait un nouveau rappel, envoyé à la nouvelle heure. Une tâche créée ou déplacée
   au jour même après son heure reçoit son rappel au passage suivant. Un rappel de 22 h part au passage de 22 h ; les

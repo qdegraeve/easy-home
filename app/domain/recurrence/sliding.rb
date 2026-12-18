@@ -1,6 +1,6 @@
 module Recurrence
-  # Sliding recurrence ("après la dernière fois"): the next occurrence falls one period after the last completion, at
-  # the start of the day, in the time zone of that completion. A period is N days (a plant watered every 3 days), weeks,
+  # Sliding recurrence ("après la dernière fois"): the next occurrence falls one period after the day of the last
+  # completion. A period is N days (a plant watered every 3 days), weeks,
   # months (the dishwasher filter every month; the 31st falls on the last day of a shorter month) or years (the anode
   # every 2 years). Never done: start_on when set, otherwise one period from today.
   class Sliding
@@ -24,10 +24,10 @@ module Recurrence
       @start_on = start_on
     end
 
-    def next_due_at(last_completed_at:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
-      return (start_on || after_period(Time.zone.today)).in_time_zone if last_completed_at.nil?
+    def next_due_on(last_completed_on:, last_due_on: nil, not_before: nil) # rubocop:disable Lint/UnusedMethodArgument
+      return start_on || after_period(Time.zone.today) if last_completed_on.nil?
 
-      after_period(last_completed_at.to_date).in_time_zone(last_completed_at.time_zone)
+      after_period(last_completed_on)
     end
 
     # first_on, then one period after the other: probable dates, if each is done on its day.

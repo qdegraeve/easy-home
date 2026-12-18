@@ -28,7 +28,7 @@ class TasksController < ApplicationController
     # A task of the house itself, on a computer: the other tasks of the house beside its sheet.
     if @task.subject.nil?
       house_tasks = policy_scope(Task).where(household: @task.household).without_subject
-      @house_tasks = house_tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_at", :id).to_a +
+      @house_tasks = house_tasks.to_do.includes(:pending_occurrence).order("task_occurrences.due_on", :id).to_a +
         house_tasks.active.on_demand.order(:title).to_a
     end
     # Its passages, newest first (UX review v3, "Organisation en trois onglets"): when, by whom, on time or late.

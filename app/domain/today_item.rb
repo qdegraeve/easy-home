@@ -2,7 +2,7 @@
 # late ones first; in each, what must not be missed, then the waterings, then the rest.
 TodayItem = Data.define(:occurrences) do
   def self.list(occurrences, today: Time.zone.today)
-    occurrences.partition { |occurrence| occurrence.due_at.to_date < today }.flat_map { |group| items(group) }
+    occurrences.partition { |occurrence| occurrence.due_on < today }.flat_map { |group| items(group) }
   end
 
   def self.items(occurrences)
@@ -38,6 +38,6 @@ TodayItem = Data.define(:occurrences) do
 
   # The oldest, for waterings together.
   def due_on
-    occurrences.map { |occurrence| occurrence.due_at.to_date }.min
+    occurrences.map { |occurrence| occurrence.due_on }.min
   end
 end

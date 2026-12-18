@@ -39,7 +39,7 @@ module TaskOccurrences
 
     def find_occurrences
       policy_scope(TaskOccurrence).where(id: Array(params[:occurrence_ids])).includes(task: :subject)
-        .order(:due_at, :id).to_a.each { |occurrence| authorize occurrence, :complete? }
+        .order(:due_on, :id).to_a.each { |occurrence| authorize occurrence, :complete? }
     end
 
     def back_path

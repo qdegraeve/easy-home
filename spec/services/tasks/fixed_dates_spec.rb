@@ -18,7 +18,7 @@ RSpec.describe "Fixed dates", type: :model do
   end
 
   def due_on(task)
-    task.reload.pending_occurrence&.due_at&.to_date
+    task.reload.pending_occurrence&.due_on
   end
 
   # Time moves forward through the example (travel_to without a block: the around block already travels).
@@ -64,7 +64,7 @@ RSpec.describe "Fixed dates", type: :model do
 
     mark_missed(at: "2026-12-02 01:00")
 
-    expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 12, 1))
+    expect(task.occurrences.missed.sole.due_on).to eq(Date.new(2026, 12, 1))
     expect(due_on(task)).to eq(Date.new(2026, 12, 15))
     expect(task.pending_occurrence).not_to be_reopened_after_miss
   end
@@ -137,7 +137,7 @@ RSpec.describe "Fixed dates", type: :model do
 
     mark_missed(at: "2026-12-03 01:00")
 
-    expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 12, 2))
+    expect(task.occurrences.missed.sole.due_on).to eq(Date.new(2026, 12, 2))
     expect(due_on(task)).to eq(Date.new(2026, 12, 15))
   end
 
@@ -170,7 +170,7 @@ RSpec.describe "Fixed dates", type: :model do
     expect(due_on(task)).to eq(Date.new(2026, 12, 1))
 
     mark_missed(at: "2026-12-05 10:00")
-    expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 12, 1))
+    expect(task.occurrences.missed.sole.due_on).to eq(Date.new(2026, 12, 1))
     expect(task.reload.pending_occurrence).to have_attributes(reopened_after_miss: true)
   end
 
@@ -240,7 +240,7 @@ RSpec.describe "Fixed dates", type: :model do
 
       result = complete_on(task.reload.pending_occurrence, "2026-11-27", at: "2026-12-10 09:00")
 
-      expect(result.value!).to have_attributes(status: "done", due_at: Time.zone.parse("2026-11-25 00:00"),
+      expect(result.value!).to have_attributes(status: "done", due_on: Date.parse("2026-11-25"),
                                                completed_at: Time.zone.parse("2026-11-27 12:00"))
       expect(task.occurrences.group(:status).count).to eq("done" => 1, "pending" => 1)
       expect(due_on(task)).to eq(Date.new(2027, 11, 25))
@@ -287,7 +287,7 @@ RSpec.describe "Fixed dates", type: :model do
 
       mark_missed(at: "2026-12-01 01:00")
 
-      expect(task.occurrences.missed.sole.due_at.to_date).to eq(Date.new(2026, 11, 30))
+      expect(task.occurrences.missed.sole.due_on).to eq(Date.new(2026, 11, 30))
       expect(due_on(task)).to eq(Date.new(2026, 12, 2))
     end
 

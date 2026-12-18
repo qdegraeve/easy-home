@@ -19,7 +19,7 @@ RSpec.describe Tasks::CompleteMany do
 
     expect(result.value!).to contain_exactly(lemon, basil)
     expect([ lemon.reload, basil.reload ].map(&:status)).to eq(%w[done done])
-    expect(lemon.task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-19 00:00"))
+    expect(lemon.task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-19"))
   end
 
   it "does them another day, the next one of each counted from that day, skipping one that day does not fit" do
@@ -30,7 +30,7 @@ RSpec.describe Tasks::CompleteMany do
 
     expect(result.value!).to eq([ lemon ])
     expect(lemon.reload.completed_at).to eq(Time.zone.parse("2026-11-15 12:00"))
-    expect(lemon.task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-18 00:00"))
+    expect(lemon.task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-18"))
     expect(basil.reload).to be_pending
   end
 

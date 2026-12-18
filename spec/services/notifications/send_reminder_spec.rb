@@ -10,7 +10,7 @@ RSpec.describe Notifications::SendReminder do
   let(:bins) do
     task = create(:task, household:, subject: nil, template_key: nil, title: "Sortir la poubelle jaune",
                          importance: :critical, reminder_minute: 19 * 60)
-    task.occurrences.create!(due_at: Time.zone.parse("2026-12-01 00:00"))
+    task.occurrences.create!(due_on: Date.parse("2026-12-01"))
   end
 
   around { |example| travel_to(Time.zone.parse("2026-12-01 19:00")) { example.run } }
@@ -46,7 +46,7 @@ RSpec.describe Notifications::SendReminder do
     plant = create(:plant, household:, name: "Citronnier")
     task = create(:task, household:, subject: plant, template_key: nil, title: "Tailler", reminder_minute: 18 * 60,
                          importance: :critical, instructions: "Couper les gourmands.")
-    occurrence = task.occurrences.create!(due_at: Time.zone.parse("2026-12-01 00:00"), reminders_sent: 1,
+    occurrence = task.occurrences.create!(due_on: Date.parse("2026-12-01"), reminders_sent: 1,
                                           last_reminded_at: 1.hour.ago)
 
     expect { described_class.new.call(occurrence:) }

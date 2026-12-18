@@ -73,7 +73,7 @@ RSpec.describe "Plant tasks", type: :request do
       params: { task: { title: "Engrais", due_on: "2026-11-22", interval: "21", unit: "days" } }
 
     expect(task.reload.recurrence.interval_days).to eq(21)
-    expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-22 00:00"))
+    expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-22"))
   end
 
   it "marks a task as one that must not be missed, and back" do
@@ -95,7 +95,7 @@ RSpec.describe "Plant tasks", type: :request do
 
     patch task_path(task), params: { task: { title: "Tailler court", due_on: "2026-12-01" } }
     expect(response).to redirect_to(task_path(task))
-    expect(task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-12-01 00:00"))
+    expect(task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-12-01"))
 
     delete task_path(task)
     expect(response).to redirect_to(plant_path(plant))
@@ -171,7 +171,7 @@ RSpec.describe "Plant tasks", type: :request do
     it "lists the waterings and other tasks of the day, the late ones first, nothing ahead" do
       add_task(title: "Engrais", recurrence_type: "once", due_on: "2026-11-15")
       add_task(title: "Rempoter", recurrence_type: "once", due_on: "2026-12-15")
-      plant.watering_task.pending_occurrence.update!(due_at: Time.zone.parse("2026-11-16 00:00"))
+      plant.watering_task.pending_occurrence.update!(due_on: Date.parse("2026-11-16"))
       sign_in(user)
 
       get today_path

@@ -37,7 +37,7 @@ RSpec.describe "Plant archiving" do
       task = plant.watering_task
       expect(task).to be_active
       # Due on the 4th, every 3 days with 1 day of tolerance: on the 15th.
-      expect(task.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-15 00:00"))
+      expect(task.pending_occurrence.due_on).to eq(Date.parse("2026-11-15"))
       expect(Tasks::MarkMissed.new.call.value!).to eq(0)
     end
 
@@ -53,7 +53,7 @@ RSpec.describe "Plant archiving" do
 
       described_class.new.call(plant: plant.reload)
 
-      expect(engrais.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-20 00:00"))
+      expect(engrais.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-20"))
       expect(taille.reload.pending_occurrence).to be_nil
     end
 

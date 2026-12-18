@@ -19,7 +19,7 @@ RSpec.describe Tasks::CancelMany do
 
     expect(result.value!).to contain_exactly(lemon, basil)
     expect(TaskOccurrence.where(id: [ lemon.id, basil.id ])).to be_empty
-    expect(lemon.task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-15 00:00"))
+    expect(lemon.task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-15"))
   end
 
   it "fails when nothing was done" do

@@ -11,7 +11,7 @@
               <%= heading_with_icon(:x, entry.task.watering? ? t("plants.show.watering_missed")
                                                              : t("plants.show.task_missed", title: entry.task.title)) %>
             </span>
-            <span class="shrink-0"><%= t("plants.show.due_on", date: l(entry.due_at.to_date, format: :day)) %></span>
+            <span class="shrink-0"><%= t("plants.show.due_on", date: l(entry.due_on, format: :day)) %></span>
           </div>
         <% end %>
         <% next %>

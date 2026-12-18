@@ -17,7 +17,7 @@ module Tasks
         completed_at = day == Time.zone.today ? Time.current : day.in_time_zone.middle_of_day
         task.occurrences.create!(
           status: :done,
-          due_at: completed_at.beginning_of_day,
+          due_on: day,
           completed_at:,
           completed_by: user
         )

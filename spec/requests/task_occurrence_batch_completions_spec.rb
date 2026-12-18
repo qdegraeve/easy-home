@@ -92,7 +92,7 @@ RSpec.describe "Batch completions", type: :request do
 
     expect(response).to redirect_to("/agenda")
     expect(flash[:notice]).to eq("2 arrosages notés.")
-    expect(lemon.task.reload.pending_occurrence.due_at).to eq(Time.zone.parse("2026-11-18 00:00"))
+    expect(lemon.task.reload.pending_occurrence.due_on).to eq(Date.parse("2026-11-18"))
   end
 
   it "refuses a day it cannot read, doing nothing" do
