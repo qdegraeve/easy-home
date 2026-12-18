@@ -4,7 +4,7 @@
   <%= turbo_exempts_page_from_preview %>
   <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% end %>
-<% add = add_action(t(".add"), new_recipe_path) if policy(Recipe.new(household: @household)).create? %>
+<% add = add_action(t(".add"), new_recipe_path) if @creatable_households.any? %>
 <% page_banner(t(".title"), actions: [ add ]) %>
 
 <% if @recipes.empty? %>
@@ -64,6 +64,17 @@
           </button>
         <% end %>
       </div>
+      <% if @kitchens.many? %>
+        <%# The household filter, as the sort: a select (pills would take two more lines on a phone). %>
+        <% household_options = [ [ t(".all_households"), "" ] ] + @kitchens.map { |kitchen| [ kitchen.name, kitchen.id ] } %>
+        <label class="flex items-center gap-2">
+          <span class="font-extrabold"><%= t(".household_label") %></span>
+          <%= select_tag :household,
+                options_for_select(household_options),
+                data: { recipe_list_target: "household", action: "recipe-list#apply" },
+                class: "min-h-11 min-w-0" %>
+        </label>
+      <% end %>
       <label class="flex items-center gap-2">
         <span class="font-extrabold"><%= t(".sort_label") %></span>
         <%= select_tag :sort,

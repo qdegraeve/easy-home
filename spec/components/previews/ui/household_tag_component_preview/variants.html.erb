@@ -1,0 +1,7 @@
+<div class="flex flex-wrap gap-2">
+  <%= render Ui::HouseholdTagComponent.new(name: "La Case", active: true) %>
+  <%= render Ui::HouseholdTagComponent.new(name: "Chez Paul", active: false) %>
+  <div class="w-32">
+    <%= render Ui::HouseholdTagComponent.new(name: "Une maison de vacances au nom très long", active: false) %>
+  </div>
+</div>

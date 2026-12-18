@@ -9,6 +9,9 @@
     <%= render "shared/modal_head", title: @recipe.name if turbo_frame_request? %>
     <div class="flex items-center gap-2">
       <div class="min-w-0 flex-1">
+        <% if (household_tag = recipe_household_tag(@recipe)) %>
+          <p class="mb-1"><%= household_tag %></p>
+        <% end %>
         <p class="font-extrabold"><%= recipe_byline(@recipe) %></p>
         <p class="text-muted"><%= recipe_summary(@recipe) %></p>
         <%= render "recipes/cooked_line", recipe: @recipe %>
@@ -44,7 +47,7 @@
     </nav>
 
     <%= render "recipes/tab_#{@tab}",
-          recipe: @recipe, servings: @servings, listed_keys: @listed_keys, notes: @notes, cooking_path:,
-          share_text: @share_text %>
+          recipe: @recipe, servings: @servings, shopping_household: @shopping_household, listed_keys: @listed_keys,
+          notes: @notes, cooking_path:, share_text: @share_text %>
   </div>
 <% end %>

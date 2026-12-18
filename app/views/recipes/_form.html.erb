@@ -4,7 +4,7 @@
 <% transcription = local_assigns[:transcription] %>
 <% name_missing = transcription&.name_missing? %>
 <% double_lines = transcription ? transcription.double_ingredient_lines : [] %>
-<%= form_with model: recipe, url:, method:, class: "space-y-4" do |f| %>
+<%= form_with model: recipe, url:, method:, id: "recipe-form", class: "space-y-4" do |f| %>
   <%= render "shared/errors", record: recipe %>
 
   <div>

@@ -40,11 +40,11 @@ class WallController < ApplicationController
     @contacts_count = policy_scope(Contact).where(household: @household).count
   end
 
-  # The recipes poster is only shown to who manages the household.
+  # The recipes poster speaks for the whole community, the active household first (ADR 0033).
   def load_recipes
-    recipes = policy_scope(Recipe).where(household: @household)
+    recipes = policy_scope(Recipe)
     @recipes_count = recipes.count
-    @recipe_idea = RecipeIdeasQuery.new(recipes).idea(0)
+    @recipe_idea = RecipeIdeasQuery.new(recipes, preferred_household: @household).idea(0)
   end
 
   # The next tasks of the house itself, after today.

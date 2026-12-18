@@ -45,7 +45,10 @@
         <%# Take back the ingredients of a recipe just added to the shopping list. %>
         <%= button_to t(".undo"), recipe_shopping_addition_path(flash[:undo_recipe_addition]["recipe_id"]),
               method: :delete,
-              params: { item_ids: flash[:undo_recipe_addition]["item_ids"] },
+              params: {
+                item_ids: flash[:undo_recipe_addition]["item_ids"],
+                household_id: flash[:undo_recipe_addition]["household_id"]
+              },
               class: undo_class %>
       <% elsif flash[:undo_postponement_id].present? %>
         <%# Undo a "Reporter" tapped by mistake. %>

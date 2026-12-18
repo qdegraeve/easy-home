@@ -49,6 +49,20 @@ RSpec.describe RecipeIdeasQuery do
       expect(query.call).to eq([ once, sometimes ])
     end
 
+    it "puts the recipes of the preferred household first, each household by longest ago first" do
+      other = create(:household)
+      other_old = cooked_recipe("Autre ancienne", on: 3.months.ago.to_date, household: other)
+      own_recent = cooked_recipe("Propre récente", on: 1.week.ago.to_date)
+      own_old = cooked_recipe("Propre ancienne", on: 2.months.ago.to_date)
+      recipes = Recipe.where(household: [ household, other ])
+
+      expect(described_class.new(recipes, preferred_household: household).call)
+        .to eq([ own_old, own_recent, other_old ])
+      expect(described_class.new(recipes, preferred_household: other).call)
+        .to eq([ other_old, own_old, own_recent ])
+      expect(described_class.new(recipes).call).to eq([ other_old, own_old, own_recent ])
+    end
+
     it "never reaches the recipes it is not given" do
       cooked_recipe("Voisine", on: 1.week.ago.to_date, household: create(:household))
 

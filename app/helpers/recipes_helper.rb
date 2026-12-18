@@ -1,5 +1,24 @@
 # What the list and the sheet of a recipe say about it (ADR 0031).
 module RecipesHelper
+  # Whether the account has more than one kitchen: only then do the recipes say their household (ADR 0033).
+  def several_kitchens?
+    return @several_kitchens if defined?(@several_kitchens)
+
+    @several_kitchens = RecipePolicy::Scope.new(Current.user, Recipe).households.many?
+  end
+
+  # The household of a recipe, as a tag; nothing for an account with a single kitchen.
+  def recipe_household_tag(recipe)
+    return unless several_kitchens?
+
+    render(
+      Ui::HouseholdTagComponent.new(
+        name: recipe.household.name,
+        active: recipe.household_id == current_household.id
+      )
+    )
+  end
+
   # "55 min", "1 h", "1 h 05"; nil for no time at all.
   def recipe_duration(minutes)
     return if minutes.to_i <= 0
