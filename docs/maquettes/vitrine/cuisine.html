@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuisine : les recettes de ton foyer, partagées | Easy Home</title>
+<meta name="description" content="Colle une recette, ajuste les portions, envoie les manquants aux courses et
+  cuisine pas à pas, écran allumé. Le livre de cuisine de ton foyer.">
+<link rel="stylesheet" href="vitrine.css">
+<script>
+  // Arriving by a view transition (vitrine.css): the wall is already there, it is not printed again.
+  addEventListener("pagereveal", (event) => {
+    if (event.viewTransition) document.documentElement.classList.add("vt")
+  })
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Easy Home, le mur">
+    <svg viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="15" fill="#16247a"/>
+      <g transform="translate(54 54) scale(.88) translate(-53 -55)">
+      <path fill="#ff48b0" d="M50 30 80 56H73V83H27V56H20Z"/>
+      <path fill="#ffe100" d="M54 27 84 53H77V80H31V53H24Z"/><path fill="none" stroke="#16247a" stroke-width="7.5"
+      stroke-linecap="round" stroke-linejoin="round" d="m42.5 63 8.5 8.5L66.5 55"/></g></svg>
+    <span class="name">Easy Home</span>
+  </a>
+  <nav class="nav" aria-label="Principale">
+    <a href="index.html#memoire">Ce qu’elle retient</a>
+    <a href="cuisine.html" aria-current="page">Cuisine</a>
+    <a href="index.html#pour-qui">Pour qui</a>
+    <a href="index.html#questions">Questions</a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <ul>
+        <li><a href="index.html">Le mur</a></li>
+        <li><a href="agenda.html">Agenda</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="cuisine.html">Cuisine</a></li>
+        <li><a href="plantes.html">Plantes</a></li>
+        <li><a href="maison-et-equipements.html">Maison et équipements</a></li>
+        <li><a href="infos-et-adresses.html">Infos et adresses</a></li>
+        <li><a href="confiance.html">Tes données</a></li>
+        <li><a href="index.html#questions">Questions</a></li>
+      </ul>
+    </details>
+    <a class="btn" href="#inscription">Être prévenu</a>
+  </nav>
+</header>
+
+<main>
+  <section class="poster sheet-hero" data-ink="coral" aria-labelledby="titre">
+    <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 92h132v54a34 34 0 0 1-34 34H68a34 34 0 0 1-34-34z"/>
+          <path class="ink-b" d="M22 74h156v18H22zM84 54h32v20H84z"/>
+          <path class="ink-line" d="M72 40q-12-12 0-24M100 40q-12-12 0-24M128 40q-12-12 0-24"/>
+        </svg>
+      </div>
+    <a class="back" href="index.html">← Le mur</a>
+    <p class="eyebrow">Cuisine</p>
+    <h1 id="titre">Les recettes qu’on refait vraiment.</h1>
+    <p class="lead">La tarte de mamie, le cari du dimanche, «&nbsp;sans piment pour les petits&nbsp;»&nbsp;: le livre
+      de cuisine du foyer. Si celui qui cuisine d’habitude n’est pas là, les autres savent faire.</p>
+  </section>
+
+  <section class="journey wrap" aria-labelledby="j1">
+    <div class="words">
+      <p class="step">1. Ajouter</p>
+      <h2 id="j1">Colle-la, c’est rangé.</h2>
+      <p>Le message de mamie, une note, une page web&nbsp;: colle le texte, et «&nbsp;Transcrire&nbsp;» range le nom,
+        les portions, les ingrédients et les étapes. Rien n’est enregistré&nbsp;: tu relis à côté de l’original, tu
+        corriges, puis tu ajoutes la recette.</p>
+      <ol role="list">
+        <li>Colle le texte, ou l’adresse d’un site de recettes.</li>
+        <li>Touche «&nbsp;Transcrire&nbsp;».</li>
+        <li>Relis ce que l’app te signale, puis ajoute la recette.</li>
+      </ol>
+    </div>
+    <div class="phone demo j-paste">
+      <div class="screen" aria-hidden="true">
+        <div class="scroller">
+          <div class="bar">Nouvelle recette</div>
+          <div class="card">
+            <h4>Texte d’origine</h4>
+            <span class="typed msg">Tarte aux pommes de mamie pour 6 personnes
+
+- 1 pâte brisée
+- 4 pommes
+- 80 g de sucre
+- 2 œufs et 20 cl de crème
+
+Étale la pâte, pose les pommes.
+Bats les œufs, la crème et le sucre.
+Enfourne à 180°, 35 min.</span>
+          </div>
+          <div style="padding: 0 12px 12px"><span class="chip press">Transcrire</span></div>
+          <p class="note fill" style="--n: 0">Transcrite&nbsp;: 4 ingrédients, 3 étapes. Vérifie, puis ajoute la
+            recette.</p>
+          <p class="warn fill" style="--n: 1">Une ligne semble contenir deux ingrédients&nbsp;: «&nbsp;2 œufs et 20 cl
+            de crème&nbsp;». Coupe-la pour bien les envoyer aux courses.</p>
+          <div class="card">
+            <h4>Recette</h4>
+            <div class="field fill" style="--n: 2"><small>Nom</small>Tarte aux pommes de mamie</div>
+            <div class="field fill" style="--n: 3"><small>Pour</small>6 personnes</div>
+            <div class="field fill" style="--n: 4"><small>Ingrédients</small>
+              <ul><li>1 pâte brisée</li><li>4 pommes</li><li>80 g de sucre</li><li>2 œufs et 20 cl de crème</li></ul>
+            </div>
+            <div class="field fill" style="--n: 5"><small>Préparation</small>
+              <ul><li>Étale la pâte, pose les pommes.</li><li>Bats les œufs, la crème et le sucre.</li>
+                <li>Enfourne à 180°, 35 min.</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn pause" type="button" aria-pressed="false" aria-label="Mettre en pause le parcours Ajouter">
+        Pause</button>
+    </div>
+  </section>
+
+  <div class="journey-band">
+    <section class="journey flip wrap" aria-labelledby="j2">
+      <div class="words">
+        <p class="step">2. Préparer</p>
+        <h2 id="j2">Pour six au lieu de quatre.</h2>
+        <p>Les quantités des ingrédients suivent le nombre de personnes. Coche ce qui te manque&nbsp;: c’est sur la
+          liste de courses de tout le foyer. Ce qui y est déjà n’est pas touché, et l’app te le dit.</p>
+        <ol role="list">
+          <li>Ajuste le nombre de personnes.</li>
+          <li>Coche ce qui te manque.</li>
+          <li>Ajoute-le aux courses, d’un geste.</li>
+        </ol>
+      </div>
+      <div class="phone demo j-serve">
+        <div class="screen" aria-hidden="true">
+          <div class="head" data-ink="coral">
+            <strong>Cari poulet</strong>
+            <div class="stepper"><i>−</i>
+              <span class="swap"><span>4 personnes</span><span>6 personnes</span></span><i>+</i></div>
+          </div>
+          <div class="card">
+            <h4>Ingrédients</h4>
+            <ul>
+              <li><span class="box on" style="--n: 0"></span>
+                <span class="q swap"><span>1 kg</span><span>1,5 kg</span></span> de poulet</li>
+              <li><span class="box"></span><span class="q swap"><span>2</span><span>3</span></span> oignons
+                <span class="listed">· déjà dans les courses</span></li>
+              <li><span class="box on" style="--n: 1"></span>
+                <span class="q swap"><span>4</span><span>6</span></span> tomates</li>
+              <li><span class="box on" style="--n: 2"></span>
+                <span class="q swap"><span>1 c. à soupe</span><span>1,5 c. à soupe</span></span> de curcuma</li>
+              <li><span class="box"></span>Sel, poivre</li>
+            </ul>
+          </div>
+          <div style="padding: 4px 12px"><span class="chip press swap late"><span>Ajouter aux courses</span>
+            <span>Ajouter 3 manquants aux courses</span></span></div>
+          <p class="toast"><span>3 ingrédients dans les courses.</span><u>Annuler</u></p>
+        </div>
+        <button class="btn pause" type="button" aria-pressed="false" aria-label="Mettre en pause le parcours Préparer">
+          Pause</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="journey wrap" aria-labelledby="j3">
+    <div class="words">
+      <p class="step">3. Cuisiner</p>
+      <h2 id="j3">Les mains dans la farine.</h2>
+      <p>Une étape à la fois, en grand, et l’écran reste allumé. Une durée écrite dans une étape («&nbsp;10
+        min&nbsp;») devient un minuteur, et les ingrédients restent à un geste.</p>
+      <ol role="list">
+        <li>Touche «&nbsp;Cuisiner pas à pas&nbsp;».</li>
+        <li>Lance le minuteur de l’étape, passe à la suivante.</li>
+        <li>«&nbsp;Terminé&nbsp;»&nbsp;: la recette est notée faite aujourd’hui.</li>
+      </ol>
+    </div>
+    <div class="phone demo j-cook">
+      <div class="screen" aria-hidden="true">
+        <div class="bar"><span class="awake">Écran allumé</span><b>✕</b></div>
+        <div class="pill"><span>Étape 2 · 10 min</span>
+          <span class="clock"><span style="--n: 1">9:00</span><span style="--n: 2">8:00</span>
+            <span style="--n: 3">7:00</span><span style="--n: 4">6:00</span><span style="--n: 5">5:00</span>
+            <span class="hold" style="--n: 6">4:00</span><span style="--n: 0">10:00</span></span></div>
+        <div class="slides">
+          <div class="slide"><small>Étape 2 sur 4</small>
+            <p>Fais revenir les oignons et le poulet, 10&nbsp;min.</p>
+            <span class="chip start">Lancer le minuteur&nbsp;: 10 min</span>
+            <p class="then">Ensuite&nbsp;: ajoute les tomates et le curcuma…</p></div>
+          <div class="slide"><small>Étape 3 sur 4</small>
+            <p>Ajoute les tomates et le curcuma. Laisse mijoter 30&nbsp;min.</p>
+            <span class="chip">Lancer le minuteur&nbsp;: 30 min</span>
+            <p class="then">Ensuite&nbsp;: sers avec le riz.</p></div>
+        </div>
+        <div class="nav-steps"><span>Précédente</span><span>Ingrédients</span><span>Suivante</span></div>
+      </div>
+      <button class="btn pause" type="button" aria-pressed="false" aria-label="Mettre en pause le parcours Cuisiner">
+        Pause</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="trio-titre">
+    <h2 class="sr-only" id="trio-titre">Ce que le foyer en pense</h2>
+    <div class="trio">
+      <div class="poster" data-ink="cream">
+        <h3>Les notes du foyer</h3>
+        <blockquote>«&nbsp;Sans piment pour les petits, on le sert à part.&nbsp;»</blockquote>
+      </div>
+      <div class="poster" data-ink="pink">
+        <h3>L’avis de chacun</h3>
+        <p class="votes"><span>Bof</span><span>On aime</span><span class="on">On adore</span></p>
+      </div>
+      <div class="poster" data-ink="yellow">
+        <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M26 40h148v136H26z"/>
+          <path class="ink-b" d="M26 40h148v34H26z
+            M46 94h26v22H46z
+            M88 94h26v22H88z
+            M130 94h26v22h-26z
+            M46 134h26v22H46z
+            M88 134h26v22H88z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M26 40h148v136H26z"/>
+          <path class="ink-b" d="M26 40h148v34H26z
+            M46 94h26v22H46z
+            M88 94h26v22H88z
+            M130 94h26v22h-26z
+            M46 134h26v22H46z
+            M88 134h26v22H88z"/>
+        </svg>
+      </div>
+        <h3>La dernière fois&nbsp;?</h3>
+        <p>7 fois, la dernière le 12 décembre.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap faq" id="questions" aria-labelledby="faq-titre">
+    <h2 id="faq-titre">Questions sur la Cuisine.</h2>
+    <details><summary>Comment j’ajoute une recette&nbsp;?</summary>
+      <div><p>Tape-la, colle un texte (un message, une note, une page) ou donne l’adresse d’un site.</p>
+        <p>Avec un texte, «&nbsp;Transcrire&nbsp;» remplit la recette à côté de l’original&nbsp;: rien n’est
+          enregistré tant que tu ne l’as pas ajoutée.</p></div></details>
+    <details><summary>Ça marche avec n’importe quel site&nbsp;?</summary>
+      <div><p>Avec ceux qui décrivent leurs recettes dans le format standard du web, comme la plupart des sites de
+        recettes. Sinon, copie le texte de la page et colle-le.</p></div></details>
+    <details><summary>C’est de l’IA&nbsp;?</summary>
+      <div><p>Pas pour les recettes&nbsp;: la transcription suit des règles, et elle te signale ce qu’elle n’a pas su
+        lire (un nom absent, deux ingrédients sur une ligne).</p></div></details>
+    <details><summary>Les quantités changent aussi dans les étapes&nbsp;?</summary>
+      <div><p>Non, seulement dans les ingrédients. Une ligne que l’app ne sait pas lire reste telle
+        quelle.</p></div></details>
+    <details><summary>Et si un ingrédient est déjà sur la liste de courses&nbsp;?</summary>
+      <div><p>Il n’est pas touché, et l’app te le dit. Les quantités ne s’additionnent pas.</p></div></details>
+    <details><summary>L’écran reste vraiment allumé&nbsp;?</summary>
+      <div><p>Oui, en mode cuisine, dans l’app Android et dans les navigateurs qui le permettent.</p>
+        <p>Les minuteurs vivent dans la page&nbsp;: ils ne sonnent pas écran verrouillé, d’où l’écran
+          allumé.</p></div></details>
+    <details><summary>Je peux envoyer une recette à quelqu’un&nbsp;?</summary>
+      <div><p>Oui, en texte&nbsp;: par le partage de ton téléphone (WhatsApp, SMS, e-mail…), ou
+        copiée.</p></div></details>
+    <details><summary>Qui voit nos recettes&nbsp;?</summary>
+      <div><p>Les membres du foyer, pas les invités. Une recette ne peut être supprimée que par celui qui l’a
+        ajoutée ou par un gestionnaire, car elle emporte les notes et les avis des autres.</p></div></details>
+  </section>
+
+  <section class="band" aria-labelledby="more-titre">
+    <div class="wrap"><h2 id="more-titre">Et le reste de la maison.</h2></div>
+    <div class="more">
+      <a class="poster" data-ink="blue" href="agenda.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M26 40h148v136H26z"/>
+          <path class="ink-b" d="M26 40h148v34H26z
+            M46 94h26v22H46z
+            M88 94h26v22H88z
+            M130 94h26v22h-26z
+            M46 134h26v22H46z
+            M88 134h26v22H88z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M26 40h148v136H26z"/>
+          <path class="ink-b" d="M26 40h148v34H26z
+            M46 94h26v22H46z
+            M88 94h26v22H88z
+            M130 94h26v22h-26z
+            M46 134h26v22H46z
+            M88 134h26v22H88z"/>
+        </svg>
+      </div><h3>Agenda</h3>
+        <p>Arrête d’y penser.</p></a>
+      <a class="poster" data-ink="green" href="plantes.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 14C176 22 198 92 158 134 138 154 112 156 100 152 88 156 62 154 42 134 2 92 24
+            22 100 14z"/>
+          <path class="ink-cut" d="M196 62L128 78M196 96L126 102M178 134L122 124M4 62L72 78M4 96L74 102M22 134L78 124"/>
+          <path class="ink-line" d="M100 36Q96 120 112 196"/>
+        </svg>
+      </div><h3>Plantes</h3>
+        <p>L’arrosage, au bon moment.</p></a>
+      <a class="poster" data-ink="lilac" href="maison-et-equipements.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div><h3>Maison</h3>
+        <p>Tout le monde participe.</p></a>
+      <a class="poster" data-ink="pink" href="courses.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M52 62h128l-22 78H70z"/>
+          <path class="ink-line" d="M16 36h26l28 104h92"/>
+          <circle class="ink-b" cx="82" cy="170" r="15"/>
+          <circle class="ink-b" cx="150" cy="170" r="15"/>
+        </svg>
+      </div><h3>Courses</h3>
+        <p>À jour chez tous.</p></a>
+      <a class="poster" data-ink="sky" href="maison-et-equipements.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M146 22a48 48 0 0 0-62 60L26 140a24 24 0 0 0 34 34l58-58a48 48 0 0 0 60-62l-32
+            32-30-8-8-30z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M146 22a48 48 0 0 0-62 60L26 140a24 24 0 0 0 34 34l58-58a48 48 0 0 0 60-62l-32
+            32-30-8-8-30z"/>
+        </svg>
+      </div><h3>Équipements</h3>
+        <p>Le mode d’emploi de chacun.</p></a>
+      <a class="poster" data-ink="cream" href="infos-et-adresses.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M34 24h132v112l-40 40H34z"/>
+          <path class="ink-line" d="M60 64h80M60 94h80M60 124h44"/>
+        </svg>
+      </div><h3>Infos</h3>
+        <p>Les codes, à l’abri.</p></a>
+      <a class="poster" data-ink="orange" href="infos-et-adresses.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M44 22h122v156H44z"/>
+          <path class="ink-b" d="M44 22h28v156H44z"/>
+          <path class="ink-line" d="M96 62h48M96 92h48M96 122h30"/>
+        </svg>
+      </div><h3>Adresses</h3>
+        <p>Un geste pour appeler.</p></a>
+      <a class="poster" data-ink="navy" href="confiance.html"><div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-line" d="M24 54h152M24 100h152M24 146h152"/>
+          <circle class="ink-a" cx="70" cy="54" r="20"/>
+          <circle class="ink-a" cx="132" cy="100" r="20"/>
+          <circle class="ink-a" cx="90" cy="146" r="20"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-line" d="M24 54h152M24 100h152M24 146h152"/>
+          <circle class="ink-a" cx="70" cy="54" r="20"/>
+          <circle class="ink-a" cx="132" cy="100" r="20"/>
+          <circle class="ink-a" cx="90" cy="146" r="20"/>
+        </svg>
+      </div><h3>Tes données</h3>
+        <p>Ce que chacun voit.</p></a>
+    </div>
+  </section>
+
+  <section class="poster end" data-ink="pink" id="inscription" aria-labelledby="fin-titre">
+    <div class="drawing">
+        <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ink-a" d="M100 22L186 94v84H14V94z"/>
+          <path class="ink-b" d="M80 116h40v62H80z"/>
+        </svg>
+      </div>
+    <div>
+      <h2 id="fin-titre">Vide-toi la&nbsp;tête.</h2>
+      <p>Easy Home ouvre bientôt. Laisse ton adresse, on te prévient le jour J, et c’est tout.</p>
+    </div>
+    <form action="#" onsubmit="return false">
+      <label for="email">Ton adresse e-mail</label>
+      <input id="email" type="email" name="email" autocomplete="email" placeholder="toi@example.com" required>
+      <button class="btn" type="submit">Être prévenu</button>
+      <label class="consent"><input type="checkbox" name="consent" required>
+        J’accepte de recevoir un e-mail le jour de l’ouverture, et rien d’autre.</label>
+      <small><span class="todo">Mention RGPD à écrire</span></small>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Easy Home</span>
+  <a href="#">Confidentialité</a>
+  <a href="#">Mentions légales</a>
+  <a href="#">Contact</a>
+</footer>
+<script>
+// What moves plays only in view, and each one can be paused (WCAG 2.2.2).
+document.documentElement.classList.add("js")
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => entry.target.classList.toggle("playing", entry.isIntersecting))
+}, { threshold: 0 })
+document.querySelectorAll(".demo").forEach((demo) => {
+  observer.observe(demo)
+  const button = demo.querySelector(".pause")
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-pressed", String(demo.classList.toggle("paused")))
+  })
+})
+// On the wall, the drawings follow the pointer and their second pass goes the other way (vitrine.css).
+const wall = document.querySelector(".wall")
+if (wall && matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+  let frame = null
+  let pointer = null
+  const follow = () => {
+    const box = wall.getBoundingClientRect()
+    const x = pointer ? (pointer.x - box.left) / box.width - 0.5 : 0
+    const y = pointer ? (pointer.y - box.top) / box.height - 0.5 : 0
+    wall.style.setProperty("--mx", x.toFixed(3))
+    wall.style.setProperty("--my", y.toFixed(3))
+    frame = null
+  }
+  wall.addEventListener("pointermove", (event) => {
+    pointer = { x: event.clientX, y: event.clientY }
+    frame ||= requestAnimationFrame(follow)
+  })
+  wall.addEventListener("pointerleave", () => {
+    pointer = null
+    frame ||= requestAnimationFrame(follow)
+  })
+}
+</script>
+</body>
+</html>
