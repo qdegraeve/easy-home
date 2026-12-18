@@ -26,6 +26,7 @@ et comment ajouter une rubrique : [`systeme.md`](systeme.md). Depuis la 03, les 
 | 2026-12-14 | [Affiches 05](affiches-05.html) | La cuisine, première version : liste et filtres, idée du soir, fiche recette (portions, manquants vers les courses, remplacer un ingrédient, variantes, avis du foyer), import par photo, lien ou texte avec relecture, adaptation aux appareils, mode cuisine. | - |
 | 2026-12-14 | [Affiches 06](affiches-06.html) | La cuisine, sans IA dans l'app : notes du foyer à la place des variantes, import depuis un lien ou écrite à la main (la photo passe par l'assistant IA de chacun), partage en texte, un ingrédient déjà dans les courses est signalé sans additionner. | - |
 | 2026-12-16 | [Affiches 07](affiches-07.html) | Nouvelle recette en deux volets : le texte d'origine (collé, ou un lien) à gauche, la recette à droite ; « Transcrire » la remplit sans IA (titres de partie, sinon blocs et quantités), on corrige à côté de l'original. Deux onglets sur téléphone. Champ « À savoir » (matériel, conservation, astuces). | - |
+| 2026-12-18 | [Plusieurs foyers 01](foyers-01.html) | Page à part, aux couleurs de l'app : changer de foyer en un geste (bandeau, mur, volet), le foyer dans les notifications, la fiche d'un autre foyer qui le rend actif, la cuisine et les adresses de tous ses foyers, la cuisine ouverte à un invité. Conception `docs/conception/plusieurs-foyers.md`. | - |
 
 ## Retours du sondage
 

@@ -65,6 +65,7 @@ HouseholdMember
   guest_full_access              # « Tout ouvrir » : tout le foyer, y compris ce qui sera ajouté
   access_starts_on, access_ends_on   # période de l'invité, facultatives ; hors période, rien
   guest_read_only                # invité en lecture seule : ne fait rien, ne reçoit rien (ADR 0024)
+  guest_kitchen_access           # invité : voit les recettes, avis, « faite », notes (ADR 0033)
   has_many :guest_accesses
 
 Plant                            # un modèle par type d'élément (ADR 0010)
@@ -202,8 +203,13 @@ HouseholdMember
   partagé. Le journal, les analyses, les questions et les commentaires restent, sans l'auteur (« par un ancien
   membre »).
 - Un utilisateur peut avoir plusieurs foyers. Le **foyer actif** est mémorisé en session (`session[:household_id]`) et
-  se change depuis « Mes foyers ». À défaut, ou si la session pointe vers un foyer dont il n'est plus membre, c'est son
-  premier foyer par ordre alphabétique. Toute lecture passe par `policy_scope(Household)`.
+  se change en un geste, depuis son nom en haut des sections d'un lieu, ou par le contexte : ouvrir une tâche, une
+  plante ou un équipement d'un autre foyer le rend actif (ADR 0033). À défaut, ou si la session pointe vers un foyer
+  dont il n'est plus membre, c'est son premier foyer par ordre alphabétique. Toute lecture passe par
+  `policy_scope(Household)`.
+- Les sections **d'un lieu** (Aujourd'hui, Agenda, Maison, Plantes, Équipements, Courses, Infos) montrent le foyer
+  actif ; celles **de recherche** (Cuisine, Adresses) montrent la **communauté** du compte : ses foyers de membre ou
+  de gestionnaire, et pour la cuisine ceux où il est invité avec la cuisine ouverte, pendant sa période.
 
 ## Cycle de vie d'une échéance
 

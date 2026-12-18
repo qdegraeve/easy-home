@@ -31,7 +31,8 @@ qu'on copie, sans appel direct, sans adresse ni lien, et faite pour des secrets 
   du téléphone ; aucune clé ni position stockée.
 - **Lien limité à `http` et `https`** : un `javascript:` ou un autre schéma est refusé par le modèle.
 - Les **« Contact utile »** existants sont migrés vers les adresses, et le type sort des infos.
-- Mêmes droits que les infos : membres et gestionnaires, jamais un invité pour l'instant.
+- Mêmes droits que les infos : membres et gestionnaires, jamais un invité pour l'instant. Depuis l'ADR 0033, la
+  liste montre les adresses de tous les foyers du compte (membre ou gestionnaire), chacune avec son foyer.
 
 ## Alternatives écartées
 
