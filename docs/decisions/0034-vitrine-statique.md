@@ -1,6 +1,6 @@
 # 0034. Vitrine : un site statique en Astro, dans son propre dépôt public, hébergé par Cloudflare
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-12-18
 
 ## Contexte

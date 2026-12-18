@@ -1,6 +1,7 @@
 # Vitrine
 
-> **Statut : brouillon, à valider par le propriétaire.** Décidé le 13 décembre 2026 : un site statique séparé de
+> **Statut : validée le 18 décembre 2026**, avec le site dans son propre dépôt public
+> (`qdegraeve/easy-home-presentation`). Décidé le 13 décembre 2026 : un site statique séparé de
 > l'app, en France entière, au ton de l'app (tutoiement). Le 17 décembre : le message de « la source », l'accueil en
 > mur, une sous-page par section qui sert aussi de mode d'emploi. Le nom reste ouvert : « Easy Home » est provisoire.
 > Maquettes : `docs/maquettes/vitrine/index.html` (accueil) et `cuisine.html` (gabarit des sous-pages), styles
