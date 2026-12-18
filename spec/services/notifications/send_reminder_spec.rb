@@ -55,6 +55,86 @@ RSpec.describe Notifications::SendReminder do
     expect(enqueued_jobs.to_s).not_to include("Couper les gourmands")
   end
 
+  describe "for an account following several households" do
+    let(:household) { create(:household, name: "La Case") }
+    let(:paul) { create(:household, name: "Chez Paul") }
+
+    it "leaves the title unchanged for an account following one household" do
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "Sortir la poubelle jaune"), device)
+    end
+
+    it "leads the title with the household" do
+      create(:household_member, household: paul, user:, role: :member)
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "La Case · Sortir la poubelle jaune"), device)
+    end
+
+    it "leads the title of a follow-up with the household too" do
+      create(:household_member, household: paul, user:, role: :member)
+      bins.update!(reminders_sent: 1, last_reminded_at: Time.zone.parse("2026-12-01 19:00"))
+      travel_to(Time.zone.parse("2026-12-01 20:00"))
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "La Case · Toujours à faire : sortir la poubelle jaune"), device)
+    end
+
+    it "truncates a long household name" do
+      household.update!(name: "La maison de famille au bord de la mer")
+      create(:household_member, household: paul, user:, role: :member)
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "La maison de famille au… · Sortir la poubelle jaune"), device)
+    end
+
+    it "does not count a guest household outside their period or with nothing opened, nor an unfollowed one" do
+      create(
+        :household_member,
+        household: paul,
+        user:,
+        role: :guest,
+        guest_full_access: true,
+        access_ends_on: Date.new(2026, 11, 30)
+      )
+      create(:household_member, household: create(:household), user:, role: :guest)
+      create(:household_member, household: create(:household), user:, role: :member, digest: false)
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "Sortir la poubelle jaune"), device)
+    end
+
+    it "counts a guest household during their period, with tasks opened" do
+      create(:household_member, household: paul, user:, role: :guest, guest_full_access: true)
+
+      expect { described_class.new.call(occurrence: bins) }
+        .to have_enqueued_job(ApplicationPushNotificationJob)
+        .with(anything, push(title: "La Case · Sortir la poubelle jaune"), device)
+    end
+
+    it "counts per recipient: two accounts of the same reminder get different titles" do
+      create(:household_member, household: paul, user:, role: :member)
+      other = create(:household_member, household:, role: :member).user
+      other_phone = create(:push_device, owner: create(:session, user: other))
+
+      described_class.new.call(occurrence: bins)
+
+      titles = enqueued_jobs.to_h do |job|
+        _class_name, notification, phone = ActiveJob::Arguments.deserialize(job[:args])
+        [ phone, notification[:data][:title] ]
+      end
+      expect(titles).to eq(
+        device => "La Case · Sortir la poubelle jaune",
+        other_phone => "Sortir la poubelle jaune"
+      )
+    end
+  end
+
   it "reaches a member whose digest is off, not a guest with nothing opened, an unfollowing member, another home" do
     user.update!(digest_enabled: false)
     guest = create(:household_member, household:, role: :guest).user

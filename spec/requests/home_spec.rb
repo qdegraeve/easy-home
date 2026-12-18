@@ -1,6 +1,39 @@
 require "rails_helper"
 
 RSpec.describe "Home", type: :request do
+  describe "GET /today?household=" do
+    let(:user) { create(:user) }
+    let!(:first_household) { create(:household_member, user:, household: create(:household, name: "Appartement")).household }
+    let!(:second_household) { create(:household_member, user:, household: create(:household, name: "Zébu")).household }
+
+    before { post session_path, params: { email: user.email, password: "passwordpassword" } }
+
+    it "switches to a household of the user, as the digest asks, then drops the parameter from the address" do
+      get today_path(household: second_household.id)
+      expect(response).to redirect_to(today_path)
+
+      get today_path
+
+      expect(response.body).to include("Zébu")
+    end
+
+    it "ignores a household out of the user's scope" do
+      get today_path(household: create(:household, name: "Étranger").id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Appartement")
+      expect(response.body).not_to include("Étranger")
+    end
+
+    it "does not switch on a prefetch request" do
+      get today_path(household: second_household.id), headers: { "X-Sec-Purpose" => "prefetch" }
+      get today_path
+
+      expect(response.body).to include("Appartement")
+      expect(response.body).not_to include("Zébu")
+    end
+  end
+
   describe "GET /today" do
     it "redirects a visitor to the sign in form" do
       get today_path

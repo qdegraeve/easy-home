@@ -195,8 +195,10 @@ fr:
       waterings: "arroser %{count} plantes"
       task: "%{title} (%{name})"
       at_time: "%{when} : %{what}"
+      household: "%{household} : %{items}."
     reminder:
       with_subject: "%{title} · %{name}"
+      with_household: "%{household} · %{title}"
       follow_up: "Toujours à faire : %{what}"
   reminder_time:
     evening: "ce soir %{time}"

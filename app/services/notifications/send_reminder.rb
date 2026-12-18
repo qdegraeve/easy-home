@@ -10,11 +10,17 @@ module Notifications
   class SendReminder
     include Dry::Monads[:result, :do]
 
+    HOUSEHOLD_NAME_LENGTH = 24
+
     def call(occurrence:, now: Time.current, devices: nil)
       sent_before = yield claim(occurrence, now)
       devices ||= self.class.recipients(occurrence.task)
-      devices.group_by { |device| device.owner.user_id }.each do |user_id, user_devices|
-        notification(occurrence, user_id, follow_up: sent_before.positive?).deliver_later_to(user_devices)
+      devices_by_user = devices.group_by { |device| device.owner.user_id }
+      followed_counts = HouseholdMember.followed_counts(devices_by_user.keys)
+      devices_by_user.each do |user_id, user_devices|
+        several_households = followed_counts.fetch(user_id, 0) > 1
+        notification(occurrence, user_id, follow_up: sent_before.positive?, several_households:)
+          .deliver_later_to(user_devices)
       end
 
       Success(devices.size)
@@ -55,11 +61,11 @@ module Notifications
       claimed == 1 ? Success(sent_before) : Failure[:already_sent, occurrence]
     end
 
-    def notification(occurrence, user_id, follow_up:)
+    def notification(occurrence, user_id, follow_up:, several_households:)
       task = occurrence.task
       ApplicationPushNotification.data_only(
         kind: :reminder,
-        title: title(task, follow_up),
+        title: title(task, follow_up, several_households),
         path: Rails.application.routes.url_helpers.task_path(task),
         thread: self.class.thread(task),
         token: occurrence.completion_token(user_id:)
@@ -67,10 +73,18 @@ module Notifications
     end
 
     # "Sortir la poubelle jaune", "Tailler · Citronnier"; a follow-up: "Toujours à faire : sortir la poubelle jaune".
-    def title(task, follow_up)
+    # For an account following several households, the household leads: "Chez Paul · Arroser le citronnier".
+    def title(task, follow_up, several_households)
       name = task.title
       name = I18n.t("notifications.reminder.with_subject", title: name, name: task.subject.name) if task.subject
-      follow_up ? I18n.t("notifications.reminder.follow_up", what: name.downcase_first) : name
+      name = I18n.t("notifications.reminder.follow_up", what: name.downcase_first) if follow_up
+      return name unless several_households
+
+      I18n.t(
+        "notifications.reminder.with_household",
+        household: task.household.name.truncate(HOUSEHOLD_NAME_LENGTH, omission: "…"),
+        title: name
+      )
     end
   end
 end
