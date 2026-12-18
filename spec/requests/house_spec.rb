@@ -123,7 +123,10 @@ RSpec.describe "My house", type: :request do
       get edit_household_path(household)
 
       page = response.parsed_body
-      expect(page.text.squish).to include("1 rue des Lilas", "Seul un gestionnaire du foyer peut changer l'adresse et le fuseau horaire.")
+      expect(page.text.squish).to include(
+        "1 rue des Lilas",
+        "Seul un gestionnaire du foyer peut changer l'adresse et le fuseau horaire."
+      )
       expect(page.at_css("form[action='#{household_path(household)}']")).to be_nil
     end
 

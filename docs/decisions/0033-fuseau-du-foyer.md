@@ -26,10 +26,11 @@ un autre fuseau, cet instant tombe la veille : le jour dépendait du fuseau dans
   `(due_on + minutes) AT TIME ZONE households.time_zone`. L'heure d'été est donc prise en compte : 19 h reste 19 h.
 - Restent des instants : `completed_at`, `last_reminded_at`, stockés en UTC et lus dans le fuseau du foyer.
 - **Chaque requête prend le fuseau du foyer courant** (`ApplicationController#use_household_time_zone`,
-  `Time.use_zone`) ; le bouton « Fait » d'une notification, celui du foyer de la tâche.
+  `Time.use_zone`) ; une tâche d'un autre foyer se fait, se reporte ou se modifie dans le fuseau de son foyer, comme
+  depuis le bouton « Fait » d'une notification.
 - **Les jobs passent foyer par foyer** : les oublis (`Tasks::MarkMissed`) à minuit chez soi ; la pluie (`RecordRainJob`,
   toutes les heures) une fois 22 h passées chez soi ; les rappels dans le fuseau de leur foyer ; le résumé du matin à
-  l'heure choisie dans le fuseau du premier foyer de la personne (`User#time_zone`), celui qu'elle voit par défaut.
+  l'heure choisie dans le fuseau du premier foyer qu'il liste (`User#time_zone`).
 - **Le fuseau se choisit dans les réglages** (« Adresse de la maison », par un gestionnaire). À la création, le foyer
   prend celui du navigateur (`BrowserTimeZoneController`), sinon `Indian/Reunion`.
 
@@ -45,5 +46,5 @@ un autre fuseau, cet instant tombe la veille : le jour dépendait du fuseau dans
 - Un foyer à Paris voit ses échéances, ses retards et ses rappels à l'heure de Paris, changement d'heure compris.
 - Un nouveau job qui raisonne en jours doit se placer dans le fuseau du foyer (`Time.use_zone`).
 - Une page montre le jour du foyer courant, même pour une tâche d'un autre foyer d'un autre fuseau ; une personne dont
-  les foyers ont des fuseaux différents reçoit son résumé à l'heure du premier. Cas rares, acceptés.
+  les foyers suivis ont des fuseaux différents reçoit son résumé à l'heure du premier. Cas rares, acceptés.
 - Une transformation de données avec sa spec ; la migration se défait (`due_at` revient, à minuit à La Réunion).

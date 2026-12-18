@@ -21,6 +21,19 @@ RSpec.describe "Tasks", type: :request do
     Tasks::Add.new.call(household:, params: bins_params[:task]).value!
   end
 
+  it "does a task of another household on the day of that household (ADR 0033)" do
+    travel_to(Time.utc(2026, 12, 1, 21, 0)) # 2 December, 1 am at Reunion; 1 December, 10 pm in Paris
+    create(:household_member, user:, household: create(:household, name: "Appartement", time_zone: "Europe/Paris"))
+    task = create(:task, household:, recurrence_type: :sliding, recurrence_config: { "interval" => 7, "unit" => "days" },
+                         template_key: nil)
+    create(:task_occurrence, task:, due_on: Date.new(2026, 12, 2))
+    sign_in(user) # the current household is "Appartement", in Paris
+
+    post task_occurrence_completion_path(task.pending_occurrence)
+
+    expect(task.occurrences.pending.sole.due_on).to eq(Date.new(2026, 12, 9)) # 7 days after the 2nd, done at Reunion
+  end
+
   it "adds a task of the current household, without subject, and lists it in the house tasks" do
     sign_in(user)
 

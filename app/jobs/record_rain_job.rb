@@ -1,6 +1,6 @@
 # Recurring (config/recurring.yml), every hour: once the evening has come at a household with an address (RAIN_HOUR,
 # in its time zone, ADR 0033), the rain of its day waters or postpones the waterings of the plants outside
-# (Plants::RecordRain). The next runs before midnight find the day recorded, or catch it up after a failure.
+# (Plants::RecordRain). The next run before midnight finds the day recorded, or tries again after a failure.
 class RecordRainJob < ApplicationJob
   queue_as :default
 

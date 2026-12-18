@@ -31,10 +31,11 @@ class User < ApplicationRecord
     disabled_at.present?
   end
 
-  # The time zone of the morning digest (ADR 0033): that of the user's first household, the one shown by default;
+  # The time zone of the morning digest (ADR 0033): that of the first household it lists (HouseholdMember.notified);
   # the time zone of the application without any.
   def time_zone
-    households.order(:name, :id).pick(:time_zone) || Rails.application.config.time_zone
+    Household.where(id: household_members.notified.select(:household_id)).order(:name, :id).pick(:time_zone) ||
+      Rails.application.config.time_zone
   end
 
   private

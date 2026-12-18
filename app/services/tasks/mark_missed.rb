@@ -12,6 +12,10 @@ module Tasks
     def call(today: nil)
       missed = Household.find_each.sum do |household|
         Time.use_zone(household.time_zone) { mark_household(household, today || Time.zone.today) }
+      # One household in error must not keep the others late tasks open; it is reported and caught up next hour.
+      rescue StandardError => error
+        Rails.error.report(error, context: { household_id: household.id })
+        0
       end
 
       Success(missed)

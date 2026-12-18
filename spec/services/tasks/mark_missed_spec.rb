@@ -40,6 +40,24 @@ RSpec.describe Tasks::MarkMissed do
     expect(in_paris.occurrences.sole).to be_pending
   end
 
+  it "goes on with the next households when one fails, and reports it" do
+    failing = task_due(Date.new(2026, 11, 1), interval_days: 1)
+    next_one = task_due(Date.new(2026, 11, 1), interval_days: 1)
+    allow(TaskOccurrence).to receive(:pending).and_wrap_original do |original|
+      raise ActiveRecord::ConnectionTimeoutError, "boom" if Time.zone.name == "Europe/Paris"
+
+      original.call
+    end
+    failing.household.update!(time_zone: "Europe/Paris")
+    allow(Rails.error).to receive(:report)
+
+    expect(run).to eq(1)
+
+    expect(Rails.error).to have_received(:report)
+      .with(kind_of(ActiveRecord::ConnectionTimeoutError), context: { household_id: failing.household_id })
+    expect(next_one.occurrences.missed).to exist
+  end
+
   it "misses a due date once: the reopened occurrence stays to do, however late, until done" do
     task = task_due(Date.new(2026, 11, 1), interval_days: 1) # no tolerance
 
