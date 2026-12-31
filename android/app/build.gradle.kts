@@ -80,9 +80,9 @@ android {
 }
 
 dependencies {
-    implementation("dev.hotwire:core:1.4.1")
-    implementation("dev.hotwire:navigation-fragments:1.4.1")
+    implementation("dev.hotwire:core:1.5.0")
+    implementation("dev.hotwire:navigation-fragments:1.5.0")
     implementation("com.google.android.material:material:1.14.0")
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-messaging")
 }
